@@ -1,0 +1,108 @@
+Joint NTU-TUM Master of Science in Green Electronics | Engineering | Sustainability | joint-master-of-science-in-green-electronics
+Joint NTU-TUM Master of Science in Integrated Circuit Design | Engineering | joint-master-of-science-in-ic-design
+Master in Healthcare Management | Business | master-in-healthcare-management
+Master in Management | Business | master-in-management
+Master of Arts (Applied Linguistics) | Education | Arts | master-of-arts-(applied-linguistics)
+Master of Arts (Applied Psychology) | Education | Social Sciences | Arts | master-of-arts-(applied-psychology)
+Master of Arts (Counselling and Guidance) | Social Sciences | Arts | Education | master-of-arts-(counselling-and-guidance)
+Master of Arts (Educational Leadership) | Arts | Education | master-of-arts-(educational-leadership)
+Master of Arts (Humanities Education) | Arts | Education | master-of-arts-in-humanities-education
+Master of Arts (Instructional Design and Technology) | Arts | Education | master-of-arts-(instructional-design-and-technology)
+Master of Arts (Teaching Chinese as an International Language) | Arts | Education | master-of-arts-(teaching-chinese-as-an-international-language)
+Master of Arts in AI Ethics and Society | Humanities | master-of-arts-in-ai-ethics-and-society
+Master of Arts in Creative Writing and Publishing | Humanities | master-of-arts-in-creative-writing-and-publishing
+Master of Arts in Digital Humanities | Arts | Humanities | master-of-arts-in-digital-humanities
+Master of Arts in Global Cultural and Creative Leadership | Arts | Social Sciences | master-of-arts-in-global-cultural-and-creative-leadership
+Master of Arts in Health and Human Experience | Arts | Humanities | master-of-arts-in-health-and-human-experience
+Master of Arts in Linguistics | Humanities | master-of-arts-in-linguistics
+Master of Arts in Museum Studies and Curatorial Practices | Arts | master-in-museums-studies-and-curatorial-practices
+Master of Arts in Professional Education (Training and Development) | Arts | Education | master-of-arts-in-professional-education-(training-and-development)
+Master of Arts in Translation and Interpretation | Humanities | master-of-arts-in-translation-and-interpretation
+Master of Computing In Applied AI (MCAAI) | Computing | master-of-computing-in-applied-ai-mcaai
+Master of Education (Art) | Education | master-of-education-(art)
+Master of Education (Chinese Language) | Education | master-of-education-(chinese-language)
+Master of Education (Curriculum and Teaching) | Education | master-of-education-(curriculum-and-teaching)
+Master of Education (Developmental Psychology) | Education | master-of-education-(developmental-psychology)
+Master of Education (Drama) | Education | master-of-education-(drama)
+Master of Education (Early Childhood) | Education | master-of-education-(early-childhood)
+Master of Education (Educational Assessment) | Education | master-of-education-(educational-assessment)
+Master of Education (English) | Education | master-of-education-(english)
+Master of Education (High Ability Studies) | Education | master-of-education-(high-ability-studies)
+Master of Education (Learning Sciences and Artificial Intelligence) | Education | master-of-education-(learning-sciences-and-ai)
+Master of Education (Malay Language) | Education | master-of-education-(malay-language)
+Master of Education (Mathematics) | Education | master-of-education-(mathematics)
+Master of Education (Music) | Education | master-of-education-(music)
+Master of Education (Science) | Education | master-of-education-(science)
+Master of Education (Special Education) | Education | master-of-education-(special-education)
+Master of Education (Tamil Language) | Education | master-of-education-(tamil-language)
+Master of Media and Communication (MMC) | Arts | Social Sciences | master-of-media-and-communication
+Master of Public Administration (English) | Social Sciences | master-of-public-administration-(english)
+Master of Public Administration (Executive MPA Programme, Chinese, March intake) | Social Sciences | ncpa-master-of-public-administration-in-chinese-(executive-mpa-programme)--1
+Master of Science (AI in Medicine) | Medicine | master-of-science-(ai-in-medicine)
+Master of Science (Exercise and Sport Studies) | Sport Science | master-of-science-(exercise-and-sport-studies)
+Master of Science (Life Sciences) | Science | Education | master-of-science-(life-sciences)
+Master of Science (Mathematics for Educators) | Science | Education | master-of-science-(mathematics-for-educators)
+Master of Science (Robotics and Intelligent Systems) | Engineering | master-of-science-(robotics-and-intelligent-systems)
+Master of Science (Science of Learning) | Science | Education | master-of-science-(science-of-learning)
+Master of Science Technopreneurship and Innovation Programme | Business | master-of-science-technopreneurship-and-innovation-programme
+Master of Science Technopreneurship and Innovation Programme (Chinese) | Business | master-of-science-technopreneurship-and-innovation-programme-cn
+Master of Science in Accountancy | Business | master-of-science-in-accountancy
+Master of Science in Actuarial and Risk Analytics | Business | master-of-science-in-actuarial-and-risk-analytics
+Master of Science in Analytics | Science | Business | master-of-science-in-analytics
+Master of Science in Applied Economics | Social Sciences | master-of-applied-economics
+Master of Science in Applied Gerontology | Social Sciences | master-of-science-in-applied-gerontology
+Master of Science in Applied Materials Analytics | Engineering | master-of-science-in-applied-materials-analytics
+Master of Science in Artificial Intelligence (MSAI) | Engineering | Computing | master-of-science-in-artificial-intelligence
+Master of Science in Asset & Wealth Management | Business | master-of-science-in-asset-wealth-management
+Master of Science in Aviation | Engineering | master-of-science-in-aviation
+Master of Science in BioBusiness and BioEntrepreneurship (MSBBB) | Science | master-of-science-in-biobusiness-and-bioentrepreneurship-msbbb
+Master of Science in Biomedical Data Science | Science | master-of-science-in-biomedical-data-science
+Master of Science in Biomedical Engineering | Engineering | Medicine | Science | master-of-science-in-biomedical-engineering
+Master of Science in Blockchain | Computing | Engineering | master-of-science-in-blockchain
+Master of Science in Business Analytics | Business | master-of-science-in-business-analytics
+Master of Science in Chemical Engineering | Engineering | master-of-science-in-chemical-engineering
+Master of Science in Chemical Sciences and Instrumentation | Science | master-of-science-in-chemical-sciences-and-instrumentation
+Master of Science in Chemical and Biomedical Modelling | Engineering | Computing | master-of-science-chemical-modelling
+Master of Science in Chinese Medicine (MSCMed) | Science | master-of-science-in-chinese-medicine-(mscmed)
+Master of Science in Civil Engineering | Engineering | master-of-science-in-civil-engineering
+Master of Science in Communications Engineering | Engineering | master-of-science-in-communications-engineering
+Master of Science in Cybersecurity (Applied Cryptography) | Science | master-of-science-in-master-of-science-in-cybersecurity-applied-cryptography
+Master of Science in Cybersecurity (Applied Cybersecurity) | Computing | Engineering | master-of-science-in-cybersecurity-(applied-cybersecurity
+Master of Science in Data Science (MSDS) | Computing | Engineering | master-of-science-in-data-science-(msds)
+Master of Science in Engineering Management | Computing | master-of-science-in-engineering-management
+Master of Science in Enterprise Artificial Intelligence | Computing | master-of-science-in-enterprise-artificial-intelligence
+Master of Science in Environmental Sustainability Science | Science | master-of-science-in-environmental-sustainability-science
+Master of Science in Finance | Business | master-of-science-in-finance
+Master of Science in Financial Engineering | Business | master-of-science-in-financial-engineering2
+Master of Science in Financial Technology | Science | Business | master-of-science-in-financial-technology
+Master of Science in Game Design, Art and Technology | Arts | master-of-science-in-game-design--art-and-technology
+Master of Science in Green Energy Technologies | Engineering | master-of-science-in-green-energy-technologies
+Master of Science in Information Studies (IS) | Arts | master-of-science-in-information-studies
+Master of Science in Information Systems (MSIS) | Arts | master-in-science-in-information-systems
+Master of Science in Integrated Circuits & Microelectronics | Engineering | master-of-science-in-integrated-circuits-and-microelectronics
+Master of Science in International Construction Management | Engineering | master-of-science-in-international-construction-management
+Master of Science in Knowledge Management (KM) | Arts | master-of-science-in-knowledge-management
+Master of Science in Managerial Economics (English) | Social Sciences | master-of-science-in-managerial-economics-(english)
+Master of Science in Managerial Economics (Executive MME, Chinese, March intake) | Social Sciences | ncpa-master-of-science-(managerial-economics)-(executive-mme-programme)(march-intake)--1
+Master of Science in Managerial Economics (MME, Chinese, August and November intake) | Social Sciences | ncpa-master-of-science-(managerial-economics)-(july-and-november-intake)---1
+Master of Science in Maritime Studies | Business | master-of-science-in-maritime-studies
+Master of Science in Marketing Science | Business | master-of-science-in-marketing-science
+Master of Science in Materials Science and Engineering | Engineering | master-of-science-in-materials-science-and-engineering
+Master of Science in Mechanical Engineering | Engineering | master-of-science-in-mechanical-engineering-2
+Master of Science in Modelling and Simulation | Science | master-of-science-in-modelling-and-simulation
+Master of Science in Nanotechnology and Nanoscience | Science | Engineering | master-of-science-in-nanotechnology-and-nanoscience-programme
+Master of Science in Power Engineering | Engineering | master-of-science-in-power-engineering
+Master of Science in Precision Scientific Instrumentation | Science | master-of-science-in-precision-scientific-instrumentation
+Master of Science in Project Management | Engineering | master-of-science-in-project-management
+Master of Science in Psychology | Social Sciences | master-of-science-in-psychology
+Master of Science in Signal Processing & Machine Learning | Engineering | master-of-science-in-signal-processing
+Master of Science in Smart Manufacturing | Engineering | master-of-science-in-smart-manufacturing
+Master of Science in Supply Chain Engineering | Engineering | master-of-science-in-supply-chain-logistics
+Master of Science in Sustainability and Environmental Engineering | Engineering | master-of-science-in-sustainability-and-environmental-engineering
+Master of Science in Computer Control & Automation | Engineering | master-of-science-in-computer-control-automation
+Master of Social Sciences in China and Global Governance | Social Sciences | master-of-social-sciences-(china-and-global-governance)
+Master of Teaching | Education | master-of-teaching
+NTU-PKU Double Master's (MSc Finance) | Business | nanyang-peking-master-of-science-in-finance
+Nanyang Executive MBA (Chinese) | Business | nanyang-chinese-executive-mba
+Nanyang Fellows MBA | Business | nanyang-fellows-mba
+Nanyang MBA | Business | nanyang-mba

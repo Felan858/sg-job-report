@@ -1,0 +1,121 @@
+juris-doctor-2-year | All Students: 1/9/2026 - 15/10/2026 | 24 | 74000
+juris-doctor-3-year | All Students: 1/9/2026 - 15/10/2026 | 36 | 98650
+llm-asian-legal-studies | All Students: 1/9/2026 - 15/10/2026 | 12 | 43850
+llm-corporate-financial-services-law | All Students: 1/9/2026 - 15/10/2026 | 12 | 40250
+llm-intellectual-property-technology-law | All Students: 1/9/2026 - 15/10/2026 | 12 | 40250
+llm-international-arbitration-dispute-resolution | All Students: 1/9/2026 - 15/10/2026 | 12 | 43850
+llm-international-business-law | All Students: 1/9/2026 - 15/10/2026 | 12 | 42017
+llm-maritime-law | All Students: 1/9/2026 - 15/10/2026 | 12 | 43850
+ma-applied-public-history | All Students: 1/11/2026 - 15/1/2027 | 12 | 41750
+ma-architectural-conservation | All Students: 1/10/2026 - 28/2/2027 | 12 | 49050
+ma-arts-cultural-entrepreneurship | All Students: 1/9/2026 - 30/11/2026 | 12 | 46250
+ma-asian-global-history | All Students: 1/11/2026 - 15/1/2027 | 12 | 41750
+ma-chinese-culture-language | All Students: 1/11/2026 - 15/1/2027 | 12 | 44700
+ma-contemporary-southeast-asia | All Students: 1/10/2026 - 15/1/2027 | 12 | 45350
+ma-english-communication-teaching | All Students: 1/7/2026 - 30/11/2026 1/9/2026 - 30/4/2027 | 12 | 49050
+ma-english-language-linguistics | All Students: 1/11/2026 - 15/1/2027 | 12 | 43000
+architecture-international | All Students: 1/10/2026 - 28/2/2027 | 24 | 98100
+audio-arts-sciences | All Students: 1/9/2026 - 1/12/2026 | 12 | 63650
+cities | All Students: 1/10/2026 - 28/2/2027 26/7/2027 - 30/8/2027 | 12 | 74120
+clinical-mental-health-psychotherapy | All Students: 1/10/2026 - 31/3/2027 | 24 | 69500
+communication | All Students: 1/9/2026 - 30/11/2026 | 12 | 40450
+computing-artificial-intelligence | All Students: 1/10/2026 - 31/1/2027 | 18 | 69215
+international-affairs | All Students: 1/8/2026 - 15/12/2026 | 24 | 112592
+ma-global-sociology-anthropology | All Students: 1/9/2026 - 30/11/2026 | 12 | 50500
+ma-history | All Students: 7/10/2026 - 15/3/2027 | 24 | 41750
+ma-japanese-visual-cultures | All Students: 1/11/2026 - 15/2/2027 1/6/2027 - 15/9/2027 | 24 | 47475
+ma-literary-studies | All Students: 1/11/2026 - 15/1/2027 | 12 | 43000
+ma-theatre-performance-studies | All Students: 1/11/2026 - 15/1/2027 | 12 | 42950
+public-administration | All Students: 1/8/2026 - 31/12/2026 | 12 | 52947
+public-administration-management | All Students: 1/8/2026 - 9/1/2027 | 12 | 47650
+public-policy | All Students: 1/8/2026 - 15/12/2026 | 24 | 96268
+urban-design | All Students: 1/10/2026 - 28/2/2027 | 12 | 49050
+computing-general-track | All Students: 1/10/2026 - 31/1/2027 | 18 | 76409
+computing-with-specialisation | All Students: 1/10/2026 - 31/1/2027 | 18 | 69215
+design-integrated-design | All Students: 1/10/2026 - 28/2/2027 | 24 | 56100
+economics | All Students: 1/7/2026 - 15/1/2027 15/2/2027 - 15/6/2027 | 18 | 60100
+landscape-architecture | All Students: 1/10/2026 - 28/2/2027 | 24 | 98100
+llm-laws | All Students: 1/9/2026 - 15/10/2026 | 12 | 40250
+msc-accounting-financial-analytics | All Students: 1/9/2026 - 15/2/2027 | 12 | 77390
+msc-ai-science | All Students: 1/10/2026 - 31/1/2027 | 12 | 52320
+music | All Students: 1/9/2026 - 1/12/2026 | 24 | 89000
+music-leadership | All Students: 1/7/2026 - 30/9/2026 1/2/2027 - 31/3/2027 | 12 | 54282
+music-solo-performance | All Students: 1/10/2026 - 1/12/2026 | 12 | 109000
+pharmacy-clinical-pharmacy | All Students: 1/10/2026 - 15/3/2027 | 12 | 59950
+psychology-clinical | All Students: 1/11/2026 - 15/1/2027 | 24 | 86350
+public-health | All Students: 1/8/2026 - 1/11/2026 | 12 | 23550
+social-work | All Students: 15/10/2026 - 15/12/2026 | 18 | 53550
+urban-planning | All Students: 1/10/2026 - 28/2/2027 | 24 | 98100
+msc-applied-biomedicine | All Students: 1/10/2026 - 30/4/2027 | 12 | 61300
+msc-applied-geographic-information-systems | All Students: 1/11/2026 - 15/3/2027 | 12 | 54750
+msc-artificial-intelligence-innovation | All Students: 1/11/2026 - 31/1/2027 | 12 | 58860
+msc-audiology | All Students: 30/10/2026 - 2/4/2027 | 24 | 85875
+msc-behavioural-implementation-sciences-health | All Students: 16/10/2026 - 14/5/2027 | 12 | 66850
+msc-biodiversity-conservation-sustainability | All Students: 1/10/2026 - 15/3/2027 | 12 | 52320
+msc-biomedical-engineering | All Students: 1/10/2026 - 28/2/2027 26/7/2027 - 31/8/2027 | 12 | 53100
+msc-biomedical-informatics | All Students: 1/10/2026 - 30/4/2027 | 12 | 70595
+msc-biostatistics-biomedical-data-science | All Students: 1/9/2026 - 30/4/2027 | 18 | 67580
+msc-biotechnology | All Students: 1/10/2026 - 15/3/2027 | 12 | 52320
+msc-building-performance-sustainability | All Students: 1/10/2026 - 28/2/2027 | 24 | 50500
+msc-business-analytics | All Students: 5/10/2026 - 31/1/2027 | 14 | 87550
+msc-chemical-engineering | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 52000
+msc-chemical-sciences | All Students: 1/10/2026 - 15/3/2027 | 12 | 52320
+msc-civil-engineering | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 53104
+msc-climate-change-sustainability | All Students: 1/11/2026 - 15/3/2027 | 12 | 59590
+msc-computer-engineering | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 59600
+msc-data-science-machine-learning | All Students: 1/10/2026 - 31/1/2027 | 12 | 58860
+msc-data-science-sustainability | All Students: 1/10/2026 - 31/1/2027 | 12 | 52320
+msc-digital-financial-technology | All Students: 1/10/2026 - 31/1/2027 | 18 | 76409
+msc-electrical-engineering | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 59600
+msc-energy-systems | All Students: 1/10/2026 - 28/2/2027 | 12 | 57200
+msc-engineering-design-innovation | All Students: 1/10/2026 - 28/2/2027 | 12 | 59500
+msc-environmental-engineering | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 50945
+msc-environmental-management-sustainability | All Students: 1/11/2026 - 31/1/2027 | 12 | 57879
+msc-finance | All Students: 1/9/2026 - 15/2/2027 | 16 | 77390
+msc-financial-engineering | All Students: 1/7/2026 - 15/2/2027 1/3/2027 - 31/5/2027 | 18 | 64000
+msc-food-science-human-nutrition | All Students: 1/10/2026 - 15/3/2027 | 12 | 55590
+msc-forensic-science | All Students: 1/10/2026 - 15/3/2027 | 12 | 55590
+msc-global-relations | All Students: 1/9/2026 - 15/1/2027 | 12 | 49050
+msc-health-economics-outcomes-research | All Students: 1/8/2026 - 15/12/2026 | 12 | 58860
+msc-human-capital-management-analytics | All Students: 1/9/2026 - 15/2/2027 | 12 | 77390
+msc-human-potential-performance | All Students: 2/11/2026 - 31/3/2027 | 12 | 60626
+msc-industrial-systems-engineering | All Students: 1/10/2026 - 28/2/2027 | 12 | 57300
+msc-infectious-disease-emergencies | All Students: 1/11/2026 - 31/5/2027 | 12 | 66240
+msc-integrated-sustainable-design | All Students: 1/10/2026 - 28/2/2027 | 12 | 49050
+msc-management-technology-innovation | All Students: 1/10/2026 - 28/2/2027 | 24 | 57300
+msc-maritime-technology-management | All Students: 1/10/2026 - 28/2/2027 | 24 | 63220
+msc-marketing-analytics-insights | All Students: 1/9/2026 - 15/2/2027 | 12 | 77390
+msc-materials-energy-innovation-sustainability | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 52100
+msc-materials-science-engineering | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 52100
+msc-mathematics | All Students: 1/10/2026 - 15/3/2027 | 12 | 52320
+msc-mechanical-engineering | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 18 | 54100
+msc-medical-pharmacology | All Students: 1/9/2026 - 30/4/2027 | 12 | 67362
+msc-nutrition-lifestyle-medicine | All Students: 1/10/2026 - 28/2/2027 | 12 | 67362
+msc-pharmaceutical-science-technology | All Students: 1/10/2026 - 15/3/2027 | 12 | 57062
+msc-physics-technology | All Students: 1/10/2026 - 15/3/2027 | 12 | 52320
+msc-tum-nus-industrial-chemistry | All Students: 1/10/2026 - 31/3/2027 | 24 | 61585
+msc-physics | All Students: 1/10/2026 - 15/3/2027 | 12 | 52320
+msc-precision-health-medicine | International Students Only: 1/7/2026 - 31/5/2027 | 12 | 73650
+msc-project-management | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 50500
+msc-quantitative-finance | All Students: 1/10/2026 - 31/1/2027 | 12 | 58860
+msc-real-estate | All Students: 1/9/2026 - 15/2/2027 | 12 | 63983
+msc-robotics | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 18 | 61700
+msc-safety-health-environmental-technology | All Students: 27/7/2026 - 31/8/2026 1/10/2026 - 28/2/2027 | 12 | 52000
+msc-semiconductor-technology-operations | All Students: 1/10/2026 - 28/2/2027 | 12 | 59600
+msc-smart-industries-digital-transformation | All Students: 1/11/2026 - 31/1/2027 | 12 | 58860
+msc-social-analytics-artificial-intelligence | All Students: 1/11/2026 - 31/1/2027 | 12 | 58860
+msc-social-impact-nonprofit-leadership | All Students: 1/11/2026 - 31/1/2027 | 12 | 58860
+msc-speech-language-pathology | All Students: 23/3/2026 - 11/5/2026 | 24 | 97950
+msc-statistics | All Students: 1/10/2026 - 31/1/2027 | 12 | 52320
+msc-strategic-analysis-innovation | All Students: 1/9/2026 - 15/2/2027 | 12 | 77390
+msc-supply-chain-management | All Students: 1/10/2026 - 28/2/2027 26/7/2027 - 31/8/2027 | 12 | 57300
+msc-sustainable-green-finance | All Students: 1/9/2026 - 15/2/2027 | 18 | 73030
+geopolitics-south-asia | All Students: 1/8/2026 - 28/2/2027 | 12 | 39700
+mba | All Students: 1/9/2026 - 5/5/2027 | 17 | 106850
+mba-nus-hec | All Students: 1/9/2026 - 31/3/2027 | 24 | 80333
+mba-nus-peking-ddp-business-administration | All Students: 1/9/2026 - 31/3/2027 | 24 | 80333
+msc-quantitative-finance-sjtu | All Students: 1/10/2026 - 15/3/2027 | 12 | 58860
+msc-sustainable-chemistry-energy-environment | All Students: 1/10/2026 - 15/3/2027 | 12 | 52320
+msc-sustainable-healthcare | All Students: 10/11/2026 - 9/3/2027 | 12 | 58860
+msc-venture-creation | All Students: 1/11/2026 - 31/1/2027 | 12 | 65400
+nus-executive-mba-chinese | All Students: 1/9/2026 - 31/8/2027 | 24 | 234032

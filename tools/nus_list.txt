@@ -1,0 +1,131 @@
+Executive Master in AI and Digital Transformation | AIDF | Jan | Part-Time | master-executive-ai-digital-transformation-coursework
+Executive Master in Healthcare Leadership and Management | DUKE-NUS | Aug | Part-Time | master-executive-healthcare-leadership-management-coursework
+Executive MSc in Management | BUSINESS | Jan | Part-Time | master-executive-msc-management-coursework
+Juris Doctor (2-Year) | LAW | Aug | Full-Time | master-juris-doctor-2-year-coursework
+Juris Doctor (3-Year) | LAW | Aug | Full-Time | master-juris-doctor-3-year-coursework
+LLM (Asian Legal Studies) | LAW | Aug | Full-Time | master-llm-asian-legal-studies-coursework
+LLM (Corporate and Financial Services Law) | LAW | Aug | Full-Time | master-llm-corporate-financial-services-law-coursework
+LLM (Intellectual Property and Technology Law) | LAW | Aug | Full-Time | master-llm-intellectual-property-technology-law-coursework
+LLM (International Arbitration and Dispute Resolution) | LAW | Aug | Full-Time | master-llm-international-arbitration-dispute-resolution-coursework
+LLM (International Business Law) | LAW | Aug | Full-Time | master-llm-international-business-law-coursework
+LLM (Maritime Law) | LAW | Aug | Full-Time; Part-Time | master-llm-maritime-law-coursework
+MA (Applied and Public History) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-applied-public-history-coursework
+MA (Architectural Conservation) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-ma-architectural-conservation-coursework
+MA (Arts and Cultural Entrepreneurship) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-arts-cultural-entrepreneurship-coursework
+MA (Asian and Global History) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-asian-global-history-coursework
+MA (Chinese Culture and Language) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-chinese-culture-language-coursework
+MA (Contemporary Southeast Asia) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-contemporary-southeast-asia-coursework
+MA (English Communication Teaching) | CELC | Jan | Full-Time; Part-Time | master-ma-english-communication-teaching-coursework
+MA (English Language and Linguistics) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-english-language-linguistics-coursework
+MA (Global Sociology and Anthropology) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-global-sociology-anthropology-coursework
+MA (History) NUS-LSE Double Degree Programme | ARTS & SOCIAL SCIENCES | Aug | Full-Time | master-ma-history-coursework
+MA (Japanese Visual Cultures) | ARTS & SOCIAL SCIENCES | Jan; Aug | Full-Time; Part-Time | master-ma-japanese-visual-cultures-coursework
+MA (Literary Studies) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-literary-studies-coursework
+MA (Theatre and Performance Studies) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-ma-theatre-performance-studies-coursework
+Master in International Affairs | PUBLIC POLICY | Aug | Full-Time | master-international-affairs-coursework
+Master in Patient Safety and Healthcare Quality | DUKE-NUS | Aug | Part-Time | master-patient-safety-healthcare-quality-coursework
+Master in Public Administration | PUBLIC POLICY | Aug | Full-Time | master-public-administration-coursework
+Master in Public Administration and Management (Chinese) | PUBLIC POLICY | Aug | Full-Time; Part-Time | master-public-administration-management-coursework
+Master in Public Policy | PUBLIC POLICY | Aug | Full-Time | master-public-policy-coursework
+Master of Architecture | DESIGN & ENGINEERING | Aug | Full-Time | master-architecture-international-coursework
+Master of Arts (Urban Design) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-urban-design-coursework
+Master of Audio Arts and Sciences | MUSIC | Aug | Full-Time | master-audio-arts-sciences-coursework
+Master of Cities | DESIGN & ENGINEERING | Jan; Aug | Full-Time | master-cities-coursework
+Master of Clinical Mental Health and Psychotherapy | MEDICINE | Aug | Full-Time | master-clinical-mental-health-psychotherapy-coursework
+Master of Communication | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-communication-coursework
+Master of Community Health | MEDICINE | Aug | Part-Time | master-community-health-coursework
+Master of Computing (Artificial Intelligence) | COMPUTING | Aug | Full-Time; Part-Time | master-computing-artificial-intelligence-coursework
+Master of Computing (General Track) | COMPUTING | Aug | Full-Time; Part-Time | master-computing-general-track-coursework
+Master of Computing (with Specialisations) | COMPUTING | Aug | Full-Time; Part-Time | master-computing-with-specialisation-coursework
+Master of Design in Integrated Design | DESIGN & ENGINEERING | Aug | Full-Time | master-design-integrated-design-coursework
+Master of Economics | ARTS & SOCIAL SCIENCES | Jan; Aug | Full-Time; Part-Time | master-economics-coursework
+Master of International Translational Medicine | DUKE-NUS | Aug | Part-Time | master-international-translational-medicine-coursework
+Master of Landscape Architecture | DESIGN & ENGINEERING | Aug | Full-Time | master-landscape-architecture-coursework
+Master of Laws (LLM) | LAW | Aug | Full-Time | master-llm-laws-coursework
+Master of Music | MUSIC | Aug | Full-Time | master-music-coursework
+Master of Music in Solo Performance | MUSIC | Aug | Full-Time | master-music-solo-performance-coursework
+Master of Music Leadership | MUSIC | Jan; Aug | Full-Time; Part-Time | master-music-leadership-coursework
+Master of Pharmacy (Clinical Pharmacy) | SCIENCE | Aug | Full-Time; Part-Time | master-pharmacy-clinical-pharmacy-coursework
+Master of Psychology (Clinical) | ARTS & SOCIAL SCIENCES | Jan; Aug | Full-Time | master-psychology-clinical-coursework
+Master of Public Health | PUBLIC HEALTH | Aug | Full-Time; Part-Time | master-public-health-coursework
+Master of Social Work | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-social-work-coursework
+Master of Urban Planning | DESIGN & ENGINEERING | Aug | Full-Time | master-urban-planning-coursework
+MSc (Accounting and Financial Analytics) | BUSINESS | Aug | Full-Time | master-msc-accounting-financial-analytics-coursework
+MSc (AI for Science) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-ai-science-coursework
+MSc (Applied Biomedicine) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-applied-biomedicine-coursework
+MSc (Applied Geographic Information Systems) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-msc-applied-geographic-information-systems-coursework
+MSc (Artificial Intelligence and Innovation) | MULTIPLE HOST FACULTIES | Aug | Full-Time; Part-Time | master-msc-artificial-intelligence-innovation-coursework
+MSc (Audiology) | MEDICINE | Aug | Full-Time | master-msc-audiology-coursework
+MSc (Behavioural and Implementation Sciences in Health) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-behavioural-implementation-sciences-health-coursework
+MSc (Biodiversity Conservation and Sustainability) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-biodiversity-conservation-sustainability-coursework
+MSc (Biomedical Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-biomedical-engineering-coursework
+MSc (Biomedical Informatics) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-biomedical-informatics-coursework
+MSc (Biostatistics & Biomedical Data Science) | DUKE-NUS | Aug | Full-Time | master-msc-biostatistics-biomedical-data-science-coursework
+MSc (Biotechnology) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-biotechnology-coursework
+MSc (Building Performance and Sustainability) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-msc-building-performance-sustainability-coursework
+MSc (Business Analytics) | MULTIPLE HOST FACULTIES | Aug | Full-Time; Part-Time | master-msc-business-analytics-coursework
+MSc (Chemical Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-chemical-engineering-coursework
+MSc (Chemical Sciences) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-chemical-sciences-coursework
+MSc (Civil Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-civil-engineering-coursework
+MSc (Climate Change and Sustainability) | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-msc-climate-change-sustainability-coursework
+MSc (Computer Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-computer-engineering-coursework
+MSc (Critical Care Nursing) | MEDICINE | Aug | Part-Time | master-msc-critical-care-nursing-coursework
+MSc (Data Science and Machine Learning) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-data-science-machine-learning-coursework
+MSc (Data Science for Sustainability) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-data-science-sustainability-coursework
+MSc (Digital Financial Technology) | COMPUTING | Aug | Full-Time; Part-Time | master-msc-digital-financial-technology-coursework
+MSc (Electrical Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-electrical-engineering-coursework
+MSc (Energy Systems) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-msc-energy-systems-coursework
+MSc (Engineering Design and Innovation) | DESIGN & ENGINEERING | Aug | Full-Time | master-msc-engineering-design-innovation-coursework
+MSc (Environmental Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-environmental-engineering-coursework
+MSc (Environmental Management and Sustainability) | MULTIPLE HOST FACULTIES | Aug | Full-Time; Part-Time | master-msc-environmental-management-sustainability-coursework
+MSc (Finance) | BUSINESS | Aug | Full-Time | master-msc-finance-coursework
+MSc (Financial Engineering) | NUS RMI | Jan; Aug | Full-Time; Part-Time | master-msc-financial-engineering-coursework
+MSc (Food Science and Human Nutrition) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-food-science-human-nutrition-coursework
+MSc (Forensic Science) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-forensic-science-coursework
+MSc (Global Relations) | DUKE-NUS | Aug | Full-Time; Part-Time | master-msc-global-relations-coursework
+MSc (Health Economics and Outcomes Research) | PUBLIC HEALTH | Aug | Full-Time; Part-Time | master-msc-health-economics-outcomes-research-coursework
+MSc (Human Capital Management and Analytics) | BUSINESS | Aug | Full-Time; Part-Time | master-msc-human-capital-management-analytics-coursework
+MSc (Human Potential and Performance) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-human-potential-performance-coursework
+MSc (Industrial and Systems Engineering) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-msc-industrial-systems-engineering-coursework
+MSc (Industrial Chemistry) (TUM–NUS) | SCIENCE | Aug | Full-Time | master-msc-tum-nus-industrial-chemistry-coursework
+MSc (Infection Prevention and Control) | MEDICINE | Aug | Part-Time | master-msc-infection-prevention-control-coursework
+MSc (Infectious Disease Emergencies) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-infectious-disease-emergencies-coursework
+MSc (Integrated Sustainable Design) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-msc-integrated-sustainable-design-coursework
+MSc (Management of Technology and Innovation) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-msc-management-technology-innovation-coursework
+MSc (Maritime Technology and Management) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-msc-maritime-technology-management-coursework
+MSc (Marketing Analytics and Insights) | BUSINESS | Aug | Full-Time | master-msc-marketing-analytics-insights-coursework
+MSc (Materials for Energy Innovation and Sustainability) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-materials-energy-innovation-sustainability-coursework
+MSc (Materials Science and Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-materials-science-engineering-coursework
+MSc (Mathematics) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-mathematics-coursework
+MSc (Mechanical Engineering) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-mechanical-engineering-coursework
+MSc (Medical Pharmacology) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-medical-pharmacology-coursework
+MSc (Nutrition and Lifestyle Medicine) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-nutrition-lifestyle-medicine-coursework
+MSc (Pharmaceutical Science and Technology) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-pharmaceutical-science-technology-coursework
+MSc (Physics for Technology) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-physics-technology-coursework
+MSc (Physics) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-physics-coursework
+MSc (Precision Health and Medicine) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-precision-health-medicine-coursework
+MSc (Project Management) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-project-management-coursework
+MSc (Quantitative Finance) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-quantitative-finance-coursework
+MSc (Real Estate) | BUSINESS | Aug | Full-Time; Part-Time | master-msc-real-estate-coursework
+MSc (Robotics) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-robotics-coursework
+MSc (Safety, Health and Environmental Technology) | DESIGN & ENGINEERING | Jan; Aug | Full-Time; Part-Time | master-msc-safety-health-environmental-technology-coursework
+MSc (Semiconductor Technology and Operations) | DESIGN & ENGINEERING | Aug | Full-Time; Part-Time | master-msc-semiconductor-technology-operations-coursework
+MSc (Smart Industries and Digital Transformation) | MULTIPLE HOST FACULTIES | Aug | Full-Time; Part-Time | master-msc-smart-industries-digital-transformation-coursework
+MSc (Social Analytics and Artificial Intelligence) | MULTIPLE HOST FACULTIES | Aug | Full-Time; Part-Time | master-msc-social-analytics-artificial-intelligence-coursework
+MSc (Social Impact and Nonprofit Leadership) | MULTIPLE HOST FACULTIES | Aug | Full-Time; Part-Time | master-msc-social-impact-nonprofit-leadership-coursework
+MSc (Speech and Language Pathology) | MEDICINE | Jan | Full-Time | master-msc-speech-language-pathology-coursework
+MSc (Statistics) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-statistics-coursework
+MSc (Strategic Analysis and Innovation) | BUSINESS | Aug | Full-Time | master-msc-strategic-analysis-innovation-coursework
+MSc (Supply Chain Management) | MULTIPLE HOST FACULTIES | Jan; Aug | Full-Time; Part-Time | master-msc-supply-chain-management-coursework
+MSc (Sustainable and Green Finance) | BUSINESS | Aug | Full-Time; Part-Time | master-msc-sustainable-green-finance-coursework
+MSc (Sustainable Chemistry for Energy and Environment) | SCIENCE | Aug | Full-Time; Part-Time | master-msc-sustainable-chemistry-energy-environment-coursework
+MSc (Sustainable Healthcare) | MEDICINE | Aug | Full-Time; Part-Time | master-msc-sustainable-healthcare-coursework
+MSc (Venture Creation) | MULTIPLE HOST FACULTIES | Aug | Full-Time; Part-Time | master-msc-venture-creation-coursework
+MSocSc in Geopolitics of South Asia | ARTS & SOCIAL SCIENCES | Aug | Full-Time; Part-Time | master-geopolitics-south-asia-coursework
+NUS Executive MBA (Chinese) | BUSINESS | Sep | Full-Time; Part-Time | master-nus-executive-mba-chinese-coursework
+NUS Executive MBA (English) | BUSINESS | May | Part-Time | master-nus-executive-mba-english-coursework
+NUS MBA | BUSINESS | Aug | Full-Time; Part-Time | master-mba-coursework
+NUS-HEC MBA | BUSINESS | Aug | Full-Time | master-mba-nus-hec-coursework
+NUS-Peking University MBA | BUSINESS | Aug | Full-Time | master-mba-nus-peking-ddp-business-administration-coursework
+NUS-SJTU MSc (Quantitative Finance) | SCIENCE | Aug | Full-Time | master-msc-quantitative-finance-sjtu-coursework
+UCLA-NUS Executive MBA | BUSINESS | May | Part-Time | master-ucla-nus-executive-emba-coursework

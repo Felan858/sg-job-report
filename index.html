@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新加坡求职和读研匹配报告</title>
-<meta name="description" content="按你的学历、雅思、经验、存款和收入，对照新加坡在招职位、签证门槛和 SMU 硕士就业数据生成个人求职和读研报告。职位数据每 6 小时自动更新。">
+<title>Singapore job and master's planner</title>
+<meta name="description" content="Enter your background, skills and savings; the page matches you against live MyCareersFuture jobs, Singapore work pass rules and master's programmes at NUS, NTU, SMU, SUTD, SIT and SUSS. Job data updates every 6 hours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff4f0,#271c18);--ink:light-dark(#1a1817,#f5ece7);--mute:light-dark(#62574f,#bcada6);--line:light-dark(#efc4b9,#43322c);--teal:light-dark(#0d7680,#5bbac2);--tealsoft:light-dark(#bfe0df,#1d4245);--claret:light-dark(#990f3d,#ee7aa0);--claretsoft:light-dark(#f6cdd6,#4a2230);--amber:light-dark(#8a5a00,#e3b45a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff4f0,#271c18);--ink:light-dark(#1a1817,#f5ece7);--mute:light-dark(#62574f,#bcada6);--line:light-dark(#efc4b9,#43322c);--teal:light-dark(#0d7680,#5bbac2);--tealsoft:light-dark(#bfe0df,#1d4245);--claret:light-dark(#990f3d,#ee7aa0);--claretsoft:light-dark(#f6cdd6,#4a2230);--amber:light-dark(#8a5a00,#e3b45a);--field:light-dark(#fff,#1f1613)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin','PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.12;margin:0;font-weight:800}
@@ -23,15 +22,9 @@ a{color:var(--teal)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head>
-<body>
-
-<style>
 .top{background:var(--ink);color:var(--bg)}
 .top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-top:18px;padding-bottom:16px}
 .top h1{font-size:clamp(24px,3.6vw,36px)}
@@ -42,239 +35,83 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 .top .btn{color:var(--bg)}
 .top .btn.pri{color:#fff}
 .btn[disabled]{opacity:.55;cursor:progress}
-</style>
-<header class="top">
-  <div class="wrap">
-    <div>
-      <h1>新加坡求职和读研匹配报告</h1>
-      <p class="st" id="status">职位数据载入中…</p>
-      <p class="st"><a id="runlink" href="#" target="_blank" rel="noopener" style="color:inherit">想马上更新？在 GitHub 上点 Run workflow（仓库主人才能点）</a></p>
-    </div>
-    <div class="acts">
-      <button class="btn pri" id="refresh" type="button">刷新数据</button>
-      <button class="btn" id="dl" type="button">下载报告</button>
-      <button class="btn" id="copy" type="button">复制报告</button>
-    </div>
-  </div>
-</header>
-
-<style>
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-top:22px;padding-bottom:48px}
-@media(min-width:1000px){.grid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
-.side details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 16px 16px}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.side details.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 16px 16px}
 .side summary{font-weight:800;font-size:18px;padding:12px 0;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px}
 legend{font-weight:600;font-size:14px;color:var(--teal);padding:0 6px 0 0}
-.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,128px);gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,132px);gap:8px;align-items:center;margin:8px 0;font-size:14px}
 .f.w{grid-template-columns:minmax(0,1fr)}
-.f input[type=number],.f input[type=month],.f select{width:100%;min-height:40px;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#1f1613)}
+.f input[type=number],.f input[type=month],.f input[type=text],.f select{width:100%;min-height:40px;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 .ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;min-height:32px}
 .ck input{width:20px;height:20px;accent-color:var(--teal);flex:none}
 .cks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .hint{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.hint.ok{color:var(--teal)}.hint.warn{color:var(--claret)}
 .reset{margin-top:12px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:14px}
-</style>
-<main class="wrap grid">
-<aside class="side">
-<details id="formbox" open>
-<summary>你的情况 <span id="saved" class="mute small"></span></summary>
-<form id="pf" autocomplete="off">
-  <fieldset><legend>学历</legend>
-    <label class="f">出生年月 <input type="month" id="birth"></label>
-    <label class="f w">本科学校
-      <select id="school">
-        <option value="sg_pei">新加坡私立院校（如 Curtin 新加坡校区）</option>
-        <option value="sg_au">新加坡公立大学（NUS、NTU、SMU 等）</option>
-        <option value="top">海外名校（在 MOM 的 20 分名单上）</option>
-        <option value="other">其他海外或国内大学</option>
-      </select></label>
-    <label class="f w">本科专业
-      <select id="major">
-        <option value="fin">金融、会计、经济或商科</option>
-        <option value="stem">理工、数学或计算机</option>
-        <option value="other">其他</option>
-      </select></label>
-    <label class="ck"><input type="checkbox" id="citizen"> 我是新加坡公民或 PR</label>
-  </fieldset>
-  <fieldset><legend>英语和考试</legend>
-    <label class="f">雅思总分（没考填 0） <input type="number" id="ielts" min="0" max="9" step="0.5"></label>
-    <label class="ck"><input type="checkbox" id="engmed"> 本科是全英文授课</label>
-    <label class="ck"><input type="checkbox" id="smut"> 愿意考 SMU 入学测试</label>
-    <label class="ck"><input type="checkbox" id="gmat"> 愿意考 GMAT 或 GRE</label>
-  </fieldset>
-  <fieldset><legend>经验</legend>
-    <label class="f">金融或商科相关全职经验（年） <input type="number" id="exprel" min="0" max="20" step="0.5"></label>
-    <label class="f">其他全职经验（年，不含下面的香港工作） <input type="number" id="expother" min="0" max="20" step="0.5"></label>
-    <label class="f">读硕士期间实习（月） <input type="number" id="intern" min="0" max="24" step="1"></label>
-  </fieldset>
-  <fieldset><legend>已会的技能和证书</legend>
-    <div class="cks">
-      <label class="ck"><input type="checkbox" id="sk_excel"> Excel 基础</label>
-      <label class="ck"><input type="checkbox" id="sk_xladv"> Excel 进阶</label>
-      <label class="ck"><input type="checkbox" id="sk_ppt"> PowerPoint</label>
-      <label class="ck"><input type="checkbox" id="sk_vba"> VBA</label>
-      <label class="ck"><input type="checkbox" id="sk_sql"> SQL</label>
-      <label class="ck"><input type="checkbox" id="sk_python"> Python</label>
-      <label class="ck"><input type="checkbox" id="sk_bi"> Power BI 或 Tableau</label>
-      <label class="ck"><input type="checkbox" id="sk_bbg"> Bloomberg</label>
-      <label class="ck"><input type="checkbox" id="sk_cfa"> CFA 一级或以上</label>
-      <label class="ck"><input type="checkbox" id="sk_frm"> FRM</label>
-      <label class="ck"><input type="checkbox" id="sk_aml"> ACAMS 或 ICA</label>
-      <label class="ck"><input type="checkbox" id="sk_acca"> ACCA 或 CPA</label>
-      <label class="ck"><input type="checkbox" id="zh"> 中文</label>
-      <label class="ck"><input type="checkbox" id="yue"> 粤语</label>
-    </div>
-  </fieldset>
-  <fieldset><legend>读研前工作和存钱</legend>
-    <label class="f">开始工作（空着＝从这个月算） <input type="month" id="hkstart"></label>
-    <label class="f">打算做几年 <input type="number" id="hkyears" min="0" max="10" step="0.5"></label>
-    <label class="f">每月到手收入（港币） <input type="number" id="hkinc" min="0" step="100"></label>
-    <label class="f">每月开销（港币） <input type="number" id="hkexp" min="0" step="100"></label>
-    <p class="hint">收入和开销按港币填；默认值只是示例，按你实际情况改。</p>
-    <label class="f">现有存款（人民币） <input type="number" id="sav" min="0" step="1000"></label>
-    <label class="f">家里能支持（人民币） <input type="number" id="fam" min="0" step="1000"></label>
-    <label class="f">一次性费用，如中介费（人民币） <input type="number" id="agency" min="0" step="500"></label>
-  </fieldset>
-  <fieldset><legend>读书期间</legend>
-    <label class="f">新加坡每月生活费（新元） <input type="number" id="sgliv" min="0" step="100"></label>
-    <label class="f">兼职收入（新元/月） <input type="number" id="ptime" min="0" step="100"></label>
-  </fieldset>
-  <fieldset><legend>想找的方向</legend>
-    <div class="cks" id="gbox"></div>
-    <label class="ck"><input type="checkbox" id="perm"> 只看长期职位（不要合同工）</label>
-  </fieldset>
-  <fieldset><legend>汇率</legend>
-    <label class="f">1 新元 = 人民币 <input type="number" id="fxs" min="0" step="0.01"></label>
-    <label class="f">1 港币 = 人民币 <input type="number" id="fxh" min="0" step="0.001"></label>
-    <p class="hint">默认按 2026 年 12 月中旬的中间价。</p>
-  </fieldset>
-  <button class="reset" type="button" id="reset">恢复我的默认情况</button>
-</form>
-</details>
-</aside>
-
-<article id="rep">
-
-<style>
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:6px;min-height:44px}
+.tagbox input{flex:1 1 120px;border:0;background:transparent;font-size:16px;min-height:30px;outline:none}
+.tg{display:inline-flex;align-items:center;gap:4px;background:var(--tealsoft);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.tg button{border:0;background:transparent;font-size:16px;line-height:1;padding:0 6px;color:inherit;min-height:24px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.quick button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:2px 10px;font-size:12px;min-height:28px}
+.catg{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.catg summary{font-size:14px;font-weight:600;padding:6px 0}
+.catg .cks{grid-template-columns:minmax(0,1fr)}
 .band{padding-bottom:22px;border-bottom:3px solid var(--ink)}
 .kicker{font-size:13px;font-weight:600;color:var(--claret);margin:0 0 6px}
 #headline{font-size:clamp(26px,3.6vw,40px);line-height:1.12;margin-bottom:12px}
-#lede{font-size:17px;max-width:70ch}
+#lede{font-size:17px;max-width:72ch}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:18px 0}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.tile b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.05;margin:4px 0}
+.tile b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.05;margin:4px 0}
 .tile span{font-size:13px;color:var(--mute)}
-.tile.warn b{color:var(--claret)}
-.tile.ok b{color:var(--teal)}
-.drow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,190px);gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tile.warn b{color:var(--claret)}.tile.ok b{color:var(--teal)}
+.drow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,200px);gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .bar{position:relative;height:22px;background:var(--tealsoft);border-radius:4px;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--teal);border-radius:4px}
-.bar em{position:absolute;left:6px;top:1px;font-style:normal;font-size:12px;color:#fff;font-weight:600;text-shadow:0 0 2px rgba(0,0,0,.4)}
+.bar em{position:absolute;left:6px;top:1px;font-style:normal;font-size:12px;color:#fff;font-weight:600;text-shadow:0 0 2px rgba(0,0,0,.45)}
 @media(max-width:640px){.drow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.drow .bar{grid-column:1/-1;order:3}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 .spark{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mute);margin-top:12px}
-</style>
-<section class="band" id="s-sum">
-  <p class="kicker" id="kicker">你的报告</p>
-  <h2 id="headline">正在按你的情况计算…</h2>
-  <p id="lede"></p>
-  <div class="tiles" id="tiles"></div>
-  <h3>各方向：今天在招的初级职位 vs 你能投的</h3>
-  <div id="dirchart"></div>
-  <div class="legend"><span><i style="background:var(--tealsoft)"></i>MyCareersFuture 上该方向的初级职位</span><span><i style="background:var(--teal)"></i>其中月薪过 4,000 新元</span><span>右侧：你现在／读完硕士后能稳投的职位数</span></div>
-  <div class="spark" id="spark"></div>
-</section>
-
-<style>
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:18px;margin:14px 0}
 .sec{padding:26px 0 22px;border-bottom:1px solid var(--line)}
-.lead{max-width:72ch}
+.lead{max-width:74ch}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 8px;white-space:nowrap;font-size:13px}
-td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:top}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px;white-space:nowrap;font-size:13px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap}
 .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
-.t-main{background:var(--teal);border-color:var(--teal);color:#fff}
-.t-ok{color:var(--teal)}
-.t-warn{color:var(--claret)}
-.t-mute{color:var(--mute)}
+.t-main{background:var(--teal);border-color:var(--teal);color:#fff}.t-ok{color:var(--teal)}.t-warn{color:var(--claret)}.t-mute{color:var(--mute)}.t-amb{color:var(--amber)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .more{margin-top:12px;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
 .jt{font-weight:600}
 .sel{min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:0 12px;font-size:14px}
-</style>
-<section class="sec" id="s-jobs">
-  <h2 id="jobs-h">适合你的方向和可投职位</h2>
-  <p class="lead mute" id="jobs-lead"></p>
-  <div class="scroll"><table class="stack" id="dirtable"></table></div>
-  <h3>职位清单（按你现在的条件）</h3>
-  <div class="chips" id="jobchips"></div>
-  <div class="chips">
-    <select class="sel" id="jobplat" aria-label="平台"><option value="all">全部平台</option><option>MyCareersFuture</option><option>JobStreet</option><option>LinkedIn</option></select>
-    <select class="sel" id="jobdir" aria-label="方向"><option value="all">全部方向</option></select>
-  </div>
-  <p class="small mute" id="jobcount"></p>
-  <div class="scroll"><table class="stack" id="joblist"></table></div>
-  <button class="more" type="button" id="jobmore" hidden>再显示 30 个</button>
-</section>
-
-<style>
-.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px}
-.skr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,110px) 54px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 28px}
+.skr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,110px) 48px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
 .skr .bar{height:14px}
-.have{color:var(--teal);font-weight:600;font-size:12px}
-.need{color:var(--claret);font-weight:600;font-size:12px}
+.have{color:var(--teal);font-weight:600;font-size:12px}.need{color:var(--claret);font-weight:600;font-size:12px}
 .gap{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .gap b.nm{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--claret);color:#fff;text-align:center;font-size:13px;line-height:24px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.tags span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px}
-</style>
-<section class="sec" id="s-skills">
-  <h2>要掌握什么：从职位描述里提取</h2>
-  <p class="lead mute" id="skills-lead"></p>
-  <div class="chips" id="skillchips"></div>
-  <div id="skillbody"></div>
-  <h3>你最该补的</h3>
-  <div id="gaps"></div>
-</section>
-
-<style>
 .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card h3{margin-top:0}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px}
-.kv dt{color:var(--mute)}
-.kv dd{margin:0;font-weight:600;text-align:right}
-</style>
-<section class="sec" id="s-visa">
-  <h2 id="visa-h">签证可行性</h2>
-  <p class="lead mute" id="visa-lead"></p>
-  <div class="cmp" id="visacmp"></div>
-  <div id="visanotes" class="lead" style="margin-top:14px"></div>
-</section>
-
-<style>
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600;text-align:right}
 .prog{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
-.prog .hd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
-.prog .hd b{font-size:19px;font-weight:800}
+.prog .hd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.prog .hd b{font-size:18px;font-weight:800}
 .prog .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
 .prog .meta strong{color:var(--ink)}
 .chk{display:flex;flex-wrap:wrap;gap:6px}
 .chk span{font-size:13px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);background:var(--panel)}
-.chk .y{border-color:var(--teal);color:var(--teal)}
-.chk .x{border-color:var(--claret);color:var(--claret)}
-.chk .m{border-color:var(--amber);color:var(--amber)}
+.chk .y{border-color:var(--teal);color:var(--teal)}.chk .x{border-color:var(--claret);color:var(--claret)}.chk .m{border-color:var(--amber);color:var(--amber)}
 .rank{display:inline-block;min-width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;font-weight:800;font-size:14px;line-height:26px}
-</style>
-<section class="sec" id="s-smu">
-  <h2>SMU 硕士项目推荐</h2>
-  <p class="lead mute" id="smu-lead"></p>
-  <div id="smulist"></div>
-</section>
-
-<style>
+.uni{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--claret)}
 #fundchart{width:100%;height:240px;display:block}
 #fundchart text{font-size:12px;fill:var(--mute)}
 .tl{list-style:none;margin:14px 0 0;padding:0;border-left:3px solid var(--teal)}
@@ -285,36 +122,180 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .sum3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:12px 0}
 #whatif{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:0 0 14px}
 #whatif div{border-left:3px solid var(--teal);padding:4px 10px;background:var(--panel)}
+.planrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.planrow select,.planrow input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:4px 8px;font-size:15px;max-width:100%}
+#s-notes{padding:22px 0}
+#s-notes summary{cursor:pointer;font-weight:600}
+#s-notes li{font-size:14px;margin:6px 0;max-width:84ch}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1 data-i="title"></h1>
+      <p class="st" id="status"></p>
+      <p class="st"><a id="runlink" href="#" target="_blank" rel="noopener" style="color:inherit" data-i="runlink"></a></p>
+    </div>
+    <div class="acts">
+      <button class="btn pri" id="refresh" type="button" data-i="refresh"></button>
+      <button class="btn" id="dl" type="button" data-i="download"></button>
+      <button class="btn" id="copy" type="button" data-i="copy"></button>
+      <button class="btn" id="lang" type="button" lang="zh">中文</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap grid">
+<aside class="side">
+<details class="box" id="formbox" open>
+<summary><span data-i="formTitle"></span> <span id="saved" class="mute small"></span></summary>
+<form id="pf" autocomplete="off" onsubmit="return false">
+  <fieldset><legend data-i="lgAbout"></legend>
+    <label class="f"><span data-i="birth"></span> <input type="month" id="birth"></label>
+    <label class="ck"><input type="checkbox" id="citizen"> <span data-i="citizen"></span></label>
+  </fieldset>
+  <fieldset><legend data-i="lgEdu"></legend>
+    <label class="f w"><span data-i="edu"></span>
+      <select id="edu"><option value="bachelor"></option><option value="master"></option><option value="diploma"></option><option value="other"></option></select></label>
+    <label class="f w"><span data-i="school"></span>
+      <input type="text" id="school" list="schoolList" data-ph="schoolPh"></label>
+    <datalist id="schoolList"></datalist>
+    <p class="hint" id="schoolHint"></p>
+    <label class="ck" id="groupBRow" hidden><input type="checkbox" id="groupB"> <span data-i="groupB"></span></label>
+    <label class="f w"><span data-i="c2"></span>
+      <select id="c2"><option value="auto"></option><option value="20"></option><option value="10"></option><option value="0"></option></select></label>
+    <label class="f w"><span data-i="major"></span>
+      <select id="major"></select></label>
+    <label class="ck"><input type="checkbox" id="engmed"> <span data-i="engmed"></span></label>
+  </fieldset>
+  <fieldset><legend data-i="lgTests"></legend>
+    <label class="f"><span data-i="ielts"></span> <input type="number" id="ielts" min="0" max="9" step="0.5"></label>
+    <label class="ck"><input type="checkbox" id="gmat"> <span data-i="gmat"></span></label>
+    <label class="ck"><input type="checkbox" id="ownTest"> <span data-i="ownTest"></span></label>
+  </fieldset>
+  <fieldset><legend data-i="lgExp"></legend>
+    <label class="f"><span data-i="exprel"></span> <input type="number" id="exprel" min="0" max="30" step="0.5"></label>
+    <label class="f"><span data-i="expother"></span> <input type="number" id="expother" min="0" max="30" step="0.5"></label>
+    <label class="f"><span data-i="intern"></span> <input type="number" id="intern" min="0" max="24" step="1"></label>
+  </fieldset>
+  <fieldset><legend data-i="lgSkills"></legend>
+    <div class="f w"><span data-i="skills"></span>
+      <div class="tagbox" data-tags="skills"><input type="text" list="skillList" data-ph="skillsPh" aria-label="skills"></div></div>
+    <datalist id="skillList"></datalist>
+    <div class="quick" data-quick="skills"></div>
+    <div class="f w"><span data-i="langs"></span>
+      <div class="tagbox" data-tags="langs"><input type="text" list="langList" data-ph="langsPh" aria-label="languages"></div></div>
+    <datalist id="langList"></datalist>
+    <div class="quick" data-quick="langs"></div>
+  </fieldset>
+  <fieldset><legend data-i="lgDir"></legend>
+    <div class="f w"><span data-i="kws"></span>
+      <div class="tagbox" data-tags="kws"><input type="text" list="kwList" data-ph="kwsPh" aria-label="job titles"></div></div>
+    <datalist id="kwList"></datalist>
+    <div class="quick" data-quick="kws"></div>
+    <p class="hint" data-i="dirHint"></p>
+    <p class="small" style="margin:8px 0 2px"><b data-i="cats"></b> <button type="button" class="quick" id="catClear" style="display:inline;border:0;background:none;color:var(--teal);text-decoration:underline;padding:0" data-i="clear"></button></p>
+    <div id="catbox"></div>
+    <label class="ck"><input type="checkbox" id="perm"> <span data-i="perm"></span></label>
+  </fieldset>
+  <fieldset><legend data-i="lgMasters"></legend>
+    <p class="small" style="margin:4px 0" data-i="unis"></p>
+    <div class="cks" id="unibox"></div>
+  </fieldset>
+  <fieldset><legend data-i="lgMoney"></legend>
+    <label class="f"><span data-i="cur"></span> <select id="cur"></select></label>
+    <label class="f"><span data-i="incCur"></span> <select id="incCur"></select></label>
+    <label class="f"><span data-i="wstart"></span> <input type="month" id="wstart"></label>
+    <label class="f"><span data-i="wyears"></span> <input type="number" id="wyears" min="0" max="15" step="0.5"></label>
+    <label class="ck"><input type="checkbox" id="wrel"> <span data-i="wrel"></span></label>
+    <label class="f"><span id="incLbl"></span> <input type="number" id="inc" min="0" step="100"></label>
+    <label class="f"><span id="spendLbl"></span> <input type="number" id="spend" min="0" step="100"></label>
+    <label class="f"><span id="savLbl"></span> <input type="number" id="sav" min="0" step="1000"></label>
+    <label class="f"><span id="famLbl"></span> <input type="number" id="fam" min="0" step="1000"></label>
+    <label class="f"><span id="oneoffLbl"></span> <input type="number" id="oneoff" min="0" step="500"></label>
+  </fieldset>
+  <fieldset><legend data-i="lgStudy"></legend>
+    <label class="f"><span data-i="sgliv"></span> <input type="number" id="sgliv" min="0" step="100"></label>
+    <label class="f"><span data-i="ptime"></span> <input type="number" id="ptime" min="0" step="100"></label>
+  </fieldset>
+  <fieldset><legend data-i="lgFx"></legend>
+    <label class="f"><span id="fxSgdLbl"></span> <input type="number" id="fxSgd" min="0" step="0.0001"></label>
+    <label class="f" id="fxIncRow"><span id="fxIncLbl"></span> <input type="number" id="fxInc" min="0" step="0.0001"></label>
+    <p class="hint" id="fxHint"></p>
+  </fieldset>
+  <button class="reset" type="button" id="share" data-i="share"></button>
+  <button class="reset" type="button" id="reset" data-i="reset"></button>
+</form>
+</details>
+</aside>
+
+<article id="rep">
+<section class="band" id="s-sum">
+  <p class="kicker" id="kicker"></p>
+  <h2 id="headline"></h2>
+  <p id="lede"></p>
+  <div class="tiles" id="tiles"></div>
+  <h3 data-i="chartTitle"></h3>
+  <div id="dirchart"></div>
+  <div class="legend"><span><i style="background:var(--tealsoft)"></i><span data-i="legAll"></span></span><span><i style="background:var(--teal)"></i><span id="legPay"></span></span><span data-i="legRight"></span></div>
+  <div class="spark" id="spark"></div>
+</section>
+
+<section class="sec" id="s-jobs">
+  <h2 data-i="jobsH"></h2>
+  <p class="lead mute" id="jobs-lead"></p>
+  <div class="scroll"><table class="stack" id="dirtable"></table></div>
+  <h3 data-i="jobListH"></h3>
+  <div class="chips" id="jobchips"></div>
+  <div class="chips">
+    <select class="sel" id="jobdir" aria-label="direction"></select>
+    <select class="sel" id="jobsort" aria-label="sort"><option value="pay"></option><option value="match"></option><option value="new"></option></select>
+  </div>
+  <p class="small mute" id="jobcount"></p>
+  <div class="scroll"><table class="stack" id="joblist"></table></div>
+  <button class="more" type="button" id="jobmore" hidden></button>
+</section>
+
+<section class="sec" id="s-skills">
+  <h2 data-i="skillsH"></h2>
+  <p class="lead mute" id="skills-lead"></p>
+  <div class="chips" id="skillchips"></div>
+  <div id="skillbody"></div>
+  <h3 data-i="gapsH"></h3>
+  <div id="gaps"></div>
+</section>
+
+<section class="sec" id="s-visa">
+  <h2 data-i="visaH"></h2>
+  <p class="lead mute" id="visa-lead"></p>
+  <div class="cmp" id="visacmp"></div>
+  <div id="visanotes" class="lead" style="margin-top:14px"></div>
+</section>
+
+<section class="sec" id="s-prog">
+  <h2 data-i="progH"></h2>
+  <p class="lead mute" id="prog-lead"></p>
+  <div id="proglist"></div>
+  <button class="more" type="button" id="progmore" hidden></button>
+</section>
+
 <section class="sec" id="s-money">
-  <h2 id="money-h">钱和时间线</h2>
+  <h2 id="money-h"></h2>
+  <div class="planrow"><label><span data-i="planWith"></span> <select id="planprog"></select></label><label id="feeRow" hidden><span data-i="feeOwn"></span> <input type="number" id="planfee" min="0" step="500" style="width:130px"></label></div>
   <p class="lead mute" id="money-lead"></p>
   <div class="sum3" id="moneytiles"></div>
   <div id="whatif" class="small"></div>
-  <svg id="fundchart" role="img" aria-label="存款随时间增长和读研所需资金"></svg>
+  <svg id="fundchart" role="img"></svg>
   <ol class="tl" id="timeline"></ol>
 </section>
 
-<style>
-#s-notes{padding:22px 0}
-#s-notes summary{cursor:pointer;font-weight:600}
-#s-notes li{font-size:14px;margin:6px 0;max-width:80ch}
-</style>
 <details id="s-notes">
-  <summary>数据来源和计算方法</summary>
-  <ul id="notes">
-    <li>职位：MyCareersFuture（新加坡政府招聘网）由 GitHub Actions 每 6 小时自动抓取一次 8 个方向的初级职位（Fresh/entry level、Junior Executive、Executive），逐条读取职位描述里的经验要求和技能；去掉 Senior、Manager 等高级头衔、实习、工程/量化、保险理财代理和要其他外语的职位。JobStreet 和 LinkedIn 是 2026 年 12 月 21 日的快照，60 天前发布的自动不再显示。</li>
-    <li>为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先把职位在 MyCareersFuture 上登满 14 天（10 人以下的公司等可豁免）。<a href="https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly" target="_blank" rel="noopener">MOM 公平考量框架</a></li>
-    <li>"稳投"＝MyCareersFuture 上写明的经验要求不超过你的相关经验，月薪区间中点不低于你那时年龄的 S Pass 门槛；"可以试"＝经验差 1 年以内，或要 SQL/Python 而你还不会；"待确认"＝JobStreet、LinkedIn 上没写经验或薪资的。职位描述写明只招新加坡公民或 PR 的，对外国人不计入。</li>
-    <li>签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后每年递增（金融业 S Pass 4,000 起，EP 6,600 起）。<a href="https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility" target="_blank" rel="noopener">MOM S Pass 资格</a>、<a href="https://www.mom.gov.sg/compass" target="_blank" rel="noopener">MOM COMPASS</a>。银行、合规、风险三个方向按金融业门槛算，其他方向按一般行业算，这是近似。</li>
-    <li>COMPASS 学历分：SMU 在 MOM 的 20 分名单上；海外分校学位一般只拿 10 分，以 MOM 名单为准。<a href="https://www.iac.gov.sg/-/media/mom/documents/work-passes-and-permits/compass/compass-c2-list-of-top-tier-institutions.pdf" target="_blank" rel="noopener">MOM C2 名单</a></li>
-    <li>毕业后找工作的签证：新加坡批准的高等院校（含 SMU）毕业生可申请最长一年的长期探访准证（LTVP），不能用它工作。<a href="https://www.ica.gov.sg/information-and-e-services/long-term-visit-and-study/long-term-visit-pass/long-term-visit-pass-application-renewal/graduate-from-an-institute-of-higher-learning-seeking-employment-in-singapore" target="_blank" rel="noopener">ICA</a></li>
-    <li>SMU 项目：学费、时长和要求来自各项目官网，就业率和工作地比例来自 <a href="https://careerservices.smu.edu.sg/postgraduate/employment-statistics-2025" target="_blank" rel="noopener">SMU 2025 届硕士就业统计</a>。"估算留新"＝就业率 × 工作地在新加坡的比例，含本地学生，国际生会更低。生活费默认 2,000 新元/月，参考 <a href="https://admissions.smu.edu.sg/international-students/living-singapore" target="_blank" rel="noopener">SMU 国际生生活费</a>。时长按最短全日制算；8 月入学一般当年 5 月截止申请，以项目官网为准。</li>
-    <li>资金：存款＝现有存款＋家里支持－中介费＋（月收入－月开销）× 港币汇率 × 工作月数，假设一直工作到入学前一个月；所需资金＝学费＋（生活费－兼职收入）× 月数，再加 10% 预留。奖学金、贷款和汇率变化没有算进来。</li>
-    <li>"要掌握什么"：统计 MyCareersFuture 上该方向可投职位的完整职位描述里出现各项技能和证书的比例，加上雇主在职位上勾选的技能标签。</li>
-  </ul>
+  <summary data-i="notesH"></summary>
+  <ul id="notes"></ul>
 </details>
-
 </article>
 </main>
 
@@ -326,571 +307,1014 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<
 const fmt = (n) => (n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('en-US');
 const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
 const safeUrl = (u) => /^https:\/\//.test(String(u || '')) ? String(u) : null;
+const CONFIG = {repo: 'Felan858/sg-job-report'};
+const MCF_JOB = 'https://www.mycareersfuture.gov.sg/job/';
 
-// ---------- settings ----------
-const CONFIG = {
-  repo: 'Felan858/sg-job-report',   // GitHub repo whose Actions refresh data/*.json every 6 hours
-  liveApi: '',                       // optional: URL of worker/proxy.js; when set, the refresh button scrapes MyCareersFuture live
-};
+// ---------- language: English by default, Chinese on request ----------
+let LANG = 'en';
+try { LANG = localStorage.getItem('sg-lang') || 'en'; } catch (e) { LANG = 'en'; }
+if (/[?&#]lang=zh/.test(location.href)) LANG = 'zh';
+if (/[?&#]lang=en/.test(location.href)) LANG = 'en';
+const ZH = () => LANG === 'zh';
+const L = (en, zh) => (ZH() ? zh : en);
 
-const GR = {
-  K: {n: '合规/KYC/反洗钱', fs: true, fresh: 49, code: 0},
-  B: {n: '银行/投资运营', fs: true, fresh: 71, code: 2},
-  R: {n: '风险/信贷', fs: true, fresh: 37, code: 10},
-  F: {n: '财务分析/FP&A', fs: false, fresh: 48, code: 7},
-  T: {n: '大宗贸易/贸易融资', fs: false, fresh: 37, code: 9},
-  D: {n: '数据分析（轻代码）', fs: false, fresh: 41, code: 49},
-  E: {n: 'ESG/可持续', fs: false, fresh: 47, code: 0},
-  G: {n: '管培生/毕业生项目', fs: false, fresh: null, code: null},
+const T = {
+  title: ['Singapore job and master\'s planner', '新加坡求职和读研规划'],
+  runlink: ['Need fresher data? Run the update on GitHub (repo owner only)', '想马上更新？在 GitHub 上点 Run workflow（仓库主人才能点）'],
+  refresh: ['Refresh data', '刷新数据'], refreshing: ['Refreshing…', '刷新中…'], download: ['Download report', '下载报告'], copy: ['Copy report', '复制报告'],
+  copied: ['Copied', '已复制'], copyFail: ['Copy failed', '复制失败'],
+  formTitle: ['Your situation', '你的情况'], saved: ['Saved in this browser', '已保存在本机'],
+  lgAbout: ['About you', '基本情况'], lgEdu: ['Education', '学历'], lgTests: ['English and tests', '英语和考试'], lgExp: ['Experience', '经验'],
+  lgSkills: ['Skills, certificates and languages', '技能、证书和语言'], lgDir: ['What you want to do', '想找的方向'], lgMasters: ['Master\'s options', '读研选项'],
+  lgMoney: ['Work and savings before the master\'s', '读研前的工作和存钱'], lgStudy: ['While studying', '读书期间'], lgFx: ['Exchange rates', '汇率'],
+  birth: ['Birth month', '出生年月'], citizen: ['I am a Singapore citizen or PR', '我是新加坡公民或 PR'],
+  edu: ['Highest qualification', '最高学历'],
+  school: ['School (type the name)', '学校（直接输入校名）'], schoolPh: ['e.g. University of Melbourne, Tsinghua, 浙江大学', '如 University of Melbourne、清华、浙江大学'],
+  groupB: ['My degree is in one of the faculties MOM lists for this school', '我的学位属于 MOM 为这所学校列出的专业'],
+  c2: ['COMPASS points for your degree', 'COMPASS 学历分'], major: ['Field of study', '本科专业'],
+  engmed: ['My degree was taught in English', '本科是全英文授课'],
+  ielts: ['IELTS overall (0 if not taken)', '雅思总分（没考填 0）'], gmat: ['Willing to take GMAT or GRE', '愿意考 GMAT 或 GRE'],
+  ownTest: ['Willing to take a school\'s own test (e.g. SMU Admission Test)', '愿意考学校自己的入学测试（如 SMU 入学测试）'],
+  exprel: ['Full-time experience related to your target roles (years)', '和目标岗位相关的全职经验（年）'],
+  expother: ['Other full-time experience (years, not counting the work below)', '其他全职经验（年，不含下面计划的工作）'],
+  intern: ['Internship during the master\'s (months)', '读硕士期间实习（月）'],
+  skills: ['Skills and certificates you have', '已会的技能和证书'], skillsPh: ['Type and press Enter, e.g. Excel, Python, AutoCAD, CFA', '输入后按回车，如 Excel、Python、AutoCAD、CFA'],
+  langs: ['Languages besides English', '除英语外会的语言'], langsPh: ['e.g. Mandarin, Cantonese, Japanese', '如 中文、粤语、日语'],
+  kws: ['Job titles you want', '想做的岗位'], kwsPh: ['e.g. data analyst, nurse, mechanical engineer', '如 data analyst、护士、机械工程师'],
+  dirHint: ['Each job title or industry you add becomes one direction in the report. Titles are matched against job titles; Chinese words are translated for the search.', '每个岗位或行业都会作为报告里的一个方向。岗位按职位名称匹配，中文会自动换成英文去搜。'],
+  cats: ['Industries (MyCareersFuture categories)', '行业（MyCareersFuture 分类）'], clear: ['clear', '清空'],
+  perm: ['Only permanent roles (no contracts)', '只看长期职位（不要合同工）'],
+  unis: ['Universities to consider (Singapore\'s six public universities)', '考虑哪些大学（新加坡六所公立大学）'],
+  cur: ['Currency of your savings', '存款用什么货币'], incCur: ['Currency of your pay', '工资是什么货币'],
+  wstart: ['Start work (blank = this month)', '开始工作（空着＝从这个月算）'], wyears: ['Years of work before the master\'s', '读研前打算工作几年'],
+  wrel: ['This work is related to my target roles', '这份工作和目标岗位相关'],
+  sgliv: ['Living cost in Singapore (S$/month)', '新加坡每月生活费（新元）'], ptime: ['Part-time income (S$/month)', '兼职收入（新元/月）'],
+  share: ['Copy a link with my answers', '复制带我信息的链接'], reset: ['Reset to the example', '恢复示例'],
+  chartTitle: ['Your directions: jobs open today vs. what you can apply for', '各方向：今天在招的职位 vs 你能投的'],
+  legAll: ['Jobs on MyCareersFuture in this direction', 'MyCareersFuture 上这个方向的职位'],
+  legRight: ['Right: strong matches now / after your master\'s', '右侧：你现在／读完硕士后能稳投的职位数'],
+  jobsH: ['Directions and jobs you can apply for', '各方向和可投职位'], jobListH: ['Job list (your situation today)', '职位清单（按你现在的条件）'],
+  skillsH: ['What employers ask for', '要掌握什么：从职位里提取'], gapsH: ['What to learn first', '你最该补的'],
+  visaH: ['Work pass: can you get one?', '签证可行性'], progH: ['Master\'s programmes that fit', '适合你的硕士项目'],
+  notesH: ['Sources and how the numbers are worked out', '数据来源和计算方法'],
+  planWith: ['Plan with', '按这个项目算'], feeOwn: ['Tuition (S$), not published: enter it', '学费（新元），官网没写，自己填'],
+  more30: ['Show 30 more', '再显示 30 个'], moreProg: ['Show all programmes', '显示全部项目'], open: ['Open', '打开'],
 };
-const ORDER = Object.keys(GR);
-const KWL = {excel: 'Excel', xladv: 'Excel 进阶（透视表、VLOOKUP、宏）', vba: 'VBA', sql: 'SQL', python: 'Python', pbi: 'Power BI', tableau: 'Tableau', bbg: 'Bloomberg', sap: 'SAP', erp: 'Oracle/ERP 系统', ppt: 'PowerPoint', tradesys: '交易系统（Murex 等）', swift: 'SWIFT 报文', screen: '筛查工具（World-Check 等）',
-  cfa: 'CFA', frm: 'FRM', cams: 'ACAMS/CAMS', ica: 'ICA 合规证书', acca: 'ACCA/CPA', cmfas: 'CMFAS 牌照考试', ibf: 'IBF 认证',
-  kyc: 'KYC/尽职调查', aml: '反洗钱/制裁', mas: 'MAS 监管规定', fsa: '财务报表分析', model: '财务建模/估值', budget: '预算/预测', recon: '对账', settle: '清算交收/托管', mkts: '外汇/债券/衍生品', credit: '信贷分析', risk: '风险管理', tf: '信用证/贸易融资', ifrs: '会计准则/总账', dataviz: '数据分析/报表', esgfw: 'ESG 披露框架', process: '流程优化/自动化',
-  comm: '沟通能力', detail: '细心', team: '团队合作', stake: '跨部门协调', analytic: '分析能力', deadline: '抗压/多任务',
-  mandarin: '中文', cantonese: '粤语', degree: '本科学历', findeg: '金融/会计/经济/商科本科', freshok: '写明欢迎应届生',
-  local: '写明只招公民/PR', nosponsor: '写明不办签证', passok: '写明欢迎外国人'};
-const KWCAT = [['工具', ['excel', 'xladv', 'ppt', 'vba', 'sql', 'python', 'pbi', 'tableau', 'bbg', 'sap', 'erp', 'tradesys', 'swift', 'screen']],
-  ['证书', ['cfa', 'frm', 'cams', 'ica', 'acca', 'cmfas', 'ibf']],
-  ['专业知识', ['kyc', 'aml', 'mas', 'fsa', 'model', 'budget', 'recon', 'settle', 'mkts', 'credit', 'risk', 'tf', 'ifrs', 'dataviz', 'esgfw', 'process']],
-  ['软技能', ['comm', 'detail', 'team', 'stake', 'analytic', 'deadline']],
-  ['语言和学历', ['mandarin', 'cantonese', 'degree', 'findeg', 'freshok']],
-  ['和外国人有关', ['local', 'nosponsor', 'passok']]];
-const HAVE = {excel: (p) => p.sk_excel || p.sk_xladv, xladv: (p) => p.sk_xladv, vba: (p) => p.sk_vba, sql: (p) => p.sk_sql, python: (p) => p.sk_python, pbi: (p) => p.sk_bi, tableau: (p) => p.sk_bi, bbg: (p) => p.sk_bbg, ppt: (p) => p.sk_ppt,
-  cfa: (p) => p.sk_cfa, frm: (p) => p.sk_frm, cams: (p) => p.sk_aml, ica: (p) => p.sk_aml, acca: (p) => p.sk_acca, mandarin: (p) => p.zh, cantonese: (p) => p.yue, degree: () => true, findeg: (p) => p.major === 'fin'};
-const TIP = {xladv: '透视表、VLOOKUP/XLOOKUP、基础宏，初级岗位每天都用，最划算的投入。', excel: '表格基础操作和常用公式。', ppt: '做汇报材料。', vba: '把重复的报表和对账自动化，运营岗位加分。', sql: '从数据库取数，数据和风险方向常要求；先学 SELECT、JOIN、GROUP BY。', python: '数据和风险方向加分，用 pandas 处理表格。',
-  pbi: '做报表和看板，数据、财务分析方向常见。', tableau: '同 Power BI，会一个即可。', bbg: '投资和市场方向会用到。', cfa: 'CFA 一级对投资、财富、风险方向加分，还能免掉 SMU 财富管理硕士（MWM）的 2 年工作经验要求。', frm: '风险方向的专业证书。', cams: '反洗钱方向最认的证书，合规/KYC 岗位常写"优先"。', ica: '合规方向的证书，和 ACAMS 二选一。', acca: '会计、审计、财务方向。', sap: '大公司财务系统，入职后学也来得及。', erp: '财务系统，入职后学也来得及。'};
+const t = (k) => { const v = T[k]; return v ? v[ZH() ? 1 : 0] : k; };
+const OPTS = {
+  edu: [['bachelor', 'Bachelor\'s degree', '本科'], ['master', 'Master\'s degree', '硕士'], ['diploma', 'Diploma (e.g. polytechnic)', '大专/文凭（如理工学院）'], ['other', 'Other', '其他']],
+  c2: [['auto', 'Work it out from the school', '按学校自动判断'], ['20', '20: on MOM\'s top-tier list', '20 分：在 MOM 名校名单上'], ['10', '10: other recognised degree', '10 分：其他认可学位'], ['0', '0: no degree', '0 分：没有学位']],
+  major: [['business', 'Business, finance, accounting or economics', '商科、金融、会计或经济'], ['computing', 'Computing / IT', '计算机/IT'], ['engineering', 'Engineering', '工程'],
+    ['science', 'Science', '理科'], ['math', 'Mathematics or statistics', '数学或统计'], ['health', 'Health, nursing or pharmacy', '医疗、护理或药学'],
+    ['social', 'Psychology or social sciences', '心理或社会科学'], ['arts', 'Arts and humanities', '文科'], ['law', 'Law', '法律'], ['design', 'Design or architecture', '设计或建筑'],
+    ['education', 'Education', '教育'], ['hospitality', 'Hospitality or tourism', '酒店或旅游'], ['other', 'Other', '其他']],
+  jobsort: [['pay', 'Sort: pay', '按薪资排序'], ['match', 'Sort: skills you have', '按技能匹配排序'], ['new', 'Sort: newest', '按最新排序']],
+};
+const UNIS = ['NUS', 'NTU', 'SMU', 'SUTD', 'SIT', 'SUSS'];
+const CURS = ['CNY', 'HKD', 'SGD', 'USD', 'MYR', 'INR', 'IDR', 'PHP', 'VND', 'THB', 'KRW', 'JPY', 'TWD', 'EUR', 'GBP', 'AUD'];
+const CUR_SYM = {CNY: '¥', HKD: 'HK$', SGD: 'S$', USD: 'US$', MYR: 'RM', INR: '₹', IDR: 'Rp', PHP: '₱', VND: '₫', THB: '฿', KRW: '₩', JPY: 'JP¥', TWD: 'NT$', EUR: '€', GBP: '£', AUD: 'A$'};
+const QUICK = {skills: ['Excel', 'PowerPoint', 'SQL', 'Python', 'Power BI', 'Tableau', 'AutoCAD', 'SAP', 'Java', 'Data Analysis', 'Project Management', 'Accounting'],
+  langs: ['Mandarin', 'Cantonese', 'Malay', 'Japanese', 'Korean', 'Bahasa Indonesia'],
+  kws: ['data analyst', 'software engineer', 'accountant', 'compliance', 'operations executive', 'marketing executive', 'nurse', 'mechanical engineer', 'management associate']};
 
 // example defaults; each visitor fills in their own, which stays in their browser
-const DEF = {birth: '2003-01', school: 'other', major: 'fin', citizen: false, ielts: 6.5, engmed: true, smut: true, gmat: false, exprel: 0, expother: 0, intern: 6,
-  sk_excel: true, sk_xladv: false, sk_ppt: true, sk_vba: false, sk_sql: false, sk_python: false, sk_bi: false, sk_bbg: false, sk_cfa: false, sk_frm: false, sk_aml: false, sk_acca: false, zh: true, yue: false,
-  hkstart: '', hkyears: 2, hkinc: 15000, hkexp: 9000, sav: 20000, fam: 0, agency: 0, sgliv: 2000, ptime: 0, perm: false, fxs: 5.15, fxh: 0.853, groups: ORDER.slice()};
-const FIELDS = Object.keys(DEF).filter((k) => k !== 'groups');
+const DEF = {v: 3, birth: '2003-01', citizen: false, edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'business', engmed: false,
+  ielts: 6.5, gmat: false, ownTest: false, exprel: 0, expother: 0, intern: 6,
+  skills: ['Excel', 'PowerPoint'], langs: [], kws: ['data analyst'], cats: [5], perm: false, unis: UNIS.slice(),
+  cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
+  plan: '', planFee: 0};
+const SCALARS = ['birth', 'citizen', 'edu', 'school', 'c2', 'groupB', 'major', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
+  'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'sav', 'fam', 'oneoff', 'sgliv', 'ptime', 'fxSgd', 'fxInc'];
+let P = JSON.parse(JSON.stringify(DEF));
 
-// build the direction checkboxes once
-$('gbox').innerHTML = ORDER.map((c) => `<label class="ck"><input type="checkbox" id="g_${c}"> ${esc(GR[c].n)}</label>`).join('');
-$('jobdir').insertAdjacentHTML('beforeend', ORDER.map((c) => `<option value="${c}">${esc(GR[c].n)}</option>`).join(''));
-
-function readForm() {
-  const p = {};
-  for (const f of FIELDS) {
-    const e = $(f);
-    p[f] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? (e.value === '' ? 0 : +e.value) : e.value;
-  }
-  p.groups = ORDER.filter((c) => $('g_' + c).checked);
-  return p;
-}
-function writeForm(p) {
-  for (const f of FIELDS) {
-    if (!(f in p)) continue;
-    const e = $(f);
-    if (e.type === 'checkbox') e.checked = !!p[f]; else e.value = p[f] ?? '';
-  }
-  const gs = Array.isArray(p.groups) ? p.groups : ORDER;
-  for (const c of ORDER) $('g_' + c).checked = gs.includes(c);
-}
-
-// ---------- dates, money, visa rules ----------
+// ---------- dates and work pass rules ----------
 const NOW = new Date();
 const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
 const THIS_MONTH = new Date(NOW.getFullYear(), NOW.getMonth(), 1);
 const pm = (s) => { const m = /^(\d{4})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, 1) : null; };
 const addM = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
 const mBetween = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
-const ym = (d) => d ? `${d.getFullYear()} 年 ${d.getMonth() + 1} 月` : '—';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ym = (d) => !d ? '—' : ZH() ? `${d.getFullYear()} 年 ${d.getMonth() + 1} 月` : `${MON[d.getMonth()]} ${d.getFullYear()}`;
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ageAt = (birth, d) => Math.floor(mBetween(birth, d) / 12);
 // 2027 qualifying salaries (MOM): flat to age 23, then a straight line to age 45
 const clampAge = (a) => Math.min(45, Math.max(23, a));
 const spass = (age, fs) => Math.round(fs ? 4000 + 75 * (clampAge(age) - 23) : 3600 + 1500 * (clampAge(age) - 23) / 22);
 const epq = (age, fs) => Math.round(fs ? 6600 + 6100 * (clampAge(age) - 23) / 22 : 6000 + 250 * (clampAge(age) - 23));
-
-function money(p) {
-  const start = pm(p.hkstart) || THIS_MONTH;
-  const save = ((p.hkinc || 0) - (p.hkexp || 0)) * (p.fxh || 0);
-  const base = (p.sav || 0) + (p.fam || 0) - (p.agency || 0);
-  const worked = (d) => Math.max(0, mBetween(start, d) - 1);
-  const fundsAt = (d) => base + save * worked(d);
-  const hkEnd = addM(start, Math.round((p.hkyears || 0) * 12));
-  return {start, save, base, worked, fundsAt, hkEnd};
-}
-// August intakes; applications close 31 May of the intake year
-function intakeOnOrAfter(d) {
-  let y = d.getFullYear();
-  if (new Date(y, 7, 1) < d) y++;
-  while (new Date(y, 4, 31) < TODAY) y++;
-  return new Date(y, 7, 1);
-}
+const DAY0 = Date.UTC(2020, 0, 1);
+const fromDay = (n) => { const d = new Date(DAY0 + n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+const EDU_LEVEL = {other: 1, diploma: 2, bachelor: 3, master: 4};
 
 // ---------- data ----------
-let S = null;
-const LIVE = {mcf: null, market: null};
-let POOL = [];
-let saveTimer = null, lastCheck = null;
-const ui = {jobK: 'fit', jobN: 30, skillG: null};
-const mcfRows = () => (LIVE.mcf && LIVE.mcf.rows) || [];
-const mcfDate = () => (LIVE.mcf && LIVE.mcf.date) || '';
-const marketRows = () => (LIVE.market && LIVE.market.rows) || [];
-const historyRows = () => (LIVE.market && LIVE.market.history) || [];
-const skillTags = () => (LIVE.mcf && LIVE.mcf.skills) || {};
+let S = null, J = null, MK = null, FX = null;
+let JOBS = [], SKN = [], SKFREQ = [];
+const CAT = new Map();
+let R = null;
+const ui = {jobK: 'fit', jobN: 30, skillT: null, progAll: false};
+const FL = {LOCAL: 1, LOCALISH: 2, PASSOK: 4, NOSPONSOR: 8, PERM: 16, CONTRACT: 32, FRESH: 64, AGENCY: 128, HIDDENCO: 256};
+const FINCO = /bank|capital|securities|asset management|fund|financ|invest|wealth|trust|insurance|exchange|brokin|payment/i;
 
-const STOP = new Set(['pte', 'ltd', 'limited', 'private', 'singapore', 'sg', 'branch', 'the', 'inc', 'co', 'llp', 'group', 'company', 'corporation', 'corp', 'plc', 'asia', 'pacific', 's']);
-const nt = (t) => String(t || '').toLowerCase().replace(/\(.*?\)|\[.*?\]|#\w+/g, ' ').replace(/\bup to\b.*$/, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
-const nc = (c) => String(c || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w && !STOP.has(w)).join(' ');
-const AGENCY = /recruit|staffing|personnel|manpower|adecco|randstad|persol|kelly|hays|michael page|robert walters|robert half|morgan mckinley|talent|search|placement|\bhr\b|employment|resources? centre|good job|people ?profilers|peoplebank|consultancy|skillsforce|a-it software|dada ?consultants|gravitas|links international|achieve|success human/i;
+const norm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9+#.\u4e00-\u9fff]+/g, ' ').replace(/\s+/g, ' ').trim();
+const SYN = {'ms excel': 'excel', 'microsoft excel': 'excel', 'advanced excel': 'excel', 'excel vba': 'vba', 'microsoft powerpoint': 'powerpoint', 'ms powerpoint': 'powerpoint', 'ppt': 'powerpoint',
+  'ms office': 'microsoft office', 'office': 'microsoft office', 'powerbi': 'power bi', 'microsoft power bi': 'power bi', 'js': 'javascript', 'py': 'python', 'ml': 'machine learning',
+  'ai': 'artificial intelligence', 'mysql': 'sql', 'postgresql': 'sql', 'ms sql': 'sql', 'sql server': 'sql', 'gen ai': 'generative ai', 'genai': 'generative ai', 'k8s': 'kubernetes',
+  'cad': 'autocad', 'adobe photoshop': 'photoshop', 'adobe illustrator': 'illustrator', 'ux': 'user experience', 'ui': 'user interface', 'hr': 'human resources'};
+const SK_ZH = {'数据分析': 'data analysis', '项目管理': 'project management', '财务分析': 'financial analysis', '财务': 'finance', '会计': 'accounting', '审计': 'auditing', '税务': 'taxation',
+  '沟通': 'communication skills', '团队合作': 'teamwork', '领导力': 'leadership', '编程': 'programming', '机器学习': 'machine learning', '人工智能': 'artificial intelligence',
+  '市场营销': 'marketing', '营销': 'marketing', '销售': 'sales', '客户服务': 'customer service', '供应链': 'supply chain management', '采购': 'procurement', '物流': 'logistics',
+  '英语': 'english', '风险管理': 'risk management', '合规': 'compliance', '反洗钱': 'anti money laundering', '尽职调查': 'due diligence', '财务建模': 'financial modelling',
+  '估值': 'valuation', '数据可视化': 'data visualization', '统计': 'statistics', '护理': 'nursing', '病人护理': 'patient care', '教学': 'teaching', '设计': 'design', '摄影': 'photography',
+  '剪辑': 'video editing', '文案': 'copywriting', '社交媒体': 'social media', '运营': 'operations', '质量控制': 'quality control', '质量管理': 'quality management', '机械设计': 'mechanical design'};
+const skNorm = (s) => { const raw = String(s || '').trim(); const n = SK_ZH[raw] || norm(raw); return SYN[n] || n; };
+const wordIn = (hay, needle) => needle.length >= 2 && (hay === needle || hay.startsWith(needle + ' ') || hay.endsWith(' ' + needle) || hay.includes(' ' + needle + ' '));
 
-function buildPool() {
-  const out = [], byCo = new Map();
-  const add = (j) => {
-    j.tn = nt(j.t);
-    const co = nc(j.co), list = byCo.get(co) || [];
-    for (const k of list) {
-      if (k.p !== j.p && (k.tn === j.tn || (j.tn.length >= 8 && k.tn.length >= 8 && (k.tn.includes(j.tn) || j.tn.includes(k.tn))))) {
-        if (!k.also.includes(j.p)) k.also.push(j.p);
-        return;
-      }
+function decodeJobs() {
+  const d = J;
+  SKN = d.skills.map(skNorm);
+  SKFREQ = new Array(d.skills.length).fill(0);
+  JOBS = d.rows.map((r, i) => {
+    for (const s of r[9]) SKFREQ[s]++;
+    const co = d.cos[r[2]] || '';
+    const eqa = r[6] || 0;
+    return {i, uuid: r[0], t: r[1], tl: ' ' + r[1].toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ', co, mn: r[3], mx: r[4], mid: (r[3] + r[4]) / 2, exp: r[5], eqa,
+      edu: !eqa ? 0 : eqa < 50 ? 1 : eqa < 70 ? 2 : eqa < 80 ? 3 : 4, flags: r[7], cats: r[8], sk: r[9], posted: r[10], expiry: r[11],
+      langs: r[12] ? r[12].split(',') : [], certs: r[13] ? r[13].split(',') : [], fs: r[8].includes(5) || r[8].includes(22) || FINCO.test(co)};
+  });
+}
+
+// ---------- static lookups ----------
+let SCHOOLS = [], IHL = [], LANGIDX = [], CERTIDX = [], KWZH = [];
+const catName = (id) => { const c = CAT.get(+id); return c ? (ZH() ? c[2] : c[1]) : (J && (J.cats.find((x) => x[0] === +id) || [])[1]) || String(id); };
+function buildLookups() {
+  CAT.clear();
+  for (const c of S.cats) CAT.set(c[0], c);
+  const key = (s) => norm(s).replace(/^the /, '').replace(/\buniv\b/g, 'university');
+  SCHOOLS = [];
+  for (const [name, country, al] of S.toptier.a) SCHOOLS.push({name, country, group: 'A', fac: [], keys: [...new Set([name, ...al].map(key))]});
+  for (const [name, country, al, fac] of S.toptier.b) SCHOOLS.push({name, country, group: 'B', fac, keys: [...new Set([name, ...al].map(key))]});
+  IHL = S.toptier.ihl.map(([name, al]) => ({name, keys: [...new Set([name, ...al].map(key))]}));
+  LANGIDX = S.langs.map(([code, en, zh, al]) => ({code, en, zh, keys: [...new Set([en, zh, ...al].map(norm))]}));
+  CERTIDX = S.certs.map(([code, name, al]) => ({code, name, keys: [...new Set([name, ...al].map(norm))]}));
+  KWZH = Object.entries(S.kw_zh).sort((a, b) => b[0].length - a[0].length);
+}
+function matchIn(list, text) {
+  const k = norm(text).replace(/^the /, '').replace(/\buniv\b/g, 'university');
+  if (!k) return null;
+  let best = null, bestLen = 0;
+  for (const e of list) {
+    for (const a of e.keys) {
+      if (!a) continue;
+      if (a === k) return e;
+      // a longer typed name that contains the official name ("University of Melbourne, Faculty of Business")
+      if (a.length >= 8 && (' ' + k + ' ').includes(' ' + a + ' ') && a.length > bestLen) { best = e; bestLen = a.length; }
     }
-    j.also = []; list.push(j); byCo.set(co, list); out.push(j);
-  };
-  const skip = (t) => /summer (?:analyst|intern)|internship|\bintern\b|\b(?:(?:investment|wealth|financial|insurance) (?:consultants?|advis[eo]rs?|planners?|planning (?:consultants?|associates?|trainees?)|managers?|executives?|trainees?|services consultants?)|ambassadors?|remisiers?|trading representatives?|dealer representatives?)\b/i.test(t || '');
-  for (const r of mcfRows()) if (!skip(r[2])) add({p: 'MyCareersFuture', g: r[1], t: r[2], co: r[3], mn: r[4], mx: r[5], exp: r[6], et: r[7], d: r[8], kw: String(r[9] || '').split(',').filter(Boolean), zh: !!r[10], code: !!r[11], url: 'https://www.mycareersfuture.gov.sg/job/' + r[0]});
-  for (const r of S.js) if (!skip(r[2])) add({p: 'JobStreet', g: r[1], t: r[2], co: r[3], mn: r[4], mx: r[5], exp: null, et: r[6], d: r[7], kw: [], zh: !!r[8], code: false, url: 'https://sg.jobstreet.com/job/' + r[0]});
-  for (const r of S.li) if (!skip(r[2])) add({p: 'LinkedIn', g: r[1], t: r[2], co: r[3], mn: r[4], mx: r[5], exp: null, et: r[6], d: r[7], kw: [], zh: !!r[8], code: false, url: /^\d+$/.test(r[0]) ? 'https://www.linkedin.com/jobs/view/' + r[0] + '/' : r[0]});
-  POOL = out;
+  }
+  return best ? {...best, partial: true} : null;
+}
+const langCodes = (arr) => { const s = new Set(['en']); for (const x of arr || []) { const n = norm(x); const m = LANGIDX.find((l) => l.keys.includes(n)); if (m) s.add(m.code); } return s; };
+const certCodes = (arr) => { const s = new Set(); for (const x of arr || []) { const n = norm(x); const m = CERTIDX.find((c) => c.keys.includes(n)); if (m) s.add(m.code); } return s; };
+const langName = (code) => { const l = LANGIDX.find((x) => x.code === code); return l ? (ZH() ? l.zh : l.en) : code; };
+const certName = (code) => { const c = CERTIDX.find((x) => x.code === code); return c ? c.name : code.toUpperCase(); };
+
+// ---------- profile <-> form ----------
+const TAGF = ['skills', 'langs', 'kws'];
+function fillSelect(id, opts) { const e = $(id); const v = e.value; e.innerHTML = opts.map(([val, en, zh]) => `<option value="${esc(val)}">${esc(ZH() ? zh : en)}</option>`).join(''); if (v) e.value = v; }
+function buildForm() {
+  fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('major', OPTS.major); fillSelect('jobsort', OPTS.jobsort);
+  for (const id of ['cur', 'incCur']) { const e = $(id); const v = e.value; e.innerHTML = CURS.map((c) => `<option value="${c}">${c}</option>`).join(''); if (v) e.value = v; }
+  $('unibox').innerHTML = UNIS.map((u) => `<label class="ck"><input type="checkbox" data-uni="${u}"> ${u}</label>`).join('');
+  for (const f of TAGF) $$quick(f);
+  if (S) {
+    const counts = new Map(((MK && MK.cats) || []).map((r) => [r[0], r[1]]));
+    $('catbox').innerHTML = S.groups.map(([g, en, zh]) => {
+      const cs = S.cats.filter((c) => c[3] === g);
+      return `<details class="catg" data-g="${g}"><summary>${esc(ZH() ? zh : en)} <span class="mute small" data-gn="${g}"></span></summary><div class="cks">${cs.map((c) => `<label class="ck"><input type="checkbox" data-cat="${c[0]}"> ${esc(ZH() ? c[2] : c[1])} <span class="mute small">${counts.has(c[0]) ? fmt(counts.get(c[0])) : ''}</span></label>`).join('')}</div></details>`;
+    }).join('');
+    $('schoolList').innerHTML = [...SCHOOLS.map((s) => s.keys[0] && s.name.replace(/\s*\([^)]*\)/g, '')), ...IHL.map((s) => s.name)].filter(Boolean).map((n) => `<option value="${esc(n)}">`).join('');
+    $('langList').innerHTML = LANGIDX.map((l) => `<option value="${esc(ZH() ? l.zh : l.en)}">`).join('');
+  }
+  writeForm(P);
+}
+function $$quick(f) {
+  const box = document.querySelector(`[data-quick="${f}"]`);
+  if (box) box.innerHTML = QUICK[f].map((q) => `<button type="button" data-add="${f}" data-v="${esc(q)}">+ ${esc(q)}</button>`).join('');
+}
+function renderTags(f) {
+  const box = document.querySelector(`[data-tags="${f}"]`);
+  const input = box.querySelector('input');
+  box.querySelectorAll('.tg').forEach((e) => e.remove());
+  (P[f] || []).forEach((v, i) => { const s = document.createElement('span'); s.className = 'tg'; s.innerHTML = `${esc(v)}<button type="button" aria-label="remove ${esc(v)}" data-rm="${f}" data-i="${i}">×</button>`; box.insertBefore(s, input); });
+}
+function addTag(f, v) {
+  const parts = String(v || '').split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) return false;
+  const have = new Set((P[f] || []).map((x) => x.toLowerCase()));
+  P[f] = (P[f] || []).concat(parts.filter((x) => !have.has(x.toLowerCase()) && x.length <= 60)).slice(0, 40);
+  renderTags(f);
+  return true;
+}
+function readForm() {
+  for (const k of SCALARS) {
+    const e = $(k);
+    if (!e) continue;
+    P[k] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? (e.value === '' ? 0 : +e.value) : e.value;
+  }
+  P.cats = [...document.querySelectorAll('[data-cat]')].filter((e) => e.checked).map((e) => +e.dataset.cat);
+  P.unis = [...document.querySelectorAll('[data-uni]')].filter((e) => e.checked).map((e) => e.dataset.uni);
+  return P;
+}
+function writeForm(p) {
+  for (const k of SCALARS) {
+    const e = $(k);
+    if (!e || !(k in p)) continue;
+    if (e.type === 'checkbox') e.checked = !!p[k];
+    else if ((k === 'fxSgd' || k === 'fxInc') && !p[k]) e.value = '';
+    else e.value = p[k] ?? '';
+  }
+  document.querySelectorAll('[data-cat]').forEach((e) => { e.checked = (p.cats || []).includes(+e.dataset.cat); });
+  document.querySelectorAll('[data-uni]').forEach((e) => { e.checked = (p.unis || UNIS).includes(e.dataset.uni); });
+  for (const f of TAGF) renderTags(f);
+  updateGroupCounts();
+}
+function updateGroupCounts() {
+  if (!S) return;
+  for (const [g] of S.groups) {
+    const n = S.cats.filter((c) => c[3] === g && (P.cats || []).includes(c[0])).length;
+    const e = document.querySelector(`[data-gn="${g}"]`);
+    if (e) e.textContent = n ? '· ' + n + L(' selected', ' 个已选') : '';
+  }
+}
+
+// old profiles (v2, finance-only version) -> v3
+function migrate(o) {
+  if (!o || typeof o !== 'object') return {};
+  if (o.v === 3) return o;
+  const p = {v: 3};
+  if (o.birth) p.birth = o.birth;
+  if ('citizen' in o) p.citizen = !!o.citizen;
+  if (o.school === 'top') p.c2 = '20';
+  if (o.school === 'sg_au') p.school = 'National University of Singapore';
+  if (o.school === 'sg_pei') p.school = 'Singapore private institution (PEI)';
+  if (o.major) p.major = {fin: 'business', stem: 'engineering', other: 'other'}[o.major] || 'business';
+  for (const k of ['ielts', 'engmed', 'gmat', 'exprel', 'expother', 'intern', 'perm', 'sgliv', 'ptime']) if (k in o) p[k] = o[k];
+  if ('smut' in o) p.ownTest = !!o.smut;
+  const sk = {sk_excel: 'Excel', sk_xladv: 'Advanced Excel', sk_ppt: 'PowerPoint', sk_vba: 'VBA', sk_sql: 'SQL', sk_python: 'Python', sk_bi: 'Power BI', sk_bbg: 'Bloomberg', sk_cfa: 'CFA', sk_frm: 'FRM', sk_aml: 'CAMS', sk_acca: 'ACCA'};
+  if (Object.keys(sk).some((k) => k in o)) p.skills = Object.entries(sk).filter(([k]) => o[k]).map(([, v]) => v);
+  if ('zh' in o || 'yue' in o) p.langs = [o.zh ? 'Mandarin' : '', o.yue ? 'Cantonese' : ''].filter(Boolean);
+  if ('hkstart' in o) p.wstart = o.hkstart;
+  if ('hkyears' in o) p.wyears = o.hkyears;
+  if ('hkinc' in o) { p.inc = o.hkinc; p.incCur = 'HKD'; }
+  if ('hkexp' in o) p.spend = o.hkexp;
+  if ('sav' in o) p.sav = o.sav;
+  if ('fam' in o) p.fam = o.fam;
+  if ('agency' in o) p.oneoff = o.agency;
+  if ('sav' in o || 'fam' in o) p.cur = 'CNY';
+  if (o.fxs) p.fxSgd = o.fxs;
+  if (o.fxh) p.fxInc = o.fxh;
+  if (Array.isArray(o.groups)) {
+    const G = {K: [5, 34], B: [5], R: [34], F: [1], T: [42, 24], D: [21], E: [13], G: [16]};
+    const KW = {K: 'compliance', B: 'operations', D: 'data analyst', G: 'management associate', E: 'sustainability', T: 'trade operations'};
+    p.cats = [...new Set(o.groups.flatMap((g) => G[g] || []))];
+    p.kws = o.groups.map((g) => KW[g]).filter(Boolean);
+  }
+  return p;
+}
+
+// ---------- directions ----------
+function kwTokens(q) {
+  let s = String(q || '').toLowerCase();
+  for (const [zh, en] of KWZH) if (s.includes(zh)) s = s.split(zh).join(' ' + en + ' ');
+  s = s.replace(/[\u4e00-\u9fff]+/g, ' ');
+  return norm(s).split(' ').filter((w) => w && !['and', 'of', 'the', 'in', 'for', 'a', 'an', '&'].includes(w));
+}
+function targetsOf(p) {
+  const out = [];
+  for (const q of p.kws || []) {
+    const toks = kwTokens(q);
+    if (!toks.length) continue;
+    out.push({key: 'k:' + q.toLowerCase(), type: 'kw', label: q, toks, rx: toks.map((w) => new RegExp(' ' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))});
+  }
+  for (const id of p.cats || []) out.push({key: 'c:' + id, type: 'cat', id, label: catName(id)});
+  return out;
+}
+function buildPool(targets) {
+  const per = new Map(targets.map((tg) => [tg.key, []]));
+  const pool = new Map();
+  for (const j of JOBS) {
+    let hit = null;
+    for (const tg of targets) {
+      const ok = tg.type === 'cat' ? j.cats.includes(tg.id) : tg.rx.every((rx) => rx.test(j.tl));
+      if (ok) { per.get(tg.key).push(j.i); (hit || (hit = [])).push(tg.key); }
+    }
+    if (hit) pool.set(j.i, hit);
+  }
+  return {pool, per};
 }
 
 // ---------- matching ----------
+function userContext(p) {
+  const us = (p.skills || []).map(skNorm).filter(Boolean);
+  const have = SKN.map((s) => us.some((u) => s === u || wordIn(s, u) || (s.length >= 3 && wordIn(u, s))));
+  return {have, langs: langCodes(p.langs), certs: certCodes(p.skills)};
+}
 function classify(j, sc) {
-  if (!sc.groups.has(j.g)) return null;
-  if (sc.perm && j.et === 'C') return null;
-  if (j.p !== 'MyCareersFuture' && j.d && j.d < sc.staleCut) return null;
-  if (!sc.citizen && j.kw.includes('local')) return {k: 'local'};
-  const fs = GR[j.g].fs, thr = spass(sc.age, fs), ep = epq(sc.age, fs);
-  const m = (j.mn && j.mx) ? (j.mn + j.mx) / 2 : null;
-  if (m != null && m < thr) return {k: 'low'};
-  if (m == null && j.mx && j.mx < thr) return {k: 'low'};
+  if (sc.perm && (j.flags & FL.CONTRACT)) return null;
+  if (!sc.citizen && (j.flags & FL.LOCAL)) return {k: 'local'};
+  if (j.edu > sc.edu) return {k: 'edu'};
+  const thr = sc.citizen ? 0 : spass(sc.age, j.fs), ep = epq(sc.age, j.fs);
+  if (!sc.citizen && j.mid < thr) return {k: 'low', thr};
   let k;
   if (j.exp == null) k = 'check';
   else if (j.exp <= sc.exp + 1e-9) k = 'fit';
   else if (j.exp - sc.exp <= 1 + 1e-9) k = 'stretch';
   else return {k: 'exp'};
-  const needCode = j.code || j.kw.includes('sql') || j.kw.includes('python');
-  if (needCode && !sc.coding && k === 'fit') k = 'stretch';
-  return {k, m, thr, ep, epOk: m != null && m >= ep};
+  const needL = j.langs.filter((l) => !sc.u.langs.has(l));
+  const hasL = j.langs.filter((l) => sc.u.langs.has(l));
+  if (needL.length && k === 'fit') k = 'stretch';
+  let m = 0;
+  for (const s of j.sk) if (sc.u.have[s]) m++;
+  return {k, thr, ep, epOk: j.mid >= ep, needL, hasL, m};
 }
-function runScenario(sc) {
-  const res = new Map(), cnt = {fit: 0, stretch: 0, check: 0, local: 0, low: 0, exp: 0, epOk: 0, withSal: 0};
-  const by = Object.fromEntries(ORDER.map((c) => [c, {fit: 0, stretch: 0, check: 0, local: 0}]));
-  for (const j of POOL) {
-    const r = classify(j, sc);
+function runScenario(sc, P0) {
+  const res = new Map(), cnt = {fit: 0, stretch: 0, check: 0, local: 0, low: 0, exp: 0, edu: 0, epOk: 0, ok: 0};
+  const by = new Map([...P0.per.keys()].map((k) => [k, {fit: 0, stretch: 0, check: 0, local: 0}]));
+  for (const [i, keys] of P0.pool) {
+    const r = classify(JOBS[i], sc);
     if (!r) continue;
-    res.set(j, r);
+    res.set(i, r);
     cnt[r.k]++;
-    if (by[j.g] && by[j.g][r.k] != null) by[j.g][r.k]++;
-    if ((r.k === 'fit' || r.k === 'stretch') && r.m != null) { cnt.withSal++; if (r.epOk) cnt.epOk++; }
+    if (r.k === 'fit' || r.k === 'stretch') { cnt.ok++; if (r.epOk) cnt.epOk++; }
+    for (const k of keys) { const b = by.get(k); if (b[r.k] != null) b[r.k]++; }
   }
   return {sc, res, cnt, by};
 }
 
-function evalProg(prog, p, M) {
-  const months = prog.months;
-  const sgd = prog.fee + ((p.sgliv || 0) - (p.ptime || 0)) * months;
-  const need = sgd * (p.fxs || 0) * 1.1;
-  const planIntake = intakeOnOrAfter(M.hkEnd > TODAY ? M.hkEnd : TODAY);
-  const workNeed = prog.code === 'MWM' && p.sk_cfa ? 0 : prog.work_years;
+// ---------- school and COMPASS ----------
+function c2Info(p) {
+  const deg = p.edu === 'bachelor' || p.edu === 'master';
+  const m = matchIn(SCHOOLS, p.school);
+  let pts = !deg ? 0 : !m ? 10 : m.group === 'A' ? 20 : (p.groupB ? 20 : 10);
+  if (p.c2 !== 'auto') pts = +p.c2;
+  return {pts, m, deg, ihl: matchIn(IHL, p.school)};
+}
+
+// ---------- money ----------
+function rates(p) {
+  const R0 = (FX && FX.rates) || S.fx.rates;
+  const auto1 = R0[p.cur] && R0.SGD ? R0[p.cur] / R0.SGD : null;
+  const auto2 = R0[p.cur] && R0[p.incCur] ? R0[p.cur] / R0[p.incCur] : null;
+  return {sgd: p.fxSgd || auto1, inc: p.incCur === p.cur ? 1 : (p.fxInc || auto2), auto1, auto2};
+}
+function money(p) {
+  const rt = rates(p);
+  const start = pm(p.wstart) || THIS_MONTH;
+  const save = ((p.inc || 0) - (p.spend || 0)) * (rt.inc || 0);
+  const base = (p.sav || 0) + (p.fam || 0) - (p.oneoff || 0);
+  const worked = (d) => Math.max(0, mBetween(start, d) - 1);
+  return {rt, start, save, base, worked, fundsAt: (d) => base + save * worked(d), wEnd: addM(start, Math.round((p.wyears || 0) * 12))};
+}
+const MONTH_IX = {jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11};
+const intakesOf = (prog) => { const ms = String(prog.intake || '').toLowerCase().match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/g); return ms && ms.length ? [...new Set(ms.map((x) => MONTH_IX[x]))].sort((a, b) => a - b) : [7]; };
+function intakeOnOrAfter(prog, d) {
+  const ms = intakesOf(prog);
+  for (let y = d.getFullYear(); y < d.getFullYear() + 20; y++) for (const m of ms) { const x = new Date(y, m, 1); if (x >= d) return x; }
+  return null;
+}
+const symCur = (c) => CUR_SYM[c] || c + ' ';
+const money$ = (v, c) => symCur(c) + fmt(v);
+
+// ---------- programmes ----------
+function catWeights(P0) {
+  const cnt = new Map();
+  for (const [i] of P0.pool) { const j = JOBS[i]; if (j.flags & FL.LOCAL) continue; for (const c of j.cats) cnt.set(c, (cnt.get(c) || 0) + 1); }
+  const mx = Math.max(1, ...cnt.values());
+  return new Map([...cnt].map(([c, n]) => [c, n / mx]));
+}
+const BG = {
+  law: {ok: ['law'], hard: true, en: 'law', zh: '法律'}, health: {ok: ['health'], hard: true, en: 'health or pharmacy', zh: '医疗或药学'},
+  arch: {ok: ['design'], hard: true, en: 'architecture', zh: '建筑'}, computing: {ok: ['computing'], hard: true, en: 'computing', zh: '计算机'},
+  noncomputing: {ok: ['business', 'engineering', 'science', 'math', 'health', 'social', 'arts', 'law', 'design', 'education', 'hospitality', 'other'], hard: false, en: 'non-computing', zh: '非计算机'},
+  psych: {ok: ['social', 'health'], hard: false, en: 'psychology', zh: '心理学'}, edu: {ok: ['education'], hard: false, en: 'education (teachers)', zh: '教育（教师）'},
+  stem: {ok: ['engineering', 'computing', 'science', 'math'], hard: false, en: 'engineering or science', zh: '理工科'},
+  science: {ok: ['science', 'engineering', 'health', 'math'], hard: false, en: 'science', zh: '理科'},
+  math: {ok: ['math', 'engineering', 'computing', 'science'], hard: false, en: 'quantitative (maths, engineering, computing)', zh: '数理'},
+  quant: {ok: ['math', 'engineering', 'computing', 'science', 'business'], hard: false, en: 'quantitative', zh: '量化'},
+};
+function evalProg(prog, p, M, ctx) {
+  const months = prog.months || 12;
+  const fee = prog.id === p.plan && !prog.fee && p.planFee ? p.planFee : prog.fee;
+  const sgd = fee ? fee + ((p.sgliv || 0) - (p.ptime || 0)) * months : null;
+  const need = sgd != null && M.rt.sgd ? sgd * M.rt.sgd * 1.1 : null;
+  const minStart = addM(THIS_MONTH, 5);
+  const planIntake = intakeOnOrAfter(prog, M.wEnd > minStart ? M.wEnd : minStart);
   const workAt = (d) => (p.exprel || 0) + (p.expother || 0) + M.worked(d) / 12;
-  let earliest = null, d = intakeOnOrAfter(TODAY);
-  for (let k = 0; k < 15; k++) {
-    if (M.fundsAt(d) >= need && workAt(d) + 1e-9 >= workNeed) { earliest = d; break; }
-    d = new Date(d.getFullYear() + 1, 7, 1);
+  const workNeed = prog.code === 'MWM' && ctx.u.certs.has('cfa') ? 0 : prog.work;
+  let earliest = null;
+  if (need != null) {
+    let d = intakeOnOrAfter(prog, minStart);
+    for (let k = 0; d && k < 40; k++) {
+      if (M.fundsAt(d) >= need && (workNeed == null || workAt(d) + 1e-9 >= workNeed)) { earliest = d; break; }
+      d = intakeOnOrAfter(prog, addM(d, 1));
+    }
   }
   const at = earliest || planIntake;
   const checks = [];
-  if (prog.ielts) checks.push((p.ielts || 0) >= prog.ielts ? ['y', `雅思 ${prog.ielts} ✓`] : ['m', `要雅思 ${prog.ielts}，你 ${p.ielts || '未考'}`]);
-  else checks.push(p.engmed || (p.ielts || 0) >= 6.5 ? ['y', '英文授课免雅思 ✓'] : ['m', '要考雅思或托福']);
-  checks.push(p.smut || p.gmat ? ['y', p.gmat ? '考 GMAT/GRE ✓' : '用 SMU 入学测试 ✓'] : ['x', '要考 GMAT/GRE 或 SMU 入学测试']);
-  if (prog.work_years) {
-    if (prog.code === 'MWM' && p.sk_cfa) checks.push(['y', 'CFA 一级免工作经验 ✓']);
-    else checks.push(workAt(at) + 1e-9 >= prog.work_years ? ['m', `要 ${prog.work_years} 年工作经验：到时你有 ${workAt(at).toFixed(1)} 年（香港的工作是否算要问学校）`] : ['x', `要 ${prog.work_years} 年工作经验，到时只有 ${workAt(at).toFixed(1)} 年`]);
+  let blocked = false;
+  const x = (msg) => { checks.push(['x', msg]); blocked = true; };
+  // English
+  if (prog.lang === 'zh') checks.push(['y', L('Taught in Chinese', '中文授课')]);
+  else if (prog.ielts) {
+    const src = prog.ielts_src === 'p' ? '' : prog.ielts_src === 'f' ? L(' (faculty minimum)', '（学院最低要求）') : L(' (typical, check)', '（一般要求，以官网为准）');
+    if ((p.ielts || 0) >= prog.ielts) checks.push(['y', L(`IELTS ${prog.ielts}${src} ✓`, `雅思 ${prog.ielts}${src} ✓`)]);
+    else if (p.engmed) checks.push(['y', L(`English-taught degree: usually exempt from IELTS ${prog.ielts}`, `英文授课学位，一般可免雅思 ${prog.ielts}`)]);
+    else if (p.ielts) checks.push(['m', L(`Needs IELTS ${prog.ielts}${src}; you have ${p.ielts}`, `要雅思 ${prog.ielts}${src}，你是 ${p.ielts}`)]);
+    else checks.push(['m', L(`Needs IELTS ${prog.ielts}${src}`, `要考雅思 ${prog.ielts}${src}`)]);
+  } else if (!p.engmed && !p.ielts) checks.push(['m', L('Needs IELTS or TOEFL', '要考雅思或托福')]);
+  // admission test
+  const tn = prog.test_note;
+  if (prog.test === 'req') { if (tn === 'LSAT') checks.push(['m', L('Needs LSAT', '要考 LSAT')]); else if (tn === 'GRE') (p.gmat ? checks.push(['y', L('GRE ✓', '考 GRE ✓')]) : x(L('Needs GRE', '要考 GRE'))); else (p.gmat ? checks.push(['y', L('GMAT/GRE ✓', '考 GMAT/GRE ✓')]) : x(L('Needs GMAT or GRE', '要考 GMAT 或 GRE'))); }
+  else if (prog.test === 'own') { (p.gmat || p.ownTest) ? checks.push(['y', p.gmat ? L('GMAT/GRE ✓', '考 GMAT/GRE ✓') : L('School\'s own admission test ✓', '用学校自己的入学测试 ✓')]) : x(L('Needs GMAT/GRE or the school\'s own test', '要考 GMAT/GRE 或学校的入学测试')); }
+  else if (prog.test === 'opt') checks.push(['y', L('GMAT/GRE optional', 'GMAT/GRE 可选')]);
+  // work experience
+  if (workNeed == null) checks.push(['m', L('Work experience: check the page', '工作经验要求：看官网')]);
+  else if (workNeed > 0) {
+    const w = workAt(at);
+    if (w + 1e-9 >= workNeed) checks.push(['y', L(`Needs ${workNeed} yr work experience; you'd have ${w.toFixed(1)} ✓`, `要 ${workNeed} 年工作经验：到时你有 ${w.toFixed(1)} 年 ✓`)]);
+    else x(L(`Needs ${workNeed} yr work experience; you'd have ${w.toFixed(1)}`, `要 ${workNeed} 年工作经验，到时只有 ${w.toFixed(1)} 年`));
   }
-  const fundsPlan = M.fundsAt(planIntake);
-  checks.push(fundsPlan >= need ? ['y', `${ym(planIntake)}入学钱够 ✓`] : ['x', `${ym(planIntake)}入学还差 ¥${fmt(need - fundsPlan)}`]);
-  const coding = p.sk_sql || p.sk_python;
-  let blocked = !(p.smut || p.gmat);
-  if (prog.code === 'MQF') { checks.push(coding ? ['m', '数学和编程要求高'] : ['x', '数学和编程要求高，你目前不匹配']); if (!coding) blocked = true; }
-  if (prog.code === 'MITB' && !coding) checks.push(['m', '偏理工，入学前先补 SQL/Python']);
-  const fitRank = String(prog.fit).startsWith('首推') ? 0 : prog.fit === '不推荐' ? 2 : 1;
-  return {prog, sgd, need, planIntake, earliest, checks, blocked, fitRank, fundsPlan, grad: addM(earliest || planIntake, months)};
+  if (prog.code === 'MWM' && ctx.u.certs.has('cfa')) checks.push(['y', L('CFA can replace the work experience ✓', 'CFA 可代替工作经验 ✓')]);
+  // background
+  const bg = BG[prog.bg];
+  if (bg && !bg.ok.includes(p.major)) {
+    if (bg.hard) x(L(`Needs a ${bg.en} degree`, `要${bg.zh}背景的学位`));
+    else checks.push(['m', L(`Usually for ${bg.en} graduates`, `一般招${bg.zh}背景`)]);
+  }
+  // money
+  if (need == null) checks.push(['m', L('Tuition not published: check the page', '官网没写学费，点链接看')]);
+  else {
+    const fp = M.fundsAt(planIntake);
+    if (fp >= need) checks.push(['y', L(`Money enough for ${ym(planIntake)} ✓`, `${ym(planIntake)}入学钱够 ✓`)]);
+    else checks.push(['x', L(`Short of ${money$(need - fp, p.cur)} for ${ym(planIntake)}`, `${ym(planIntake)}入学还差 ${money$(need - fp, p.cur)}`)]);
+  }
+  // relevance to your directions
+  let rel = 0;
+  (prog.fields || []).forEach((c, i) => { rel += (ctx.w.get(c) || 0) * (1 - 0.12 * i); });
+  const pn = ' ' + norm(prog.name) + ' ';
+  if (ctx.targets.some((tg) => tg.type === 'kw' && tg.toks.every((w) => pn.includes(' ' + w)))) rel += 0.4;
+  if (!ctx.targets.length) rel = 0.3;
+  return {prog, fee, sgd, need, planIntake, earliest, checks, blocked, rel, months, grad: at ? addM(at, months) : null, workNeed};
 }
+const NOTE_ZH = [
+  [/^NIE programme for educators$/, 'NIE（国立教育学院）项目，面向教育工作者'], [/^NIE programme for teachers$/, 'NIE（国立教育学院）项目，面向教师'],
+  [/^NIE programme; asks for relevant work experience$/, 'NIE 项目，要求相关工作经验'], [/^NIE programme; most specialisations ask for a year of education experience$/, 'NIE 项目，多数方向要求一年教育工作经验'],
+  [/^NIE programme$/, 'NIE（国立教育学院）项目'], [/^Joint degree with TUM$/, '与慕尼黑工业大学联合学位'], [/^Taught in Chinese; for public-sector managers$/, '中文授课，面向公共部门管理者'],
+  [/^Taught in Chinese; mid-career programme$/, '中文授课，面向有经验的在职人士'], [/^Taught in Chinese$/, '中文授课'], [/^Mid-career programme$/, '面向有多年经验的在职人士'],
+  [/^Audition required$/, '需要面试演奏'], [/^For pharmacy graduates$/, '面向药学毕业生'], [/^For senior professionals$/, '面向资深人士'],
+  [/^Double degree with Peking University$/, '与北京大学双学位'], [/^MOE-subsidised: international students pay the subsidised rate$/, '政府资助项目，国际生也按资助价收费'],
+  [/^NUS-LSE double degree: second year at LSE$/, 'NUS-LSE 双学位，第二年在伦敦政经'], [/^For graduates without a computing degree$/, '面向非计算机专业毕业生'],
+  [/^2 years of IT industry experience after the degree$/, '要求毕业后 2 年 IT 行业经验'], [/^GRE \(320\) or GMAT \(650\) expected$/, '要求 GRE 320 或 GMAT 650'],
+  [/^Business school says work experience is expected for this MSc$/, '商学院说明这个项目要求工作经验'], [/^Fee shown by NUS may be the subsidised rate; check the MPH page$/, 'NUS 显示的可能是资助后学费，以 MPH 官网为准'],
+  [/^For architecture graduates$/, '面向建筑专业毕业生'], [/^12–18 months$/, '12–18 个月'], [/^For non-accounting graduates; 12–18 months$/, '面向非会计专业，12–18 个月'],
+  [/^10–15 months$/, '10–15 个月'], [/^12 months plus internship, or 18 months$/, '12 个月加实习，或 18 个月'], [/^Strong maths needed$/, '数学要求高'],
+  [/^CFA Level 1 can replace the 2 years of work experience$/, 'CFA 一级可代替 2 年工作经验'], [/^Asks for 1–5 years of work experience$/, '要求 1–5 年工作经验'],
+  [/^12–18 months; most graduates work in China$/, '12–18 个月，多数毕业生在中国工作'], [/^First law degree for graduates of other fields$/, '面向其他专业毕业生的第一个法律学位'],
+  [/^Includes a ZJU-SUTD dual masters option$/, '可选浙大-SUTD 双硕士'], [/^Tracks: AI, data science and analytics, fintech, cybersecurity, digital transformation; 12–18 months$/, '方向：AI、数据科学与分析、金融科技、网络安全、数字化转型；12–18 个月'],
+  [/^Full-time over 3 trimesters; fee is per credit \((\d+) credits\)$/, '全日制 3 个学期；按学分收费（$1 学分）'],
+  [/^Taught in Chinese\. SUSS lists this for international students; check duration and fee$/, '中文授课。SUSS 列为国际生可读，时长和学费以官网为准'],
+  [/^SUSS lists this for international students; check duration and fee$/, 'SUSS 列为国际生可读，时长和学费以官网为准'],
+];
+const noteText = (s) => { if (!s || !ZH()) return s || ''; for (const [rx, zh] of NOTE_ZH) if (rx.test(s)) return s.replace(rx, zh); return s; };
+const applyText = (s) => !s || !ZH() ? (s || '') : s.replace(/^Usually closes 31 May$/, '通常 5 月 31 日截止').replace(/^Usually closes in May for August$/, '通常 5 月截止（8 月入学）');
+const relLabel = (r) => r >= 1.2 ? ['t-main', L('Strong fit', '很对口')] : r >= 0.6 ? ['t-ok', L('Good fit', '对口')] : r >= 0.25 ? ['t-amb', L('Some fit', '部分对口')] : ['t-mute', L('Less related', '不太相关')];
 
-// ---------- report ----------
-let R = null;
+// ---------- compute ----------
 function compute() {
-  const p = readForm();
+  const p = P;
   const birth = pm(p.birth) || new Date(2003, 0, 1);
   const M = money(p);
-  const progs = S.smu.map((x) => evalProg(x, p, M)).sort((a, b) =>
-    (a.blocked - b.blocked) || (a.fitRank - b.fitRank) || ((a.earliest ? a.earliest.getFullYear() : 9999) - (b.earliest ? b.earliest.getFullYear() : 9999)) || (b.prog.sg - a.prog.sg));
-  const top = progs.find((x) => !x.blocked && x.fitRank < 2) || progs[0];
-  const coding = !!(p.sk_sql || p.sk_python);
-  const staleCut = iso(new Date(TODAY.getTime() - 60 * 864e5));
-  const groups = new Set(p.groups);
-  const now = runScenario({age: ageAt(birth, TODAY), exp: p.exprel || 0, coding, groups, perm: p.perm, citizen: p.citizen, staleCut});
-  const gradAge = ageAt(birth, top.grad);
-  const after = runScenario({age: gradAge, exp: (p.exprel || 0) + (p.intern || 0) / 12, coding, groups, perm: p.perm, citizen: p.citizen, staleCut});
-  // direction stats
-  const mk = Object.fromEntries(marketRows().map((r) => [r[0], r]));
-  const dirs = ORDER.map((c) => {
-    const rows = POOL.filter((j) => j.g === c && j.p === 'MyCareersFuture');
-    const mids = rows.filter((j) => j.mn && j.mx).map((j) => (j.mn + j.mx) / 2).sort((a, b) => a - b);
-    const med = mids.length ? mids[Math.floor(mids.length / 2)] : null;
-    const coCount = {};
-    for (const j of POOL.filter((x) => x.g === c)) coCount[j.co] = (coCount[j.co] || 0) + 1;
-    const tops = Object.entries(coCount).filter(([co]) => !AGENCY.test(co)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([co]) => co);
-    const n = now.by[c], a = after.by[c];
-    const score = n.fit * 3 + n.stretch * 2 + a.fit * 2 + a.stretch + (mk[c] ? mk[c][3] / 10 : 0);
-    return {c, rows, med, tops, mk: mk[c] || [c, 0, 0, 0, 0], n, a, score,
-      local: rows.filter((j) => j.kw.includes('local')).length, agency: rows.filter((j) => AGENCY.test(j.co)).length, contract: rows.filter((j) => j.et === 'C').length, sel: groups.has(c)};
+  const u = userContext(p);
+  const targets = targetsOf(p);
+  const P0 = buildPool(targets);
+  const w = catWeights(P0);
+  const ctx = {u, targets, w};
+  const unis = new Set(p.unis && p.unis.length ? p.unis : UNIS);
+  const speaksZh = u.langs.has('zh');
+  const progs = S.programmes.filter((x) => unis.has(x.uni) && (x.lang !== 'zh' || speaksZh)).map((x) => evalProg(x, p, M, ctx));
+  const y = (d) => d ? d.getFullYear() * 12 + d.getMonth() : 1e9;
+  progs.sort((a, b) => (a.blocked - b.blocked) || (Math.round(b.rel * 10) - Math.round(a.rel * 10)) || ((a.need == null) - (b.need == null)) || (y(a.earliest) - y(b.earliest)) || ((a.fee || 1e9) - (b.fee || 1e9)));
+  let plan = progs.find((x) => x.prog.id === p.plan) || progs.find((x) => !x.blocked && x.need != null) || progs.find((x) => x.need != null) || progs[0];
+  const c2 = c2Info(p);
+  const eduNow = EDU_LEVEL[p.edu] || 3;
+  const ageNow = ageAt(birth, TODAY);
+  const grad = plan && plan.grad ? plan.grad : addM(THIS_MONTH, 24);
+  const gradAge = ageAt(birth, grad);
+  const relWork = p.wrel && plan ? M.worked(plan.earliest || plan.planIntake || grad) / 12 : 0;
+  const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: p.citizen, perm: p.perm, u}, P0);
+  const after = runScenario({age: gradAge, exp: (p.exprel || 0) + relWork + (p.intern || 0) / 12, edu: 4, citizen: p.citizen, perm: p.perm, u}, P0);
+  const dirs = targets.map((tg) => {
+    const idx = P0.per.get(tg.key);
+    const open = idx.filter((i) => !(JOBS[i].flags & FL.LOCAL));
+    const mids = open.map((i) => JOBS[i].mid).sort((a, b) => a - b);
+    const coCount = new Map();
+    for (const i of open) { const j = JOBS[i]; if (j.flags & (FL.AGENCY | FL.HIDDENCO)) continue; coCount.set(j.co, (coCount.get(j.co) || 0) + 1); }
+    const tops = [...coCount].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
+    const thrNow = p.citizen ? 0 : spass(ageNow, false);
+    const n = now.by.get(tg.key), a = after.by.get(tg.key);
+    return {tg, idx, open, n, a, tops, med: mids.length ? mids[Math.floor(mids.length / 2)] : null,
+      payOk: idx.filter((i) => JOBS[i].mid >= thrNow).length,
+      local: idx.length - open.length, agency: idx.filter((i) => JOBS[i].flags & FL.AGENCY).length,
+      score: n.fit * 3 + n.stretch * 2 + a.fit * 2 + a.stretch + open.length / 20};
   });
-  const ranked = dirs.filter((d) => d.sel).sort((x, y) => y.score - x.score);
+  const ranked = dirs.slice().sort((x, y2) => y2.score - x.score);
   ranked.forEach((d, i) => {
-    if (GR[d.c].code >= 40 && !coding) d.label = ['t-warn', '先补 SQL'];
-    else if (i < 3 && d.n.fit + d.n.stretch + d.a.fit > 0) d.label = ['t-main', '主攻'];
-    else if (d.n.fit + d.n.stretch + d.a.fit + d.a.stretch > 0) d.label = ['t-ok', '可以投'];
-    else d.label = ['t-mute', '机会少'];
+    if (i < 3 && d.n.fit + d.n.stretch + d.a.fit > 0) d.label = ['t-main', L('Main focus', '主攻')];
+    else if (d.n.fit + d.n.stretch + d.a.fit + d.a.stretch > 0) d.label = ['t-ok', L('Can apply', '可以投')];
+    else d.label = ['t-mute', d.idx.length ? L('Hard for you now', '暂时难投') : L('No jobs found', '没找到职位')];
   });
-  for (const d of dirs) if (!d.sel) d.label = ['t-mute', '未选'];
-  R = {p, birth, M, progs, top, now, after, gradAge, dirs, ranked, coding, ageNow: ageAt(birth, TODAY)};
+  R = {p, birth, M, u, targets, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked};
   return R;
 }
 
+// ---------- render: summary ----------
 function tile(v, label, cls) { return `<div class="tile ${cls || ''}"><span>${esc(label[0])}</span><b>${esc(v)}</b><span>${esc(label[1] || '')}</span></div>`; }
-
 function renderSummary() {
-  const {now, after, top, M, gradAge, ranked} = R;
+  const {now, after, plan, M, gradAge, ranked, p} = R;
   const f = now.cnt, a = after.cnt;
-  const moneyOK = top.earliest && top.earliest <= top.planIntake;
-  const when = top.earliest ? ym(top.earliest) : '15 年内都不够';
-  $('kicker').textContent = `按你的条件 · 职位数据 ${mcfDate() || '—'}`;
-  $('headline').textContent = `现在能稳投 ${f.fit} 个职位、可以试 ${f.stretch} 个；读 ${top.prog.code} 的钱${moneyOK ? '按计划来得及' : '要到 ' + when + '才够'}`;
-  const best = ranked.filter((d) => d.label && d.label[1] === '主攻').map((d) => GR[d.c].n);
-  $('lede').textContent = `主攻方向：${best.length ? best.join('、') : '暂无'}。另有 ${f.check} 个职位没写经验或薪资，要点开确认；${f.local} 个写明只招公民或 PR，已排除。读完 ${top.prog.code}（${ym(top.earliest || top.planIntake)}入学，${ym(top.grad)}毕业，那时 ${gradAge} 岁）后，按今天的职位和那时的签证门槛，能稳投 ${a.fit} 个、可以试 ${a.stretch} 个。数量和现在差不多，读研的价值在于：人在新加坡能面试（毕业有一年 LTVP）、SMU 学历拿满 COMPASS 学历分、读书期间能实习转正。`;
-  const gap = top.need - top.fundsPlan;
-  $('tiles').innerHTML = [
-    tile(fmt(f.fit), ['现在能稳投', `另有 ${fmt(f.stretch)} 个可以试`], f.fit ? 'ok' : 'warn'),
-    tile(fmt(a.fit + a.stretch), [`读完 ${top.prog.code} 能投`, `稳投 ${fmt(a.fit)} + 可以试 ${fmt(a.stretch)}；毕业时 ${gradAge} 岁`], 'ok'),
-    tile(gap > 0 ? '差 ¥' + fmt(gap) : '够', [`${ym(top.planIntake)}入学的资金`, `需要 ¥${fmt(top.need)}，含 10% 预留`], gap > 0 ? 'warn' : 'ok'),
-    tile(top.earliest ? ym(top.earliest) : '—', ['钱够的最早入学', `按每月存 ¥${fmt(M.save)} 算`], moneyOK ? 'ok' : 'warn'),
-  ].join('');
-  const max = Math.max(1, ...R.dirs.map((d) => d.mk[2]));
-  $('dirchart').innerHTML = R.dirs.map((d) => `<div class="drow"><span>${esc(GR[d.c].n)}</span>
-    <div class="bar" style="width:${Math.max(4, d.mk[2] / max * 100)}%" title="初级职位 ${d.mk[2]} 个，其中月薪过 4,000 新元 ${d.mk[3]} 个"><i style="width:${pc(d.mk[3], d.mk[2])}%"></i><em>${d.mk[3]} / ${d.mk[2]}</em></div>
-    <span class="small">${d.sel ? `现在 <b>${d.n.fit}</b> · 读完 <b>${d.a.fit}</b> <span class="tag ${d.label[0]}">${esc(d.label[1])}</span>` : '<span class="mute">未选</span>'}</span></div>`).join('');
-  const h = historyRows();
-  if (h.length >= 2) {
-    const w = 160, hh = 34, vs = h.map((x) => x.v), mn = Math.min(...vs), mxv = Math.max(...vs);
-    const pts = h.map((x, i) => `${(i / (h.length - 1) * w).toFixed(1)},${(hh - 4 - (x.v - mn) / Math.max(1, mxv - mn) * (hh - 8)).toFixed(1)}`).join(' ');
-    $('spark').innerHTML = `<svg width="${w}" height="${hh}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="2"/></svg><span>过门槛的对口初级职位每天的数量：${esc(h[0].d)} 是 ${h[0].v}，${esc(h[h.length - 1].d)} 是 ${h[h.length - 1].v}</span>`;
-  } else {
-    $('spark').textContent = h.length ? `从 ${h[0].d} 开始每天记录职位数量，几天后这里会显示变化趋势。` : '';
+  $('kicker').textContent = L(`Your report · jobs data ${J ? J.date : '—'}`, `按你的条件 · 职位数据 ${J ? J.date : '—'}`);
+  if (!R.targets.length) {
+    $('headline').textContent = L('Add a job title or an industry to see matching jobs', '先在左边加一个想做的岗位或行业');
+    $('lede').textContent = L('Type job titles (for example "data analyst" or "nurse") or tick industries under "What you want to do". Everything else on this page updates as you type.', '在左边"想找的方向"里输入岗位（比如 data analyst、护士）或勾选行业，页面会马上按你的情况算。');
+    $('tiles').innerHTML = ''; $('dirchart').innerHTML = ''; $('spark').textContent = '';
+    return;
   }
+  const code = plan ? (plan.prog.code ? `${plan.prog.uni} ${plan.prog.code}` : plan.prog.uni + ' ' + L('master\'s', '硕士')) : '';
+  const moneyOK = plan && plan.earliest && plan.planIntake && plan.earliest <= plan.planIntake;
+  const when = plan && plan.earliest ? ym(plan.earliest) : null;
+  const pn = plan ? (plan.prog.code ? `${plan.prog.uni} ${plan.prog.code}` : `${plan.prog.uni} ${plan.prog.name}`) : '';
+  $('headline').textContent = !plan ? L(`You can apply now to ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} more worth a try`, `现在能稳投 ${fmt(f.fit)} 个职位、可以试 ${fmt(f.stretch)} 个`)
+    : plan.need == null ? L(`You can apply now to ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} more worth a try`, `现在能稳投 ${fmt(f.fit)} 个职位、可以试 ${fmt(f.stretch)} 个`)
+    : L(`You can apply now to ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} more worth a try; money for ${pn} is ${moneyOK ? 'ready on plan' : when ? 'enough by ' + when : 'not enough within 15 years'}`,
+      `现在能稳投 ${fmt(f.fit)} 个职位、可以试 ${fmt(f.stretch)} 个；读 ${pn} 的钱${moneyOK ? '按计划来得及' : when ? '要到 ' + when + '才够' : '15 年内都不够'}`);
+  const best = ranked.filter((d) => d.label[1] === L('Main focus', '主攻')).map((d) => d.tg.label);
+  $('lede').textContent = L(
+    `Main focus: ${best.length ? best.join(', ') : 'none yet'}. ${fmt(f.local)} jobs say Singaporeans/PR only and are left out${f.edu ? `, ${fmt(f.edu)} ask for a higher qualification` : ''}. ` +
+    (plan ? `After ${plan.prog.name} (${plan.prog.uni}; start ${ym(plan.earliest || plan.planIntake)}, graduate ${ym(R.grad)} at ${gradAge}), with today's jobs and that age's pass salary you could apply to ${fmt(a.fit)} strong matches and ${fmt(a.stretch)} more. The degree's value is mainly being in Singapore to interview (a one-year job-search pass after graduating), full COMPASS points for the degree, and internships that turn into offers.` : ''),
+    `主攻方向：${best.length ? best.join('、') : '暂无'}。另有 ${fmt(f.local)} 个职位写明只招公民或 PR，已排除${f.edu ? `；${fmt(f.edu)} 个要更高学历` : ''}。` +
+    (plan ? `读完 ${plan.prog.name}（${plan.prog.uni}，${ym(plan.earliest || plan.planIntake)}入学，${ym(R.grad)}毕业，那时 ${gradAge} 岁）后，按今天的职位和那时的签证门槛，能稳投 ${fmt(a.fit)} 个、可以试 ${fmt(a.stretch)} 个。读研的价值主要是：人在新加坡能面试（毕业有一年找工作的 LTVP）、学历拿满 COMPASS 学历分、读书期间实习转正。` : ''));
+  const gap = plan && plan.need != null ? plan.need - M.fundsAt(plan.planIntake) : null;
+  $('tiles').innerHTML = [
+    tile(fmt(f.fit), [L('Strong matches now', '现在能稳投'), L(`plus ${fmt(f.stretch)} worth a try`, `另有 ${fmt(f.stretch)} 个可以试`)], f.fit ? 'ok' : 'warn'),
+    tile(fmt(a.fit + a.stretch), [L(`After ${code || 'the master\'s'}`, `读完 ${code || '硕士'} 能投`), L(`${fmt(a.fit)} strong + ${fmt(a.stretch)} to try; age ${gradAge}`, `稳投 ${fmt(a.fit)} + 可以试 ${fmt(a.stretch)}；毕业时 ${gradAge} 岁`)], 'ok'),
+    tile(gap == null ? '—' : gap > 0 ? L('Short ', '差 ') + money$(gap, p.cur) : L('Enough', '够'), [plan && plan.planIntake ? L(`Money for ${ym(plan.planIntake)}`, `${ym(plan.planIntake)}入学的资金`) : L('Money', '资金'), plan && plan.need != null ? L(`needs ${money$(plan.need, p.cur)} incl. 10% buffer`, `需要 ${money$(plan.need, p.cur)}，含 10% 预留`) : L('tuition not published', '官网没写学费')], gap > 0 ? 'warn' : 'ok'),
+    tile(plan && plan.earliest ? ym(plan.earliest) : '—', [L('Earliest start you can afford', '钱够的最早入学'), L(`saving ${money$(M.save, p.cur)} a month`, `按每月存 ${money$(M.save, p.cur)} 算`)], moneyOK ? 'ok' : 'warn'),
+  ].join('');
+  const thr = p.citizen ? 0 : spass(R.ageNow, false);
+  $('legPay').textContent = p.citizen ? L('All of them (you need no pass)', '全部（你不需要签证）') : L(`of which pay (midpoint) ≥ S$${fmt(thr)}, your S Pass minimum today`, `其中月薪中点 ≥ 你今天的 S Pass 门槛 S$${fmt(thr)}`);
+  const max = Math.max(1, ...R.dirs.map((d) => d.idx.length));
+  $('dirchart').innerHTML = R.dirs.map((d) => `<div class="drow"><span>${esc(d.tg.label)}</span>
+    <div class="bar" style="width:${Math.max(4, d.idx.length / max * 100)}%"><i style="width:${pc(d.payOk, d.idx.length)}%"></i><em>${fmt(d.payOk)} / ${fmt(d.idx.length)}</em></div>
+    <span class="small">${L('now', '现在')} <b>${fmt(d.n.fit)}</b> · ${L('after', '读完')} <b>${fmt(d.a.fit)}</b> <span class="tag ${d.label[0]}">${esc(d.label[1])}</span></span></div>`).join('');
+  const h = (MK && MK.history) || [];
+  if (h.length >= 2) {
+    const w = 160, hh = 34, vs = h.map((x) => x.n), mn = Math.min(...vs), mxv = Math.max(...vs);
+    const pts = h.map((x, i) => `${(i / (h.length - 1) * w).toFixed(1)},${(hh - 4 - (x.n - mn) / Math.max(1, mxv - mn) * (hh - 8)).toFixed(1)}`).join(' ');
+    $('spark').innerHTML = `<svg width="${w}" height="${hh}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="2"/></svg><span>${esc(L(`Jobs in the data each day: ${fmt(h[0].n)} on ${h[0].d}, ${fmt(h[h.length - 1].n)} on ${h[h.length - 1].d}`, `每天的职位总数：${h[0].d} 是 ${fmt(h[0].n)}，${h[h.length - 1].d} 是 ${fmt(h[h.length - 1].n)}`))}</span>`;
+  } else $('spark').textContent = h.length ? L(`Daily totals are recorded from ${h[0].d}; a trend line appears after a few days.`, `从 ${h[0].d} 开始每天记录职位总数，几天后这里会显示趋势。`) : '';
 }
 
+// ---------- render: directions and jobs ----------
 function renderJobs() {
-  const {now, after, ranked, dirs} = R;
-  $('jobs-lead').textContent = `按"你现在能稳投的数量 × 3 + 可以试的 × 2 + 读完能稳投的 × 2 + 读完可以试的 + 市场规模 ÷ 10"排序，前三是主攻方向。中位月薪、只招本地人和中介代招的比例来自 MyCareersFuture 上该方向的可投职位。`;
-  const list = ranked.concat(dirs.filter((d) => !d.sel));
-  $('dirtable').innerHTML = `<thead><tr><th>方向</th><th>建议</th><th class="n">今天在招</th><th class="n">现在稳投／可试</th><th class="n">读完稳投</th><th class="n">中位月薪</th><th class="n">只招本地</th><th class="n">中介代招</th><th>常见雇主</th></tr></thead><tbody>` +
-    list.map((d) => `<tr><td class="jt">${esc(GR[d.c].n)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${d.mk[3]} / ${d.mk[2]}</td><td class="n">${d.sel ? d.n.fit + ' / ' + d.n.stretch : '—'}</td><td class="n">${d.sel ? d.a.fit : '—'}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.rows.length ? pc(d.local, d.rows.length) + '%' : '—'}</td><td class="n">${d.rows.length ? pc(d.agency, d.rows.length) + '%' : '—'}</td><td class="small">${esc(d.tops.join('、')) || '—'}</td></tr>`).join('') + '</tbody>';
-  const labels = {fit: '稳投', stretch: '可以试', check: '待确认', local: '只招本地人'};
+  const {now, ranked} = R;
+  $('jobs-lead').textContent = L('Directions are ranked by: strong matches now × 3 + worth a try × 2 + strong matches after the master\'s × 2 + worth a try after + open jobs ÷ 20. The top three with any match are your main focus.',
+    '方向按"现在能稳投 × 3 + 可以试 × 2 + 读完能稳投 × 2 + 读完可以试 + 开放职位 ÷ 20"排序，前三个有职位的是主攻方向。');
+  $('dirtable').innerHTML = `<thead><tr><th>${L('Direction', '方向')}</th><th>${L('Advice', '建议')}</th><th class="n">${L('Jobs', '职位')}</th><th class="n">${L('Strong / try now', '现在稳投／可试')}</th><th class="n">${L('Strong after', '读完稳投')}</th><th class="n">${L('Median pay', '中位月薪')}</th><th class="n">${L('Locals only', '只招本地')}</th><th class="n">${L('Via agency', '中介代招')}</th><th>${L('Common employers', '常见雇主')}</th></tr></thead><tbody>` +
+    (ranked.length ? ranked.map((d) => `<tr><td class="jt">${esc(d.tg.label)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${fmt(d.idx.length)}</td><td class="n">${fmt(d.n.fit)} / ${fmt(d.n.stretch)}</td><td class="n">${fmt(d.a.fit)}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.idx.length ? pc(d.local, d.idx.length) + '%' : '—'}</td><td class="n">${d.idx.length ? pc(d.agency, d.idx.length) + '%' : '—'}</td><td class="small">${esc(d.tops.join(ZH() ? '、' : ', ')) || '—'}</td></tr>`).join('') : `<tr><td colspan="9">${L('Add a direction on the left.', '先在左边加方向。')}</td></tr>`) + '</tbody>';
+  const labels = {fit: L('Strong match', '稳投'), stretch: L('Worth a try', '可以试'), check: L('Check details', '待确认'), local: L('Locals only', '只招本地人')};
   $('jobchips').innerHTML = Object.entries(labels).map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${ui.jobK === k}">${esc(l)} ${fmt(now.cnt[k])}</button>`).join('');
-  const plat = $('jobplat').value, dir = $('jobdir').value;
-  const rows = [...now.res.entries()].filter(([j, r]) => r.k === ui.jobK && (plat === 'all' || j.p === plat) && (dir === 'all' || j.g === dir))
-    .sort((x, y) => ((y[1].m || 0) - (x[1].m || 0)) || String(y[0].d).localeCompare(String(x[0].d)));
-  $('jobcount').textContent = `${rows.length} 个职位${ui.jobK === 'check' ? '：JobStreet、LinkedIn 上没写经验或薪资，打开看要求' : ui.jobK === 'local' ? '：职位描述写明只招新加坡公民或 PR，供参考' : ''}`;
+  const dsel = $('jobdir'), dv = dsel.value;
+  dsel.innerHTML = `<option value="all">${L('All directions', '全部方向')}</option>` + R.targets.map((tg) => `<option value="${esc(tg.key)}">${esc(tg.label)}</option>`).join('');
+  dsel.value = [...dsel.options].some((o) => o.value === dv) ? dv : 'all';
+  const dir = dsel.value, sort = $('jobsort').value || 'pay';
+  const rows = [...now.res.entries()].filter(([i, r]) => r.k === ui.jobK && (dir === 'all' || R.P0.pool.get(i).includes(dir)));
+  rows.sort((x, y) => sort === 'new' ? (JOBS[y[0]].posted - JOBS[x[0]].posted) : sort === 'match' ? ((y[1].m || 0) - (x[1].m || 0) || JOBS[y[0]].mid - JOBS[x[0]].mid) : (JOBS[y[0]].mid - JOBS[x[0]].mid || JOBS[y[0]].posted - JOBS[x[0]].posted));
+  $('jobcount').textContent = L(`${fmt(rows.length)} jobs`, `${fmt(rows.length)} 个职位`) + (ui.jobK === 'local' ? L(': the ad says Singaporeans/PR only (found by keywords; open it to check)', '：职位描述写明只招新加坡公民或 PR（按关键词识别，点开确认）') : ui.jobK === 'check' ? L(': experience not stated', '：没写经验要求') : '');
   const shown = rows.slice(0, ui.jobN);
-  const ago = (d) => { if (!d) return '—'; const t = new Date(d + 'T00:00:00'); const n = Math.round((TODAY - t) / 864e5); return n <= 0 ? '今天' : n + ' 天前'; };
-  $('joblist').innerHTML = `<thead><tr><th>职位</th><th>方向</th><th class="n">月薪（新元）</th><th class="n">经验</th><th>要求里提到</th><th>发布</th><th>链接</th></tr></thead><tbody>` +
-    (shown.length ? shown.map(([j, r]) => {
-      const u = safeUrl(j.url);
-      const sal = j.mn && j.mx ? `${fmt(j.mn)}–${fmt(j.mx)}` : j.mx ? '最高 ' + fmt(j.mx) : '未公开';
-      const req = j.kw.filter((k) => KWCAT[0][1].includes(k) || KWCAT[1][1].includes(k) || k === 'mandarin').slice(0, 5).map((k) => KWL[k]).join('、');
-      return `<tr><td><span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)} · ${esc(j.p)}${j.also.length ? '（也在 ' + esc(j.also.join('、')) + '）' : ''}${j.et === 'C' ? ' · 合同工' : ''}</span></td><td class="small">${esc(GR[j.g].n)}</td><td class="n">${esc(sal)}${r.epOk ? '<br><span class="tag t-ok">够 EP</span>' : ''}</td><td class="n">${j.exp == null ? '未写' : j.exp + ' 年'}</td><td class="small">${esc(req) || '—'}</td><td class="small">${esc(ago(j.d))}</td><td>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">打开</a>` : '—'}</td></tr>`;
-    }).join('') : '<tr><td colspan="7">当前筛选下没有职位。</td></tr>') + '</tbody>';
+  const ago = (d) => { const n = Math.round((TODAY - fromDay(d)) / 864e5); return n <= 0 ? L('today', '今天') : L(n + 'd ago', n + ' 天前'); };
+  const tkey = new Map(R.targets.map((tg) => [tg.key, tg.label]));
+  $('joblist').innerHTML = `<thead><tr><th>${L('Job', '职位')}</th><th>${L('Direction', '方向')}</th><th class="n">${L('Pay (S$/month)', '月薪（新元）')}</th><th class="n">${L('Experience', '经验')}</th><th>${L('Your skills / needs', '你会的／要求')}</th><th>${L('Posted', '发布')}</th><th>${L('Link', '链接')}</th></tr></thead><tbody>` +
+    (shown.length ? shown.map(([i, r]) => {
+      const j = JOBS[i];
+      const tags = [];
+      if (j.flags & FL.AGENCY) tags.push(L('via agency', '中介代招'));
+      if (j.flags & FL.CONTRACT) tags.push(L('contract', '合同工'));
+      if (j.flags & FL.PASSOK) tags.push(L('passes welcome', '写明欢迎外国人'));
+      if (j.flags & FL.NOSPONSOR) tags.push(L('no sponsorship', '写明不办签证'));
+      if (j.flags & FL.LOCALISH) tags.push(L('mentions SC/PR', '提到公民/PR'));
+      const needs = [...(r.needL || []).map((l) => L('needs ', '要') + langName(l)), ...j.certs.slice(0, 2).map(certName)];
+      const sk = j.sk.length ? `${r.m || 0}/${j.sk.length} ${L('tags', '项')}` : '';
+      return `<tr><td><span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)}${tags.length ? ' · ' + esc(tags.join(' · ')) : ''}</span></td><td class="small">${esc((R.P0.pool.get(i) || []).map((k) => tkey.get(k)).slice(0, 2).join(' / '))}</td><td class="n">${fmt(j.mn)}–${fmt(j.mx)}${r.epOk ? `<br><span class="tag t-ok">${L('EP-level', '够 EP')}</span>` : ''}</td><td class="n">${j.exp == null ? '—' : j.exp + L(' yr', ' 年')}</td><td class="small">${esc(sk)}${needs.length ? '<br><span class="need">' + esc(needs.join(', ')) + '</span>' : ''}</td><td class="small">${esc(ago(j.posted))}</td><td><a href="${esc(MCF_JOB + j.uuid)}" target="_blank" rel="noopener">${t('open')}</a></td></tr>`;
+    }).join('') : `<tr><td colspan="7">${L('No jobs under this filter.', '当前筛选下没有职位。')}</td></tr>`) + '</tbody>';
   $('jobmore').hidden = rows.length <= ui.jobN;
+  $('jobmore').textContent = t('more30');
   R.jobRows = rows;
 }
 
-function skillStats(c) {
-  const rows = POOL.filter((j) => j.g === c && j.p === 'MyCareersFuture');
-  const n = rows.length, cnt = {};
-  for (const j of rows) for (const k of j.kw) cnt[k] = (cnt[k] || 0) + 1;
-  return {n, share: (k) => n ? (cnt[k] || 0) / n : 0};
+// ---------- render: skills ----------
+function skillStats(key) {
+  const idx = (key === 'all' ? [...R.P0.pool.keys()] : R.P0.per.get(key) || []).filter((i) => !(JOBS[i].flags & FL.LOCAL));
+  const sk = new Map(), ce = new Map(), la = new Map();
+  for (const i of idx) { const j = JOBS[i]; for (const s of j.sk) sk.set(s, (sk.get(s) || 0) + 1); for (const c of j.certs) ce.set(c, (ce.get(c) || 0) + 1); for (const l of j.langs) la.set(l, (la.get(l) || 0) + 1); }
+  return {n: idx.length, sk: [...sk].sort((a, b) => b[1] - a[1]), ce: [...ce].sort((a, b) => b[1] - a[1]), la: [...la].sort((a, b) => b[1] - a[1])};
 }
 function renderSkills() {
-  const {p, ranked} = R;
-  const sel = ranked.length ? ranked : R.dirs;
-  if (!ui.skillG || !sel.some((d) => d.c === ui.skillG)) ui.skillG = sel[0].c;
-  $('skillchips').innerHTML = sel.map((d) => `<button type="button" class="chip" data-g="${d.c}" aria-pressed="${ui.skillG === d.c}">${esc(GR[d.c].n)}</button>`).join('');
-  const st = skillStats(ui.skillG);
-  $('skills-lead').textContent = `${GR[ui.skillG].n}：统计了 MyCareersFuture 上 ${st.n} 个可投职位的完整职位描述，下面是各项要求出现的比例。打勾的是你已经会的。`;
-  const cats = KWCAT.map(([name, keys]) => {
-    const items = keys.map((k) => [k, st.share(k)]).filter(([, s]) => s >= 0.03).sort((a, b) => b[1] - a[1]);
-    if (!items.length) return '';
-    return `<div><h3>${esc(name)}</h3>` + items.map(([k, s]) => {
-      const h = HAVE[k];
-      const mark = name === '和外国人有关' ? '' : h ? (h(p) ? '<span class="have">已具备</span>' : '<span class="need">要补</span>') : '';
-      return `<div class="skr"><span>${esc(KWL[k])} ${mark}</span><div class="bar" style="background:var(--tealsoft)"><i style="width:${Math.round(s * 100)}%;background:${k === 'local' || k === 'nosponsor' ? 'var(--claret)' : 'var(--teal)'}"></i></div><span class="small n">${Math.round(s * 100)}%</span></div>`;
-    }).join('') + '</div>';
-  }).join('');
-  const tags = (skillTags()[ui.skillG] || []).slice(0, 14);
-  $('skillbody').innerHTML = (st.n ? `<div class="sk">${cats}</div>` : '<p class="mute">这个方向今天没有可统计的职位描述。</p>') +
-    (tags.length ? `<h3>雇主勾选的技能标签（${esc(GR[ui.skillG].n)}）</h3><div class="tags">${tags.map(([t, n]) => `<span>${esc(t)} · ${n}</span>`).join('')}</div>` : '');
-  // gaps across the top three directions, weighted by how many jobs each has
-  const topd = sel.slice(0, 3), stats = topd.map((d) => [d, skillStats(d.c)]);
-  const wsum = stats.reduce((s, [, x]) => s + x.n, 0) || 1;
-  const gaps = [...KWCAT[0][1], ...KWCAT[1][1]].filter((k) => HAVE[k] && !HAVE[k](p)).map((k) => {
-    const w = stats.reduce((s, [, x]) => s + x.share(k) * x.n, 0) / wsum;
-    const where = stats.filter(([, x]) => x.share(k) >= 0.05).map(([d, x]) => `${GR[d.c].n} ${Math.round(x.share(k) * 100)}%`);
-    return {k, w, where};
-  }).filter((g) => g.w >= 0.03 || (g.k === 'cfa' && topd.some((d) => d.c === 'B'))).sort((a, b) => b.w - a.w).slice(0, 6);
-  R.gaps = gaps;
-  $('gaps').innerHTML = gaps.length ? gaps.map((g, i) => `<div class="gap"><b class="nm">${i + 1}</b><div><b>${esc(KWL[g.k])}</b> <span class="small mute">${g.where.length ? '出现在：' + esc(g.where.join('，')) : '出现得不多，但对你的计划有用'}</span><br><span class="small">${esc(TIP[g.k] || '')}</span></div></div>`).join('') : '<p class="mute">主攻方向常见的工具和证书你都有了。</p>';
+  const {u, ranked} = R;
+  if (!ranked.length) { $('skillchips').innerHTML = ''; $('skillbody').innerHTML = ''; $('gaps').innerHTML = ''; $('skills-lead').textContent = L('Add a direction to see what employers ask for.', '加了方向后，这里显示雇主要求的技能。'); return; }
+  if (!ui.skillT || !ranked.some((d) => d.tg.key === ui.skillT)) ui.skillT = ranked[0].tg.key;
+  $('skillchips').innerHTML = ranked.map((d) => `<button type="button" class="chip" data-t="${esc(d.tg.key)}" aria-pressed="${ui.skillT === d.tg.key}">${esc(d.tg.label)}</button>`).join('');
+  const st = skillStats(ui.skillT);
+  const lab = ranked.find((d) => d.tg.key === ui.skillT).tg.label;
+  $('skills-lead').textContent = L(`${lab}: share of the ${fmt(st.n)} open jobs that list each skill (employer tags), certificate or language (from the job descriptions). Ticked ones are yours.`,
+    `${lab}：统计了 ${fmt(st.n)} 个开放职位，下面是各项技能（雇主勾选的标签）、证书和语言（从职位描述识别）出现的比例。标了"已具备"的是你会的。`);
+  const row = (name, share, mark, red) => `<div class="skr"><span>${esc(name)} ${mark}</span><div class="bar"><i style="width:${Math.round(share * 100)}%;${red ? 'background:var(--claret)' : ''}"></i></div><span class="small n">${Math.round(share * 100)}%</span></div>`;
+  const haveM = `<span class="have">${L('have', '已具备')}</span>`, needM = `<span class="need">${L('to learn', '要补')}</span>`;
+  const skills = st.sk.slice(0, 24).filter(([, c]) => c / Math.max(1, st.n) >= 0.02);
+  const certs = st.ce.slice(0, 8).filter(([, c]) => c / Math.max(1, st.n) >= 0.01);
+  const langs = st.la.slice(0, 6);
+  $('skillbody').innerHTML = st.n ? `<div class="sk"><div><h3>${L('Skills (employer tags)', '技能（雇主勾选的标签）')}</h3>${skills.map(([s, c]) => row(J.skills[s], c / st.n, u.have[s] ? haveM : needM)).join('') || `<p class="mute">—</p>`}</div>
+    <div><h3>${L('Certificates mentioned', '提到的证书')}</h3>${certs.map(([c, n]) => row(certName(c), n / st.n, u.certs.has(c) ? haveM : '')).join('') || `<p class="mute small">${L('Few jobs here mention certificates.', '这个方向很少提到证书。')}</p>`}
+    <h3>${L('Languages asked for', '要求的语言')}</h3>${langs.map(([l, n]) => row(langName(l), n / st.n, u.langs.has(l) ? haveM : needM, !u.langs.has(l))).join('') || `<p class="mute small">${L('No other language asked for beyond English.', '除英语外没有特别要求其他语言。')}</p>`}</div></div>` : `<p class="mute">${L('No open jobs in this direction today.', '这个方向今天没有开放职位。')}</p>`;
+  // what to learn first: across the top three directions, weighted by their size
+  const top = ranked.slice(0, 3).map((d) => [d, skillStats(d.tg.key)]);
+  const tot = top.reduce((s, [, x]) => s + x.n, 0) || 1;
+  const agg = new Map();
+  for (const [d, x] of top) for (const [s, c] of x.sk.slice(0, 60)) { if (u.have[s]) continue; const a = agg.get(s) || {w: 0, where: []}; a.w += c / tot; if (c / x.n >= 0.08) a.where.push(`${d.tg.label} ${pc(c, x.n)}%`); agg.set(s, a); }
+  const gaps = [...agg].sort((a, b) => b[1].w - a[1].w).slice(0, 8).filter(([, a]) => a.w >= 0.03);
+  const cg = new Map();
+  for (const [d, x] of top) for (const [c, n] of x.ce) { if (u.certs.has(c)) continue; const a = cg.get(c) || {w: 0, where: []}; a.w += n / tot; if (n / x.n >= 0.05) a.where.push(`${d.tg.label} ${pc(n, x.n)}%`); cg.set(c, a); }
+  const certGaps = [...cg].sort((a, b) => b[1].w - a[1].w).slice(0, 3).filter(([, a]) => a.w >= 0.03);
+  R.gaps = [...gaps.map(([s, a]) => ({name: J.skills[s], where: a.where})), ...certGaps.map(([c, a]) => ({name: certName(c), where: a.where, cert: true}))];
+  $('gaps').innerHTML = R.gaps.length ? R.gaps.map((g, i) => `<div class="gap"><b class="nm">${i + 1}</b><div><b>${esc(g.name)}</b>${g.cert ? ` <span class="tag t-amb">${L('certificate', '证书')}</span>` : ''} <span class="small mute">${g.where.length ? esc(L('Asked in: ', '出现在：') + g.where.join(ZH() ? '，' : ', ')) : ''}</span></div></div>`).join('') : `<p class="mute">${L('You already list the skills these jobs ask for most.', '这些方向最常要求的技能你都填了。')}</p>`;
 }
 
+// ---------- render: visa ----------
 function renderVisa() {
-  const {p, ageNow, gradAge, now, after, top} = R;
-  const c2now = p.school === 'sg_au' || p.school === 'top' ? 20 : 10;
-  const card = (title, age, c2, sc, extra) => `<div class="card"><h3>${esc(title)}</h3><dl class="kv">
-    <dt>年龄</dt><dd>${age} 岁</dd>
-    <dt>S Pass 门槛（金融业／其他）</dt><dd>S$${fmt(spass(age, true))}／${fmt(spass(age, false))}</dd>
-    <dt>EP 门槛（金融业／其他）</dt><dd>S$${fmt(epq(age, true))}／${fmt(epq(age, false))}</dd>
-    <dt>COMPASS 学历分（满分 20）</dt><dd>${c2}</dd>
-    <dt>能稳投或可以试的职位</dt><dd>${fmt(sc.cnt.fit + sc.cnt.stretch)}</dd>
-    <dt>其中薪资够 EP 的</dt><dd>${sc.cnt.withSal ? pc(sc.cnt.epOk, sc.cnt.withSal) + '%' : '—'}</dd>
-    <dt>留在新加坡找工作</dt><dd>${esc(extra)}</dd></dl></div>`;
-  $('visa-lead').textContent = 'EP 要月薪过门槛，还要在 COMPASS 打分里拿到 40 分；S Pass 不打分，但占雇主的外籍配额，雇主要交额外费用。应届生大多走 S Pass。';
-  $('visacmp').innerHTML = card('现在直接找', ageNow, c2now, now, p.school === 'sg_au' ? '本科毕业可申请一年 LTVP' : '没有 LTVP，只能短期访问或在国外远程找') +
-    card(`读完 ${top.prog.code}（${ym(top.grad)}）`, gradAge, 20, after, '可申请最长一年 LTVP');
-  const epShare = after.cnt.withSal ? pc(after.cnt.epOk, after.cnt.withSal) : 0;
-  $('visanotes').innerHTML = `<p>读完 SMU 后学历分从 ${c2now} 分升到 20 分，EP 还差的 20 分要靠薪资（C1）和雇主的国籍多样性、本地雇员比例（C3、C4），这两项看公司，不看你。按今天的职位，读完后你能投的职位里只有 ${epShare}% 的薪资够 EP，所以现实路线是先拿 S Pass，工作几年加薪后再转 EP。</p>
-    <p class="small mute">年龄越大门槛越高：毕业时 ${gradAge} 岁，金融业 S Pass 要 S$${fmt(spass(gradAge, true))}，比 23 岁时高 S$${fmt(spass(gradAge, true) - 4000)}。银行、合规、风险方向按金融业门槛算，其他方向按一般行业算，具体看雇主登记的行业。</p>`;
+  const {p, ageNow, gradAge, now, after, plan, c2} = R;
+  let hint = '', cls = '';
+  if (!p.school.trim()) hint = L('Type your school to check MOM\'s 20-point list.', '输入学校名，自动对照 MOM 的 20 分名单。');
+  else if (c2.m) {
+    hint = c2.m.group === 'A' ? L(`On MOM's 2027 top-tier list (Group A, all faculties): ${c2.m.name}`, `在 MOM 2027 名校名单上（A 组，所有专业）：${c2.m.name}`) : L(`${c2.m.name} is on MOM's list for some faculties only (Group B): ${c2.m.fac.join(', ')}`, `${c2.m.name} 只有部分专业在 MOM 名单上（B 组）：${c2.m.fac.join('、')}`);
+    if (c2.m.partial) hint += L('. Matched from part of the name you typed: MOM goes by the university that awards your degree, so a branch campus or partner college counts only if this university issues the degree.', '。这是按你输入的部分名称匹配的：MOM 看的是颁发学位的大学，分校或合作院校要由这所大学颁发学位才算。');
+    cls = 'ok';
+  }
+  else { hint = L('Not found on MOM\'s 20-point list, so a degree counts 10 points. Branch campuses and other spellings may not match: if MOM lists your awarding university, set 20 below.', '没在 MOM 20 分名单上找到，学位按 10 分算。分校或其他写法可能匹配不上：如果颁发学位的大学在名单上，在下面手动选 20 分。'); cls = 'warn'; }
+  $('schoolHint').textContent = hint; $('schoolHint').className = 'hint ' + cls;
+  $('groupBRow').hidden = !(c2.m && c2.m.group === 'B');
+  const afterPts = 20;
+  const ltvpNow = c2.ihl && (p.edu === 'bachelor' || p.edu === 'master' || p.edu === 'diploma');
+  const card = (title, age, pts, sc, extra) => `<div class="card"><h3>${esc(title)}</h3><dl class="kv">
+    <dt>${L('Age', '年龄')}</dt><dd>${age}</dd>
+    <dt>${L('S Pass minimum (finance / other)', 'S Pass 门槛（金融业／其他）')}</dt><dd>S$${fmt(spass(age, true))} / ${fmt(spass(age, false))}</dd>
+    <dt>${L('EP minimum (finance / other)', 'EP 门槛（金融业／其他）')}</dt><dd>S$${fmt(epq(age, true))} / ${fmt(epq(age, false))}</dd>
+    <dt>${L('COMPASS points for the degree (of 20)', 'COMPASS 学历分（满分 20）')}</dt><dd>${pts}</dd>
+    <dt>${L('Strong match or worth a try', '能稳投或可以试的职位')}</dt><dd>${fmt(sc.cnt.ok)}</dd>
+    <dt>${L('…of which pay EP level', '其中薪资够 EP 的')}</dt><dd>${sc.cnt.ok ? pc(sc.cnt.epOk, sc.cnt.ok) + '%' : '—'}</dd>
+    <dt>${L('Staying to look for work', '留在新加坡找工作')}</dt><dd>${esc(extra)}</dd></dl></div>`;
+  $('visa-lead').textContent = p.citizen ? L('As a citizen or PR you need no work pass; the figures below are for reference.', '你是公民或 PR，不需要工作准证，下面的数字仅供参考。')
+    : L('An EP needs the qualifying salary and 40 points on COMPASS; an S Pass has no points test but uses the employer\'s quota and levy. Most new graduates start on an S Pass.', 'EP 要月薪过门槛，还要在 COMPASS 打分里拿到 40 分；S Pass 不打分，但占雇主的外籍配额，雇主要交额外费用。应届生大多走 S Pass。');
+  $('visacmp').innerHTML = card(L('Applying now', '现在直接找'), ageNow, c2.pts, now, ltvpNow ? L('LTVP possible if you just graduated here', '刚毕业的话可申请 LTVP') : L('No LTVP: short visits or remote search', '没有 LTVP，只能短期访问或在国外远程找')) +
+    (plan ? card(L(`After ${plan.prog.uni} ${plan.prog.code || L('master\'s', '硕士')} (${ym(R.grad)})`, `读完 ${plan.prog.uni} ${plan.prog.code || '硕士'}（${ym(R.grad)}）`), gradAge, afterPts, after, L('Up to 1 year LTVP', '可申请最长一年 LTVP')) : '');
+  const epShare = after.cnt.ok ? pc(after.cnt.epOk, after.cnt.ok) : 0;
+  $('visanotes').innerHTML = `<p>${esc(L(`A master's from any of Singapore's six public universities is on MOM's 20-point list (Group A), so the degree score goes from ${c2.pts} to 20. The other 20 points an EP needs come from salary (C1) and from the employer's nationality mix and local hiring (C3, C4), which depend on the company, not on you. With today's jobs, ${epShare}% of what you could apply for after the master's pays EP level, so the realistic route is usually an S Pass first, then an EP after a few pay rises.`,
+    `新加坡六所公立大学的硕士都在 MOM 20 分名单上（A 组），读完后学历分从 ${c2.pts} 分升到 20 分。EP 还差的 20 分要靠薪资（C1）和雇主的国籍多样性、本地雇员比例（C3、C4），这两项看公司，不看你。按今天的职位，读完后你能投的职位里有 ${epShare}% 的薪资够 EP，所以现实路线一般是先拿 S Pass，工作几年加薪后再转 EP。`))}</p>
+    <p class="small mute">${esc(L(`Pass minimums rise with age: at ${gradAge} the S Pass needs S$${fmt(spass(gradAge, false))} (S$${fmt(spass(gradAge, true))} in financial services). Some specialised tech, health and green-economy roles are on MOM's Shortage Occupation List and earn up to 20 bonus points, but most need several years of experience.`,
+      `年龄越大门槛越高：${gradAge} 岁时 S Pass 要 S$${fmt(spass(gradAge, false))}（金融业 S$${fmt(spass(gradAge, true))}）。一些专业的科技、医疗和绿色经济岗位在 MOM 短缺职业清单上，最多加 20 分，但大多要几年经验。`))}</p>`;
 }
 
-function renderSmu() {
-  const {progs, M} = R;
-  $('smu-lead').textContent = `排序：先看你能不能入学（入学考试、背景），再看推荐度、钱够的最早年份，最后看估算留新比例。"对口职位"是该项目对口方向今天过门槛的初级职位数。`;
-  const mk = Object.fromEntries(marketRows().map((r) => [r[0], r]));
-  $('smulist').innerHTML = progs.map((x, i) => {
-    const pr = x.prog, u = safeUrl(pr.url);
-    const market = pr.groups.reduce((s, g) => s + (mk[g] ? mk[g][3] : 0), 0);
-    const fitCls = x.fitRank === 0 ? 't-main' : x.fitRank === 2 ? 't-mute' : 't-ok';
-    return `<div class="prog"><div class="hd"><span class="rank">${i + 1}</span><b>${esc(pr.code)}</b><span>${esc(pr.name)}</span><span class="tag ${fitCls}">${esc(pr.fit)}</span>${x.blocked ? '<span class="tag t-warn">目前进不去</span>' : ''}</div>
-      <div class="meta"><span>学费 <strong>S$${fmt(pr.fee)}</strong></span><span>总花费约 <strong>¥${fmt(x.need)}</strong></span><span>时长 <strong>${esc(pr.duration)}</strong></span><span>就业率 <strong>${pr.emp}%</strong></span><span>工作在新加坡 <strong>${pr.sg_share}%</strong></span><span>估算留新 <strong>${pr.sg}%</strong></span><span>对口职位 <strong>${market || '—'}</strong></span><span>钱够的最早入学 <strong>${x.earliest ? esc(ym(x.earliest)) : '15 年内不够'}</strong></span></div>
-      <div class="chk">${x.checks.map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>
-      <div class="small mute">${esc(pr.note)}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">项目官网</a>` : ''}</div></div>`;
-  }).join('');
+// ---------- render: programmes ----------
+function renderProgs() {
+  const {progs, p, M} = R;
+  $('prog-lead').textContent = L(`Ranked by: can you get in (tests, work experience, background), then how well the programme's fields match your directions, then the earliest start you can afford. ${fmt(progs.length)} full-time programmes at ${(p.unis || UNIS).join(', ')}.`,
+    `排序：先看能不能入学（考试、工作经验、背景），再看和你的方向对不对口，最后看钱够的最早入学时间。共 ${fmt(progs.length)} 个全日制项目，来自 ${(p.unis || UNIS).join('、')}。`);
+  const list = ui.progAll ? progs : progs.slice(0, 12);
+  const jobsIn = (pr) => { const set = new Set(pr.fields || []); let n = 0; for (const [i, r] of R.after.res) if ((r.k === 'fit' || r.k === 'stretch') && JOBS[i].cats.some((c) => set.has(c))) n++; return n; };
+  $('proglist').innerHTML = list.map((x, i) => {
+    const pr = x.prog, u = safeUrl(pr.url), rl = relLabel(x.rel);
+    const meta = [
+      pr.fee ? L('Tuition ', '学费 ') + `<strong>S$${fmt(pr.fee)}</strong>${pr.fee_year ? ` <span class="small">(${esc(pr.fee_year)})</span>` : ''}` : L('Tuition <strong>not published</strong>', '学费 <strong>官网没写</strong>'),
+      x.need != null ? L('Total about ', '总花费约 ') + `<strong>${money$(x.need, p.cur)}</strong>` : '',
+      pr.months ? L('Length ', '时长 ') + `<strong>${pr.months} ${L('months', '个月')}</strong>` : '',
+      pr.intake ? L('Intake ', '入学 ') + `<strong>${esc(pr.intake)}</strong>` : '',
+      pr.apply ? L('Applications ', '申请 ') + `<strong>${esc(applyText(pr.apply))}</strong>` : '',
+      pr.emp != null ? L('Employed ', '就业率 ') + `<strong>${pr.emp}%</strong> · ${L('in Singapore ', '在新加坡 ')}<strong>${pr.sg_share}%</strong>` : '',
+      L('Jobs in its fields you could try after ', '对口可投职位 ') + `<strong>${fmt(jobsIn(pr))}</strong>`,
+      L('Earliest affordable start ', '钱够的最早入学 ') + `<strong>${x.need == null ? '—' : x.earliest ? esc(ym(x.earliest)) : L('not within 15 years', '15 年内不够')}</strong>`,
+    ].filter(Boolean).map((s) => `<span>${s}</span>`).join('');
+    return `<div class="prog"><div class="hd"><span class="rank">${i + 1}</span><span class="uni">${esc(pr.uni)}</span><b>${esc(pr.name)}</b><span class="tag ${rl[0]}">${esc(rl[1])}</span>${x.blocked ? `<span class="tag t-warn">${L('Can\'t get in yet', '目前进不去')}</span>` : ''}</div>
+      <div class="meta">${meta}</div>
+      <div class="chk">${x.checks.map(([c, tx]) => `<span class="${c}">${esc(tx)}</span>`).join('')}</div>
+      <div class="small mute">${esc(pr.fields.slice(0, 3).map(catName).join(' · '))}${pr.note ? ' · ' + esc(noteText(pr.note)) : ''}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a>` : ''}</div></div>`;
+  }).join('') || `<p class="mute">${L('No programmes for the universities you picked.', '你选的大学没有项目。')}</p>`;
+  $('progmore').hidden = ui.progAll || progs.length <= 12;
+  $('progmore').textContent = t('moreProg');
 }
 
+// ---------- render: money ----------
 function renderMoney() {
-  const {p, M, top, gaps} = R;
-  const gap = top.need - top.fundsPlan;
-  $('money-h').textContent = `钱和时间线：以 ${top.prog.code} 为例`;
-  $('money-lead').textContent = `每月能存 ¥${fmt(M.save)}（收入 HK$${fmt(p.hkinc)} 减开销 HK$${fmt(p.hkexp)}），起步资金 ¥${fmt(M.base)}。${top.prog.code} 学费 S$${fmt(top.prog.fee)}，加 ${top.prog.months} 个月生活费，总共约 ¥${fmt(top.need)}（含 10% 预留）。${gap > 0 ? `按计划 ${ym(top.planIntake)}入学还差 ¥${fmt(gap)}。` : '按计划入学钱够。'}`;
-  const needMore = top.earliest ? Math.max(0, mBetween(M.hkEnd, top.earliest)) : null;
-  $('moneytiles').innerHTML = [
-    tile('¥' + fmt(M.fundsAt(top.planIntake)), [`${ym(top.planIntake)}时的存款`, `工作 ${fmt(M.worked(top.planIntake))} 个月`], gap > 0 ? 'warn' : 'ok'),
-    tile('¥' + fmt(top.need), [`${top.prog.code} 总共要`, `S$${fmt(top.sgd)} × ${p.fxs} × 1.1`]),
-    tile(top.earliest ? ym(top.earliest) : '—', ['钱够的最早入学', needMore ? `要比计划多工作约 ${Math.ceil(needMore / 12)} 年` : '不用延长'], needMore ? 'warn' : 'ok'),
+  const {p, M, plan, progs} = R;
+  const sel = $('planprog');
+  const opts = progs.slice(0, 60);
+  if (plan && !opts.includes(plan)) opts.push(plan);
+  sel.innerHTML = `<option value="">${L('Top-ranked programme with a published fee', '排第一且有学费的项目')}</option>` + opts.map((x) => `<option value="${esc(x.prog.id)}">${esc(x.prog.uni + ' · ' + x.prog.name)}</option>`).join('');
+  sel.value = p.plan && opts.some((x) => x.prog.id === p.plan) ? p.plan : '';
+  if (!plan) { $('money-h').textContent = L('Money and timeline', '钱和时间线'); $('money-lead').textContent = ''; $('moneytiles').innerHTML = ''; $('whatif').innerHTML = ''; $('fundchart').innerHTML = ''; $('timeline').innerHTML = ''; return; }
+  $('feeRow').hidden = !!plan.prog.fee;
+  if (!plan.prog.fee) $('planfee').value = p.planFee || '';
+  const name = `${plan.prog.uni} ${plan.prog.code || plan.prog.name}`;
+  $('money-h').textContent = L(`Money and timeline: ${name}`, `钱和时间线：以 ${name} 为例`);
+  const c = p.cur;
+  if (!M.rt.sgd || (p.incCur !== p.cur && !M.rt.inc)) { $('money-lead').textContent = L('Enter the exchange rates on the left to work out the money.', '先在左边填汇率，才能算钱。'); $('moneytiles').innerHTML = ''; $('whatif').innerHTML = ''; $('fundchart').innerHTML = ''; $('timeline').innerHTML = ''; return; }
+  const gap = plan.need != null ? plan.need - M.fundsAt(plan.planIntake) : null;
+  $('money-lead').textContent = plan.need == null ? L('This programme does not publish its tuition. Enter it above to plan with it.', '这个项目官网没写学费，在上面填一个数字就能算。')
+    : L(`You save about ${money$(M.save, c)} a month (pay ${money$(p.inc, p.incCur)} minus spending ${money$(p.spend, p.incCur)}) and start from ${money$(M.base, c)}. Tuition S$${fmt(plan.fee)} plus ${plan.months} months of living costs comes to about ${money$(plan.need, c)} with a 10% buffer. ${gap > 0 ? `On plan (${ym(plan.planIntake)}) you are short by ${money$(gap, c)}.` : 'On plan the money is enough.'}`,
+      `每月能存约 ${money$(M.save, c)}（收入 ${money$(p.inc, p.incCur)} 减开销 ${money$(p.spend, p.incCur)}），起步资金 ${money$(M.base, c)}。学费 S$${fmt(plan.fee)} 加 ${plan.months} 个月生活费，总共约 ${money$(plan.need, c)}（含 10% 预留）。${gap > 0 ? `按计划 ${ym(plan.planIntake)}入学还差 ${money$(gap, c)}。` : '按计划入学钱够。'}`);
+  const moreYears = plan.earliest && plan.planIntake ? Math.max(0, mBetween(plan.planIntake, plan.earliest)) : null;
+  $('moneytiles').innerHTML = plan.need == null ? '' : [
+    tile(money$(M.fundsAt(plan.planIntake), c), [L(`Savings by ${ym(plan.planIntake)}`, `${ym(plan.planIntake)}时的存款`), L(`${fmt(M.worked(plan.planIntake))} months of work`, `工作 ${fmt(M.worked(plan.planIntake))} 个月`)], gap > 0 ? 'warn' : 'ok'),
+    tile(money$(plan.need, c), [L('Total needed', '总共要'), `S$${fmt(plan.sgd)} × ${(M.rt.sgd || 0).toFixed(3)} × 1.1`]),
+    tile(plan.earliest ? ym(plan.earliest) : '—', [L('Earliest start you can afford', '钱够的最早入学'), moreYears ? L(`about ${Math.ceil(moreYears / 12)} more year(s) of work`, `要比计划多工作约 ${Math.ceil(moreYears / 12)} 年`) : L('no extra work needed', '不用延长')], moreYears ? 'warn' : 'ok'),
   ].join('');
-  // what if: the same programme with a little more money
-  const ifs = [['家里多支持 ¥5 万', {fam: (p.fam || 0) + 50000}], ['每月多赚 HK$2,000（加班）', {hkinc: (p.hkinc || 0) + 2000}], ['每月少花 HK$1,500', {hkexp: Math.max(0, (p.hkexp || 0) - 1500)}]];
-  ifs.push(['三项都做到', Object.assign({}, ...ifs.map((x) => x[1]))]);
-  const base = top.earliest;
-  $('whatif').innerHTML = ifs.map(([label, patch]) => {
-    const q = {...p, ...patch}, e = evalProg(top.prog, q, money(q)).earliest;
-    const diff = base && e ? base.getFullYear() - e.getFullYear() : null;
-    return `<div><b>${esc(label)}</b><br>钱够的最早入学：${e ? esc(ym(e)) : '15 年内不够'}${diff > 0 ? `（提前 ${diff} 年）` : diff === 0 ? '（不变）' : ''}</div>`;
-  }).join('');
-  // funds chart
+  // what if
+  if (plan.need != null) {
+    const bump = Math.max(1000, Math.round(plan.need * 0.1 / 1000) * 1000);
+    const ifs = [[L(`Family adds ${money$(bump, c)}`, `家里多支持 ${money$(bump, c)}`), {fam: (p.fam || 0) + bump}], [L('Pay 15% higher', '收入多 15%'), {inc: Math.round((p.inc || 0) * 1.15)}], [L('Spend 15% less', '开销少 15%'), {spend: Math.round((p.spend || 0) * 0.85)}]];
+    ifs.push([L('All three', '三项都做到'), Object.assign({}, ...ifs.map((x) => x[1]))]);
+    $('whatif').innerHTML = ifs.map(([label, patch]) => {
+      const q = {...p, ...patch};
+      const e = evalProg(plan.prog, q, money(q), R.ctx).earliest;
+      const diff = plan.earliest && e ? mBetween(e, plan.earliest) : null;
+      return `<div><b>${esc(label)}</b><br>${L('Earliest start: ', '钱够的最早入学：')}${e ? esc(ym(e)) : L('not within 15 years', '15 年内不够')}${diff > 0 ? L(` (${diff} months earlier)`, `（提前 ${diff} 个月）`) : diff === 0 ? L(' (no change)', '（不变）') : ''}</div>`;
+    }).join('');
+  } else $('whatif').innerHTML = '';
+  // chart
   const svg = $('fundchart');
+  svg.setAttribute('aria-label', L('Savings over time against the money needed', '存款随时间增长和读研所需资金'));
   const draw = () => {
-    const W = Math.max(300, svg.clientWidth), H = 240, L = 64, Rr = 16, T = 16, B = 30;
-    const start = THIS_MONTH, end = addM(top.earliest || top.planIntake, 6);
+    if (plan.need == null) { svg.innerHTML = ''; return; }
+    const W = Math.max(300, svg.clientWidth || 600), H = 240, Lp = 70, Rr = 16, Tp = 16, Bp = 30;
+    const start = THIS_MONTH, end = addM(plan.earliest || plan.planIntake || addM(THIS_MONTH, 36), 6);
     const n = Math.max(1, mBetween(start, end));
-    const pts = []; let maxV = top.need;
-    for (let i = 0; i <= n; i++) { const d = addM(start, i); const v = M.fundsAt(d); pts.push([i, v]); maxV = Math.max(maxV, v); }
-    const x = (i) => L + i / n * (W - L - Rr), y = (v) => T + (1 - Math.max(0, v) / maxV) * (H - T - B);
-    const line = pts.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const pts = []; let maxV = plan.need;
+    for (let i = 0; i <= n; i++) { const v = M.fundsAt(addM(start, i)); pts.push([i, v]); maxV = Math.max(maxV, v); }
+    const x = (i) => Lp + i / n * (W - Lp - Rr), y = (v) => Tp + (1 - Math.max(0, v) / maxV) * (H - Tp - Bp);
     const years = []; for (let i = 0; i <= n; i++) { const d = addM(start, i); if (d.getMonth() === 0) years.push([i, d.getFullYear()]); }
-    const ip = mBetween(start, top.planIntake), ie = top.earliest ? mBetween(start, top.earliest) : null;
+    const ip = plan.planIntake ? mBetween(start, plan.planIntake) : -1, ie = plan.earliest ? mBetween(start, plan.earliest) : null;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = `<line x1="${L}" x2="${W - Rr}" y1="${y(top.need)}" y2="${y(top.need)}" stroke="var(--claret)" stroke-dasharray="5 4"/>
-      <text x="${L + 4}" y="${y(top.need) - 6}" style="fill:var(--claret)">${esc(top.prog.code)} 需要 ¥${fmt(top.need)}</text>
-      <polyline points="${line}" fill="none" stroke="var(--teal)" stroke-width="3"/>
+    svg.innerHTML = `<line x1="${Lp}" x2="${W - Rr}" y1="${y(plan.need)}" y2="${y(plan.need)}" stroke="var(--claret)" stroke-dasharray="5 4"/>
+      <text x="${Lp + 4}" y="${y(plan.need) - 6}" style="fill:var(--claret)">${esc(L('Needed ', '需要 ') + money$(plan.need, c))}</text>
+      <polyline points="${pts.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="3"/>
       ${years.map(([i, yr]) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${yr}</text>`).join('')}
-      <text x="${L - 6}" y="${y(maxV) + 4}" text-anchor="end">¥${fmt(maxV / 10000)}万</text><text x="${L - 6}" y="${y(0) + 4}" text-anchor="end">0</text>
-      ${ip >= 0 && ip <= n ? `<line x1="${x(ip)}" x2="${x(ip)}" y1="${T}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${x(ip) + 4}" y="${T + 10}">计划入学</text>` : ''}
-      ${ie != null && ie !== ip && ie <= n ? `<line x1="${x(ie)}" x2="${x(ie)}" y1="${T}" y2="${H - B}" stroke="var(--teal)" stroke-dasharray="2 3"/><text x="${x(ie) + 4}" y="${T + 24}" style="fill:var(--teal)">钱够</text>` : ''}`;
+      <text x="${Lp - 6}" y="${y(maxV) + 4}" text-anchor="end">${esc(symCur(c) + fmt(maxV / 1000) + 'k')}</text><text x="${Lp - 6}" y="${y(0) + 4}" text-anchor="end">0</text>
+      ${ip >= 0 && ip <= n ? `<line x1="${x(ip)}" x2="${x(ip)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${x(ip) + 4}" y="${Tp + 10}">${L('Plan', '计划入学')}</text>` : ''}
+      ${ie != null && ie !== ip && ie <= n ? `<line x1="${x(ie)}" x2="${x(ie)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--teal)" stroke-dasharray="2 3"/><text x="${x(ie) + 4}" y="${Tp + 24}" style="fill:var(--teal)">${L('Enough', '钱够')}</text>` : ''}`;
   };
   draw();
-  if (!svg._ro) { svg._ro = new ResizeObserver(() => R && draw()); svg._ro.observe(svg); }
+  if (!svg._ro && typeof ResizeObserver !== 'undefined') { svg._ro = new ResizeObserver(() => R && svg._draw && svg._draw()); svg._ro.observe(svg); }
   svg._draw = draw;
   // timeline
-  const intake = top.earliest || top.planIntake;
-  const steps = [];
-  const hkStart = M.start;
-  steps.push([hkStart, `开始工作，每月存约 ¥${fmt(M.save)}`, false]);
-  const learn = (gaps || []).slice(0, 3).map((g) => KWL[g.k]);
-  if (learn.length) steps.push([addM(hkStart, 2), `工作之余补技能：${learn.join('、')}`, false]);
-  const prepIelts = top.prog.ielts && (p.ielts || 0) < top.prog.ielts;
-  steps.push([new Date(intake.getFullYear() - 1, 5, 1), `准备 SMU 入学测试${prepIelts ? `，重考雅思到 ${top.prog.ielts}` : ''}`, prepIelts]);
-  steps.push([new Date(intake.getFullYear() - 1, 8, 1), `${top.prog.code} 开放申请（8 月入学，一般 5 月 31 日截止，以官网为准）`, false]);
-  if (M.hkEnd < intake) steps.push([M.hkEnd, `按计划结束工作${top.earliest && top.earliest > top.planIntake ? '：钱还不够，考虑多做一段时间' : ''}`, !!(top.earliest && top.earliest > top.planIntake)]);
-  steps.push([intake, `入学 ${top.prog.code}；学期中每周可打工 16 小时，假期可全职实习`, false]);
-  steps.push([addM(intake, 3), '开始投实习：主攻方向的银行、合规、运营岗位，实习转正最常见', false]);
-  steps.push([top.grad, `毕业（${R.gradAge} 岁），申请 LTVP 留新找工作，最长一年`, true]);
+  const intake = plan.earliest || plan.planIntake;
+  const steps = [[M.start, L(`Start work; save about ${money$(M.save, c)} a month`, `开始工作，每月存约 ${money$(M.save, c)}`), false]];
+  const learn = (R.gaps || []).slice(0, 3).map((g) => g.name);
+  if (learn.length) steps.push([addM(M.start, 2), L(`Learn alongside work: ${learn.join(', ')}`, `工作之余补技能：${learn.join('、')}`), false]);
+  if (intake) {
+    const tests = [];
+    if (plan.prog.ielts && !p.engmed && (p.ielts || 0) < plan.prog.ielts) tests.push(L(`IELTS ${plan.prog.ielts}`, `雅思 ${plan.prog.ielts}`));
+    if (plan.prog.test === 'req' || plan.prog.test === 'own') tests.push(plan.prog.test === 'own' && p.ownTest && !p.gmat ? L('the school\'s admission test', '学校入学测试') : (plan.prog.test_note || 'GMAT/GRE'));
+    if (tests.length) steps.push([addM(intake, -14), L(`Prepare for ${tests.join(' and ')}`, `准备${tests.join('和')}`), true]);
+    const win = plan.prog.apply ? (/\d{1,2}\/\d{1,2}\/\d{4}/.test(plan.prog.apply) ? L(` (current cycle: ${plan.prog.apply})`, `（本轮：${plan.prog.apply}）`) : L(` (${plan.prog.apply})`, `（${applyText(plan.prog.apply)}）`)) : '';
+    steps.push([addM(intake, -11), L(`Applications open around now${win}; check the programme page`, `这时前后开放申请${win}，以官网为准`), false]);
+    if (M.wEnd < intake) steps.push([M.wEnd, L(`Planned end of work${plan.earliest && plan.planIntake && plan.earliest > plan.planIntake ? ': money not enough yet, consider working longer' : ''}`, `按计划结束工作${plan.earliest && plan.planIntake && plan.earliest > plan.planIntake ? '：钱还不够，考虑多做一段时间' : ''}`), !!(plan.earliest && plan.planIntake && plan.earliest > plan.planIntake)]);
+    steps.push([intake, L(`Start ${plan.prog.name}; up to 16 hours a week of work in term, full-time in vacations`, `入学 ${plan.prog.name}；学期中每周可打工 16 小时，假期可全职实习`), false]);
+    steps.push([addM(intake, 3), L('Apply for internships in your main directions; internships that turn into offers are the most common way in', '开始投主攻方向的实习，实习转正最常见'), false]);
+    steps.push([R.grad, L(`Graduate (age ${R.gradAge}); apply for the LTVP to stay up to a year and look for work`, `毕业（${R.gradAge} 岁），申请 LTVP 留新找工作，最长一年`), true]);
+  }
   steps.sort((a, b) => a[0] - b[0]);
-  $('timeline').innerHTML = steps.map(([d, t, hot]) => `<li class="${hot ? 'hot' : ''}"><time>${esc(ym(d))}</time>${esc(t)}</li>`).join('');
+  $('timeline').innerHTML = steps.map(([d, tx, hot]) => `<li class="${hot ? 'hot' : ''}"><time>${esc(ym(d))}</time>${esc(tx)}</li>`).join('');
   R.steps = steps;
 }
 
+// ---------- notes ----------
+function renderNotes() {
+  const a = (u, tx) => `<a href="${u}" target="_blank" rel="noopener">${tx}</a>`;
+  const items = ZH() ? [
+    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每 6 小时运行一次（每天一次完整扫描，其余只取新职位），抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否办签证从职位描述按关键词识别。`,
+    `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司等可豁免）。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
+    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；"只招本地人"按关键词识别，点开职位确认。`,
+    `签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后按年龄递增；金融业更高。职位分类是"银行与金融"或"保险"、或雇主名字像金融机构的按金融业算，这是近似。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}、${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP 和 COMPASS')}`,
+    `COMPASS 学历分：MOM 2026 年 11 月发布、2027 年 1 月 1 日起适用的 20 分名单（A 组所有专业、B 组指定专业），其他认可学位 10 分。页面按你输入的校名匹配，分校、其他写法可能匹配不上，可以手动改。${a(S.toptier.src, 'MOM 20 分名单')}`,
+    `毕业后找工作：ICA 批准的高等院校（NUS、NTU、SMU、SUTD、SIT、SUSS、五所理工学院等）毕业生可申请最长一年的 LTVP，不能用它工作。${a('https://www.ica.gov.sg/visitor/studentpass/ihl', 'ICA 院校名单')}`,
+    `硕士项目：2026 年 12 月 21–22 日从 NUS、NTU、SMU、SUTD、SIT、SUSS 官网整理的全日制授课型硕士：国际生学费（含 GST，注明学年）、时长、申请时间、英语、GMAT/GRE 和工作经验要求。官网没写的标为"看官网"；学院统一的英语最低要求单独标注。以项目官网为准。SMU 部分项目的就业率和在新加坡工作比例来自 SMU 2025 届硕士就业统计。`,
+    `资金：存款＝现有存款＋家里支持－一次性费用＋（月收入－月开销）× 汇率 × 工作月数，假设一直工作到入学前一个月；所需资金＝学费＋（生活费－兼职收入）× 月数，换算成你的货币后再加 10% 预留。奖学金、贷款和汇率变化没有算进来。汇率每天从 open.er-api.com 更新，可以自己改。`,
+    `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把你的情况编码进链接，方便在别的设备打开。`,
+  ] : [
+    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job runs every 6 hours (a full scan once a day, otherwise only new postings) and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only" and sponsorship are read from the description by keywords.`,
+    `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (some are exempt, e.g. firms with fewer than 10 employees). ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
+    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age, and the ad doesn't say Singaporeans/PR only. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. "Locals only" is found by keywords; open the ad to check.`,
+    `Pass salaries: the S Pass and EP minimums for new applications from 1 January 2027, flat to age 23 and rising with age; financial services is higher. A job counts as financial services when its category is Banking and Finance or Insurance, or the employer looks like a financial firm, which is an approximation. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}, ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP and COMPASS')}`,
+    `COMPASS degree points: MOM's list of institutions awarded 20 points (released November 2026, for applications from 1 January 2027): Group A for all faculties, Group B for listed faculties only. Other recognised degrees score 10. The page matches the school name you type; branch campuses and other spellings may not match, so you can override it. ${a(S.toptier.src, 'MOM 20-point list')}`,
+    `Staying after graduation: graduates of ICA-approved institutes of higher learning (NUS, NTU, SMU, SUTD, SIT, SUSS, the five polytechnics and a few others) can apply for a Long-Term Visit Pass of up to a year to look for work; it does not allow work. ${a('https://www.ica.gov.sg/visitor/studentpass/ihl', 'ICA list')}`,
+    `Master's programmes: full-time coursework programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, collected 21–22 December 2026 from each university's site: tuition for international students including GST (with the year), length, application window, English, GMAT/GRE and work experience. Anything a page didn't state is marked "check the page"; faculty-wide English minimums are labelled. Always confirm on the programme page. Employment rates for some SMU programmes come from SMU's 2025 postgraduate employment survey.`,
+    `Money: funds = savings + family support − one-off costs + (pay − spending) × exchange rate × months worked, assuming you work until the month before the intake; cost = tuition + (living cost − part-time income) × months, converted to your currency, plus a 10% buffer. Scholarships, loans and exchange-rate moves are not included. Rates update daily from open.er-api.com and you can change them.`,
+    `What you type stays in your browser and is never uploaded. "Copy a link with my answers" puts your situation into a link so you can open it on another device.`,
+  ];
+  $('notes').innerHTML = items.map((x) => `<li>${x}</li>`).join('');
+}
+
+// ---------- status, labels ----------
+const hm = (s) => { const d = new Date(s); return isNaN(d) ? '' : ZH() ? `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function setStatus(extra) {
+  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.updated)} (every 6 hours)`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.updated)} 更新（每 6 小时）`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
+  const progs = S ? L(`${S.programmes.length} master's programmes checked ${S.programmes_asof}`, `${S.programmes.length} 个硕士项目，${S.programmes_asof} 整理`) : '';
+  $('status').textContent = [jobs, progs, L('MOM 2027 rules', 'MOM 2027 年规则'), J && J.stale ? L('the latest update failed; showing the previous data', '最近一次更新失败，显示的是上一批') : '', extra].filter(Boolean).join(' · ');
+}
+function moneyLabels() {
+  const c = P.cur, ic = P.incCur;
+  $('incLbl').textContent = L(`Monthly take-home pay (${ic})`, `每月到手收入（${ic}）`);
+  $('spendLbl').textContent = L(`Monthly spending (${ic})`, `每月开销（${ic}）`);
+  $('savLbl').textContent = L(`Savings now (${c})`, `现有存款（${c}）`);
+  $('famLbl').textContent = L(`Family support (${c})`, `家里能支持（${c}）`);
+  $('oneoffLbl').textContent = L(`One-off costs, e.g. agency fee (${c})`, `一次性费用，如中介费（${c}）`);
+  $('fxSgdLbl').textContent = `1 SGD = ? ${c}`;
+  $('fxIncLbl').textContent = `1 ${ic} = ? ${c}`;
+  $('fxIncRow').hidden = ic === c;
+  if (S) {
+    const rt = rates(P);
+    $('fxSgd').placeholder = rt.auto1 ? rt.auto1.toFixed(4) : L('enter rate', '请填写');
+    $('fxInc').placeholder = rt.auto2 ? rt.auto2.toFixed(4) : L('enter rate', '请填写');
+    const src = FX && FX.source ? `${FX.source}, ${FX.asof}` : `${L('default', '默认')}, ${S.fx.asof}`;
+    $('fxHint').textContent = L(`Rates from ${src}. Leave blank to use them, or type your own.`, `汇率来自 ${src}。空着就用它，也可以自己填。`);
+  }
+}
+function applyLang() {
+  document.documentElement.lang = ZH() ? 'zh-CN' : 'en';
+  document.title = t('title');
+  document.querySelectorAll('[data-i]').forEach((e) => { if (T[e.dataset.i]) e.textContent = t(e.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach((e) => { e.placeholder = t(e.dataset.ph); });
+  $('lang').textContent = ZH() ? 'English' : '中文';
+  $('lang').lang = ZH() ? 'en' : 'zh';
+  buildForm();
+  moneyLabels();
+  setStatus('');
+}
+
+// ---------- render all ----------
 function render() {
-  if (!S) return;
+  if (!S || !J) return;
   compute();
-  renderSummary(); renderJobs(); renderSkills(); renderVisa(); renderSmu(); renderMoney();
+  renderSummary(); renderJobs(); renderSkills(); renderVisa(); renderProgs(); renderMoney(); renderNotes();
 }
 
 // ---------- export ----------
+const txt = (e) => (e.innerText != null ? e.innerText : e.textContent || '').trim();
 function reportText() {
   if (!R) return '';
-  const {p, now, after, top, ranked, gaps, progs, M} = R;
-  const L = [];
-  L.push(`# 新加坡求职和读研匹配报告（${iso(TODAY)}）`, '', $('headline').textContent, '', $('lede').textContent, '');
-  L.push('## 你的情况', `- 出生 ${p.birth}，雅思 ${p.ielts}，相关经验 ${p.exprel} 年，读研前工作 ${p.hkyears} 年（每月收入 HK$${fmt(p.hkinc)}、开销 HK$${fmt(p.hkexp)}）`, `- 存款 ¥${fmt(p.sav)}，家里支持 ¥${fmt(p.fam)}`, '');
-  L.push('## 方向', ...ranked.map((d) => `- ${GR[d.c].n}：${d.label[1]}；今天在招 ${d.mk[2]} 个初级职位，过门槛 ${d.mk[3]} 个；你现在稳投 ${d.n.fit}、可以试 ${d.n.stretch}，读完稳投 ${d.a.fit}`), '');
-  L.push('## 现在能稳投的职位（前 20 个）', ...[...now.res.entries()].filter(([, r]) => r.k === 'fit').sort((a, b) => (b[1].m || 0) - (a[1].m || 0)).slice(0, 20).map(([j]) => `- ${j.t} · ${j.co} · ${j.mn && j.mx ? 'S$' + fmt(j.mn) + '–' + fmt(j.mx) : '薪资未公开'} · ${j.url}`), '');
-  L.push('## 最该补的技能', ...(gaps || []).map((g, i) => `${i + 1}. ${KWL[g.k]}${g.where.length ? '（' + g.where.join('，') + '）' : ''}：${TIP[g.k] || ''}`), '');
-  L.push('## 签证', ...[...$('visacmp').querySelectorAll('.card')].map((c) => '- ' + c.innerText.replace(/\n+/g, '；')), '', $('visanotes').innerText, '');
-  L.push('## SMU 项目', ...progs.map((x, i) => `${i + 1}. ${x.prog.code} ${x.prog.name}：${x.prog.fit}；总花费约 ¥${fmt(x.need)}；估算留新 ${x.prog.sg}%；钱够的最早入学 ${x.earliest ? ym(x.earliest) : '15 年内不够'}；${x.checks.map((c) => c[1]).join('；')}`), '');
-  L.push(`## 钱和时间线（${top.prog.code}）`, $('money-lead').textContent, ...[...$('whatif').children].map((c) => '- 如果' + c.innerText.replace(/\n+/g, '，')), ...(R.steps || []).map(([d, t]) => `- ${ym(d)}：${t}`), '');
-  L.push(`数据：MyCareersFuture ${mcfDate()}；JobStreet、LinkedIn ${S.snapshot} 快照。`);
-  return L.join('\n');
+  const {p, now, after, ranked, progs, plan} = R;
+  const Ls = [];
+  Ls.push(`# ${t('title')} (${iso(TODAY)})`, '', $('headline').textContent, '', $('lede').textContent, '');
+  Ls.push(L('## Your situation', '## 你的情况'),
+    `- ${L('Born', '出生')} ${p.birth}; ${L('school', '学校')} ${p.school || '—'} (COMPASS ${R.c2.pts}); IELTS ${p.ielts || '—'}; ${L('related experience', '相关经验')} ${p.exprel}${L(' yr', ' 年')}`,
+    `- ${L('Skills', '技能')}: ${(p.skills || []).join(', ') || '—'}; ${L('languages', '语言')}: ${['English', ...(p.langs || [])].join(', ')}`,
+    `- ${L('Directions', '方向')}: ${R.targets.map((x) => x.label).join(', ') || '—'}`, '');
+  Ls.push(L('## Directions', '## 方向'), ...ranked.map((d) => `- ${d.tg.label}: ${d.label[1]}; ${L('jobs', '职位')} ${d.idx.length}; ${L('now strong/try', '现在稳投/可试')} ${d.n.fit}/${d.n.stretch}; ${L('after strong', '读完稳投')} ${d.a.fit}; ${L('median pay', '中位月薪')} S$${fmt(d.med)}`), '');
+  const fits = [...now.res.entries()].filter(([, r]) => r.k === 'fit').sort((a, b) => JOBS[b[0]].mid - JOBS[a[0]].mid).slice(0, 25);
+  Ls.push(L('## Strong matches now (top 25 by pay)', '## 现在能稳投的职位（按薪资前 25 个）'), ...fits.map(([i]) => { const j = JOBS[i]; return `- ${j.t} · ${j.co} · S$${fmt(j.mn)}–${fmt(j.mx)} · ${MCF_JOB}${j.uuid}`; }), '');
+  Ls.push(L('## What to learn first', '## 最该补的'), ...(R.gaps || []).map((g, i) => `${i + 1}. ${g.name}${g.where.length ? ' (' + g.where.join(', ') + ')' : ''}`), '');
+  Ls.push(L('## Work pass', '## 签证'), ...[...$('visacmp').querySelectorAll('.card')].map((c) => '- ' + txt(c).replace(/\n+/g, '; ')), '', txt($('visanotes')), '');
+  Ls.push(L('## Master\'s programmes (top 15)', '## 硕士项目（前 15 个）'), ...progs.slice(0, 15).map((x, i) => `${i + 1}. ${x.prog.uni} ${x.prog.name}: ${relLabel(x.rel)[1]}; ${x.prog.fee ? 'S$' + fmt(x.prog.fee) : L('fee not published', '学费未公布')}; ${x.checks.map((c) => c[1]).join('; ')}; ${x.prog.url}`), '');
+  if (plan) Ls.push(L(`## Money and timeline (${plan.prog.uni} ${plan.prog.name})`, `## 钱和时间线（${plan.prog.uni} ${plan.prog.name}）`), $('money-lead').textContent, ...[...$('whatif').children].map((c) => '- ' + txt(c).replace(/\n+/g, ': ')), ...(R.steps || []).map(([d, tx]) => `- ${ym(d)}: ${tx}`), '');
+  Ls.push(L(`Data: MyCareersFuture ${J.date}; programmes ${S.programmes_asof}; MOM lists for 2027.`, `数据：MyCareersFuture ${J.date}；硕士项目 ${S.programmes_asof}；MOM 2027 年名单。`));
+  return Ls.join('\n');
 }
 function reportHtml() {
   const md = reportText();
   const body = md.split('\n').map((l) => l.startsWith('# ') ? `<h1>${esc(l.slice(2))}</h1>` : l.startsWith('## ') ? `<h2>${esc(l.slice(3))}</h2>` : /^(- |\d+\. )/.test(l) ? `<p class="li">${esc(l)}</p>` : l ? `<p>${esc(l)}</p>` : '').join('\n');
-  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>新加坡求职和读研匹配报告</title><style>body{font:15px/1.6 'PingFang SC','Noto Sans SC',system-ui,sans-serif;max-width:820px;margin:32px auto;padding:0 16px;color:#1a1817}h1{font-size:26px}h2{font-size:19px;margin-top:26px;border-bottom:2px solid #1a1817}.li{margin:4px 0 4px 1em}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="${ZH() ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><title>${esc(t('title'))}</title><style>body{font:15px/1.6 system-ui,'PingFang SC','Noto Sans SC',sans-serif;max-width:860px;margin:32px auto;padding:0 16px;color:#1a1817}h1{font-size:26px}h2{font-size:19px;margin-top:26px;border-bottom:2px solid #1a1817}.li{margin:4px 0 4px 1em}</style></head><body>${body}</body></html>`;
 }
 
-// ---------- events ----------
-let renderTimer = null;
-$('pf').addEventListener('input', () => { clearTimeout(renderTimer); renderTimer = setTimeout(render, 120); queueSave(); });
-$('pf').addEventListener('change', () => { clearTimeout(renderTimer); renderTimer = setTimeout(render, 60); queueSave(); });
-$('reset').addEventListener('click', () => { writeForm(DEF); render(); queueSave(); });
-$('jobchips').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; ui.jobK = b.dataset.k; ui.jobN = 30; renderJobs(); });
-$('jobplat').addEventListener('change', () => { ui.jobN = 30; renderJobs(); });
-$('jobdir').addEventListener('change', () => { ui.jobN = 30; renderJobs(); });
-$('jobmore').addEventListener('click', () => { ui.jobN += 30; renderJobs(); });
-$('skillchips').addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (!b) return; ui.skillG = b.dataset.g; renderSkills(); });
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(reportText()); $('copy').textContent = '已复制'; } catch (e) { $('copy').textContent = '复制失败'; }
-  setTimeout(() => { $('copy').textContent = '复制报告'; }, 1800);
-});
-$('dl').addEventListener('click', () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([reportHtml()], {type: 'text/html'}));
-  a.download = `新加坡求职读研报告-${iso(TODAY)}.html`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-});
-$('refresh').addEventListener('click', () => refreshData(true));
-$('runlink').href = `https://github.com/${CONFIG.repo}/actions/workflows/refresh.yml`;
-
-// ---------- persistence: everything you type stays in this browser ----------
+// ---------- persistence and links ----------
+let saveTimer = null;
 function queueSave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try { localStorage.setItem('sg-report-profile', JSON.stringify(readForm())); $('saved').textContent = '已保存在本机'; }
-    catch (e) { $('saved').textContent = ''; }
-  }, 400);
+  saveTimer = setTimeout(() => { try { localStorage.setItem('sg-report-profile', JSON.stringify(P)); $('saved').textContent = t('saved'); } catch (e) { $('saved').textContent = ''; } }, 400);
 }
+const b64u = (s) => { const bin = typeof TextEncoder !== 'undefined' ? Array.from(new TextEncoder().encode(s), (b) => String.fromCharCode(b)).join('') : unescape(encodeURIComponent(s)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+function fromB64u(s) { const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))) : decodeURIComponent(escape(bin)); }
 
-const hm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-function setStatus(extra) {
-  const up = LIVE.mcf && LIVE.mcf.updated ? hm(LIVE.mcf.updated) + ' 更新' : (mcfDate() || '—');
-  const how = LIVE.mcf && LIVE.mcf.live ? '实时抓取' : '每 6 小时自动更新';
-  $('status').textContent = `MyCareersFuture 职位：${up}（${how}）· JobStreet、LinkedIn：${S ? S.snapshot : '—'} 快照${extra ? ' · ' + extra : ''}`;
-}
-
+// ---------- data loading ----------
 async function loadJson(path, fresh) {
   const r = await fetch(path + (fresh ? '?t=' + Date.now() : ''), {cache: fresh ? 'no-store' : 'default'});
   if (!r.ok) throw new Error(path + ' ' + r.status);
   return r.json();
 }
-// A live refresh (optional proxy) is kept in this browser; use it while it is newer than the published files.
-function newest(published) {
-  let live = null;
-  try { live = JSON.parse(localStorage.getItem('sg-live') || 'null'); } catch (e) { live = null; }
-  if (live && live.mcf && published.mcf && String(live.mcf.updated) > String(published.mcf.updated || '')) return live;
-  return published;
+function fillDatalists() {
+  if (!J) return;
+  const order = SKFREQ.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]).slice(0, 2500);
+  $('skillList').innerHTML = [...order.map(([, i]) => J.skills[i]), ...S.certs.map((c) => c[1])].map((s) => `<option value="${esc(s)}">`).join('');
+  const tc = new Map();
+  for (const j of JOBS) { const k = j.t.toLowerCase().replace(/\s*[-–(|/].*$/, '').trim(); if (k.length > 3 && k.length < 40) tc.set(k, (tc.get(k) || 0) + 1); }
+  $('kwList').innerHTML = [...tc].sort((a, b) => b[1] - a[1]).slice(0, 300).map(([k]) => `<option value="${esc(k)}">`).join('');
 }
-
-async function refreshData(manual) {
+async function loadLive(manual) {
   const btn = $('refresh');
-  btn.disabled = true; btn.textContent = '刷新中…';
-  const before = LIVE.mcf && LIVE.mcf.updated;
+  btn.disabled = true; btn.textContent = t('refreshing');
+  const before = J && J.updated;
   try {
-    if (manual && CONFIG.liveApi) {
-      const {refresh, appendHistory} = await import('./lib/mcf.mjs');
-      const out = await refresh({api: CONFIG.liveApi, onStep: (s) => setStatus('实时抓取中：' + s)});
-      if (out.rows.length < 60) throw new Error('too few rows');
-      LIVE.mcf = {date: out.date, updated: out.updated, rows: out.rows, skills: out.skills, live: true};
-      LIVE.market = {date: out.date, updated: out.updated, rows: out.market, history: appendHistory(LIVE.market && LIVE.market.history, out)};
-      try { localStorage.setItem('sg-live', JSON.stringify({mcf: LIVE.mcf, market: LIVE.market})); } catch (e) { /* storage full or blocked */ }
-    } else {
-      const [mcf, market] = await Promise.all([loadJson('data/mcf.json', true), loadJson('data/market.json', true)]);
-      const best = newest({mcf, market});
-      LIVE.mcf = best.mcf; LIVE.market = best.market;
-    }
-    lastCheck = new Date();
-    buildPool(); render();
-    setStatus(manual ? ((LIVE.mcf && LIVE.mcf.updated) !== before ? '已更新到最新一批' : '已经是最新') : '');
+    const [jobs, market, fx] = await Promise.all([loadJson('data/jobs.json', true), loadJson('data/market.json', true).catch(() => null), loadJson('data/fx.json', true).catch(() => null)]);
+    J = jobs; MK = market; FX = fx;
+    decodeJobs(); fillDatalists(); buildForm(); moneyLabels();
+    render();
+    setStatus(manual ? (J.updated !== before ? L('updated to the latest data', '已更新到最新一批') : L('already the latest', '已经是最新')) : '');
   } catch (e) {
-    setStatus(manual ? '刷新失败，稍后再试' : '最新数据没载入，显示的是上次的');
-  } finally { btn.disabled = false; btn.textContent = '刷新数据'; }
+    if (!J) { $('headline').textContent = L('The job data is not ready yet. It appears after the first update finishes (a few minutes after setup); refresh then.', '职位数据还没准备好，第一次更新跑完（部署后几分钟）就会出现，到时刷新页面。'); }
+    setStatus(manual ? L('refresh failed, try again later', '刷新失败，稍后再试') : '');
+  } finally { btn.disabled = false; btn.textContent = t('refresh'); }
 }
 
+// ---------- events ----------
+let renderTimer = null;
+const later = (ms) => { clearTimeout(renderTimer); renderTimer = setTimeout(render, ms); };
+$('pf').addEventListener('input', (e) => { if (e.target.closest('.tagbox')) return; readForm(); moneyLabels(); updateGroupCounts(); later(150); queueSave(); });
+$('pf').addEventListener('change', (e) => {
+  if (e.target.closest('.tagbox')) return;
+  if (e.target.id === 'cur' || e.target.id === 'incCur') { $('fxSgd').value = ''; $('fxInc').value = ''; }
+  readForm(); moneyLabels(); updateGroupCounts(); later(60); queueSave();
+});
+document.querySelectorAll('.tagbox').forEach((box) => {
+  const f = box.dataset.tags, input = box.querySelector('input');
+  const commit = () => { if (addTag(f, input.value)) { input.value = ''; later(60); queueSave(); } };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',' || e.key === '，') { e.preventDefault(); commit(); }
+    else if (e.key === 'Backspace' && !input.value && (P[f] || []).length) { P[f].pop(); renderTags(f); later(60); queueSave(); }
+  });
+  input.addEventListener('change', commit);
+  input.addEventListener('blur', commit);
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) { P[f].splice(+b.dataset.i, 1); renderTags(f); later(60); queueSave(); } else if (e.target === box) input.focus(); });
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) { addTag(b.dataset.add, b.dataset.v); later(60); queueSave(); } });
+$('catClear').addEventListener('click', () => { document.querySelectorAll('[data-cat]').forEach((e) => { e.checked = false; }); readForm(); updateGroupCounts(); later(60); queueSave(); });
+$('reset').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEF)); writeForm(P); moneyLabels(); render(); queueSave(); });
+$('share').addEventListener('click', async () => {
+  const url = location.origin + location.pathname + '#p=' + b64u(JSON.stringify(P));
+  try { await navigator.clipboard.writeText(url); $('share').textContent = t('copied'); } catch (e) { prompt('', url); }
+  setTimeout(() => { $('share').textContent = t('share'); }, 1800);
+});
+$('jobchips').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; ui.jobK = b.dataset.k; ui.jobN = 30; renderJobs(); });
+$('jobdir').addEventListener('change', () => { ui.jobN = 30; renderJobs(); });
+$('jobsort').addEventListener('change', () => { ui.jobN = 30; renderJobs(); });
+$('jobmore').addEventListener('click', () => { ui.jobN += 30; renderJobs(); });
+$('skillchips').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; ui.skillT = b.dataset.t; renderSkills(); });
+$('progmore').addEventListener('click', () => { ui.progAll = true; renderProgs(); });
+$('planprog').addEventListener('change', () => { P.plan = $('planprog').value; P.planFee = 0; render(); queueSave(); });
+$('planfee').addEventListener('input', () => { P.planFee = +$('planfee').value || 0; later(200); queueSave(); });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(reportText()); $('copy').textContent = t('copied'); } catch (e) { $('copy').textContent = t('copyFail'); }
+  setTimeout(() => { $('copy').textContent = t('copy'); }, 1800);
+});
+$('dl').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([reportHtml()], {type: 'text/html'}));
+  a.download = (ZH() ? '新加坡求职读研报告-' : 'singapore-job-masters-report-') + iso(TODAY) + '.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+$('refresh').addEventListener('click', () => loadLive(true));
+$('lang').addEventListener('click', () => { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (e) { /* private mode */ } applyLang(); render(); });
+$('runlink').href = `https://github.com/${CONFIG.repo}/actions/workflows/refresh.yml`;
 // a #p=... link opened on an already loaded page only changes the hash: reload so boot() imports it
 addEventListener('hashchange', () => { if (/^#p=/.test(location.hash)) location.reload(); });
 
+// ---------- boot ----------
 async function boot() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('sg-report-profile') || 'null'); } catch (e) { saved = null; }
+  saved = saved ? migrate(saved) : null;
   const m = /^#p=([A-Za-z0-9_-]+)$/.exec(location.hash);
   if (m) {
     try {
-      const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
-      const json = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))) : decodeURIComponent(escape(bin));
-      const incoming = JSON.parse(json);
+      const incoming = migrate(JSON.parse(fromB64u(m[1])));
       if (incoming && typeof incoming === 'object') { saved = {...(saved || {}), ...incoming}; localStorage.setItem('sg-report-profile', JSON.stringify(saved)); }
     } catch (e) { /* ignore a broken link */ }
     history.replaceState(null, '', location.pathname + location.search);
   }
-  writeForm({...DEF, ...(saved || {})});
+  P = {...JSON.parse(JSON.stringify(DEF)), ...(saved || {})};
+  applyLang();
   if (matchMedia('(max-width: 999px)').matches) $('formbox').open = false;
-  try {
-    S = await loadJson('data/static.json', false);
-    const [mcf, market] = await Promise.all([loadJson('data/mcf.json', true), loadJson('data/market.json', true)]);
-    const best = newest({mcf, market});
-    LIVE.mcf = best.mcf; LIVE.market = best.market;
-  } catch (e) { $('headline').textContent = '数据没能载入，请刷新页面。'; return; }
-  lastCheck = new Date();
-  buildPool(); render(); setStatus('');
+  try { S = await loadJson('data/static.json', true); } catch (e) { $('headline').textContent = L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。'); return; }
+  buildLookups(); buildForm(); moneyLabels(); setStatus('');
+  await loadLive(false);
 }
 boot();
 }
 </script>
-
 </body>
 </html>

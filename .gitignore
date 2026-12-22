@@ -1,2 +1,7 @@
 node_modules/
 .DS_Store
+__pycache__/
+# made by scripts/refresh.mjs; published with the site, not committed
+data/jobs.json
+data/market.json
+data/fx.json

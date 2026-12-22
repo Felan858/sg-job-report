@@ -1,23 +1,35 @@
 name: refresh-data
 
-# Pulls today's MyCareersFuture listings and commits data/mcf.json and data/market.json.
-# Runs every 6 hours; you can also start it by hand from the Actions tab ("Run workflow").
+# Reads MyCareersFuture and publishes the site (index.html + data) to GitHub Pages.
+# Every 6 hours: a full scan once a day, otherwise only the newest postings. Also runs when the code changes,
+# and by hand from the Actions tab ("Run workflow"). The job data is not committed to the repository:
+# each run starts from the data on the live site, so the repository stays small.
 on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Force a full scan'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', '.github/heartbeat']
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: refresh-data
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  refresh:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
@@ -27,15 +39,38 @@ jobs:
 
       - name: Fetch listings
         run: node scripts/refresh.mjs
+        env:
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          FULL: ${{ inputs.full && '1' || '0' }}
 
-      - name: Commit the new data
+      - name: Keep the schedule alive
+        # GitHub pauses scheduled workflows after 60 days without commits; touch a small file once a week.
+        if: github.event_name == 'schedule'
         run: |
-          git config user.name "sg-job-report bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/mcf.json data/market.json
-          if git diff --cached --quiet; then
-            echo "No change in the data."
-          else
-            git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+          if [ "$(date -u +%u)" = "1" ] && [ "$(date -u +%H)" -lt "6" ]; then
+            date -u +%F > .github/heartbeat
+            git config user.name "sg-job-report bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/heartbeat
+            git commit -m "heartbeat $(date -u +%F)" && git push || true
           fi
+
+      - name: Put the site together
+        run: |
+          mkdir -p _site/data
+          cp index.html .nojekyll _site/
+          cp data/*.json _site/data/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
