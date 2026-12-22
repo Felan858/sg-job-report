@@ -383,6 +383,10 @@ const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{231A}-\u{23FF}\u{2B05}-\u
 const PAY_T = /customers provided|leads provided|be your own boss|unlimited (?:income|earning)|high commission|commission[- ]based|commission only|pure commission|quick money|salary\s*\+\s*comms?\s*\(/i;
 const PITCH_T = /uncapped (?:potential|earnings?|income)|weekly pay(?:outs?)?\b|travel (?:opportunit|perks)|fun (?:environment|team|working)|work with friends|fast start|quick start|level up your career|rising star/i;
 
+// "marketing crew", "brand promoting crew", "events crew": promoter and roadshow jobs
+const CREW_T = /(?:marketing|sales|brand|promot\w*|events?|campaign|business|b2b|outreach|engagement|roadshow)\b[^|()]{0,25}\bcrew\b|\bcrew\b[^|()]{0,15}\b(?:marketing|sales|brand|promot|events?)/i;
+const DAILY_T = /paid weekly|earn daily|daily pay|get paid to/i;
+
 // "events / roadshow" sales, entry-level
 const EVENTS_T = /\b(?:events?|roadshows?)\s*(?:&|and|\/|\(|,|-)?\s*(?:marketing|sales|brand|promotions?|activation)|\b(?:marketing|sales|brand)\s*(?:&|and|\/|\(|,|-)?\s*(?:events?|roadshows?)\b|\broadshows?\b/i;
 const JUNIOR_T = /trainee|crew|representative|ambassador|associate|\bentry|no exp|training|fresh grad|immediate|urgent|weekly|junior/i;
@@ -401,8 +405,9 @@ function salesTitle(title, co = '') {
   if (BANK_T.test(t) && !/private bank|corporate|commercial|\bsme\b|operations?\b|analyst|complian|\brisk\b|technolog|\bdata\b|product|marketing (?:manager|executive)/i.test(t)) return 'bank';
   if (FIN_T.test(t) && !KEEP_T.test(t) && !IT_T.test(t) && !/\bbank\b/i.test(co)) return 'fin';
   if (TECH_T.test(t) || IT_T.test(t)) return '';
-  if (PAY_T.test(t) || (PITCH_T.test(t) && SALESY.test(t))) return 'pay';
-  if (EMOJI.test(t) && SALESY.test(t)) return 'emoji';
+  if (PAY_T.test(t) || DAILY_T.test(t) || (PITCH_T.test(t) && SALESY.test(t))) return 'pay';
+  if (CREW_T.test(t)) return 'crew';
+  if (EMOJI.test(t) && (SALESY.test(t) || !JOBNOUN_T.test(t))) return 'emoji';
   if (EVENTS_T.test(t) && JUNIOR_T.test(t)) return 'events';
   if (TRAIN_T.test(t) && TRFIN_T.test(t)) return 'train';
   if (COMM_T.test(t) && CONSUMER_T.test(t)) return 'comm';
@@ -443,15 +448,32 @@ const AGENCY_CO = /recruit|staffing|personnel|manpower|adecco|randstad|persol|ke
 const SOFT_T = /sales|marketing|business (?:development|growth|developer|relations|executive|associate)|brand|customer|client|events?\b|promot|crew|ambassador|trainee|leader|(?:sales|marketing|business|brand|events?|customer|client|growth|engagement|campaign) associate|career|opportunit|campaign|outreach|engagement|growth|representative|\bentry|junior|fresh grad|weekly|immediate|urgent|\bfun\b|travel|hiring|rising star|future leaders/i;
 const PRO_T = /engineer|technician|(?<!business )developer|programmer|software|accountant|audit|nurse|teacher|recruit(?:er|ment)|insurance (?:servicing|operations|executive|claims|underwrit)|operations|analyst|\bdata\b|finance|legal|complian|\brisk\b|actuar|underwrit|claims|scientist|designer|architect|pharmac|therapist|chef|driver/i;
 
+// entry-level sales and marketing ads written to pull in beginners ("Marketing Associate (Entry Level, Training Provided)")
+const SALESWORD_T = /sales|marketing|business (?:development|growth|developer|associate|executive|opportunit)|brand|customer (?:engagement|experience|relations)|client (?:engagement|relations|acquisition|success)|events?\b|promot|outreach|campaign|engagement|b2b|telemarketing|lead generation/i;
+const LURE_T = /entry[- ]?level|no exp|no experience|training provided|mentorship|fast hiring|urgent|immediate|now hiring|asap|\bfun\b|crew|trainee|career progression|leadership (?:track|development)|weekly|fresh grads?|beginners|start (?:now|immediately|asap)|junior|rising star|travel/i;
+
 /**
- * Employers most of whose ads are sales jobs. rows: [company, isSales] pairs.
- * An employer with at least 4 ads, 40% or more of them sales jobs, is treated as a direct-sales outfit.
+ * Employers treated as direct-sales outfits. rows: [{co, bad, title, junior}] (junior: the ad asks for no experience).
+ * An employer with at least 4 ads is one when 40% or more of them are sales jobs, or 60% or more are sales jobs or
+ * entry-level sales ads written to pull in beginners; or, with at least 8 ads, when 75% or more are sales or marketing
+ * ads and 90% or more ask for no experience.
  */
 function salesCompanies(rows) {
-  const n = new Map(), s = new Map();
-  for (const [co, bad] of rows) { n.set(co, (n.get(co) || 0) + 1); if (bad) s.set(co, (s.get(co) || 0) + 1); }
+  const by = new Map();
+  for (const r of rows) {
+    const e = by.get(r.co) || {k: 0, bad: 0, lure: 0, sw: 0, jr: 0};
+    e.k++;
+    const sw = SALESWORD_T.test(r.title || '');
+    if (r.bad) e.bad++; else if (sw && LURE_T.test(r.title || '')) e.lure++;
+    if (sw) e.sw++;
+    if (r.junior) e.jr++;
+    by.set(r.co, e);
+  }
   const out = new Set();
-  for (const [co, k] of n) if (k >= 4 && (s.get(co) || 0) / k >= 0.4 && !PROTECT_CO.test(co)) out.add(co);
+  for (const [co, e] of by) {
+    if (PROTECT_CO.test(co) || e.k < 4) continue;
+    if (e.bad / e.k >= 0.4 || (e.bad + e.lure) / e.k >= 0.6 || (e.k >= 8 && e.sw / e.k >= 0.75 && e.jr / e.k >= 0.9)) out.add(co);
+  }
   return out;
 }
 
@@ -469,12 +491,12 @@ function salesCoRow(title, co) {
 const SALES_FLAG = 512;   // F.SALES in lib/mcf.mjs: the description showed financial-product or commission sales
 
 /**
- * Which jobs to leave out. list: [{title, co, flags}]. outfits: the employers treated as direct-sales outfits
+ * Which jobs to leave out. list: [{title, co, flags, exp}]. outfits: the employers treated as direct-sales outfits
  * (worked out from the list unless given). Returns {out: Set of list indexes, outfits}.
  */
 function salesOut(list, outfits = null) {
   const bad = list.map((j) => !!((j.flags & SALES_FLAG) || salesTitle(j.title, j.co)));
-  const cos = outfits || salesCompanies(list.map((j, i) => [j.co, bad[i]]));
+  const cos = outfits || salesCompanies(list.map((j, i) => ({co: j.co, bad: bad[i], title: j.title, junior: !j.exp || !!(j.flags & 64)})));
   const out = new Set();
   list.forEach((j, i) => { if (bad[i] || (cos.has(j.co) && salesCoRow(j.title, j.co))) out.add(i); });
   return {out, outfits: cos};
@@ -684,7 +706,7 @@ const senFloor = (t, flags) => (flags & 64) ? 0 : SEN_HI.test(t) ? 4 : (SEN_MID.
 // employer most of whose ads are such jobs (only the sales-type ads of a recruitment agency)
 function dropSales() {
   if (!J) return;
-  const list = J.rows.map((r) => ({title: r[1], co: J.cos[r[2]] || '', flags: r[7]}));
+  const list = J.rows.map((r) => ({title: r[1], co: J.cos[r[2]] || '', flags: r[7], exp: r[5]}));
   const {out, outfits} = SALES.salesOut(list, J.salesCos || null);
   if (/[?&]salesdebug\b/.test(location.search)) salesDebug(list, out);
   if (!J.salesCos) J.salesCos = outfits;
@@ -1884,7 +1906,7 @@ function renderNotes() {
   const a = (u, tx) => `<a href="${u}" target="_blank" rel="noopener">${tx}</a>`;
   const items = ZH() ? [
     `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每天完整扫描一次；网站主人点"刷新数据"会马上抓一次新职位，抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否接受 LTVP、是否办签证从职位描述按关键词识别。`,
-    `去掉的销售岗位：卖理财、投资、保险产品的岗位（包括银行的理财经理、个人银行客户经理和财务顾问公司的各种"顾问"），房贷和房产销售，以及靠佣金、"活动推广/路演"批量招人的直销岗位。按职位名称、职位描述（比如"做自己的老板""佣金制""客户资源提供"、理财顾问执照考试 RES5/M9）和公司判断：一家公司有 4 个以上广告、40% 以上是这类岗位，它的其他广告也一起去掉（招聘中介只去掉它的销售类广告）。现在去掉 ${fmt(gone)} 个。银行的企业/商业客户经理、私人银行、保险公司的运营、理赔、核保，以及普通的 B2B 销售岗位都保留。`,
+    `去掉的销售岗位：卖理财、投资、保险产品的岗位（包括银行的理财经理、个人银行客户经理和财务顾问公司的各种"顾问"），房贷和房产销售，以及靠佣金、"活动推广/路演"批量招人的直销岗位。按职位名称、职位描述（比如"做自己的老板""佣金制""客户资源提供"、理财顾问执照考试 RES5/M9）和公司判断：一家公司有 4 个以上广告，其中 40% 以上是这类岗位，或 60% 以上是这类岗位加上"入门级、包培训、不要经验"的销售/市场广告，或（8 个以上广告时）75% 以上是销售/市场、90% 以上不要经验，就当作直销公司，它的其他广告也一起去掉（招聘中介只去掉它的销售类广告）。现在去掉 ${fmt(gone)} 个。银行的企业/商业客户经理、私人银行、保险公司的运营、理赔、核保，以及普通的 B2B 销售岗位都保留。`,
     `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），MOM 系统会拦下没登广告的 EP 申请。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
     `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索），每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。同一个职位常在几个平台同时发布。`,
     `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛（LTVP 和公民/PR 不看工资）、对你开放（不是只招公民/PR、不是政府部门或法定机构、没写不担保签证；LTVP 身份可以投写了接受 LTVP 的）；只属于工程、建筑、医疗、法律、科研这类行业的职位，要本科是对口专业才算；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；这些都按关键词识别，点开职位确认。`,
@@ -1903,7 +1925,7 @@ function renderNotes() {
     `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把你的情况编码进链接，方便在别的设备打开。`,
   ] : [
     `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job re-reads everything once a day, and the site owner's Refresh button fetches new postings on demand and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only", LTVP holders welcome and sponsorship are read from the description by keywords.`,
-    `Sales jobs left out: jobs selling wealth, investment or insurance products (including banks' wealth managers and personal bankers and the many "advisers" of financial advisory firms), mortgage and property sales, and direct-sales recruitment that pays by commission or hires in bulk for "events marketing" and roadshows. They are found by title, by the description (e.g. "be your own boss", "commission-based", "leads provided", the RES5 and M9 adviser exams) and by employer: when 40% or more of an employer's ads (4 or more) are such jobs, its other ads go too (only the sales-type ads of a recruitment agency). ${fmt(gone)} ads are left out now. Corporate and commercial relationship managers, private banking, insurance operations, claims and underwriting, and ordinary B2B sales jobs stay.`,
+    `Sales jobs left out: jobs selling wealth, investment or insurance products (including banks' wealth managers and personal bankers and the many "advisers" of financial advisory firms), mortgage and property sales, and direct-sales recruitment that pays by commission or hires in bulk for "events marketing" and roadshows. They are found by title, by the description (e.g. "be your own boss", "commission-based", "leads provided", the RES5 and M9 adviser exams) and by employer: an employer with 4 or more ads counts as a direct-sales outfit when 40% or more of them are such jobs, 60% or more are such jobs or entry-level "training provided, no experience" sales and marketing ads, or (with 8 or more ads) 75% or more are sales or marketing ads and 90% or more ask for no experience; its other ads go too (only the sales-type ads of a recruitment agency). ${fmt(gone)} ads are left out now. Corporate and commercial relationship managers, private banking, insurance operations, claims and underwriting, and ordinary B2B sales jobs stay.`,
     `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), and MOM's system blocks EP applications without it. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
     `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites), and each employer links to its reviews on Glassdoor, JobStreet and Indeed. The same job is often posted on several platforms.`,
     `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age (no minimum with an LTVP or as a citizen/PR), and the ad is open to you (not citizens/PRs only, not a ministry or statutory board, no "no visa sponsorship"; with an LTVP, ads that take LTVP holders are open); jobs only in engineering, construction, healthcare, legal or laboratory industries count only if your bachelor's is in a matching field. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. These are found by keywords; open the ad to check.`,
