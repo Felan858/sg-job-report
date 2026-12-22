@@ -1,0 +1,41 @@
+name: refresh-data
+
+# Pulls today's MyCareersFuture listings and commits data/mcf.json and data/market.json.
+# Runs every 6 hours; you can also start it by hand from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch listings
+        run: node scripts/refresh.mjs
+
+      - name: Commit the new data
+        run: |
+          git config user.name "sg-job-report bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mcf.json data/market.json
+          if git diff --cached --quiet; then
+            echo "No change in the data."
+          else
+            git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
