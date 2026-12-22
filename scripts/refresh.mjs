@@ -1,5 +1,5 @@
 // Refresh data/jobs.json, data/market.json and data/fx.json.
-// Run by .github/workflows/refresh.yml every 6 hours (a full scan once a day, otherwise only new postings);
+// Run by .github/workflows/refresh.yml every hour (a full scan once a day, otherwise only new postings);
 // also runs locally: `node scripts/refresh.mjs` (add FULL=1 to force a full scan).
 //
 // The previous data is read from the published site (PAGES_URL) or, when run locally, from data/.

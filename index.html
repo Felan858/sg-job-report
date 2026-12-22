@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Singapore job and master's planner</title>
-<meta name="description" content="Enter your background, skills and savings; the page matches you against live MyCareersFuture jobs, Singapore work pass rules and master's programmes at NUS, NTU, SMU, SUTD, SIT and SUSS. Job data updates every 6 hours.">
+<meta name="description" content="Enter your background, skills and savings; the page matches you against live MyCareersFuture jobs, Singapore work pass rules and master's programmes at NUS, NTU, SMU, SUTD, SIT and SUSS. Job data updates every hour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
 <style>
@@ -29,6 +29,12 @@ button{cursor:pointer}
 .top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-top:18px;padding-bottom:16px}
 .top h1{font-size:clamp(24px,3.6vw,36px)}
 .top .st{font-size:13px;opacity:.85;margin:6px 0 0}
+.top .live a{color:inherit;text-decoration:underline}.top .live.ok{opacity:1;color:#bff0dc}.top .live.bad{opacity:1;color:#ffc9c9}
+.ext{font-size:12px;font-weight:400;margin-top:3px;line-height:1.6}.ext a{color:var(--teal);white-space:nowrap}
+dialog#ghdlg{max-width:560px;width:calc(100% - 32px);border:0;border-radius:10px;padding:0;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog#ghdlg::backdrop{background:rgba(0,0,0,.4)}
+.dlg{padding:20px 22px}.dlg h2{margin:0 0 8px;font-size:20px}.dlg p,.dlg li{font-size:14px}.dlg ol{padding-left:20px}
+.dlg input{width:100%;font:inherit;padding:8px 10px;border:1px solid #bbb;border-radius:6px;margin:6px 0}.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid currentColor;background:transparent;font-weight:600}
 .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
@@ -137,7 +143,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div>
       <h1 data-i="title"></h1>
       <p class="st" id="status"></p>
-      <p class="st"><a id="runlink" href="#" target="_blank" rel="noopener" style="color:inherit" data-i="runlink"></a></p>
+      <p class="st live" id="live" hidden></p>
     </div>
     <div class="acts">
       <button class="btn pri" id="refresh" type="button" data-i="refresh"></button>
@@ -147,6 +153,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </div>
   </div>
 </header>
+<dialog id="ghdlg" aria-label="One-click fetching"></dialog>
 
 <main class="wrap grid">
 <aside class="side">
@@ -251,6 +258,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <h2 data-i="jobsH"></h2>
   <p class="lead mute" id="jobs-lead"></p>
   <div class="scroll"><table class="stack" id="dirtable"></table></div>
+  <p class="small mute" id="srcnote"></p>
   <h3 data-i="jobListH"></h3>
   <div class="chips" id="jobchips"></div>
   <div class="chips">
@@ -323,7 +331,8 @@ const L = (en, zh) => (ZH() ? zh : en);
 
 const T = {
   title: ['Singapore job and master\'s planner', '新加坡求职和读研规划'],
-  runlink: ['Need fresher data? Run the update on GitHub (repo owner only)', '想马上更新？在 GitHub 上点 Run workflow（仓库主人才能点）'],
+  srcNote: ['Job counts come from MyCareersFuture: MOM requires employers to advertise there for at least 14 days before applying for an EP or S Pass, so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed and their terms forbid automatic collection, so the links under each direction open their live results for the same search.',
+    '职位数来自 MyCareersFuture：MOM 规定雇主申请 EP 或 S Pass 前必须先在上面登满 14 天，所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款也禁止自动抓取，所以每个方向下面的链接直接打开它们同一搜索的实时结果。'],
   refresh: ['Refresh data', '刷新数据'], refreshing: ['Refreshing…', '刷新中…'], download: ['Download report', '下载报告'], copy: ['Copy report', '复制报告'],
   copied: ['Copied', '已复制'], copyFail: ['Copy failed', '复制失败'],
   formTitle: ['Your situation', '你的情况'], saved: ['Saved in this browser', '已保存在本机'],
@@ -941,14 +950,34 @@ function renderSummary() {
   } else $('spark').textContent = h.length ? L(`Daily totals are recorded from ${h[0].d}; a trend line appears after a few days.`, `从 ${h[0].d} 开始每天记录职位总数，几天后这里会显示趋势。`) : '';
 }
 
+// ---------- links to the same search on other job sites ----------
+const FIN_RX = /financ|bank|kyc|aml|complian|fund|invest|account|audit|risk|treasur|trading|wealth|insur|actuar/i;
+function extLinks(tg) {
+  const q = (tg.type === 'cat' ? ((CAT.get(tg.id) || [])[1] || tg.label) : (tg.toks || []).join(' ') || tg.label).replace(/[\/&,]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const slug = q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!slug) return '';
+  const e = encodeURIComponent(q);
+  const links = [
+    ['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${e}&location=Singapore&geoId=102454443&f_E=2%2C3`],
+    ['JobStreet', `https://sg.jobstreet.com/${slug}-jobs`],
+    ['Indeed', `https://sg.indeed.com/jobs?q=${e}&l=Singapore`],
+    ['Glassdoor', `https://www.glassdoor.sg/Job/singapore-${slug}-jobs-SRCH_IL.0,9_IC3235921_KO10,${10 + slug.length}.htm`],
+  ];
+  if ((tg.type === 'cat' && [1, 5, 22, 34].includes(tg.id)) || (tg.type === 'kw' && FIN_RX.test(q))) links.push(['eFinancialCareers', `https://www.efinancialcareers.sg/jobs/${slug}/in-singapore`]);
+  links.push([L('Google (all sites)', 'Google（汇总各网站）'), `https://www.google.com/search?q=${encodeURIComponent(q + ' jobs Singapore')}&ibp=htl;jobs`]);
+  links.push([L('MyCareersFuture (all levels)', 'MyCareersFuture（全部级别）'), `https://www.mycareersfuture.gov.sg/search?search=${e}&sortBy=new_posting_date&page=0`]);
+  return `<div class="ext">${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</div>`;
+}
+
 // ---------- render: directions and jobs ----------
 function renderJobs() {
   const {now, ranked} = R;
   $('jobs-lead').textContent = L('Directions are ranked by: strong matches now × 3 + worth a try × 2 + strong matches after the master\'s × 2 + worth a try after + open jobs ÷ 20. The top three with any match are your main focus.',
     '方向按"现在能稳投 × 3 + 可以试 × 2 + 读完能稳投 × 2 + 读完可以试 + 开放职位 ÷ 20"排序，前三个有职位的是主攻方向。');
   $('dirtable').innerHTML = `<thead><tr><th>${L('Direction', '方向')}</th><th>${L('Advice', '建议')}</th><th class="n">${L('Jobs', '职位')}</th><th class="n">${L('Strong / try now', '现在稳投／可试')}</th><th class="n">${L('Strong after', '读完稳投')}</th><th class="n">${L('Median pay', '中位月薪')}</th><th class="n">${L('Locals only', '只招本地')}</th><th class="n">${L('Via agency', '中介代招')}</th><th>${L('Common employers', '常见雇主')}</th></tr></thead><tbody>` +
-    (ranked.length ? ranked.map((d) => `<tr><td class="jt">${esc(d.tg.label)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${fmt(d.idx.length)}</td><td class="n">${fmt(d.n.fit)} / ${fmt(d.n.stretch)}</td><td class="n">${fmt(d.a.fit)}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.idx.length ? pc(d.local, d.idx.length) + '%' : '—'}</td><td class="n">${d.idx.length ? pc(d.agency, d.idx.length) + '%' : '—'}</td><td class="small">${esc(d.tops.join(ZH() ? '、' : ', ')) || '—'}</td></tr>`).join('') : `<tr><td colspan="9">${L('Add a direction on the left.', '先在左边加方向。')}</td></tr>`) + '</tbody>';
+    (ranked.length ? ranked.map((d) => `<tr><td class="jt">${esc(d.tg.label)}${extLinks(d.tg)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${fmt(d.idx.length)}</td><td class="n">${fmt(d.n.fit)} / ${fmt(d.n.stretch)}</td><td class="n">${fmt(d.a.fit)}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.idx.length ? pc(d.local, d.idx.length) + '%' : '—'}</td><td class="n">${d.idx.length ? pc(d.agency, d.idx.length) + '%' : '—'}</td><td class="small">${esc(d.tops.join(ZH() ? '、' : ', ')) || '—'}</td></tr>`).join('') : `<tr><td colspan="9">${L('Add a direction on the left.', '先在左边加方向。')}</td></tr>`) + '</tbody>';
   const labels = {fit: L('Strong match', '稳投'), stretch: L('Worth a try', '可以试'), check: L('Check details', '待确认'), local: L('Locals only', '只招本地人')};
+  $('srcnote').textContent = t('srcNote');
   $('jobchips').innerHTML = Object.entries(labels).map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${ui.jobK === k}">${esc(l)} ${fmt(now.cnt[k])}</button>`).join('');
   const dsel = $('jobdir'), dv = dsel.value;
   dsel.innerHTML = `<option value="all">${L('All directions', '全部方向')}</option>` + R.targets.map((tg) => `<option value="${esc(tg.key)}">${esc(tg.label)}</option>`).join('');
@@ -1171,8 +1200,9 @@ function renderMoney() {
 function renderNotes() {
   const a = (u, tx) => `<a href="${u}" target="_blank" rel="noopener">${tx}</a>`;
   const items = ZH() ? [
-    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每 6 小时运行一次（每天一次完整扫描，其余只取新职位），抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否办签证从职位描述按关键词识别。`,
-    `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司等可豁免）。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
+    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每小时运行一次（每天一次完整扫描，其余只取新职位；点"刷新数据"也能马上跑一次），抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否办签证从职位描述按关键词识别。`,
+    `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），MOM 系统会拦下没登广告的 EP 申请。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
+    `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索）。同一个职位常在几个平台同时发布。`,
     `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；"只招本地人"按关键词识别，点开职位确认。`,
     `签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后按年龄递增；金融业更高。职位分类是"银行与金融"或"保险"、或雇主名字像金融机构的按金融业算，这是近似。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}、${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP 和 COMPASS')}`,
     `COMPASS 学历分：MOM 2026 年 11 月发布、2027 年 1 月 1 日起适用的 20 分名单（A 组所有专业、B 组指定专业），其他认可学位 10 分。页面按你输入的校名匹配，分校、其他写法可能匹配不上，可以手动改。${a(S.toptier.src, 'MOM 20 分名单')}`,
@@ -1181,8 +1211,9 @@ function renderNotes() {
     `资金：存款＝现有存款＋家里支持－一次性费用＋（月收入－月开销）× 汇率 × 工作月数，假设一直工作到入学前一个月；所需资金＝学费＋（生活费－兼职收入）× 月数，换算成你的货币后再加 10% 预留。奖学金、贷款和汇率变化没有算进来。汇率每天从 open.er-api.com 更新，可以自己改。`,
     `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把你的情况编码进链接，方便在别的设备打开。`,
   ] : [
-    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job runs every 6 hours (a full scan once a day, otherwise only new postings) and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only" and sponsorship are read from the description by keywords.`,
-    `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (some are exempt, e.g. firms with fewer than 10 employees). ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
+    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job runs every hour (a full scan once a day, otherwise only new postings; Refresh can also run it on demand) and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only" and sponsorship are read from the description by keywords.`,
+    `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), and MOM's system blocks EP applications without it. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
+    `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites). The same job is often posted on several platforms.`,
     `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age, and the ad doesn't say Singaporeans/PR only. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. "Locals only" is found by keywords; open the ad to check.`,
     `Pass salaries: the S Pass and EP minimums for new applications from 1 January 2027, flat to age 23 and rising with age; financial services is higher. A job counts as financial services when its category is Banking and Finance or Insurance, or the employer looks like a financial firm, which is an approximation. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}, ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP and COMPASS')}`,
     `COMPASS degree points: MOM's list of institutions awarded 20 points (released November 2026, for applications from 1 January 2027): Group A for all faculties, Group B for listed faculties only. Other recognised degrees score 10. The page matches the school name you type; branch campuses and other spellings may not match, so you can override it. ${a(S.toptier.src, 'MOM 20-point list')}`,
@@ -1197,7 +1228,7 @@ function renderNotes() {
 // ---------- status, labels ----------
 const hm = (s) => { const d = new Date(s); return isNaN(d) ? '' : ZH() ? `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function setStatus(extra) {
-  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.updated)} (every 6 hours)`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.updated)} 更新（每 6 小时）`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
+  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.updated)} (every hour)`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.updated)} 更新（每小时）`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
   const progs = S ? L(`${S.programmes.length} master's programmes checked ${S.programmes_asof}`, `${S.programmes.length} 个硕士项目，${S.programmes_asof} 整理`) : '';
   $('status').textContent = [jobs, progs, L('MOM 2027 rules', 'MOM 2027 年规则'), J && J.stale ? L('the latest update failed; showing the previous data', '最近一次更新失败，显示的是上一批') : '', extra].filter(Boolean).join(' · ');
 }
@@ -1288,6 +1319,130 @@ function fillDatalists() {
   for (const j of JOBS) { const k = j.t.toLowerCase().replace(/\s*[-–(|/].*$/, '').trim(); if (k.length > 3 && k.length < 40) tc.set(k, (tc.get(k) || 0) + 1); }
   $('kwList').innerHTML = [...tc].sort((a, b) => b[1] - a[1]).slice(0, 300).map(([k]) => `<option value="${esc(k)}">`).join('');
 }
+// ---------- fetching the newest jobs on demand ----------
+// Refresh runs the site's GitHub Actions update right away (owner only: needs a token kept in this browser),
+// then reloads the page data when the run has published. Everyone else gets the latest published data.
+const GH = 'https://api.github.com', WF = `/repos/${CONFIG.repo}/actions/workflows/refresh.yml`, TOKKEY = 'sg-gh-token';
+const getTok = () => { try { return localStorage.getItem(TOKKEY) || ''; } catch (e) { return ''; } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+async function gh(path, opts = {}, tok = getTok()) {
+  const headers = {Accept: 'application/vnd.github+json', ...(tok ? {Authorization: 'Bearer ' + tok} : {}), ...(opts.headers || {})};
+  return fetch(GH + path, {...opts, headers, cache: 'no-store'});
+}
+function setLive(html, cls) { const e = $('live'); e.innerHTML = html; e.className = 'st live' + (cls ? ' ' + cls : ''); e.hidden = !html; }
+const setupLink = () => `<a href="#" data-setup>${L('One-click fetching (site owner)', '一键实时抓取（网站主人）')}</a>`;
+function nextAuto() { const d = new Date(); d.setUTCMinutes(17, 0, 0); if (d <= new Date()) d.setUTCHours(d.getUTCHours() + 1); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+function idleLive() { setLive(L(`Next automatic update around ${nextAuto()}. `, `下次自动更新约 ${nextAuto()}。`) + (getTok() ? L('Refresh fetches the newest jobs now.', '点"刷新数据"马上抓最新职位。') : setupLink())); }
+let watching = 0;
+function stepLabel(jobs) {
+  const cur = jobs.find((j) => j.status === 'in_progress') || jobs.find((j) => j.status === 'queued');
+  if (!cur) return L('starting', '启动中');
+  if (/deploy/i.test(cur.name)) return L('publishing the site', '发布网站');
+  const st = (cur.steps || []).find((s) => s.status === 'in_progress');
+  if (!st) return L('starting', '启动中');
+  if (/fetch listings/i.test(st.name)) return L('reading MyCareersFuture', '正在抓 MyCareersFuture');
+  if (/site together|upload/i.test(st.name)) return L('packing the site', '打包网站');
+  return L('getting ready', '准备中');
+}
+async function watchRun(run) {
+  if (watching === run.id) return;
+  watching = run.id;
+  const btn = $('refresh');
+  btn.disabled = true;
+  const t0 = Date.parse(run.created_at) || Date.now();
+  const before = J ? new Set(J.rows.map((r) => r[0])) : null;
+  const authed = !!getTok();
+  let done = null, step = L('waiting to start', '排队中');
+  for (let i = 0; i < 120 && watching === run.id; i++) {
+    try {
+      const r = await gh(`/repos/${CONFIG.repo}/actions/runs/${run.id}`);
+      if (r.ok) { const x = await r.json(); if (x.status === 'completed') { done = x; break; } if (x.status === 'in_progress') step = L('running', '运行中'); }
+      if (authed) { const jr = await gh(`/repos/${CONFIG.repo}/actions/runs/${run.id}/jobs`); if (jr.ok) step = stepLabel((await jr.json()).jobs || []); }
+    } catch (e) { /* network hiccup: try again */ }
+    setLive(L(`Fetching the newest jobs: ${step} · ${mmss(Date.now() - t0)} (usually 2–4 minutes; the page reloads by itself)`, `正在抓最新职位：${step} · ${mmss(Date.now() - t0)}（一般 2–4 分钟，跑完页面自动更新）`));
+    await sleep(authed ? 6000 : 20000);
+  }
+  btn.disabled = false; btn.textContent = t('refresh');
+  watching = 0;
+  if (!done) { setLive(L('Still running on GitHub; reload the page later. ', 'GitHub 上还在跑，稍后刷新页面。') + `<a href="${esc(run.html_url)}" target="_blank" rel="noopener">GitHub</a>`); return; }
+  if (done.conclusion !== 'success') { setLive(L('This update did not finish; the site keeps the previous data. ', '这次更新没跑完，网站保留上一批数据。') + `<a href="${esc(done.html_url)}" target="_blank" rel="noopener">${L('details', '详情')}</a>`, 'bad'); return; }
+  const old = J && J.updated;
+  for (let k = 0; k < 4; k++) { await loadLive(false); if (!old || (J && J.updated !== old)) break; await sleep(8000); }
+  const now = J ? new Set(J.rows.map((r) => r[0])) : null;
+  const added = before && now ? [...now].filter((u) => !before.has(u)).length : 0;
+  const gone = before && now ? [...before].filter((u) => !now.has(u)).length : 0;
+  setLive(L(`Updated in ${mmss(Date.now() - t0)}: ${fmt(added)} new job${added === 1 ? '' : 's'} and ${fmt(gone)} closed since the last update.`, `已更新（用时 ${mmss(Date.now() - t0)}）：比上一批新增 ${fmt(added)} 个职位，下架 ${fmt(gone)} 个。`), 'ok');
+  setStatus('');
+}
+async function checkRunning() {
+  try {
+    const r = await gh(`${WF}/runs?per_page=3`);
+    if (!r.ok) return idleLive();
+    const run = ((await r.json()).workflow_runs || []).find((x) => x.status !== 'completed');
+    if (run) watchRun(run); else idleLive();
+  } catch (e) { idleLive(); }
+}
+async function fetchNow() {
+  const btn = $('refresh');
+  btn.disabled = true; btn.textContent = t('refreshing');
+  setLive(L('Starting the update on GitHub…', '正在 GitHub 上启动更新…'));
+  const t0 = Date.now();
+  try {
+    const running = await gh(`${WF}/runs?per_page=3`);
+    if (running.ok) { const run = ((await running.json()).workflow_runs || []).find((x) => x.status !== 'completed'); if (run) return watchRun(run); }
+    const res = await gh(`${WF}/dispatches`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ref: 'main'})});
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+      btn.disabled = false; btn.textContent = t('refresh');
+      return setLive(L('GitHub refused the token. It needs "Actions: Read and write" on this repository and must not be expired. ', 'GitHub 拒绝了这个令牌：它需要这个仓库的"Actions：读写"权限，而且不能过期。') + setupLink(), 'bad');
+    }
+    if (!res.ok) throw new Error('GitHub ' + res.status);
+    for (let i = 0; i < 20; i++) {
+      await sleep(3000);
+      const r = await gh(`${WF}/runs?event=workflow_dispatch&per_page=5`);
+      if (!r.ok) continue;
+      const mine = ((await r.json()).workflow_runs || []).find((x) => Date.parse(x.created_at) >= t0 - 120e3);
+      if (mine) return watchRun(mine);
+    }
+    throw new Error('run not found');
+  } catch (e) {
+    btn.disabled = false; btn.textContent = t('refresh');
+    setLive(L('Could not start the update: ', '没能启动更新：') + esc(e.message) + ` · <a href="https://github.com/${CONFIG.repo}/actions/workflows/refresh.yml" target="_blank" rel="noopener">GitHub</a>`, 'bad');
+  }
+}
+const TOKURL = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('sg-job-report refresh')}&description=${encodeURIComponent('Lets the planner page run the job data update')}&target_name=${CONFIG.repo.split('/')[0]}&expires_in=365&actions=write`;
+function openSetup() {
+  const d = $('ghdlg');
+  const has = !!getTok();
+  d.innerHTML = `<form method="dialog" class="dlg">
+    <h2>${L('One-click fetching', '一键实时抓取')}</h2>
+    <p>${L('With this set up, pressing Refresh runs the site\'s update on GitHub straight away: it reads the newest MyCareersFuture jobs and republishes the site in about 2–4 minutes, and this page reloads when it is done. GitHub needs a token that can only run this repository\'s update. The token stays in this browser and is sent only to GitHub.', '设好以后，点"刷新数据"会马上在 GitHub 上跑一次更新：抓 MyCareersFuture 最新职位并重新发布网站，大约 2–4 分钟，跑完这个页面自动更新。GitHub 需要一个只能运行这个仓库更新的令牌，令牌只存在这个浏览器里，只发给 GitHub。')}</p>
+    <ol>
+      <li><a href="${esc(TOKURL)}" target="_blank" rel="noopener">${L('Open GitHub\'s token page', '打开 GitHub 令牌页面')}</a>${L(' (name, permission and a one-year expiry are filled in).', '（名称、权限和一年有效期已经填好）。')}</li>
+      <li>${L('Under "Repository access" choose "Only select repositories" and pick sg-job-report.', '在 "Repository access" 选 "Only select repositories"，再选 sg-job-report。')}</li>
+      <li>${L('Check that "Actions" shows "Read and write", press "Generate token" and copy the token.', '确认 "Actions" 是 "Read and write"，点 "Generate token"，复制令牌。')}</li>
+      <li>${L('Paste it below and press Save.', '粘贴到下面，点保存。')}</li>
+    </ol>
+    <input type="password" id="ghtok" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
+    <p class="hint" id="ghmsg">${has ? L('A token is saved in this browser.', '这个浏览器里已经存了令牌。') : ''}</p>
+    <div class="row"><button type="button" class="btn pri" id="ghsave">${L('Save', '保存')}</button>${has ? `<button type="button" class="btn" id="ghdel">${L('Remove token', '删除令牌')}</button>` : ''}<button class="btn" value="close">${L('Close', '关闭')}</button></div>
+  </form>`;
+  d.querySelector('#ghsave').addEventListener('click', async () => {
+    const tok = d.querySelector('#ghtok').value.trim(), msg = d.querySelector('#ghmsg');
+    if (!tok) { msg.textContent = L('Paste the token first.', '先粘贴令牌。'); return; }
+    msg.textContent = L('Checking with GitHub…', '正在向 GitHub 核对…');
+    try {
+      const r = await gh(WF, {}, tok);
+      if (!r.ok) { msg.textContent = L(`GitHub did not accept it (${r.status}). Check the repository and permission.`, `GitHub 没接受（${r.status}），检查仓库和权限。`); return; }
+      try { localStorage.setItem(TOKKEY, tok); } catch (e) { msg.textContent = L('This browser would not save it (private mode?).', '这个浏览器存不了（无痕模式？）。'); return; }
+      d.close(); idleLive();
+      setLive(L('Saved. Press Refresh to fetch the newest jobs now.', '已保存。点"刷新数据"马上抓最新职位。'), 'ok');
+    } catch (e) { msg.textContent = L('Could not reach GitHub.', '连不上 GitHub。'); }
+  });
+  const del = d.querySelector('#ghdel');
+  if (del) del.addEventListener('click', () => { try { localStorage.removeItem(TOKKEY); } catch (e) { /* ignore */ } d.close(); idleLive(); });
+  d.showModal ? d.showModal() : d.setAttribute('open', '');
+}
 async function loadLive(manual) {
   const btn = $('refresh');
   btn.disabled = true; btn.textContent = t('refreshing');
@@ -1352,9 +1507,14 @@ $('dl').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
-$('refresh').addEventListener('click', () => loadLive(true));
+$('refresh').addEventListener('click', async () => {
+  if (getTok()) return fetchNow();
+  await loadLive(true);
+  setLive(L('This is the newest published data; the site reads MyCareersFuture every hour by itself. ', '这是最新发布的数据，网站每小时自动抓一次 MyCareersFuture。') + setupLink());
+});
+document.addEventListener('click', (e) => { const s = e.target.closest('[data-setup]'); if (s) { e.preventDefault(); openSetup(); } });
 $('lang').addEventListener('click', () => { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (e) { /* private mode */ } applyLang(); render(); });
-$('runlink').href = `https://github.com/${CONFIG.repo}/actions/workflows/refresh.yml`;
+
 // a #p=... link opened on an already loaded page only changes the hash: reload so boot() imports it
 addEventListener('hashchange', () => { if (/^#p=/.test(location.hash)) location.reload(); });
 
@@ -1377,6 +1537,7 @@ async function boot() {
   try { S = await loadJson('data/static.json', true); } catch (e) { $('headline').textContent = L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。'); return; }
   buildLookups(); buildForm(); moneyLabels(); setStatus('');
   await loadLive(false);
+  checkRunning();
 }
 boot();
 }
