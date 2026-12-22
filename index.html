@@ -861,6 +861,9 @@ async function refreshData(manual) {
   } finally { btn.disabled = false; btn.textContent = '刷新数据'; }
 }
 
+// a #p=... link opened on an already loaded page only changes the hash: reload so boot() imports it
+addEventListener('hashchange', () => { if (/^#p=/.test(location.hash)) location.reload(); });
+
 async function boot() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('sg-report-profile') || 'null'); } catch (e) { saved = null; }
