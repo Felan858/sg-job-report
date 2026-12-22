@@ -160,7 +160,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   </fieldset>
   <fieldset><legend data-i="lgEdu"></legend>
     <label class="f w"><span data-i="edu"></span>
-      <select id="edu"><option value="bachelor"></option><option value="master"></option><option value="diploma"></option><option value="other"></option></select></label>
+      <select id="edu"><option value="bachelor"></option><option value="master"></option><option value="phd"></option><option value="diploma"></option><option value="other"></option></select></label>
     <label class="f w"><span data-i="school"></span>
       <input type="text" id="school" list="schoolList" data-ph="schoolPh"></label>
     <datalist id="schoolList"></datalist>
@@ -169,7 +169,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <label class="f w"><span data-i="c2"></span>
       <select id="c2"><option value="auto"></option><option value="20"></option><option value="10"></option><option value="0"></option></select></label>
     <label class="f w"><span data-i="major"></span>
-      <select id="major"></select></label>
+      <input type="text" id="major" list="majorList" data-ph="majorPh"></label>
+    <datalist id="majorList"></datalist>
+    <p class="hint" id="majorHint"></p>
     <label class="ck"><input type="checkbox" id="engmed"> <span data-i="engmed"></span></label>
   </fieldset>
   <fieldset><legend data-i="lgTests"></legend>
@@ -332,7 +334,7 @@ const T = {
   edu: ['Highest qualification', '最高学历'],
   school: ['School (type the name)', '学校（直接输入校名）'], schoolPh: ['e.g. University of Melbourne, Tsinghua, 浙江大学', '如 University of Melbourne、清华、浙江大学'],
   groupB: ['My degree is in one of the faculties MOM lists for this school', '我的学位属于 MOM 为这所学校列出的专业'],
-  c2: ['COMPASS points for your degree', 'COMPASS 学历分'], major: ['Field of study', '本科专业'],
+  c2: ['COMPASS points for your degree', 'COMPASS 学历分'], major: ['Field of study (type it)', '所学专业（直接输入）'], majorPh: ['e.g. Finance, Computer Science, Nursing, 会计', '如 金融、计算机科学、护理、Accounting'],
   engmed: ['My degree was taught in English', '本科是全英文授课'],
   ielts: ['IELTS overall (0 if not taken)', '雅思总分（没考填 0）'], gmat: ['Willing to take GMAT or GRE', '愿意考 GMAT 或 GRE'],
   ownTest: ['Willing to take a school\'s own test (e.g. SMU Admission Test)', '愿意考学校自己的入学测试（如 SMU 入学测试）'],
@@ -363,15 +365,44 @@ const T = {
 };
 const t = (k) => { const v = T[k]; return v ? v[ZH() ? 1 : 0] : k; };
 const OPTS = {
-  edu: [['bachelor', 'Bachelor\'s degree', '本科'], ['master', 'Master\'s degree', '硕士'], ['diploma', 'Diploma (e.g. polytechnic)', '大专/文凭（如理工学院）'], ['other', 'Other', '其他']],
+  edu: [['bachelor', 'Bachelor\'s degree', '本科'], ['master', 'Master\'s degree', '硕士'], ['phd', 'PhD or doctorate', '博士'], ['diploma', 'Diploma (e.g. polytechnic)', '大专/文凭（如理工学院）'],
+    ['other', 'No degree or diploma (e.g. high school, A-level)', '没有学位或文凭（如高中、A-level）']],
   c2: [['auto', 'Work it out from the school', '按学校自动判断'], ['20', '20: on MOM\'s top-tier list', '20 分：在 MOM 名校名单上'], ['10', '10: other recognised degree', '10 分：其他认可学位'], ['0', '0: no degree', '0 分：没有学位']],
-  major: [['business', 'Business, finance, accounting or economics', '商科、金融、会计或经济'], ['computing', 'Computing / IT', '计算机/IT'], ['engineering', 'Engineering', '工程'],
-    ['science', 'Science', '理科'], ['math', 'Mathematics or statistics', '数学或统计'], ['health', 'Health, nursing or pharmacy', '医疗、护理或药学'],
-    ['social', 'Psychology or social sciences', '心理或社会科学'], ['arts', 'Arts and humanities', '文科'], ['law', 'Law', '法律'], ['design', 'Design or architecture', '设计或建筑'],
-    ['education', 'Education', '教育'], ['hospitality', 'Hospitality or tourism', '酒店或旅游'], ['other', 'Other', '其他']],
   jobsort: [['match', 'Sort: skills you have', '按技能匹配排序'], ['pay', 'Sort: pay', '按薪资排序'], ['new', 'Sort: newest', '按最新排序']],
 };
 const UNIS = ['NUS', 'NTU', 'SMU', 'SUTD', 'SIT', 'SUSS'];
+// field of study is typed freely; these classes are only used to check programmes' background requirements
+const MAJOR_CLASS = {business: ['business, finance, accounting or economics', '商科、金融、会计或经济'], computing: ['computing / IT', '计算机/IT'], engineering: ['engineering', '工程'],
+  science: ['science', '理科'], math: ['mathematics or statistics', '数学或统计'], health: ['health, nursing or pharmacy', '医疗、护理或药学'], social: ['psychology or social sciences', '心理或社会科学'],
+  arts: ['arts and humanities', '文科'], law: ['law', '法律'], design: ['design or architecture', '设计或建筑'], education: ['education', '教育'], hospitality: ['hospitality or tourism', '酒店或旅游']};
+const MAJOR_RULES = [
+  ['engineering', /biomedical engineering|bioengineering|生物医学工程/],
+  ['law', /\blaws?\b|\bllb\b|\bjd\b|juris|legal studies|法学|法律/],
+  ['health', /nurs|pharm|medicine|medical|\bmbbs\b|dentist|dental|physiother|occupational therapy|therap|radiograph|optometr|nutrition|dietet|public health|health|midwif|护理|药学|医学|临床|口腔|康复|卫生|营养|助产/],
+  ['hospitality', /hospitality|hotel|touris|culinary|event management|酒店|旅游|烹饪|会展/],
+  ['education', /education|teaching|pedagog|early childhood|教育|师范|学前/],
+  ['computing', /computer|computing|software|information technology|information systems?|informatics|\bit\b|data science|artificial intelligence|\bai\b|cyber|machine learning|计算机|软件|信息技术|信息系统|信息管理与信息系统|数据科学|大数据|人工智能|网络安全|网络工程|物联网/],
+  ['math', /math|statistic|actuar|quantitative|数学|统计|精算/],
+  ['engineering', /engineer|robotic|mechatronic|aerospace|aeronaut|electronic|electrical|\bcivil\b|mechanical|naval|marine tech|工程|机械|电气|电子|土木|自动化|化工|船舶|航空|航海|轮机|测控|通信/],
+  ['design', /design|architect|interior|urban planning|landscape|设计|建筑|规划|景观|美术/],
+  ['science', /physics|chemi|biolog|life science|biotech|biochem|environmental science|geolog|earth science|food science|materials science|neuroscience|物理|化学|生物|环境科学|地质|材料|食品|海洋科学|天文/],
+  ['business', /business|commerce|financ|account|econom|marketing|management|\bbba\b|\bmba\b|banking|supply chain|logistic|human resource|real estate|insurance|trade|entrepreneur|商|金融|会计|财务|经济|管理|营销|贸易|物流|供应链|人力资源|保险|银行|审计|税务|投资/],
+  ['social', /psycholog|sociolog|political|international relations|public policy|public administration|social work|anthropolog|social science|geograph|criminolog|心理|社会|政治|国际关系|公共管理|公共政策|社工|人类学|地理/],
+  ['arts', /literature|english|language|linguist|history|philosoph|\barts?\b|humanities|communication|media|journalism|film|music|translation|chinese|japanese|korean|french|german|spanish|theatre|文学|英语|语言|翻译|历史|哲学|新闻|传播|传媒|艺术|中文|汉语|外语|日语|韩语|法语|德语|音乐|影视|广告/],
+  ['science', /science|理学|理科/],
+];
+const majorClass = (s) => { const t = String(s || '').toLowerCase(); if (!t.trim()) return null; for (const [c, rx] of MAJOR_RULES) if (rx.test(t)) return c; return null; };
+const MAJOR_SUGGEST = [['Finance', '金融'], ['Accounting', '会计'], ['Business Administration', '工商管理'], ['Economics', '经济学'], ['Marketing', '市场营销'], ['International Business / Trade', '国际经济与贸易'],
+  ['Banking and Finance', '金融学'], ['Logistics and Supply Chain Management', '物流管理'], ['Human Resource Management', '人力资源管理'], ['Hospitality and Tourism Management', '酒店管理'],
+  ['Computer Science', '计算机科学与技术'], ['Information Technology', '信息技术'], ['Information Systems', '信息管理与信息系统'], ['Software Engineering', '软件工程'], ['Data Science', '数据科学与大数据技术'],
+  ['Artificial Intelligence', '人工智能'], ['Electrical and Electronic Engineering', '电气工程'], ['Mechanical Engineering', '机械工程'], ['Civil Engineering', '土木工程'], ['Chemical Engineering', '化学工程'],
+  ['Maritime / Marine Engineering', '船舶与海洋工程'], ['Mathematics', '数学'], ['Statistics', '统计学'], ['Actuarial Science', '精算'], ['Physics', '物理学'], ['Chemistry', '化学'], ['Biology / Life Sciences', '生物科学'],
+  ['Environmental Science', '环境科学'], ['Nursing', '护理学'], ['Pharmacy', '药学'], ['Medicine', '临床医学'], ['Public Health', '公共卫生'], ['Psychology', '心理学'], ['Sociology', '社会学'],
+  ['Political Science / International Relations', '国际关系'], ['Social Work', '社会工作'], ['Law', '法学'], ['Architecture', '建筑学'], ['Design', '设计'], ['English / Literature', '英语'],
+  ['Chinese Language and Literature', '汉语言文学'], ['Communication and Media', '新闻传播'], ['History', '历史学'], ['Education', '教育学'], ['Music', '音乐']];
+// values saved by earlier versions of the page, when this was a list
+const MAJOR_OLD = {business: 'Business', computing: 'Computing / IT', engineering: 'Engineering', science: 'Science', math: 'Mathematics', health: 'Health / nursing', social: 'Social sciences',
+  arts: 'Arts and humanities', law: 'Law', design: 'Design', education: 'Education', hospitality: 'Hospitality', other: '', fin: 'Finance', stem: 'Engineering'};
 const CURS = ['CNY', 'HKD', 'SGD', 'USD', 'MYR', 'INR', 'IDR', 'PHP', 'VND', 'THB', 'KRW', 'JPY', 'TWD', 'EUR', 'GBP', 'AUD'];
 const CUR_SYM = {CNY: '¥', HKD: 'HK$', SGD: 'S$', USD: 'US$', MYR: 'RM', INR: '₹', IDR: 'Rp', PHP: '₱', VND: '₫', THB: '฿', KRW: '₩', JPY: 'JP¥', TWD: 'NT$', EUR: '€', GBP: '£', AUD: 'A$'};
 const QUICK = {skills: ['Excel', 'PowerPoint', 'SQL', 'Python', 'Power BI', 'Tableau', 'AutoCAD', 'SAP', 'Java', 'Data Analysis', 'Project Management', 'Accounting'],
@@ -379,7 +410,7 @@ const QUICK = {skills: ['Excel', 'PowerPoint', 'SQL', 'Python', 'Power BI', 'Tab
   kws: ['data analyst', 'software engineer', 'accountant', 'compliance', 'operations executive', 'marketing executive', 'nurse', 'mechanical engineer', 'management associate']};
 
 // example defaults; each visitor fills in their own, which stays in their browser
-const DEF = {v: 3, birth: '2003-01', citizen: false, edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'business', engmed: false,
+const DEF = {v: 3, birth: '2003-01', citizen: false, edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', engmed: false,
   ielts: 6.5, gmat: false, ownTest: false, exprel: 0, expother: 0, intern: 6,
   skills: ['Excel', 'PowerPoint'], langs: [], kws: ['data analyst'], cats: [5], perm: false, unis: UNIS.slice(),
   cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
@@ -405,7 +436,8 @@ const spass = (age, fs) => Math.round(fs ? 4000 + 75 * (clampAge(age) - 23) : 36
 const epq = (age, fs) => Math.round(fs ? 6600 + 6100 * (clampAge(age) - 23) / 22 : 6000 + 250 * (clampAge(age) - 23));
 const DAY0 = Date.UTC(2020, 0, 1);
 const fromDay = (n) => { const d = new Date(DAY0 + n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
-const EDU_LEVEL = {other: 1, diploma: 2, bachelor: 3, master: 4};
+const EDU_LEVEL = {other: 1, diploma: 2, bachelor: 3, master: 4, phd: 5};
+const isDegree = (e) => e === 'bachelor' || e === 'master' || e === 'phd';
 
 // ---------- data ----------
 let S = null, J = null, MK = null, FX = null;
@@ -494,8 +526,10 @@ const certName = (code) => { const c = CERTIDX.find((x) => x.code === code); ret
 const TAGF = ['skills', 'langs', 'kws'];
 function fillSelect(id, opts) { const e = $(id); const v = e.value; e.innerHTML = opts.map(([val, en, zh]) => `<option value="${esc(val)}">${esc(ZH() ? zh : en)}</option>`).join(''); if (v) e.value = v; }
 function buildForm() {
-  fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('major', OPTS.major); fillSelect('jobsort', OPTS.jobsort);
-  for (const id of ['cur', 'incCur']) { const e = $(id); const v = e.value; e.innerHTML = CURS.map((c) => `<option value="${c}">${c}</option>`).join(''); if (v) e.value = v; }
+  fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort);
+  $('majorList').innerHTML = MAJOR_SUGGEST.flatMap(([en, zh]) => ZH() ? [zh, en] : [en, zh]).map((s) => `<option value="${esc(s)}">`).join('');
+  const curs = [...new Set([...CURS, ...Object.keys((FX && FX.rates) || {}).sort()])];
+  for (const id of ['cur', 'incCur']) { const e = $(id); const v = e.value || P[id]; e.innerHTML = curs.map((c) => `<option value="${c}">${c}</option>`).join(''); if (v && !curs.includes(v)) e.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}</option>`); if (v) e.value = v; }
   $('unibox').innerHTML = UNIS.map((u) => `<label class="ck"><input type="checkbox" data-uni="${u}"> ${u}</label>`).join('');
   for (const f of TAGF) $$quick(f);
   if (S) {
@@ -564,14 +598,14 @@ function updateGroupCounts() {
 // old profiles (v2, finance-only version) -> v3
 function migrate(o) {
   if (!o || typeof o !== 'object') return {};
-  if (o.v === 3) return o;
+  if (o.v === 3) { if (o.major in MAJOR_OLD) o.major = MAJOR_OLD[o.major]; return o; }
   const p = {v: 3};
   if (o.birth) p.birth = o.birth;
   if ('citizen' in o) p.citizen = !!o.citizen;
   if (o.school === 'top') p.c2 = '20';
   if (o.school === 'sg_au') p.school = 'National University of Singapore';
   if (o.school === 'sg_pei') p.school = 'Singapore private institution (PEI)';
-  if (o.major) p.major = {fin: 'business', stem: 'engineering', other: 'other'}[o.major] || 'business';
+  if (o.major) p.major = o.major in MAJOR_OLD ? MAJOR_OLD[o.major] : String(o.major);
   for (const k of ['ielts', 'engmed', 'gmat', 'exprel', 'expother', 'intern', 'perm', 'sgliv', 'ptime']) if (k in o) p[k] = o[k];
   if ('smut' in o) p.ownTest = !!o.smut;
   const sk = {sk_excel: 'Excel', sk_xladv: 'Advanced Excel', sk_ppt: 'PowerPoint', sk_vba: 'VBA', sk_sql: 'SQL', sk_python: 'Python', sk_bi: 'Power BI', sk_bbg: 'Bloomberg', sk_cfa: 'CFA', sk_frm: 'FRM', sk_aml: 'CAMS', sk_acca: 'ACCA'};
@@ -670,7 +704,7 @@ function runScenario(sc, P0) {
 
 // ---------- school and COMPASS ----------
 function c2Info(p) {
-  const deg = p.edu === 'bachelor' || p.edu === 'master';
+  const deg = isDegree(p.edu);
   const m = matchIn(SCHOOLS, p.school);
   let pts = !deg ? 0 : !m ? 10 : m.group === 'A' ? 20 : (p.groupB ? 20 : 10);
   if (p.c2 !== 'auto') pts = +p.c2;
@@ -764,8 +798,10 @@ function evalProg(prog, p, M, ctx) {
   }
   if (prog.code === 'MWM' && ctx.u.certs.has('cfa')) checks.push(['y', L('CFA can replace the work experience ✓', 'CFA 可代替工作经验 ✓')]);
   // background
-  const bg = BG[prog.bg];
-  if (bg && !bg.ok.includes(p.major)) {
+  const bg = BG[prog.bg], mc = ctx.mc;
+  if (bg && prog.bg === 'noncomputing') { if (mc === 'computing') checks.push(['m', L('Meant for graduates without a computing degree', '面向非计算机专业毕业生')]); }
+  else if (bg && !mc) checks.push(['m', L(`Needs a ${bg.en} background: check that yours counts`, `要求${bg.zh}背景：看你的专业算不算`)]);
+  else if (bg && !bg.ok.includes(mc)) {
     if (bg.hard) x(L(`Needs a ${bg.en} degree`, `要${bg.zh}背景的学位`));
     else checks.push(['m', L(`Usually for ${bg.en} graduates`, `一般招${bg.zh}背景`)]);
   }
@@ -816,7 +852,7 @@ function compute() {
   const targets = targetsOf(p);
   const P0 = buildPool(targets);
   const w = catWeights(P0);
-  const ctx = {u, targets, w};
+  const ctx = {u, targets, w, mc: majorClass(p.major)};
   const unis = new Set(p.unis && p.unis.length ? p.unis : UNIS);
   const speaksZh = u.langs.has('zh');
   const progs = S.programmes.filter((x) => unis.has(x.uni) && (x.lang !== 'zh' || speaksZh)).map((x) => evalProg(x, p, M, ctx));
@@ -992,9 +1028,14 @@ function renderVisa() {
   }
   else { hint = L('Not found on MOM\'s 20-point list, so a degree counts 10 points. Branch campuses and other spellings may not match: if MOM lists your awarding university, set 20 below.', '没在 MOM 20 分名单上找到，学位按 10 分算。分校或其他写法可能匹配不上：如果颁发学位的大学在名单上，在下面手动选 20 分。'); cls = 'warn'; }
   $('schoolHint').textContent = hint; $('schoolHint').className = 'hint ' + cls;
+  const mc = R.ctx.mc;
+  $('majorHint').textContent = !String(p.major || '').trim() ? L('Type your field of study, e.g. Finance or Nursing.', '输入你的专业，比如 金融、护理。')
+    : mc ? L(`Checked against master's requirements as: ${MAJOR_CLASS[mc][0]}`, `对照硕士专业要求时按「${MAJOR_CLASS[mc][1]}」算`)
+    : L('Not recognised as a usual field, so programme background checks will ask you to check the page. A more common name (e.g. Economics) helps.', '没识别出属于哪类专业，硕士项目的专业要求会提示你看官网。换个常见写法（比如 经济学）更准。');
+  $('majorHint').className = 'hint' + (String(p.major || '').trim() && !mc ? ' warn' : '');
   $('groupBRow').hidden = !(c2.m && c2.m.group === 'B');
   const afterPts = 20;
-  const ltvpNow = c2.ihl && (p.edu === 'bachelor' || p.edu === 'master' || p.edu === 'diploma');
+  const ltvpNow = c2.ihl && (isDegree(p.edu) || p.edu === 'diploma');
   const card = (title, age, pts, sc, extra) => `<div class="card"><h3>${esc(title)}</h3><dl class="kv">
     <dt>${L('Age', '年龄')}</dt><dd>${age}</dd>
     <dt>${L('S Pass minimum (finance / other)', 'S Pass 门槛（金融业／其他）')}</dt><dd>S$${fmt(spass(age, true))} / ${fmt(spass(age, false))}</dd>

@@ -21,6 +21,7 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 
 ## Free-text inputs
 
+- **Field of study**: type it in your own words (English or Chinese, e.g. "Finance", "计算机科学与技术"). The page reads it as a broad field only to check master's programmes' background requirements, and shows how it read it.
 - **School**: type any name (English or Chinese). It is matched against MOM's list of institutions awarded 20 COMPASS points (Group A all faculties, Group B listed faculties only); you can override the result.
 - **Skills, certificates and languages**: type anything and press Enter. Skills are matched against the employers' skill tags; certificates (CFA, ACCA, PMP, AWS…) and languages against what job descriptions ask for.
 - **Directions**: type job titles (Chinese is translated for the search, e.g. 护士 → nurse) and/or tick any of MyCareersFuture's 43 industry categories.
@@ -30,7 +31,7 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 | Data | Source | How it updates |
 |---|---|---|
 | Jobs, skills, "Singaporeans only", languages, certificates | MyCareersFuture public API (`lib/mcf.mjs`, `scripts/refresh.mjs`) | GitHub Actions every 6 hours (`.github/workflows/refresh.yml`) |
-| Exchange rates | open.er-api.com | Same job, daily |
+| Exchange rates (about 160 currencies) | open.er-api.com | Same job, daily |
 | Master's programmes, MOM top-tier list, ICA list, categories | University sites, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py` |
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `index.html`) | Change when the policy changes |
 
@@ -85,6 +86,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 ## 可以自由填写的地方
 
+- **专业**：用自己的话输入（中英文都行，比如 Finance、计算机科学与技术）。网页只把它归到大类，用来对照硕士项目的专业背景要求，并会显示归到了哪一类。
 - **学校**：中英文校名都可以，自动对照 MOM 的 COMPASS 20 分名单（A 组所有专业，B 组只限列出的专业），结果可以手动改。
 - **技能、证书和语言**：随便输入后按回车。技能对照雇主勾选的技能标签；证书（CFA、ACCA、PMP、AWS 等）和语言对照职位描述里的要求。
 - **方向**：输入岗位名称（中文会自动翻成英文去搜，比如"护士"→ nurse），也可以勾选 MyCareersFuture 的 43 个行业分类。
@@ -94,7 +96,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 | 内容 | 来源 | 更新方式 |
 |---|---|---|
 | 职位、技能、只招本地人、语言、证书 | MyCareersFuture 公开接口（`lib/mcf.mjs`、`scripts/refresh.mjs`） | GitHub Actions 每 6 小时（`.github/workflows/refresh.yml`） |
-| 汇率 | open.er-api.com | 同一个任务，每天 |
+| 汇率（约 160 种货币） | open.er-api.com | 同一个任务，每天 |
 | 硕士项目、MOM 名校名单、ICA 院校名单、行业分类 | 各大学官网、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py` |
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `index.html`） | 政策变了再改 |
 

@@ -21,7 +21,6 @@ const headers = {
   referer: 'https://www.mycareersfuture.gov.sg/',
   'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 sg-job-report',
 };
-const FX_CURRENCIES = ['SGD', 'CNY', 'HKD', 'USD', 'EUR', 'GBP', 'AUD', 'MYR', 'INR', 'IDR', 'PHP', 'VND', 'THB', 'KRW', 'JPY', 'TWD'];
 
 async function readPrevious(name) {
   if (PAGES_URL.length > 1) {
@@ -39,7 +38,8 @@ async function refreshFx(prev) {
     const r = await fetch('https://open.er-api.com/v6/latest/SGD');
     const j = await r.json();
     if (j.result !== 'success') throw new Error('fx result ' + j.result);
-    const rates = Object.fromEntries(FX_CURRENCIES.filter((c) => j.rates[c]).map((c) => [c, j.rates[c]]));
+    // every currency the feed has (about 160), so anyone can plan in their own currency
+    const rates = Object.fromEntries(Object.entries(j.rates).filter(([c, v]) => /^[A-Z]{3}$/.test(c) && v > 0));
     return {asof: sgDate(new Date((j.time_last_update_unix || Date.now() / 1000) * 1000)), base: 'SGD', rates, source: 'open.er-api.com'};
   } catch (e) {
     console.log('fx not updated:', e.message);
