@@ -37,11 +37,13 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 
 The job data is not committed to the repository: each run reads the previous data from the live site, updates it and publishes the site again, so the repository stays small. Once a week the job commits a one-line `.github/heartbeat` file, because GitHub pauses scheduled workflows in repositories with no commits for 60 days.
 
-**Update now**: press **Refresh data** on the page to load the newest published data. To fetch new postings right away, press **Fetch the newest jobs now** next to it: it opens this workflow on GitHub, where the repository owner (signed in to GitHub) presses **Run workflow**. The page watches GitHub's public API and reloads by itself when the run has published, about 1–2 minutes later. A static GitHub Pages site cannot read MyCareersFuture directly in the browser (its API only answers its own website), which is why new data always comes through this workflow. You can also tick "Force a full scan" there for a complete re-read.
+**Update now**: press **Refresh data** on the page. It reads the newest MyCareersFuture postings (since the last daily scan) through a small function on Vercel (`api/live.js`, project `sg-job-report.vercel.app`), re-reads the employers' career sites, and redraws the report, usually within half a minute. New postings found this way are kept in that browser until the next daily scan. The daily scan can also be run from Actions → `refresh-data` → `Run workflow` (tick "Force a full scan" for a complete re-read).
+
+Why the function: a static GitHub Pages site cannot read MyCareersFuture from the browser (its API only answers its own website), so the page asks the Vercel function, which fetches and parses the listings with the same code as the daily scan (`lib/mcf.mjs`). Vercel deploys it from this repository on every push.
 
 ## Other job sites
 
-Job counts come only from MyCareersFuture. MOM requires employers to advertise a job there for at least 14 days before applying for an Employment Pass or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor offer no public job feed, their terms forbid automatic collection and they block server traffic, so the site does not scrape them. Instead, every direction in the report links to the same search on LinkedIn, JobStreet, Indeed, Glassdoor, eFinancialCareers (finance directions), Google's job search (which gathers many sites) and the full MyCareersFuture search, and every employer links to its reviews on Glassdoor, JobStreet and Indeed.
+Job counts come only from MyCareersFuture. MOM requires employers to advertise a job there for at least 14 days before applying for an Employment Pass or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor offer no public job feed, their terms forbid automatic collection and they block server traffic, so the site does not scrape them. The report adds jobs from about 50 employers' own career sites, read from the public job-board feeds their recruiting systems publish (Greenhouse, Lever, Ashby, SmartRecruiters; list in `lib/boards.mjs`), and, once a free key is set, Adzuna (a job search engine with an official API): add `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` as GitHub Actions secrets and as Vercel environment variables. Every direction in the report also links to the same search on LinkedIn, JobStreet, Indeed, Glassdoor, eFinancialCareers (finance directions), Google's job search (which gathers many sites) and the full MyCareersFuture search, and every employer links to its reviews on Glassdoor, JobStreet and Indeed.
 
 ## Setup (already done for this repository)
 
@@ -106,11 +108,13 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 职位数据不提交到仓库：每次运行先读线上网站的上一批数据，更新后再发布网站，所以仓库不会越来越大。任务每周会提交一个一行的 `.github/heartbeat` 文件，因为 GitHub 会暂停 60 天没有提交的仓库里的定时任务。
 
-**马上更新**：在网页上点**刷新数据**会载入最新发布的数据。想马上抓新职位，点旁边的**马上抓最新职位**：它会打开 GitHub 上的这个任务，仓库主人（已登录 GitHub）点 **Run workflow**，网页会通过 GitHub 公开接口盯着进度，发布后自动更新，大约 1–2 分钟。GitHub Pages 是纯静态网站，浏览器不能直接读 MyCareersFuture（它的接口只回应自己的网站），所以新数据都要经过这个任务。想完整重扫，可以在那里勾 "Force a full scan"。
+**马上更新**：在网页上点**刷新数据**。它会通过 Vercel 上的一个小函数（`api/live.js`，地址 `sg-job-report.vercel.app`）读取上次每日扫描之后 MyCareersFuture 的新职位，再重新读一遍各公司官网，然后重画报告，一般半分钟内完成。这样拿到的新职位会保存在这个浏览器里，直到下一次每日扫描。每日扫描也可以在 Actions → `refresh-data` → `Run workflow` 手动跑（想完整重扫就勾 "Force a full scan"）。
+
+为什么要这个函数：GitHub Pages 是纯静态网站，浏览器不能直接读 MyCareersFuture（它的接口只回应自己的网站），所以网页去问 Vercel 上的函数，由它用和每日扫描相同的代码（`lib/mcf.mjs`）抓取和解析。每次推送代码，Vercel 会自动重新部署。
 
 ## 其他招聘平台
 
-职位数只来自 MyCareersFuture。MOM 规定雇主申请 EP 或 S Pass 前，必须先在上面登广告满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以网站不去抓它们。报告里每个方向下面都有链接，直接打开 LinkedIn、JobStreet、Indeed、Glassdoor、eFinancialCareers（金融方向）、Google 职位搜索（汇总各网站）和 MyCareersFuture 全部级别的同一搜索；每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。
+职位数只来自 MyCareersFuture。MOM 规定雇主申请 EP 或 S Pass 前，必须先在上面登广告满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以网站不去抓它们。报告另外收录约 50 家公司官网的职位，读的是它们招聘系统公开发布的职位数据（Greenhouse、Lever、Ashby、SmartRecruiters，名单在 `lib/boards.mjs`）；有了免费密钥后还会加上 Adzuna（有官方接口的招聘搜索网站）：把 `ADZUNA_APP_ID` 和 `ADZUNA_APP_KEY` 加到 GitHub Actions 的 secrets 和 Vercel 的环境变量里。报告里每个方向下面也都有链接，直接打开 LinkedIn、JobStreet、Indeed、Glassdoor、eFinancialCareers（金融方向）、Google 职位搜索（汇总各网站）和 MyCareersFuture 全部级别的同一搜索；每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。
 
 ## 部署（这个仓库已经做好）
 

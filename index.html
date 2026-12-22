@@ -322,7 +322,7 @@ const fmt = (n) => (n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleS
 const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
 const safeUrl = (u) => /^https:\/\//.test(String(u || '')) ? String(u) : null;
 // relay: the Vercel deployment of api/live.js that fetches live data for the Refresh button ('' = not set up)
-const CONFIG = {repo: 'Felan858/sg-job-report', relay: ''};
+const CONFIG = {repo: 'Felan858/sg-job-report', relay: 'https://sg-job-report.vercel.app'};
 const MCF_JOB = 'https://www.mycareersfuture.gov.sg/job/';
 
 // ---------- language: English by default, Chinese on request ----------
