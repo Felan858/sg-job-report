@@ -708,20 +708,10 @@ function dropSales() {
   if (!J) return;
   const list = J.rows.map((r) => ({title: r[1], co: J.cos[r[2]] || '', flags: r[7], exp: r[5]}));
   const {out, outfits} = SALES.salesOut(list, J.salesCos || null);
-  if (/[?&]salesdebug\b/.test(location.search)) salesDebug(list, out);
   if (!J.salesCos) J.salesCos = outfits;
   if (!J.salesGone) J.salesGone = new Set();
   if (!out.size) return;
   J.rows = J.rows.filter((r, i) => { if (!out.has(i)) return true; J.salesGone.add(r[0]); return false; });
-}
-// temporary check of what the sales rules leave in (only with ?salesdebug in the address)
-function salesDebug(list, out) {
-  const cats = new Set([35, 26, 14, 29, 8, 3, 16, 7]), by = new Map();
-  list.forEach((j, i) => { const r = J.rows[i]; const e = by.get(j.co) || {n: 0, gone: 0, keep: 0, t: []}; e.n++; if (out.has(i)) e.gone++; else if (r[8].some((c) => cats.has(c))) { e.keep++; if (e.t.length < 4) e.t.push(j.title.slice(0, 50)); } by.set(j.co, e); });
-  const rows = [...by].filter(([, e]) => e.keep >= 5).sort((a, b) => b[1].keep - a[1].keep).slice(0, 70).map(([c, e]) => `${e.keep} kept / ${e.gone} gone / ${e.n} | ${c} | ${e.t.join(' ; ')}`);
-  const crew = list.filter((j, i) => !out.has(i) && /crew|promot|ambassador|brand|beaut|spa\b|therapist/i.test(j.title)).slice(0, 60).map((j) => j.title.slice(0, 60) + ' @ ' + j.co.slice(0, 30));
-  const show = () => { let e = document.getElementById('salesdebug'); if (!e) { e = document.createElement('pre'); e.id = 'salesdebug'; e.style.whiteSpace = 'pre-wrap'; e.style.fontSize = '11px'; document.querySelector('main').prepend(e); } e.textContent = 'COMPANIES\n' + rows.join('\n') + '\n\nTITLES\n' + crew.join('\n'); };
-  setTimeout(show, 50);
 }
 // recruitment agencies that post under their own name (newer data marks these when it is scraped)
 const AGENCY_NAME = /recruit|staffing|personnel|manpower|adecco|randstad|persol|kelly services|hays|michael page|robert walters|robert half|morgan mckinley|talent|search|placement|\bhr\b|employment|consultancy|gmp |gravitas|scientec|\beque\b|ambition|d ?l resources|\bstaff|outsourc|hudson|kerry consulting|charterhouse|cornerstone global|morgan philips|bgc group|beathchapman|quess|jac recruitment|pasona|primestaff|workforce|\bjobs?\b|jobster|wecruit|careers\b|flintex/i;
