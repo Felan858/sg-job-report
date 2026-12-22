@@ -1380,13 +1380,14 @@ function mergeMcf(list) {
   const id = (map, arr, s) => { let i = map.get(s); if (i == null) { i = arr.length; arr.push(s); map.set(s, i); } return i; };
   const catSeen = new Set(J.cats.map((c) => c[0]));
   let added = 0, changed = 0;
+  const fresh = [];
   for (const j of list) {
     for (const [cid, cname] of j.catNames || []) if (!catSeen.has(cid)) { J.cats.push([cid, cname]); catSeen.add(cid); }
     const row = [j.uuid, j.title, id(coIdx, J.cos, j.co), j.mn, j.mx, j.exp, j.eqa, j.flags, j.cats, j.skills.map((s) => id(skIdx, J.skills, s)), j.posted, j.expiry, j.langs.join(','), j.certs.join(','), j.apps || 0];
     const at = rowIdx.get(j.uuid);
-    if (at == null) { rowIdx.set(j.uuid, J.rows.length); J.rows.push(row); added++; } else { J.rows[at] = row; changed++; }
+    if (at == null) { rowIdx.set(j.uuid, J.rows.length); J.rows.push(row); added++; fresh.push(j); } else { J.rows[at] = row; changed++; }
   }
-  return {added, changed};
+  return {added, changed, fresh};
 }
 const LIVEKEY = 'sg-live-mcf';
 function saveDelta(list) { try { const old = JSON.parse(localStorage.getItem(LIVEKEY) || 'null'); const m = new Map((old && old.base === J.base ? old.jobs : []).map((j) => [j.uuid, j])); for (const j of list) m.set(j.uuid, j); localStorage.setItem(LIVEKEY, JSON.stringify({base: J.base, at: new Date().toISOString(), jobs: [...m.values()].slice(-4000)})); } catch (e) { /* storage full or private mode */ } }
@@ -1395,16 +1396,16 @@ async function liveMcf(onProgress) {
   const cutoff = utcDay(J.base);
   const got = new Map();
   let page = 0, done = false;
-  while (!done && page < 30) {
-    const batch = [page, page + 1, page + 2];
+  while (!done && page < 36) {
+    const batch = [page, page + 1, page + 2, page + 3, page + 4, page + 5];
     const res = await Promise.all(batch.map((pg) => fetch(`${CONFIG.relay}/api/live?src=mcf&page=${pg}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))));
     for (const x of res) { for (const j of x.jobs || []) got.set(j.uuid, j); if (!x.n || (x.oldest && utcDay(x.oldest) < cutoff)) done = true; }
-    page += 3;
+    page += batch.length;
     onProgress(page, got.size);
   }
   const list = [...got.values()];
   const r = mergeMcf(list);
-  saveDelta(list);
+  saveDelta(r.fresh);
   J.liveAt = new Date().toISOString();
   return r;
 }
@@ -1428,6 +1429,7 @@ async function refreshNow() {
   setLive(L('Fetching the newest jobs…', '正在抓最新职位…'));
   const msgs = [];
   let mcfOk = false;
+  const otherP = liveOther().then((r) => ({r}), (e) => ({e}));
   if (CONFIG.relay && J) {
     try {
       const r = await liveMcf((pg, n) => setLive(L(`Reading MyCareersFuture: page ${pg}, ${fmt(n)} recent jobs…`, `正在读 MyCareersFuture：第 ${pg} 页，${fmt(n)} 个近期职位…`)));
@@ -1437,7 +1439,7 @@ async function refreshNow() {
     } catch (e) { msgs.push(L('MyCareersFuture could not be reached just now', 'MyCareersFuture 暂时连不上')); }
   }
   setLive(L('Reading employers\' career sites…', '正在读公司官网招聘页…'));
-  try { const r = await liveOther(); msgs.push(L(`company career sites: ${fmt(r.n)} jobs from ${r.sites} employers (${fmt(r.added)} new)`, `公司官网：${r.sites} 家公司共 ${fmt(r.n)} 个职位（新增 ${fmt(r.added)} 个）`)); } catch (e) { msgs.push(L('career sites could not be read just now', '公司官网暂时读不到')); }
+  try { const o = await otherP; if (o.e) throw o.e; const r = o.r; msgs.push(L(`company career sites: ${fmt(r.n)} jobs from ${r.sites} employers (${fmt(r.added)} new)`, `公司官网：${r.sites} 家公司共 ${fmt(r.n)} 个职位（新增 ${fmt(r.added)} 个）`)); } catch (e) { msgs.push(L('career sites could not be read just now', '公司官网暂时读不到')); }
   render(); setStatus('');
   btn.disabled = false; btn.textContent = t('refresh');
   setLive(esc(L('Updated: ', '已更新：') + msgs.join(ZH() ? '；' : '; ')) + (mcfOk || !J ? '' : ' · ' + runLink() + runHint()), mcfOk ? 'ok' : '');
