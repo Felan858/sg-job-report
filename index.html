@@ -176,7 +176,7 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
   <fieldset><legend data-i="lgAbout"></legend>
     <label class="f"><span data-i="birth"></span> <input type="month" id="birth"></label>
     <p class="hint warn" id="birthHint" hidden></p>
-    <label class="f w"><span data-i="status"></span> <select id="status"></select></label>
+    <label class="f w"><span data-i="rtw"></span> <select id="rtw"></select></label>
   </fieldset>
   <fieldset><legend data-i="lgEdu"></legend>
     <label class="f w"><span data-i="edu"></span>
@@ -512,7 +512,7 @@ const T = {
   lgAbout: ['About you', '基本情况'], lgEdu: ['Education', '学历'], lgTests: ['English and tests', '英语和考试'], lgExp: ['Experience', '经验'],
   lgSkills: ['Skills, certificates and languages', '技能、证书和语言'], lgDir: ['What you want to do', '想找的方向'], lgMasters: ['Master\'s options', '读研选项'],
   lgMoney: ['Work and savings before the master\'s', '读研前的工作和存钱'], lgStudy: ['While studying', '读书期间'], lgFx: ['Exchange rates', '汇率'],
-  birth: ['Birth month', '出生年月'], status: ['Right to work in Singapore', '在新加坡的工作身份'],
+  birth: ['Birth month', '出生年月'], rtw: ['Right to work in Singapore', '在新加坡的工作身份'],
   edu: ['Highest qualification', '最高学历'],
   school: ['School (type the name)', '学校（直接输入校名）'], schoolPh: ['e.g. University of Melbourne, Tsinghua, 浙江大学', '如 University of Melbourne、清华、浙江大学'],
   groupB: ['My degree is in one of the faculties MOM lists for this school', '我的学位属于 MOM 为这所学校列出的专业'],
@@ -552,7 +552,7 @@ const T = {
 };
 const t = (k) => { const v = T[k]; return v ? v[ZH() ? 1 : 0] : k; };
 const OPTS = {
-  status: [['pass', 'I need a work pass (EP or S Pass)', '需要工作准证（EP 或 S Pass）'], ['ltvp', 'LTVP/LTVP+, married to a citizen or PR (works with a Letter of Consent)', 'LTVP/LTVP+，配偶是公民或 PR（凭 LOC 上班）'], ['citizen', 'Singapore citizen or PR', '新加坡公民或 PR']],
+  rtw: [['pass', 'I need a work pass (EP or S Pass)', '需要工作准证（EP 或 S Pass）'], ['ltvp', 'LTVP/LTVP+, married to a citizen or PR (works with a Letter of Consent)', 'LTVP/LTVP+，配偶是公民或 PR（凭 LOC 上班）'], ['citizen', 'Singapore citizen or PR', '新加坡公民或 PR']],
   edu: [['bachelor', 'Bachelor\'s degree', '本科'], ['master', 'Master\'s degree', '硕士'], ['phd', 'PhD or doctorate', '博士'], ['diploma', 'Diploma (e.g. polytechnic)', '大专/文凭（如理工学院）'],
     ['other', 'No degree or diploma (e.g. high school, A-level)', '没有学位或文凭（如高中、A-level）']],
   c2: [['auto', 'Work it out from the school', '按学校自动判断'], ['20', '20: on MOM\'s top-tier list', '20 分：在 MOM 名校名单上'], ['10', '10: other recognised degree', '10 分：其他认可学位'], ['0', '0: no degree', '0 分：没有学位']],
@@ -608,18 +608,18 @@ const QUICK = {skills: ['Excel', 'PowerPoint', 'SQL', 'Python', 'Power BI', 'Tab
   kws: ['data analyst', 'software engineer', 'accountant', 'compliance', 'operations executive', 'marketing executive', 'nurse', 'mechanical engineer', 'management associate']};
 
 // example defaults; each visitor fills in their own, which stays in their browser
-const DEF = {v: 3, birth: '2003-01', status: 'pass', edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
+const DEF = {v: 3, birth: '2003-01', rtw: 'pass', edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
   ielts: 6.5, gmat: false, ownTest: false, exprel: 0, expother: 0, intern: 6,
   skills: ['Excel', 'PowerPoint'], langs: [], kws: [], cats: [], perm: false, unis: UNIS.slice(),
   cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
   plan: '', planFee: 0};
-const SCALARS = ['birth', 'status', 'edu', 'school', 'c2', 'groupB', 'major', 'score', 'scale', 'tier', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
+const SCALARS = ['birth', 'rtw', 'edu', 'school', 'c2', 'groupB', 'major', 'score', 'scale', 'tier', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
   'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'sav', 'fam', 'oneoff', 'sgliv', 'ptime', 'fxSgd', 'fxInc'];
 let P = JSON.parse(JSON.stringify(DEF));
 // right to work: 'pass' needs an EP or S Pass; 'ltvp' (LTVP/LTVP+ holder married to a citizen or PR) works with a Letter
 // of Consent the employer applies for: no pay minimum, quota or levy; 'citizen' covers citizens and PRs
 const STATUS = ['pass', 'ltvp', 'citizen'];
-const isCit = (p) => p.status === 'citizen', isLtvp = (p) => p.status === 'ltvp';
+const isCit = (p) => p.rtw === 'citizen', isLtvp = (p) => p.rtw === 'ltvp';
 
 // ---------- dates and work pass rules ----------
 const NOW = new Date();
@@ -747,7 +747,7 @@ const certName = (code) => { const c = CERTIDX.find((x) => x.code === code); ret
 const TAGF = ['skills', 'langs', 'kws'];
 function fillSelect(id, opts) { const e = $(id); const v = e.value; e.innerHTML = opts.map(([val, en, zh]) => `<option value="${esc(val)}">${esc(ZH() ? zh : en)}</option>`).join(''); if (v) e.value = v; }
 function buildForm() {
-  fillSelect('status', OPTS.status); fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort); fillSelect('scale', OPTS.scale);
+  fillSelect('rtw', OPTS.rtw); fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort); fillSelect('scale', OPTS.scale);
   fillSelect('tier', [['auto', 'Work it out from the school', '按学校自动判断'], ...(S && S.tiers ? TIER_ORDER.map((k) => [k, ...S.tiers.label[k]]) : [])]);
   const curs = [...new Set([...CURS, ...Object.keys((FX && FX.rates) || {}).sort()])];
   for (const id of ['cur', 'incCur']) { const e = $(id); const v = e.value || P[id]; e.innerHTML = curs.map((c) => `<option value="${c}">${c}</option>`).join(''); if (v && !curs.includes(v)) e.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}</option>`); if (v) e.value = v; }
@@ -822,13 +822,13 @@ function migrate(o) {
   if (!o || typeof o !== 'object') return {};
   if (o.v === 3) {
     if (o.major in MAJOR_OLD) o.major = MAJOR_OLD[o.major];
-    if (!STATUS.includes(o.status)) { if ('citizen' in o) o.status = o.citizen ? 'citizen' : 'pass'; else delete o.status; }
+    if (!STATUS.includes(o.rtw)) { if ('citizen' in o) o.rtw = o.citizen ? 'citizen' : 'pass'; else delete o.rtw; }
     delete o.citizen;
     return o;
   }
   const p = {v: 3};
   if (o.birth) p.birth = o.birth;
-  if ('citizen' in o) p.status = o.citizen ? 'citizen' : 'pass';
+  if ('citizen' in o) p.rtw = o.citizen ? 'citizen' : 'pass';
   if (o.school === 'top') p.c2 = '20';
   if (o.school === 'sg_au') p.school = 'National University of Singapore';
   if (o.school === 'sg_pei') p.school = 'Singapore private institution (PEI)';
@@ -1968,7 +1968,7 @@ function reportText() {
   const Ls = [];
   Ls.push(`# ${t('title')} (${iso(TODAY)})`, '', $('headline').textContent, '', $('lede').textContent, '');
   Ls.push(L('## Your situation', '## 你的情况'),
-    `- ${L('Born', '出生')} ${p.birth}; ${L(OPTS.status.find((o) => o[0] === p.status)?.[1] || '', OPTS.status.find((o) => o[0] === p.status)?.[2] || '')}; ${L('school', '学校')} ${p.school || '—'} (COMPASS ${R.c2.pts}); IELTS ${p.ielts || '—'}; ${L('related experience', '相关经验')} ${p.exprel}${L(' yr', ' 年')}`,
+    `- ${L('Born', '出生')} ${p.birth}; ${L(OPTS.rtw.find((o) => o[0] === p.rtw)?.[1] || '', OPTS.rtw.find((o) => o[0] === p.rtw)?.[2] || '')}; ${L('school', '学校')} ${p.school || '—'} (COMPASS ${R.c2.pts}); IELTS ${p.ielts || '—'}; ${L('related experience', '相关经验')} ${p.exprel}${L(' yr', ' 年')}`,
     `- ${L('Skills', '技能')}: ${(p.skills || []).join(', ') || '—'}; ${L('languages', '语言')}: ${['English', ...(p.langs || [])].join(', ')}`,
     `- ${L('Directions', '方向')}: ${R.userTargets.map((x) => x.label).join(', ') || L('none typed: recommended from the bachelor\'s', '没填：按本科推荐')}`, '');
   Ls.push(L('## Recommended master\'s programmes (top 15)', '## 推荐的硕士项目（前 15 个）'), ...progs.filter((x) => !x.fold).slice(0, 15).map((x, i) => `${i + 1}. ${x.prog.uni} ${x.prog.name}: ${x.chance ? L(CHANCE[x.chance][1], CHANCE[x.chance][2]) + '; ' : ''}${L('stay ', '留新 ')}${L(STAY[x.stayLv][1], STAY[x.stayLv][2])}${x.switch ? '; ' + L('field switch', '转专业') : ''}; ${L('realistic openings', '真实机会')} ${fmt(x.real)} (${L('within reach', '够得着')} ${fmt(x.jobsAll)})${x.payAll ? ' · S$' + fmt(x.payAll) : ''}; ${x.fee ? 'S$' + fmt(x.fee) : L('fee not published', '学费未公布')}; ${x.checks.map((c) => c[1]).join('; ')}; ${x.prog.url}`), '');
