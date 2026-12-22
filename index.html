@@ -155,6 +155,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <form id="pf" autocomplete="off" onsubmit="return false">
   <fieldset><legend data-i="lgAbout"></legend>
     <label class="f"><span data-i="birth"></span> <input type="month" id="birth"></label>
+    <p class="hint warn" id="birthHint" hidden></p>
     <label class="ck"><input type="checkbox" id="citizen"> <span data-i="citizen"></span></label>
   </fieldset>
   <fieldset><legend data-i="lgEdu"></legend>
@@ -426,9 +427,19 @@ const SK_ZH = {'数据分析': 'data analysis', '项目管理': 'project managem
   '英语': 'english', '风险管理': 'risk management', '合规': 'compliance', '反洗钱': 'anti money laundering', '尽职调查': 'due diligence', '财务建模': 'financial modelling',
   '估值': 'valuation', '数据可视化': 'data visualization', '统计': 'statistics', '护理': 'nursing', '病人护理': 'patient care', '教学': 'teaching', '设计': 'design', '摄影': 'photography',
   '剪辑': 'video editing', '文案': 'copywriting', '社交媒体': 'social media', '运营': 'operations', '质量控制': 'quality control', '质量管理': 'quality management', '机械设计': 'mechanical design'};
+const GENERIC = new Set(['interpersonal skills', 'interpersonal', 'communication skills', 'communication', 'good communication skills', 'written communication', 'verbal communication',
+  'team player', 'teamwork', 'team work', 'leadership', 'team leadership', 'people management', 'team management', 'problem solving', 'problemsolving', 'time management',
+  'attention to detail', 'self motivated', 'independent', 'adaptability', 'critical thinking', 'organisational skills', 'organizational skills', 'multitasking', 'analytical skills',
+  'analytical thinking', 'decision making', 'english', 'computer science', 'information technology', 'business', 'management', 'operations', 'customer service',
+  'presentation skills', 'negotiation', 'stakeholder management', 'strategic planning', 'planning', 'coordination', 'microsoft office', 'interpersonal communication']);
 const skNorm = (s) => { const raw = String(s || '').trim(); const n = SK_ZH[raw] || norm(raw); return SYN[n] || n; };
 const wordIn = (hay, needle) => needle.length >= 2 && (hay === needle || hay.startsWith(needle + ' ') || hay.endsWith(' ' + needle) || hay.includes(' ' + needle + ' '));
 
+// titles that need more experience than the ad's "minimum years" often says (many senior ads leave it at 0)
+const SEN_HI = /\b(director|head of|head,|vice president|vp|avp|chief|principal)\b/i;
+const SEN_MID = /\b(senior|snr|sr|lead|manager|architect|staff engineer|consultant ii|specialist ii)\b/i;
+const SEN_JR = /\b(assistant|lead generation|management associate|management trainee|manager trainee|graduate|trainee|junior|intern)\b/i;
+const senFloor = (t, flags) => (flags & 64) ? 0 : SEN_HI.test(t) ? 4 : (SEN_MID.test(t) && !SEN_JR.test(t)) ? 2 : 0;
 function decodeJobs() {
   const d = J;
   SKN = d.skills.map(skNorm);
@@ -438,7 +449,7 @@ function decodeJobs() {
     const co = d.cos[r[2]] || '';
     const eqa = r[6] || 0;
     return {i, uuid: r[0], t: r[1], tl: ' ' + r[1].toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ', co, mn: r[3], mx: r[4], mid: (r[3] + r[4]) / 2, exp: r[5], eqa,
-      edu: !eqa ? 0 : eqa < 50 ? 1 : eqa < 70 ? 2 : eqa < 80 ? 3 : 4, flags: r[7], cats: r[8], sk: r[9], posted: r[10], expiry: r[11],
+      edu: !eqa ? 0 : eqa < 50 ? 1 : eqa < 70 ? 2 : eqa < 80 ? 3 : 4, flags: r[7], cats: r[8], sk: r[9], posted: r[10], expiry: r[11], sen: senFloor(r[1], r[7]),
       langs: r[12] ? r[12].split(',') : [], certs: r[13] ? r[13].split(',') : [], fs: r[8].includes(5) || r[8].includes(22) || FINCO.test(co)};
   });
 }
@@ -615,6 +626,7 @@ function buildPool(targets) {
 // ---------- matching ----------
 function userContext(p) {
   const us = (p.skills || []).map(skNorm).filter(Boolean);
+  if (us.some((s) => ['excel', 'powerpoint', 'word', 'microsoft word', 'outlook'].includes(s))) us.push('microsoft office');
   const have = SKN.map((s) => us.some((u) => s === u || wordIn(s, u) || (s.length >= 3 && wordIn(u, s))));
   return {have, langs: langCodes(p.langs), certs: certCodes(p.skills)};
 }
@@ -625,9 +637,10 @@ function classify(j, sc) {
   const thr = sc.citizen ? 0 : spass(sc.age, j.fs), ep = epq(sc.age, j.fs);
   if (!sc.citizen && j.mid < thr) return {k: 'low', thr};
   let k;
-  if (j.exp == null) k = 'check';
-  else if (j.exp <= sc.exp + 1e-9) k = 'fit';
-  else if (j.exp - sc.exp <= 1 + 1e-9) k = 'stretch';
+  const ex = j.exp == null ? (j.sen || null) : Math.max(j.exp, j.sen);
+  if (ex == null) k = 'check';
+  else if (ex <= sc.exp + 1e-9) k = 'fit';
+  else if (ex - sc.exp <= 1 + 1e-9) k = 'stretch';
   else return {k: 'exp'};
   const needL = j.langs.filter((l) => !sc.u.langs.has(l));
   const hasL = j.langs.filter((l) => sc.u.langs.has(l));
@@ -833,6 +846,9 @@ function compute() {
     else d.label = ['t-mute', d.idx.length ? L('Hard for you now', '暂时难投') : L('No jobs found', '没找到职位')];
   });
   R = {p, birth, M, u, targets, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked};
+  const badAge = ageNow < 15 || ageNow > 75;
+  $('birthHint').hidden = !badAge;
+  if (badAge) $('birthHint').textContent = L(`This makes you ${ageNow} years old: please check the year.`, `按这个出生年月你现在 ${ageNow} 岁，请检查年份。`);
   return R;
 }
 
@@ -911,6 +927,7 @@ function renderJobs() {
       if (j.flags & FL.PASSOK) tags.push(L('passes welcome', '写明欢迎外国人'));
       if (j.flags & FL.NOSPONSOR) tags.push(L('no sponsorship', '写明不办签证'));
       if (j.flags & FL.LOCALISH) tags.push(L('mentions SC/PR', '提到公民/PR'));
+      if (j.sen && (j.exp == null || j.sen > j.exp)) tags.push(L('senior title: counted as ' + j.sen + '+ yr', '职级偏高：按 ' + j.sen + ' 年以上经验算'));
       const needs = [...(r.needL || []).map((l) => L('needs ', '要') + langName(l)), ...j.certs.slice(0, 2).map(certName)];
       const sk = j.sk.length ? `${r.m || 0}/${j.sk.length} ${L('tags', '项')}` : '';
       return `<tr><td><span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)}${tags.length ? ' · ' + esc(tags.join(' · ')) : ''}</span></td><td class="small">${esc((R.P0.pool.get(i) || []).map((k) => tkey.get(k)).slice(0, 2).join(' / '))}</td><td class="n">${fmt(j.mn)}–${fmt(j.mx)}${r.epOk ? `<br><span class="tag t-ok">${L('EP-level', '够 EP')}</span>` : ''}</td><td class="n">${j.exp == null ? '—' : j.exp + L(' yr', ' 年')}</td><td class="small">${esc(sk)}${needs.length ? '<br><span class="need">' + esc(needs.join(', ')) + '</span>' : ''}</td><td class="small">${esc(ago(j.posted))}</td><td><a href="${esc(MCF_JOB + j.uuid)}" target="_blank" rel="noopener">${t('open')}</a></td></tr>`;
@@ -948,7 +965,7 @@ function renderSkills() {
   const top = ranked.slice(0, 3).map((d) => [d, skillStats(d.tg.key)]);
   const tot = top.reduce((s, [, x]) => s + x.n, 0) || 1;
   const agg = new Map();
-  for (const [d, x] of top) for (const [s, c] of x.sk.slice(0, 60)) { if (u.have[s]) continue; const a = agg.get(s) || {w: 0, where: []}; a.w += c / tot; if (c / x.n >= 0.08) a.where.push(`${d.tg.label} ${pc(c, x.n)}%`); agg.set(s, a); }
+  for (const [d, x] of top) for (const [s, c] of x.sk.slice(0, 80)) { if (u.have[s] || GENERIC.has(SKN[s])) continue; const a = agg.get(s) || {w: 0, where: []}; a.w += c / tot; if (c / x.n >= 0.08) a.where.push(`${d.tg.label} ${pc(c, x.n)}%`); agg.set(s, a); }
   const gaps = [...agg].sort((a, b) => b[1].w - a[1].w).slice(0, 8).filter(([, a]) => a.w >= 0.03);
   const cg = new Map();
   for (const [d, x] of top) for (const [c, n] of x.ce) { if (u.certs.has(c)) continue; const a = cg.get(c) || {w: 0, where: []}; a.w += n / tot; if (n / x.n >= 0.05) a.where.push(`${d.tg.label} ${pc(n, x.n)}%`); cg.set(c, a); }
@@ -1227,6 +1244,7 @@ function fillDatalists() {
 async function loadLive(manual) {
   const btn = $('refresh');
   btn.disabled = true; btn.textContent = t('refreshing');
+  if (!J) $('headline').textContent = L('Loading today\'s jobs (about 2 MB)…', '正在载入今天的职位（约 2 MB）…');
   const before = J && J.updated;
   try {
     const [jobs, market, fx] = await Promise.all([loadJson('data/jobs.json', true), loadJson('data/market.json', true).catch(() => null), loadJson('data/fx.json', true).catch(() => null)]);
