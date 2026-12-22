@@ -62,7 +62,7 @@ jobs:
           mkdir -p _site/data _site/lib
           cp index.html .nojekyll _site/
           cp data/*.json _site/data/
-          cp lib/boards.mjs _site/lib/
+          cp lib/boards.mjs lib/sales.mjs _site/lib/
 
       - uses: actions/upload-pages-artifact@v3
         with:

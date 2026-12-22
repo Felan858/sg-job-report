@@ -9,6 +9,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {scan, merge, pack, unpack, marketStats, appendHistory, sgDate} from '../lib/mcf.mjs';
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
+import {salesOut} from '../lib/sales.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -98,7 +99,11 @@ try {
 
 const packed = pack(jobs, catNames, info);
 write('jobs.json', packed);
-write('market.json', {date: today, updated: info.updated, cats: marketStats(jobs), history: appendHistory(prevMarket && prevMarket.history, today, jobs)});
+// the per-industry counts and the daily totals leave out the sales jobs the page leaves out (lib/sales.mjs)
+const all = [...jobs.values()], {out: salesIdx} = salesOut(all);
+const clean = new Map(all.filter((_, i) => !salesIdx.has(i)).map((r) => [r.uuid, r]));
+console.log(`sales jobs left out on the page: ${salesIdx.size} of ${all.length}`);
+write('market.json', {date: today, updated: info.updated, cats: marketStats(clean), history: appendHistory(prevMarket && prevMarket.history, today, clean)});
 const fx = await refreshFx(prevFx);
 if (fx) write('fx.json', fx);
 const other = await otherP;

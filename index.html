@@ -176,7 +176,7 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
   <fieldset><legend data-i="lgAbout"></legend>
     <label class="f"><span data-i="birth"></span> <input type="month" id="birth"></label>
     <p class="hint warn" id="birthHint" hidden></p>
-    <label class="ck"><input type="checkbox" id="citizen"> <span data-i="citizen"></span></label>
+    <label class="f w"><span data-i="status"></span> <select id="status"></select></label>
   </fieldset>
   <fieldset><legend data-i="lgEdu"></legend>
     <label class="f w"><span data-i="edu"></span>
@@ -331,6 +331,157 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
 </main>
 
 <script>
+// ---------- sales-job rules (copied from lib/sales.mjs by the build) ----------
+const SALES = (() => {
+// Sales jobs the site leaves out: selling wealth, investment or insurance products, mortgage and real-estate sales,
+// and commission or "events marketing" direct-sales recruitment. They are mostly commission pay with a small base,
+// they recruit in bulk and they swell the job counts, so they would distort every count and score on the page.
+//
+// Used in three places with the same rules:
+//   - lib/mcf.mjs parseJob (daily data and the live relay) marks a job whose description shows financial-product or
+//     commission sales (flag F.SALES); the description is not kept, so this is the only place that can read it;
+//   - the page (the build copies this file into index.html) drops jobs by title, by that flag, and drops the other
+//     ads of an employer when most of its ads are such sales jobs;
+//   - lib/boards.mjs drops such titles from employers' own career sites.
+//
+// Kept on purpose: corporate, commercial, SME and private-banking relationship managers, insurance operations,
+// claims and underwriting, corporate insurance broking, sales engineers and ordinary B2B sales jobs.
+
+// titles that sell wealth, investment, insurance, mortgage or property products
+const FIN_T = new RegExp([
+  String.raw`\b(?:investment|wealth(?: management| planning)?|financial|insurance|retirement|legacy)\s+(?:advis[eo]rs?\b|advisory (?:representative|associate|executive)s?|planners?|strategists?|consultants?|trainees?)`,
+  String.raw`\bwealth \w+ (?:advis[eo]rs?|planners?|consultants?|strategists?)\b`,
+  String.raw`\bfinancial strategists?|\bfinancial services (?:consultant|manager|associate|executive|director|representative|professional)s?`,
+  String.raw`\bfinancial (?:advis[eo]ry? )?representatives?|\bclient relationship consultants?|\bpersonal financial (?:executive|advis|consultant|planner)|\bfinancial solutions? (?:associate|consultant|executive)s?`,
+  String.raw`\binvestment (?:specialist|consultant|advis[eo]r|trainee|broker)s?\b|\binsurance (?:specialist|sales|advis[eo]r|consultant|planner|agent|representative)s?\b`,
+  String.raw`\binsurance advisory (?:specialist|executive|consultant|associate|manager)s?\b`,
+  String.raw`\bestate planning|\bwill writing|\bbancassurance (?:specialist|consultant|sales|advis[eo]r|planner|officer)s?|\bmortgage(?: (?:&|and) loans?)? (?:specialist|consultant|sales|banker|advis[eo]r|broker)s?|\bloan (?:consultant|specialist|sales)`,
+  String.raw`\bfinancial planning (?:consultant|associate|executive)s?|\bunit managers?|\bremisiers?|\btrading representatives?|\bdealer representatives?`,
+  String.raw`\b(?:real estate|property|housing)\s+(?:agents?|salesperson|negotiators?|consultants?)`,
+].join('|'), 'i');
+
+// retail-bank jobs that sell wealth and insurance products to individuals
+const BANK_T = new RegExp([
+  String.raw`\b(?:personal|premier|priority|privilege) (?:wealth|banking|banker|client)`,
+  String.raw`\bpersonal bankers?|\bwealth (?:management |planning )?(?:associate|executive|relationship|planner|portfolio|consultant|banker|manager|specialist|trainee)s?\b`,
+  String.raw`\bwealth banking|\bbanking relationship (?:executive|manager|officer)s?|\baffluent\b|\bpremier (?:business development|relationship)|(?:relationship|business development) manager,?\s*international clients`,
+  String.raw`\bbranch banking sales|\bbanking sales|relationship manager,? wealth|relationship manager\s*[\/(\u2013-]\s*(?:mnc|local)\s*bank`,
+].join('|'), 'i');
+
+// professional words that keep a title with a finance word (operations, risk, IT, corporate banking, ...)
+const KEEP_T = /private bank|corporate|commercial|\bsme\b|institutional|operations?\b|\bops\b|analyst|complian|\brisk\b|audit|technolog|\bdata\b|systems?\b|software|(?<!business )developer|engineer|product (?:manager|control|owner)|actuar|underwrit|claims|legal|counsel|accountant|accounting|treasury|partnerships?|reporting|\bcrime\b|fraud|\baml\b|\bkyc\b|\btax\b|fp&a|controller|middle office|back office|marketing (?:manager|executive|specialist)|human resource|\bhr\b|recruiter|multinational|paralegal|lawyer|solicitor/i;
+
+// "IT" in capitals, in a title that is not all capitals (a lower-case "it", or "IT'S" in a shouted title, is just a word)
+const IT_T = {test: (t) => /[a-z]/.test(t) && /\bIT\b(?!['\u2019]S)/.test(t)};
+// jobs that are not sales even when the title has a sales word or an emoji
+const TECH_T = /engineer|technician|technical|(?<!business )developer|software|programmer|chef|cook\b|driver|nurse|teacher|tutor|mechanic|electric|plumb|account(?:ant|ing)|audit|analyst|scientist|designer|architect|pharmac|therapist/i;
+
+const SALESY = /sales|marketing|events?\b|promot|business (?:development|growth|developer|relations)|brand|client|customer|leader|crew|trainee|associate|ambassador|representative|outreach|campaign/i;
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{231A}-\u{23FF}\u{2B05}-\u{2B55}\u{203C}\u{2049}\u{3030}\u{303D}]/u;
+
+// pay and pitch cues in titles
+const PAY_T = /customers provided|leads provided|be your own boss|unlimited (?:income|earning)|high commission|commission[- ]based|commission only|pure commission|quick money|salary\s*\+\s*comms?\s*\(/i;
+const PITCH_T = /uncapped (?:potential|earnings?|income)|weekly pay(?:outs?)?\b|travel (?:opportunit|perks)|fun (?:environment|team|working)|work with friends|fast start|quick start|level up your career|rising star/i;
+
+// "events / roadshow" sales, entry-level
+const EVENTS_T = /\b(?:events?|roadshows?)\s*(?:&|and|\/|\(|,|-)?\s*(?:marketing|sales|brand|promotions?|activation)|\b(?:marketing|sales|brand)\s*(?:&|and|\/|\(|,|-)?\s*(?:events?|roadshows?)\b|\broadshows?\b/i;
+const JUNIOR_T = /trainee|crew|representative|ambassador|associate|\bentry|no exp|training|fresh grad|immediate|urgent|weekly|junior/i;
+
+// "training provided / no experience" with a finance product
+const TRAIN_T = /training provided|entry[- ]level|no experience|no exp\b|fresh grad|no need experience|mid[- ]career switch/i;
+const TRFIN_T = /wealth|insurance|financial (?:consultant|advis|services)|banking sales|\binvestment\b|relationship manager(?!.*private bank)/i;
+
+// commission in the title of a consumer-sales job
+const COMM_T = /\bcommission(?!ing)|\+\s*comms?\b|\bbasic\s*\+\s*comm/i;
+const CONSUMER_T = /beauty|wellness|\bspa\b|slimming|aesthetic|door[- ]to[- ]door|roadshow|tele[- ]?sales|tele[- ]?marketing|promoter|ambassador|banking|insurance|wealth|financial|freelance/i;
+
+/** Why a job title is a sales job the site leaves out ('' when it is not). */
+function salesTitle(title, co = '') {
+  const t = String(title || '');
+  if (BANK_T.test(t) && !/private bank|corporate|commercial|\bsme\b|operations?\b|analyst|complian|\brisk\b|technolog|\bdata\b|product|marketing (?:manager|executive)/i.test(t)) return 'bank';
+  if (FIN_T.test(t) && !KEEP_T.test(t) && !IT_T.test(t) && !/\bbank\b/i.test(co)) return 'fin';
+  if (TECH_T.test(t) || IT_T.test(t)) return '';
+  if (PAY_T.test(t) || (PITCH_T.test(t) && SALESY.test(t))) return 'pay';
+  if (EMOJI.test(t) && SALESY.test(t)) return 'emoji';
+  if (EVENTS_T.test(t) && JUNIOR_T.test(t)) return 'events';
+  if (TRAIN_T.test(t) && TRFIN_T.test(t)) return 'train';
+  if (COMM_T.test(t) && CONSUMER_T.test(t)) return 'comm';
+  return '';
+}
+
+// description cues (scrape time only)
+const PITCH_D = /(?:be|being) your own boss|unlimited (?:income|earning)|commission[- ]based|commission only|pure commission|no basic (?:salary|pay)|time freedom|passive income|build (?:and lead )?your own team|agency force|(?:warm |qualified )?leads (?:are |will be )?provided|customers? (?:are |will be )?provided|100% (?:customers|leads)/i;
+const FINCODE_D = /\b(?:RES ?5|M9A?|CACS)\b/;
+const FIN_D = new RegExp([
+  String.raw`representative notification framework|financial advis[eo]ry? representatives?|investment[- ]linked (?:policies|plans?|products|insurance)`,
+  String.raw`\bfinancial (?:consultants?|advis[eo]rs?|planners?|services consultants?)\b|financial advisory (?:sector|industry|firm|agency|career)`,
+  String.raw`\b(?:clients?'?|customers?'?|their|individuals'?) (?:financial (?:objectives|needs|goals|plans?|situations?|portfolios?)|insurance (?:needs|portfolios?)|protection needs|retirement needs)`,
+  String.raw`\b(?:sell|selling|promote|promoting|recommend|recommending|market|marketing|distribute|distributing|advise on|advising on|offer|offering)\s+(?:a (?:wide |full )?range of |our |the |suitable |various |different )?(?:insurance|wealth|investment|financial|unit trust|protection|retirement|savings)(?: and (?:insurance|wealth|investment|financial|protection|retirement|savings))?\s+(?:products|plans|policies|solutions)`,
+  String.raw`\b(?:estate|retirement|wealth|insurance|legacy|financial) planning (?:needs|solutions|advice|services|to (?:clients|customers))|\bestate planning|\bwill writing|financial needs analysis|fact[- ]find`,
+].join('|'), 'i');
+const SALES_D = /commission(?!ing)|incentives?\b|sales targets?|prospect|cold[- ]call|referrals?|client base|build (?:your|a) (?:client|portfolio|team)|\bagency\b|recruit and (?:lead|build)|leadership track|be your own/i;
+// support and office jobs stay even when their ad mentions the products
+const DESC_KEEP_T = /support|admin|service|billing|\baccounts\b|accounts? (?:payable|receivable)|finance|social media|assistant|secretary|receptionist|clerk|coordinator/i;
+
+/**
+ * True when a job's description shows financial-product or commission sales (title + description text).
+ * At a bank only the commission pitch counts: its private-banking and advisory jobs are kept, like their titles.
+ */
+function salesText(text, title = '', co = '') {
+  const t = String(title || '');
+  if (KEEP_T.test(t) || TECH_T.test(t) || IT_T.test(t) || DESC_KEEP_T.test(t)) return false;
+  const s = String(text || '');
+  if (PITCH_D.test(s)) return true;
+  if (/\bbank\b/i.test(co)) return false;
+  return (FINCODE_D.test(s) || FIN_D.test(s)) && SALES_D.test(s);
+}
+
+// employers whose other ads are kept even when many of their ads are sales jobs
+const PROTECT_CO = /\bbank\b|banking corporation|insurance|assurance|\blife\b|universit|hospital|ministry|polytechnic|\bschool\b|government|authority|board\b/i;
+// recruitment agencies: only their sales-type ads go, not their other clients' jobs
+const AGENCY_CO = /recruit|staffing|personnel|manpower|adecco|randstad|persol|kelly|hays|michael page|robert walters|robert half|talent|search|placement|\bhr\b|employment|people ?profilers|consult|careers?\b|\bjobs?\b|workforce|outsourc|headhunt/i;
+const SOFT_T = /sales|marketing|business (?:development|growth|developer|relations|executive|associate)|brand|customer|client|events?\b|promot|crew|ambassador|trainee|leader|(?:sales|marketing|business|brand|events?|customer|client|growth|engagement|campaign) associate|career|opportunit|campaign|outreach|engagement|growth|representative|\bentry|junior|fresh grad|weekly|immediate|urgent|\bfun\b|travel|hiring|rising star|future leaders/i;
+const PRO_T = /engineer|technician|(?<!business )developer|programmer|software|accountant|audit|nurse|teacher|recruit(?:er|ment)|insurance (?:servicing|operations|executive|claims|underwrit)|operations|analyst|\bdata\b|finance|legal|complian|\brisk\b|actuar|underwrit|claims|scientist|designer|architect|pharmac|therapist|chef|driver/i;
+
+/**
+ * Employers most of whose ads are sales jobs. rows: [company, isSales] pairs.
+ * An employer with at least 4 ads, 40% or more of them sales jobs, is treated as a direct-sales outfit.
+ */
+function salesCompanies(rows) {
+  const n = new Map(), s = new Map();
+  for (const [co, bad] of rows) { n.set(co, (n.get(co) || 0) + 1); if (bad) s.set(co, (s.get(co) || 0) + 1); }
+  const out = new Set();
+  for (const [co, k] of n) if (k >= 4 && (s.get(co) || 0) / k >= 0.4 && !PROTECT_CO.test(co)) out.add(co);
+  return out;
+}
+
+// a title with none of these is a slogan ("STILL UNEMPLOYED? LET'S CHANGE THAT"), not a job
+const JOBNOUN_T = /executive|manager|officer|assistant|associate|engineer|analyst|specialist|consultant|coordinator|director|\blead\b|\bhead\b|technician|developer|designer|administrator|\badmin\b|clerk|crew|staff|operator|driver|supervisor|representative|ambassador|trainee|accountant|auditor|nurse|teacher|tutor|chef|cook|cashier|planner|advis[eo]r|agent|architect|scientist|researcher|lecturer|therapist|worker|cleaner|guard|controller|inspector|surveyor|programmer|tester|strategist|partner|marketer|writer|editor|producer|receptionist|secretary|banker|broker|dealer|trader|underwriter|actuary|lawyer|counsel|pharmacist|doctor|physician|recruiter|apprentice|leader|buyer|merchandiser|storekeeper|mechanic|electrician|technologist|instructor|trainer|coach|educator|counsell?or|caregiver|attendant|steward|captain|pilot|stylist|beautician|baker|barista|bartender|waiter|server|host|courier|rider|dispatcher|estimator|draft/i;
+
+/** Whether another ad of such an employer goes too: all of a direct-sales outfit's ads; an agency's sales-type ads. */
+function salesCoRow(title, co) {
+  const t = String(title || '');
+  if (!JOBNOUN_T.test(t)) return true;
+  if (PRO_T.test(t) || IT_T.test(t)) return false;
+  return AGENCY_CO.test(co) ? SOFT_T.test(t) : true;
+}
+
+const SALES_FLAG = 512;   // F.SALES in lib/mcf.mjs: the description showed financial-product or commission sales
+
+/**
+ * Which jobs to leave out. list: [{title, co, flags}]. outfits: the employers treated as direct-sales outfits
+ * (worked out from the list unless given). Returns {out: Set of list indexes, outfits}.
+ */
+function salesOut(list, outfits = null) {
+  const bad = list.map((j) => !!((j.flags & SALES_FLAG) || salesTitle(j.title, j.co)));
+  const cos = outfits || salesCompanies(list.map((j, i) => [j.co, bad[i]]));
+  const out = new Set();
+  list.forEach((j, i) => { if (bad[i] || (cos.has(j.co) && salesCoRow(j.title, j.co))) out.add(i); });
+  return {out, outfits: cos};
+}
+
+return {salesTitle, salesText, salesCompanies, salesCoRow, salesOut};
+})();
 {
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -361,7 +512,7 @@ const T = {
   lgAbout: ['About you', '基本情况'], lgEdu: ['Education', '学历'], lgTests: ['English and tests', '英语和考试'], lgExp: ['Experience', '经验'],
   lgSkills: ['Skills, certificates and languages', '技能、证书和语言'], lgDir: ['What you want to do', '想找的方向'], lgMasters: ['Master\'s options', '读研选项'],
   lgMoney: ['Work and savings before the master\'s', '读研前的工作和存钱'], lgStudy: ['While studying', '读书期间'], lgFx: ['Exchange rates', '汇率'],
-  birth: ['Birth month', '出生年月'], citizen: ['I am a Singapore citizen or PR', '我是新加坡公民或 PR'],
+  birth: ['Birth month', '出生年月'], status: ['Right to work in Singapore', '在新加坡的工作身份'],
   edu: ['Highest qualification', '最高学历'],
   school: ['School (type the name)', '学校（直接输入校名）'], schoolPh: ['e.g. University of Melbourne, Tsinghua, 浙江大学', '如 University of Melbourne、清华、浙江大学'],
   groupB: ['My degree is in one of the faculties MOM lists for this school', '我的学位属于 MOM 为这所学校列出的专业'],
@@ -401,6 +552,7 @@ const T = {
 };
 const t = (k) => { const v = T[k]; return v ? v[ZH() ? 1 : 0] : k; };
 const OPTS = {
+  status: [['pass', 'I need a work pass (EP or S Pass)', '需要工作准证（EP 或 S Pass）'], ['ltvp', 'LTVP/LTVP+, married to a citizen or PR (works with a Letter of Consent)', 'LTVP/LTVP+，配偶是公民或 PR（凭 LOC 上班）'], ['citizen', 'Singapore citizen or PR', '新加坡公民或 PR']],
   edu: [['bachelor', 'Bachelor\'s degree', '本科'], ['master', 'Master\'s degree', '硕士'], ['phd', 'PhD or doctorate', '博士'], ['diploma', 'Diploma (e.g. polytechnic)', '大专/文凭（如理工学院）'],
     ['other', 'No degree or diploma (e.g. high school, A-level)', '没有学位或文凭（如高中、A-level）']],
   c2: [['auto', 'Work it out from the school', '按学校自动判断'], ['20', '20: on MOM\'s top-tier list', '20 分：在 MOM 名校名单上'], ['10', '10: other recognised degree', '10 分：其他认可学位'], ['0', '0: no degree', '0 分：没有学位']],
@@ -456,14 +608,18 @@ const QUICK = {skills: ['Excel', 'PowerPoint', 'SQL', 'Python', 'Power BI', 'Tab
   kws: ['data analyst', 'software engineer', 'accountant', 'compliance', 'operations executive', 'marketing executive', 'nurse', 'mechanical engineer', 'management associate']};
 
 // example defaults; each visitor fills in their own, which stays in their browser
-const DEF = {v: 3, birth: '2003-01', citizen: false, edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
+const DEF = {v: 3, birth: '2003-01', status: 'pass', edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
   ielts: 6.5, gmat: false, ownTest: false, exprel: 0, expother: 0, intern: 6,
   skills: ['Excel', 'PowerPoint'], langs: [], kws: [], cats: [], perm: false, unis: UNIS.slice(),
   cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
   plan: '', planFee: 0};
-const SCALARS = ['birth', 'citizen', 'edu', 'school', 'c2', 'groupB', 'major', 'score', 'scale', 'tier', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
+const SCALARS = ['birth', 'status', 'edu', 'school', 'c2', 'groupB', 'major', 'score', 'scale', 'tier', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
   'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'sav', 'fam', 'oneoff', 'sgliv', 'ptime', 'fxSgd', 'fxInc'];
 let P = JSON.parse(JSON.stringify(DEF));
+// right to work: 'pass' needs an EP or S Pass; 'ltvp' (LTVP/LTVP+ holder married to a citizen or PR) works with a Letter
+// of Consent the employer applies for: no pay minimum, quota or levy; 'citizen' covers citizens and PRs
+const STATUS = ['pass', 'ltvp', 'citizen'];
+const isCit = (p) => p.status === 'citizen', isLtvp = (p) => p.status === 'ltvp';
 
 // ---------- dates and work pass rules ----------
 const NOW = new Date();
@@ -491,7 +647,10 @@ let JOBS = [], SKN = [], SKFREQ = [];
 const CAT = new Map();
 let R = null;
 const ui = {scen: 'after', open: new Set(), dirN: new Map(), skillT: null, progAll: false};
-const FL = {LOCAL: 1, LOCALISH: 2, PASSOK: 4, NOSPONSOR: 8, PERM: 16, CONTRACT: 32, FRESH: 64, AGENCY: 128, HIDDENCO: 256};
+const FL = {LOCAL: 1, LOCALISH: 2, PASSOK: 4, NOSPONSOR: 8, PERM: 16, CONTRACT: 32, FRESH: 64, AGENCY: 128, HIDDENCO: 256, SALES: 512, LTVPOK: 1024};
+// ministries, statutory boards, town councils and other public bodies hire citizens (some also PRs); A*STAR, public
+// hospitals, universities and polytechnics also hire foreigners, so they are not on this list
+const GOV_CO = /^(?:ministry (?:of|for) (?:education|health|manpower|finance|defence|home affairs|foreign affairs|law|trade|national development|social|sustainability|transport|culture|digital|communications)|mindef\b)|singapore (?:civil defence|police) force|land transport authority|singapore land authority|central provident fund board|housing (?:&|and) development board|economic development board|inland revenue authority|monetary authority of singapore|maritime and port authority|civil aviation authority|urban redevelopment authority|national environment agency|skills and workforce development agency|workforce singapore|skillsfuture singapore|enterprise singapore|government technology agency|defence science and technology agency|home team science|cyber security agency|immigration (?:&|and) checkpoints|singapore tourism board|health promotion board|national parks board|public utilities board|sport singapore|infocomm media development authority|energy market authority|accounting and corporate regulatory authority|singapore food agency|national library board|people'?s association|institute of technical education|\btown council\b|judiciary|supreme court|state courts|attorney-general|auditor-general|public service division|prime minister'?s office/i;
 const FINCO = /bank|capital|securities|asset management|fund|financ|invest|wealth|trust|insurance|exchange|brokin|payment/i;
 
 const norm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9+#.\u4e00-\u9fff]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -520,6 +679,18 @@ const SEN_HI = /\b(director|head of|head,|vice president|vp|avp|chief|principal)
 const SEN_MID = /\b(senior|snr|sr|lead|manager|architect|staff engineer|consultant ii|specialist ii)\b/i;
 const SEN_JR = /\b(assistant|lead generation|management associate|management trainee|manager trainee|graduate|trainee|junior|intern)\b/i;
 const senFloor = (t, flags) => (flags & 64) ? 0 : SEN_HI.test(t) ? 4 : (SEN_MID.test(t) && !SEN_JR.test(t)) ? 2 : 0;
+// sales jobs for wealth or insurance products and direct-sales recruitment are left out (rules in lib/sales.mjs, copied
+// into this page by the build): by title, by the mark the scraper sets from the description, and every other ad of an
+// employer most of whose ads are such jobs (only the sales-type ads of a recruitment agency)
+function dropSales() {
+  if (!J) return;
+  const list = J.rows.map((r) => ({title: r[1], co: J.cos[r[2]] || '', flags: r[7]}));
+  const {out, outfits} = SALES.salesOut(list, J.salesCos || null);
+  if (!J.salesCos) J.salesCos = outfits;
+  if (!J.salesGone) J.salesGone = new Set();
+  if (!out.size) return;
+  J.rows = J.rows.filter((r, i) => { if (!out.has(i)) return true; J.salesGone.add(r[0]); return false; });
+}
 // recruitment agencies that post under their own name (newer data marks these when it is scraped)
 const AGENCY_NAME = /recruit|staffing|personnel|manpower|adecco|randstad|persol|kelly services|hays|michael page|robert walters|robert half|morgan mckinley|talent|search|placement|\bhr\b|employment|consultancy|gmp |gravitas|scientec|\beque\b|ambition|d ?l resources|\bstaff|outsourc|hudson|kerry consulting|charterhouse|cornerstone global|morgan philips|bgc group|beathchapman|quess|jac recruitment|pasona|primestaff|workforce|\bjobs?\b|jobster|wecruit|careers\b|flintex/i;
 function decodeJobs() {
@@ -533,7 +704,7 @@ function decodeJobs() {
     if (AGENCY_NAME.test(co)) r[7] |= 128;
     return {i, uuid: r[0], t: r[1], tl: ' ' + r[1].toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ', co, mn: r[3], mx: r[4], mid: (r[3] + r[4]) / 2, exp: r[5], eqa,
       edu: !eqa ? 0 : eqa < 50 ? 1 : eqa < 70 ? 2 : eqa < 80 ? 3 : 4, flags: r[7], cats: r[8], sk: r[9], posted: r[10], expiry: r[11], sen: senFloor(r[1], r[7]),
-      langs: r[12] ? r[12].split(',') : [], certs: r[13] ? r[13].split(',') : [], fs: r[8].includes(5) || r[8].includes(22) || FINCO.test(co)};
+      langs: r[12] ? r[12].split(',') : [], certs: r[13] ? r[13].split(',') : [], fs: r[8].includes(5) || r[8].includes(22) || FINCO.test(co), gov: GOV_CO.test(co), apps: r[14] || 0};
   });
 }
 
@@ -576,7 +747,7 @@ const certName = (code) => { const c = CERTIDX.find((x) => x.code === code); ret
 const TAGF = ['skills', 'langs', 'kws'];
 function fillSelect(id, opts) { const e = $(id); const v = e.value; e.innerHTML = opts.map(([val, en, zh]) => `<option value="${esc(val)}">${esc(ZH() ? zh : en)}</option>`).join(''); if (v) e.value = v; }
 function buildForm() {
-  fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort); fillSelect('scale', OPTS.scale);
+  fillSelect('status', OPTS.status); fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort); fillSelect('scale', OPTS.scale);
   fillSelect('tier', [['auto', 'Work it out from the school', '按学校自动判断'], ...(S && S.tiers ? TIER_ORDER.map((k) => [k, ...S.tiers.label[k]]) : [])]);
   const curs = [...new Set([...CURS, ...Object.keys((FX && FX.rates) || {}).sort()])];
   for (const id of ['cur', 'incCur']) { const e = $(id); const v = e.value || P[id]; e.innerHTML = curs.map((c) => `<option value="${c}">${c}</option>`).join(''); if (v && !curs.includes(v)) e.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}</option>`); if (v) e.value = v; }
@@ -649,10 +820,15 @@ function updateGroupCounts() {
 // old profiles (v2, finance-only version) -> v3
 function migrate(o) {
   if (!o || typeof o !== 'object') return {};
-  if (o.v === 3) { if (o.major in MAJOR_OLD) o.major = MAJOR_OLD[o.major]; return o; }
+  if (o.v === 3) {
+    if (o.major in MAJOR_OLD) o.major = MAJOR_OLD[o.major];
+    if (!STATUS.includes(o.status)) { if ('citizen' in o) o.status = o.citizen ? 'citizen' : 'pass'; else delete o.status; }
+    delete o.citizen;
+    return o;
+  }
   const p = {v: 3};
   if (o.birth) p.birth = o.birth;
-  if ('citizen' in o) p.citizen = !!o.citizen;
+  if ('citizen' in o) p.status = o.citizen ? 'citizen' : 'pass';
   if (o.school === 'top') p.c2 = '20';
   if (o.school === 'sg_au') p.school = 'National University of Singapore';
   if (o.school === 'sg_pei') p.school = 'Singapore private institution (PEI)';
@@ -723,13 +899,22 @@ function userContext(p) {
 // industries whose jobs usually need a matching bachelor's; an ad counts if any of its industries is open to your field
 const CAT_NEEDS = {11: ['engineering', 'science'], 43: ['engineering'], 33: ['engineering'], 6: ['engineering', 'design'], 4: ['design', 'engineering'], 27: ['health'], 18: ['health', 'science'], 23: ['law'], 36: ['science', 'engineering', 'health', 'math']};
 const bgOk = (j, cls) => !cls || !cls.length || !j.cats.length || j.cats.some((c) => !CAT_NEEDS[c] || CAT_NEEDS[c].some((x) => cls.includes(x)));
+// closed to someone who is not a citizen or PR: locals-only ads and public bodies (LTVP holders can take those that
+// accept LTVP/LOC holders), and for a work-pass holder ads that say they won't sponsor a pass
+function closedTo(j, sc) {
+  if (sc.citizen) return false;
+  const okL = sc.ltvp && (j.flags & FL.LTVPOK);
+  if (((j.flags & FL.LOCAL) || j.gov) && !okL) return true;
+  return !sc.ltvp && !!(j.flags & FL.NOSPONSOR);
+}
 function classify(j, sc) {
   if (sc.perm && (j.flags & FL.CONTRACT)) return null;
-  if (!sc.citizen && (j.flags & FL.LOCAL)) return {k: 'local'};
+  if (closedTo(j, sc)) return {k: 'local'};
   if (j.edu > sc.edu) return {k: 'edu'};
   if (sc.cls && !bgOk(j, sc.cls)) return {k: 'bg'};
-  const thr = sc.citizen ? 0 : spass(sc.age, j.fs), ep = sc.epFolk ? EP_FOLK : epq(sc.age, j.fs);
-  if (!sc.citizen && j.mid < thr) return {k: 'low', thr};
+  const free = !!(sc.citizen || sc.ltvp);   // no pass, so no salary minimum
+  const epRef = sc.epFolk ? EP_FOLK : epq(sc.age, j.fs), ep = free ? 0 : epRef, thr = free ? 0 : Math.min(spass(sc.age, j.fs), ep);
+  if (!free && j.mid < thr) return {k: 'low', thr};
   let k;
   const ex = j.exp == null ? (j.sen || null) : Math.max(j.exp, j.sen);
   if (ex == null) k = 'check';
@@ -741,7 +926,30 @@ function classify(j, sc) {
   if (needL.length && k === 'fit') k = 'stretch';
   let m = 0;
   for (const s of j.sk) if (sc.u.have[s]) m++;
-  return {k, thr, ep, epOk: j.mid >= ep, needL, hasL, m};
+  // citizens see whether a job would pay enough for an EP for reference; with an LOC it doesn't matter
+  return {k, thr, ep, epOk: !sc.ltvp && j.mid >= epRef, free, needL, hasL, m};
+}
+// ---------- chance of staying in Singapore: realistic openings ----------
+// A job is a realistic opening for a graduate when it is open to them (see closedTo), pays enough for their pass (EP from
+// the folk line for public-university graduates; an S Pass-only salary counts half; no minimum with an LOC or for
+// citizens) and is within reach (education, bachelor's background, experience). Ads that prefer citizens and PRs, and
+// ads asking for a language they don't speak, count half; ads many people apply to count for less (about 30
+// applicants a month: half). 600 or more is a high chance, 250 or more medium (fixed, so a weaker market shows lower).
+const TODAY_DAY = Math.round((Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()) - DAY0) / 864e5);
+const STAY_HI = 600, STAY_MID = 250, CROWD = 30;
+const crowdW = (j) => { const perMonth = (j.apps || 0) * 30 / Math.max(7, TODAY_DAY - (j.posted || TODAY_DAY)); return 1 / (1 + perMonth / CROWD); };
+function realOpening(j, sc) {
+  if (sc.perm && (j.flags & FL.CONTRACT)) return null;
+  if (closedTo(j, sc)) return {step: 0};
+  let wPay = 1;
+  if (!sc.citizen && !sc.ltvp) {
+    if (j.mid < (sc.epFolk ? EP_FOLK : epq(sc.age, j.fs))) { if (j.mid >= spass(sc.age, j.fs)) wPay = 0.5; else return {step: 1}; }
+  }
+  const ex = j.exp == null ? (j.sen || null) : Math.max(j.exp, j.sen);
+  if (j.edu > sc.edu || (sc.cls && !bgOk(j, sc.cls)) || (ex != null && ex - sc.exp > 1 + 1e-9)) return {step: 2, wPay};
+  const wPref = !sc.citizen && (j.flags & FL.LOCALISH) && !(sc.ltvp && (j.flags & FL.LTVPOK)) ? 0.5 : 1;
+  const wLang = j.langs.some((l) => !sc.u.langs.has(l)) ? 0.5 : 1;
+  return {step: 3, wPay, w: wPay * wPref * wLang * crowdW(j)};
 }
 function runScenario(sc, P0) {
   const res = new Map(), cnt = {fit: 0, stretch: 0, check: 0, local: 0, low: 0, exp: 0, edu: 0, bg: 0, epOk: 0, ok: 0};
@@ -1088,6 +1296,7 @@ const majorCats = (s0) => { const t0 = String(s0 || '').toLowerCase(), out = [];
 const STAY = {hi: ['t-main', 'High', '高'], mid: ['t-ok', 'Medium', '中'], lo: ['t-amb', 'Low', '低']};
 function compute() {
   const p = P;
+  const cit = isCit(p), ltvp = isLtvp(p);
   const birth = pm(p.birth) || new Date(2003, 0, 1);
   const M = money(p);
   const u = userContext(p);
@@ -1105,32 +1314,42 @@ function compute() {
   const eduNow = EDU_LEVEL[p.edu] || 3;
   const ageNow = ageAt(birth, TODAY);
   const expAfter = (pl, g) => (p.exprel || 0) + (p.wrel && pl ? M.worked(pl.earliest || pl.planIntake || g) / 12 : 0) + (p.intern || 0) / 12;
-  // Chance of staying in Singapore: every MyCareersFuture job a graduate of the programme could apply for (not locals-only,
-  // pay enough for a pass, experience within reach), checked at a typical graduation date, plus the university's graduate salaries.
+  // Chance of staying in Singapore: the realistic openings (see realOpening) in the programme's industries for a graduate
+  // in your situation at a typical graduation date, step by step, scaled by the university's graduate pay
   const g0 = addM(THIS_MONTH, 30);
-  const sc0 = {age: ageAt(birth, g0), exp: expAfter(null, g0), edu: 4, citizen: p.citizen, perm: p.perm, u, cls: mc};
-  const okAll = [];
-  for (const j of JOBS) { const r = classify(j, sc0); if (r && (r.k === 'fit' || r.k === 'stretch')) okAll.push(j); }
-  const okMine = auto ? okAll : okAll.filter((j) => P1.pool.has(j.i));
+  const scB = {age: ageAt(birth, g0), exp: expAfter(null, g0), edu: 4, citizen: cit, ltvp, perm: p.perm, u, cls: mc};
   const cache = new Map();
-  const countIn = (list, F, tag) => {
-    const key = tag + F.join(',');
+  const funnel = (F, folk) => {
+    const key = (folk ? 'f' : 'o') + F.join(',');
     if (cache.has(key)) return cache.get(key);
-    const set = new Set(F), pays = [];
+    const set = new Set(F), sc = {...scB, epFolk: folk}, pays = [];
+    const f = {n: 0, open: 0, pay: 0, payEp: 0, reach: 0, real: 0, mine: 0, payMed: null};
     // an ad tagged with 5 industries is usually cast wide, so it does not count towards an industry
-    for (const j of list) if (j.cats.length < 5 && j.cats.some((c) => set.has(c))) pays.push(j.mid);
+    for (const j of JOBS) {
+      if (j.cats.length >= 5 || !j.cats.some((c) => set.has(c))) continue;
+      const r = realOpening(j, sc);
+      if (!r) continue;
+      f.n++;
+      if (r.step >= 1) f.open++;
+      if (r.step >= 2) { f.pay++; if (r.wPay === 1) f.payEp++; }
+      if (r.step === 3) { f.reach++; f.real += r.w; pays.push(j.mid); if (!auto && P1.pool.has(j.i)) f.mine++; }
+    }
     pays.sort((a, b) => a - b);
-    const r = {n: pays.length, pay: pays.length ? pays[pays.length >> 1] : null};
-    cache.set(key, r);
-    return r;
+    f.payMed = pays.length ? pays[pays.length >> 1] : null;
+    cache.set(key, f);
+    return f;
   };
   for (const x of progs) {
     const F = (x.prog.fields || []).slice(0, 3);
-    const all = countIn(okAll, F, 'a'), mine = auto ? all : countIn(okMine, F, 'm');
-    x.jobsAll = all.n; x.payAll = all.pay; x.jobs = mine.n; x.pay = mine.pay;
+    const f = funnel(F, UNIS.includes(x.prog.uni));
     const ges = GES[x.prog.uni];
-    x.stay = 0.6 * Math.log10(1 + all.n) + (all.pay ? 0.4 * all.pay / 6000 : 0) + (ges ? 0.5 * (ges.pay - 4500) / 1000 : 0)
+    // offers come more easily to graduates of universities whose graduates are paid more: scale by the survey's median
+    x.fun = f; x.school = ges ? ges.pay / 4600 : 1;
+    x.real = Math.round(f.real * x.school);
+    x.jobsAll = f.reach; x.payAll = f.payMed; x.jobs = auto ? f.reach : f.mine;
+    x.stay = 0.6 * Math.log10(1 + x.real) + (f.payMed ? 0.4 * f.payMed / 6000 : 0)
       + (x.prog.emp != null ? 0.02 * (x.prog.emp - 90) : 0) + (x.prog.sg_share != null ? 0.01 * (x.prog.sg_share - 80) : 0);
+    x.stayLv = x.real >= STAY_HI ? 'hi' : x.real >= STAY_MID ? 'mid' : 'lo';
     // fit: with no directions, how close the programme is to the bachelor's field; field-switch programmes are marked
     const pcl = progClasses(x.prog), overlap = mc.some((c) => pcl.includes(c));
     const bg = BG[x.prog.bg], bgMiss = !!(bg && mc.length && x.prog.bg !== 'noncomputing' && !mc.some((c) => bg.ok.includes(c)));
@@ -1141,9 +1360,6 @@ function compute() {
     x.fit = (auto ? (!mc.length && !mcat.length ? 0.4 : 0.9 * catFit + (overlap ? 0.2 : 0)) : x.rel + (overlap ? 0.2 : 0)) - (bgMiss ? 0.6 : 0);
     x.rec = x.fit + x.stay + (x.chance === 'safe' ? 0.15 : 0);
   }
-  const stays = progs.map((x) => x.stay).sort((a, b) => b - a);
-  const cutHi = stays[Math.floor(stays.length * 0.35)] ?? 0, cutMid = stays[Math.floor(stays.length * 0.7)] ?? 0;
-  for (const x of progs) x.stayLv = x.stay >= cutHi ? 'hi' : x.stay >= cutMid ? 'mid' : 'lo';
   progs.sort((a, b) => (a.fold - b.fold) || (a.fold ? (a.blocked - b.blocked) || ((b.diff ?? -99) - (a.diff ?? -99)) : 0) || (b.rec - a.rec));
   const plan = progs.find((x) => x.prog.id === p.plan) || progs.find((x) => !x.fold) || progs[0] || null;
   // the jobs part follows the chosen programme: its industries, plus the job titles you typed, inside those industries
@@ -1155,11 +1371,11 @@ function compute() {
   const P0 = buildPool(targets);
   const grad = plan && plan.grad ? plan.grad : addM(THIS_MONTH, 24);
   const gradAge = ageAt(birth, grad);
-  const after = runScenario({age: gradAge, exp: expAfter(plan, grad), edu: 4, citizen: p.citizen, perm: p.perm, u, cls: mc, epFolk: !!plan && UNIS.includes(plan.prog.uni)}, P0);
-  const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: p.citizen, perm: p.perm, u, cls: mc, epFolk: adm.sgPublic && isDegree(p.edu)}, P0);
+  const after = runScenario({age: gradAge, exp: expAfter(plan, grad), edu: 4, citizen: cit, ltvp, perm: p.perm, u, cls: mc, epFolk: !!plan && UNIS.includes(plan.prog.uni)}, P0);
+  const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: cit, ltvp, perm: p.perm, u, cls: mc, epFolk: adm.sgPublic && isDegree(p.edu)}, P0);
   // jobs from employers' career sites (and Adzuna): no pay or years stated, so they are listed apart from the counts
   const uExp = (p.exprel || 0) + (p.expother || 0) / 2;
-  const other = ((OTHER && OTHER.jobs) || []).map((j) => {
+  const other = ((OTHER && OTHER.jobs) || []).filter((j) => !SALES.salesTitle(j.title, j.co)).map((j) => {
     const tl = ' ' + String(j.title).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ';
     const keys = targets.filter((tg) => tg.type === 'cat' ? (j.cats || []).includes(tg.id) : tg.rx.every((rx) => rx.test(tl)) && (!tg.inF || (j.cats || []).some((c) => tg.inF.includes(c)))).map((tg) => tg.key);
     const sen = j.level === 'entry_level' || j.level === 'internship' ? 0 : senFloor(j.title, 0);
@@ -1185,11 +1401,28 @@ function compute() {
     else d.label = ['t-mute', L('Hard for you', '暂时难投')];
   });
   const missing = dirs.filter((d) => !d.idx.length && d.tg.type === 'kw').map((d) => d.tg.label);
-  R = {p, birth, M, u, targets, userTargets, auto, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked, missing, other, adm, okAllN: okAll.length};
+  R = {p, birth, M, u, targets, userTargets, auto, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked, missing, other, adm, cit, ltvp};
   const badAge = ageNow < 15 || ageNow > 75;
   $('birthHint').hidden = !badAge;
   if (badAge) $('birthHint').textContent = L(`This makes you ${ageNow} years old: please check the year.`, `按这个出生年月你现在 ${ageNow} 岁，请检查年份。`);
   return R;
+}
+
+// the steps behind the chance of staying in Singapore, in words
+function stayWhy(x, short) {
+  const f = x.fun || {}, p = R.p, lv = STAY[x.stayLv];
+  const head = L(`Chance of staying in Singapore: ${lv[1].toLowerCase()}, about ${fmt(x.real)} realistic openings today`, `留新加坡的机会：${lv[2]}，今天真实机会约 ${fmt(x.real)} 个`);
+  if (short) return head + (isCit(p) ? L(` (${fmt(f.n)} jobs in its fields → ${fmt(f.reach)} within reach).`, `（对口 ${fmt(f.n)} → 够得着 ${fmt(f.reach)}）。`)
+    : L(` (${fmt(f.n)} jobs in its fields → ${fmt(f.open)} open to ${isLtvp(p) ? 'LTVP holders' : 'foreigners'} → ${isLtvp(p) ? 'any pay with an LOC' : fmt(f.pay) + ' pay enough for a pass'} → ${fmt(f.reach)} within reach, then weighted; choose it for the steps).`,
+      `（对口 ${fmt(f.n)} → ${isLtvp(p) ? 'LTVP' : '外国人'}能投 ${fmt(f.open)} → ${isLtvp(p) ? '凭 LOC 不看工资' : '工资够准证 ' + fmt(f.pay)} → 够得着 ${fmt(f.reach)}，再打折；选中这个项目能看到每一步怎么算）。`));
+  const steps = isCit(p)
+    ? L(` (${fmt(f.n)} jobs in its fields, ${fmt(f.reach)} within reach after it; ads with many applicants count less)`, `（对口职位 ${fmt(f.n)} 个，读完后经验够得着 ${fmt(f.reach)} 个；投的人多的打折）`)
+    : isLtvp(p)
+      ? L(` (${fmt(f.n)} jobs in its fields → ${fmt(f.open)} open to LTVP holders, leaving out citizens/PRs-only ads and public bodies unless they accept LTVP → any pay works with an LOC → ${fmt(f.reach)} within reach after it; ads that prefer citizens/PRs or ask for a language you don't have count half, ads with many applicants count less)`,
+        `（对口职位 ${fmt(f.n)} 个 → LTVP 能投 ${fmt(f.open)} 个，去掉只招公民/PR 的和政府机构的，写了接受 LTVP 的除外 → 凭 LOC 不看工资 → 读完后经验够得着 ${fmt(f.reach)} 个；写"公民/PR 优先"的、要你不会的语言的算半个，投的人多的打折）`)
+      : L(` (${fmt(f.n)} jobs in its fields → ${fmt(f.open)} open to foreigners, leaving out citizens/PRs-only ads, public bodies and ads that won't sponsor a pass → ${fmt(f.pay)} pay enough for a pass, ${fmt(f.payEp)} of them for an EP${x.prog && UNIS.includes(x.prog.uni) ? ` (S$${fmt(EP_FOLK)}+)` : ''}, S Pass-only ones count half → ${fmt(f.reach)} within reach after it; ads that prefer citizens/PRs or ask for a language you don't have count half, ads with many applicants count less)`,
+        `（对口职位 ${fmt(f.n)} 个 → 外国人能投 ${fmt(f.open)} 个，去掉只招公民/PR 的、政府机构的、写明不担保签证的 → 工资够办准证 ${fmt(f.pay)} 个，其中够 EP 的 ${fmt(f.payEp)} 个${x.prog && UNIS.includes(x.prog.uni) ? `（S$${fmt(EP_FOLK)} 以上）` : ''}，只够 S Pass 的算半个 → 读完后经验够得着 ${fmt(f.reach)} 个；写"公民/PR 优先"的、要你不会的语言的算半个，投的人多的打折）`);
+  return head + steps + L(`. High from ${STAY_HI}, medium from ${STAY_MID}.`, `。${STAY_HI} 个以上算高，${STAY_MID} 个以上算中。`);
 }
 
 // ---------- render: summary ----------
@@ -1214,13 +1447,13 @@ function renderSummary() {
   const why = auto ? L(`You haven't typed the jobs you want, so the page works from your bachelor's (${p.major || '—'}) and picks directions from the programme. `, `你没填想做的岗位，所以按你的本科（${p.major || '—'}）推荐，方向也按这个项目来找。`) : '';
   const moneyTxt = plan.need == null ? L('tuition not published', '学费官网没写') : moneyOK ? L('the money is ready on plan', '按计划钱够') : when ? L(`the money is enough by ${when}`, `钱要到 ${when} 才够`) : L('the money is not enough within 15 years', '15 年内钱都不够');
   $('lede').textContent = L(
-    `${why}${chTxt}After it (graduating ${ym(R.grad)} at ${gradAge}) you could apply to ${fmt(a.fit)} strong matches and ${fmt(a.stretch)} more in its directions; chance of staying in Singapore: ${st[1].toLowerCase()}. Without the master's, applying now: ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} to try.${f.fit + f.stretch > a.fit + a.stretch ? ' (Pass salaries rise with age, so the later count is lower; the master\'s mainly gets you into Singapore to interview, with a one-year job-search pass, full degree points and internships that turn into offers.)' : ''} Money: ${moneyTxt}. Choose another programme below and the whole page follows it.`,
-    `${why}${chTxt}读完后（${ym(R.grad)}毕业，那时 ${gradAge} 岁）在这个项目对口的方向能稳投 ${fmt(a.fit)} 个、可以试 ${fmt(a.stretch)} 个职位；留新加坡的机会：${st[2]}。不读硕士、现在直接找：能稳投 ${fmt(f.fit)} 个、可以试 ${fmt(f.stretch)} 个。${f.fit + f.stretch > a.fit + a.stretch ? '（年龄越大准证工资门槛越高，所以读完后的数字反而少一些；读硕士的价值主要是人在新加坡能面试、毕业有一年找工作的 LTVP、学历分拿满、实习能转正。）' : ''}钱：${moneyTxt}。在下面点别的项目，整页会跟着换。`);
+    `${why}${chTxt}After it (graduating ${ym(R.grad)} at ${gradAge}) you could apply to ${fmt(a.fit)} strong matches and ${fmt(a.stretch)} more in its directions; chance of staying in Singapore: ${st[1].toLowerCase()} (about ${fmt(plan.real)} realistic openings). Without the master's, applying now: ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} to try.${f.fit + f.stretch > a.fit + a.stretch ? ' (Pass salaries rise with age, so the later count is lower; the master\'s mainly gets you into Singapore to interview, with a one-year job-search pass, full degree points and internships that turn into offers.)' : ''} Money: ${moneyTxt}. Choose another programme below and the whole page follows it.`,
+    `${why}${chTxt}读完后（${ym(R.grad)}毕业，那时 ${gradAge} 岁）在这个项目对口的方向能稳投 ${fmt(a.fit)} 个、可以试 ${fmt(a.stretch)} 个职位；留新加坡的机会：${st[2]}（真实机会约 ${fmt(plan.real)} 个）。不读硕士、现在直接找：能稳投 ${fmt(f.fit)} 个、可以试 ${fmt(f.stretch)} 个。${f.fit + f.stretch > a.fit + a.stretch ? '（年龄越大准证工资门槛越高，所以读完后的数字反而少一些；读硕士的价值主要是人在新加坡能面试、毕业有一年找工作的 LTVP、学历分拿满、实习能转正。）' : ''}钱：${moneyTxt}。在下面点别的项目，整页会跟着换。`);
   const gap = plan.need != null ? plan.need - M.fundsAt(plan.planIntake) : null;
   $('tiles').innerHTML = [
     tile(ch ? L(ch[1], ch[2]) : '—', [L('Admission chance', '录取把握'), pr.bar != null && R.adm.sc ? needText(plan).replace(/[。.]$/, '') : L('enter your grades', '填成绩后显示')], ch ? (plan.chance === 'safe' || plan.chance === 'good' ? 'ok' : 'warn') : ''),
     tile(fmt(a.fit + a.stretch), [L('Jobs you could apply for after it', '读完能投的职位'), L(`${fmt(a.fit)} strong + ${fmt(a.stretch)} to try · now ${fmt(f.fit + f.stretch)}`, `稳投 ${fmt(a.fit)} + 可以试 ${fmt(a.stretch)} · 现在直接找 ${fmt(f.fit + f.stretch)}`)], 'ok'),
-    tile(L(st[1], st[2]), [L('Chance of staying in Singapore', '留新加坡的机会'), L(`${fmt(plan.jobsAll)} jobs in its fields open to you`, `对口、对外国人开放的职位 ${fmt(plan.jobsAll)} 个`)], plan.stayLv === 'lo' ? 'warn' : 'ok'),
+    tile(L(st[1], st[2]), [L('Chance of staying in Singapore', '留新加坡的机会'), L(`about ${fmt(plan.real)} realistic openings (high from ${STAY_HI})`, `真实机会约 ${fmt(plan.real)} 个（${STAY_HI} 个以上算高）`)], plan.stayLv === 'lo' ? 'warn' : 'ok'),
     tile(gap == null ? '—' : gap > 0 ? L('Short ', '差 ') + money$(gap, p.cur) : L('Enough', '够'), [plan.planIntake ? L(`Money for ${ym(plan.planIntake)}`, `${ym(plan.planIntake)}入学的资金`) : L('Money', '资金'), plan.need != null ? L(`earliest affordable start ${when || '—'}`, `钱够的最早入学 ${when || '—'}`) : L('tuition not published', '官网没写学费')], gap > 0 ? 'warn' : 'ok'),
   ].join('');
   const h = (MK && MK.history) || [];
@@ -1287,7 +1520,7 @@ function dirBody(d, sc) {
       if (j.sen && (j.exp == null || j.sen > j.exp)) tags.push(L('senior title: counted as ' + j.sen + '+ yr', '职级偏高：按 ' + j.sen + ' 年以上经验算'));
       const needs = [...(r.needL || []).map((l) => L('needs ', '要') + langName(l)), ...j.certs.slice(0, 2).map(certName)];
       const sk = j.sk.length ? `${r.m || 0}/${j.sk.length} ${L('tags', '项')}` : '';
-      return `<tr><td><span class="tag ${k[0]}">${esc(L(k[1], k[2]))}</span> <span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)}${tags.length ? ' · ' + esc(tags.join(' · ')) : ''}</span>${j.flags & FL.HIDDENCO ? '' : '<br>' + reviewLinks(j.co)}</td><td class="n">${fmt(j.mn)}–${fmt(j.mx)}${r.epOk ? `<br><span class="tag t-ok">${L('enough for an EP', '够办 EP')}</span>` : ''}</td><td class="n">${j.exp == null ? '—' : j.exp + L(' yr', ' 年')}</td><td class="small">${esc(sk)}${needs.length ? '<br><span class="need">' + esc(needs.join(', ')) + '</span>' : ''}</td><td class="small">${esc(agoDay(j.posted))}</td><td><a href="${esc(MCF_JOB + j.uuid)}" target="_blank" rel="noopener">${t('open')}</a></td></tr>`;
+      return `<tr><td><span class="tag ${k[0]}">${esc(L(k[1], k[2]))}</span> <span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)}${tags.length ? ' · ' + esc(tags.join(' · ')) : ''}</span>${j.flags & FL.HIDDENCO ? '' : '<br>' + reviewLinks(j.co)}</td><td class="n">${fmt(j.mn)}–${fmt(j.mx)}${r.epOk ? `<br><span class="tag t-ok">${L('enough for an EP', '够办 EP')}</span>` : R.ltvp && (j.flags & FL.LTVPOK) ? `<br><span class="tag t-ok">${L('takes LTVP', '接受 LTVP')}</span>` : ''}</td><td class="n">${j.exp == null ? '—' : j.exp + L(' yr', ' 年')}</td><td class="small">${esc(sk)}${needs.length ? '<br><span class="need">' + esc(needs.join(', ')) + '</span>' : ''}</td><td class="small">${esc(agoDay(j.posted))}</td><td><a href="${esc(MCF_JOB + j.uuid)}" target="_blank" rel="noopener">${t('open')}</a></td></tr>`;
     }).join('') : `<tr><td colspan="6">${L('None you could apply for in this direction.', '这个方向暂时没有你能投的职位。')}</td></tr>`) + '</tbody></table></div>' +
     (rows.length > shown.length ? `<button class="more" type="button" data-more="${esc(d.tg.key)}">${esc(L(`Show 30 more (${fmt(rows.length - shown.length)} left)`, `再显示 30 个（还有 ${fmt(rows.length - shown.length)} 个）`))}</button>` : '');
   const oth = (R.other || []).filter((j) => j.keys.includes(d.tg.key) && j.ok).sort((x, y) => (y.posted || 0) - (x.posted || 0));
@@ -1298,8 +1531,8 @@ function renderJobs() {
   const {plan, ranked, now, after, auto, missing} = R;
   const sc = ui.scen === 'now' ? now : after;
   $('jobs-h').textContent = plan ? L(`Jobs after ${plan.prog.uni} ${plan.prog.code || plan.prog.name}`, `读完 ${plan.prog.uni} ${plan.prog.code || plan.prog.name} 能做的工作`) : L('Jobs', '能做的工作');
-  $('jobs-lead').textContent = !plan ? '' : L(`Directions come from the programme's industries${auto ? '' : ' and the job titles you typed (only inside those industries)'}. Counts use today's MyCareersFuture jobs: "strong" means the experience, education and pay (enough for your pass at that age) fit and the ad doesn't say Singaporeans only. Open a direction to see its jobs.`,
-    `方向来自这个项目对口的行业${auto ? '' : '，加上你填的岗位（只算这些行业里的）'}。数字按今天 MyCareersFuture 上的职位算："稳投"＝经验、学历、月薪（够你那时办准证）都符合，也没写只招本地人。点开一个方向看具体职位。`);
+  $('jobs-lead').textContent = !plan ? '' : L(`Directions come from the programme's industries${auto ? '' : ' and the job titles you typed (only inside those industries)'}. Counts use today's MyCareersFuture jobs: "strong" means the experience, education and pay (enough for your pass at that age) fit and the ad is open to you (not citizens/PRs only, not a public body, no "no visa sponsorship"). Sales jobs for wealth or insurance products and direct-sales recruitment are left out. Open a direction to see its jobs.`,
+    `方向来自这个项目对口的行业${auto ? '' : '，加上你填的岗位（只算这些行业里的）'}。数字按今天 MyCareersFuture 上的职位算："稳投"＝经验、学历、月薪（够你那时办准证）都符合，而且对你开放（不是只招公民/PR、不是政府机构、没写不担保签证）。卖理财、卖保险和靠佣金的直销岗位已经去掉。点开一个方向看具体职位。`);
   $('jobscen').innerHTML = [['after', L('After the master\'s', '读完硕士后'), after.cnt], ['now', L('Applying now, without it', '不读、现在直接找'), now.cnt]]
     .map(([k, l, c]) => `<button type="button" class="chip" data-scen="${k}" aria-pressed="${(ui.scen || 'after') === k}">${esc(l)} ${fmt(c.fit + c.stretch)}</button>`).join('');
   $('jobmiss').hidden = !missing.length;
@@ -1309,7 +1542,7 @@ function renderJobs() {
     const meta = [
       L('Strong ', '稳投 ') + `<strong>${fmt(c.fit)}</strong> · ${L('try ', '可以试 ')}<strong>${fmt(c.stretch)}</strong>${c.check ? ` · ${L('not stated ', '没写经验 ')}${fmt(c.check)}` : ''}`,
       d.med ? L('Median pay ', '中位月薪 ') + `<strong>S$${fmt(d.med)}</strong>` : '',
-      d.idx.length ? L('Locals only ', '只招本地 ') + `${pc(d.local, d.idx.length)}%` : '',
+      d.idx.length ? L('Not open to you ', '不对你开放 ') + `${pc(d.local, d.idx.length)}%` : '',
       d.agency ? L('Via agency ', '中介代招 ') + `${pc(d.agency, d.idx.length)}%` : '',
       d.oth ? `+${fmt(d.oth)} ${L('on company sites', '官网')}` : '',
       d.tops.length ? L('Hiring: ', '常招的公司：') + esc(d.tops.map(coShow).join(ZH() ? '、' : ', ')) : '',
@@ -1443,7 +1676,11 @@ function renderVisa() {
   const optM = plan && !UNIS.includes(plan.prog.uni) ? matchIn(SCHOOLS, OPT_NAME[plan.prog.uni] || plan.prog.uni) : null;
   const afterPts = !plan || UNIS.includes(plan.prog.uni) ? 20 : optM && optM.group === 'A' ? 20 : 10;
   const ltvpNow = c2.ihl && (isDegree(p.edu) || p.edu === 'diploma');
-  const card = (title, age, pts, sc, extra) => `<div class="card"><h3>${esc(title)}</h3><dl class="kv">
+  const card = (title, age, pts, sc, extra) => isLtvp(p) ? `<div class="card"><h3>${esc(title)}</h3><dl class="kv">
+    <dt>${L('Age', '年龄')}</dt><dd>${age}</dd>
+    <dt>${L('Permission to work', '工作许可')}</dt><dd>${L('Letter of Consent from the employer: no salary minimum, quota or levy', '雇主申请 LOC：没有工资门槛、外籍名额和外劳税')}</dd>
+    <dt>${L('Strong match or worth a try', '能稳投或可以试的职位')}</dt><dd>${fmt(sc.cnt.ok)}</dd>
+    <dt>${L('Staying in Singapore', '留在新加坡')}</dt><dd>${L('on the LTVP your spouse sponsors', '靠配偶担保的 LTVP')}</dd></dl></div>` : `<div class="card"><h3>${esc(title)}</h3><dl class="kv">
     <dt>${L('Age', '年龄')}</dt><dd>${age}</dd>
     <dt>${L('S Pass minimum (finance / other)', 'S Pass 门槛（金融业／其他）')}</dt><dd>S$${fmt(spass(age, true))} / ${fmt(spass(age, false))}</dd>
     <dt>${L('EP from', 'EP 门槛')}</dt><dd>${sc.sc.epFolk ? L(`S$${fmt(EP_FOLK)} (public-university graduate, job found within a year of graduating)`, `S$${fmt(EP_FOLK)}（公立大学毕业一年内找到工作）`) : `S$${fmt(epq(age, true))} / ${fmt(epq(age, false))} ` + L('(finance / other)', '（金融业／其他）')}</dd>
@@ -1451,14 +1688,16 @@ function renderVisa() {
     <dt>${L('Strong match or worth a try', '能稳投或可以试的职位')}</dt><dd>${fmt(sc.cnt.ok)}</dd>
     <dt>${L('…of which pay enough for an EP', '其中月薪够办 EP 的')}</dt><dd>${sc.cnt.ok ? pc(sc.cnt.epOk, sc.cnt.ok) + '%' : '—'}</dd>
     <dt>${L('Staying to look for work', '留在新加坡找工作')}</dt><dd>${esc(extra)}</dd></dl></div>`;
-  $('visa-lead').textContent = p.citizen ? L('As a citizen or PR you need no work pass; the figures below are for reference.', '你是公民或 PR，不需要工作准证，下面的数字仅供参考。')
+  $('visa-lead').textContent = isCit(p) ? L('As a citizen or PR you need no work pass; the figures below are for reference.', '你是公民或 PR，不需要工作准证，下面的数字仅供参考。')
+    : isLtvp(p) ? L('As an LTVP/LTVP+ holder married to a citizen or PR you work with a Letter of Consent (LOC) that the employer applies for, usually within a week: no EP or S Pass, no salary minimum, and no foreign-worker quota or levy for the employer. Asking for a Pre-approved LOC when you apply for or renew the LTVP lets you start or change jobs without a new application. Ads for citizens and PRs only stay closed unless they also take LTVP holders.',
+      '你持 LTVP/LTVP+、配偶是公民或 PR：雇主帮你申请 LOC（同意书）就能上班，一般一周左右批，不用 EP 或 S Pass，没有工资门槛，雇主也不占外籍名额、不交外劳税。申请或续签 LTVP 时一起申请 PLOC（预先批准的 LOC），找到工作直接上班，换工作也不用再申请。只招公民/PR 的职位还是不能投，除非写了也接受 LTVP。')
     : L('Rule of thumb from people who have worked in Singapore: a graduate of one of the six public universities who finds a job within a year of graduating gets an EP from S$4,000 a month. In other cases an EP needs MOM\'s qualifying salary and 40 points on COMPASS; an S Pass has no points test but uses the employer\'s quota and levy.',
       '按在新加坡工作过的人的经验：六所公立大学毕业一年内找到月薪 S$4,000 以上的工作，一般能办下 EP。其他情况 EP 按 MOM 的门槛和 COMPASS 40 分算；S Pass 不打分，但占雇主的外籍配额，雇主要交额外费用。');
-  $('visacmp').innerHTML = card(L('Applying now', '现在直接找'), ageNow, c2.pts, now, ltvpNow ? L('LTVP possible if you just graduated here', '刚毕业的话可申请 LTVP') : L('No LTVP: short visits or remote search', '没有 LTVP，只能短期访问或在国外远程找')) +
-    (plan ? card(L(`After ${plan.prog.uni} ${plan.prog.code || L('master\'s', '硕士')} (${ym(R.grad)})`, `读完 ${plan.prog.uni} ${plan.prog.code || '硕士'}（${ym(R.grad)}）`), gradAge, afterPts, after, L('Up to 1 year LTVP', '可申请最长一年 LTVP')) : '');
+  $('visacmp').innerHTML = card(L('Applying now', '现在直接找'), ageNow, c2.pts, now, ltvpNow ? L('One-year job-search LTVP possible if you just graduated here (no work on it)', '刚在这里毕业的话可申请一年找工作的 LTVP（不能用它工作）') : L('No job-search LTVP: short visits or remote search', '没有找工作的 LTVP，只能短期访问或在国外远程找')) +
+    (plan ? card(L(`After ${plan.prog.uni} ${plan.prog.code || L('master\'s', '硕士')} (${ym(R.grad)})`, `读完 ${plan.prog.uni} ${plan.prog.code || '硕士'}（${ym(R.grad)}）`), gradAge, afterPts, after, L('Up to 1 year job-search LTVP (no work on it)', '可申请最长一年找工作的 LTVP（不能用它工作）')) : '');
   const epShare = after.cnt.ok ? pc(after.cnt.epOk, after.cnt.ok) : 0;
   const folk = after.sc.epFolk;
-  $('visanotes').innerHTML = `<p>${esc(folk ? L(`A master's from any of Singapore's six public universities is on MOM's 20-point list (Group A), so the degree score goes from ${c2.pts} to 20. With today's jobs, ${epShare}% of what you could apply for after the master's pays S$${fmt(EP_FOLK)} or more, which is enough for an EP if you find the job within a year of graduating. Later, or for other jobs, an S Pass is the usual route.`,
+  $('visanotes').innerHTML = isLtvp(p) ? `<p>${esc(L('With an LOC the pass rules don\'t apply, so the job counts include every job open to LTVP holders, whatever it pays. A master\'s still helps through the degree itself, internships and being here for interviews.', '凭 LOC 上班不受准证规则限制，所以职位数包括所有对 LTVP 开放的职位，不看工资。读硕士的作用主要是学历本身、实习和人在新加坡方便面试。'))}</p>` : `<p>${esc(folk ? L(`A master's from any of Singapore's six public universities is on MOM's 20-point list (Group A), so the degree score goes from ${c2.pts} to 20. With today's jobs, ${epShare}% of what you could apply for after the master's pays S$${fmt(EP_FOLK)} or more, which is enough for an EP if you find the job within a year of graduating. Later, or for other jobs, an S Pass is the usual route.`,
     `新加坡六所公立大学的硕士都在 MOM 20 分名单上（A 组），读完后学历分从 ${c2.pts} 分升到 20 分。按今天的职位，读完后你能投的职位里有 ${epShare}% 月薪在 S$${fmt(EP_FOLK)} 以上，毕业一年内找到这样的工作就能办 EP；之后再找或其他工作，一般走 S Pass。`)
     : L(`After this programme the degree scores ${afterPts} of 20 COMPASS points. With today's jobs, ${epShare}% of what you could apply for after it pays MOM's EP minimum, so the usual route is an S Pass first, then an EP after a few pay rises.`,
       `读完这个项目，COMPASS 学历分是 ${afterPts} 分（满分 20）。按今天的职位，读完后你能投的职位里有 ${epShare}% 月薪够 MOM 的 EP 门槛，一般先拿 S Pass，加薪后再转 EP。`))}</p>
@@ -1498,8 +1737,8 @@ function progCard(x, i) {
     L('Earliest affordable start ', '钱够的最早入学 ') + `<strong>${x.need == null ? '—' : x.earliest ? esc(ym(x.earliest)) : L('not within 15 years', '15 年内不够')}</strong>`,
   ].filter(Boolean).map((t0) => `<span>${t0}</span>`).join('');
   const ges = GES[pr.uni];
-  const stayTxt = L(`Chance of staying in Singapore: ${st[1].toLowerCase()}. Today ${fmt(x.jobsAll)} jobs in its fields are open to foreigners, pay enough for a pass and are within reach after it${x.payAll ? ` (median S$${fmt(x.payAll)})` : ''}${auto ? '' : `; ${fmt(x.jobs)} of them in your directions`}.${ges ? ` Its bachelor's graduates: median starting pay S$${fmt(ges.pay)}${ges.emp ? `, ${ges.emp}% employed` : ''} (government survey 2025).` : ''}`,
-    `留新加坡的机会：${st[2]}。读完后对口、对外国人开放、工资够办准证的职位今天有 ${fmt(x.jobsAll)} 个${x.payAll ? `（月薪中位数 S$${fmt(x.payAll)}）` : ''}${auto ? '' : `，其中你的方向 ${fmt(x.jobs)} 个`}。${ges ? `这所学校本科毕业生起薪中位数 S$${fmt(ges.pay)}${ges.emp ? `、就业率 ${ges.emp}%` : ''}（政府就业调查 2025）。` : ''}`);
+  const stayTxt = stayWhy(x, !chosen) + L(`${x.payAll ? ` Median pay of those within reach S$${fmt(x.payAll)}.` : ''}${auto ? '' : ` ${fmt(x.jobs)} of them in your directions.`}${ges ? ` Its bachelor's graduates: median starting pay S$${fmt(ges.pay)}${ges.emp ? `, ${ges.emp}% employed` : ''} (government survey 2025), which scales the count by ${x.school.toFixed(2)}.` : ''}`,
+    `${x.payAll ? `够得着的职位月薪中位数 S$${fmt(x.payAll)}。` : ''}${auto ? '' : `其中你的方向 ${fmt(x.jobs)} 个。`}${ges ? `这所学校本科毕业生起薪中位数 S$${fmt(ges.pay)}${ges.emp ? `、就业率 ${ges.emp}%` : ''}（政府就业调查 2025），真实机会按它乘 ${x.school.toFixed(2)}。` : ''}`);
   const nt = needText(x);
   const fitTag = auto ? (x.fitLv === 'switch' ? `<span class="tag t-amb">${L('Field switch', '转专业')}</span>` : x.fitLv === 'match' ? `<span class="tag t-ok">${L('Matches your bachelor\'s', '和本科对口')}</span>` : x.fitLv === 'some' ? `<span class="tag t-mute">${L('Partly related', '和本科部分相关')}</span>` : '')
     : `<span class="tag ${rl[0]}">${esc(rl[1])}</span>${x.switch ? ` <span class="tag t-amb">${L('Field switch', '转专业')}</span>` : ''}`;
@@ -1539,8 +1778,8 @@ function renderProgs() {
   renderAdm();
   const main = progs.filter((x) => !x.fold), reach = progs.filter((x) => x.fold);
   const unis = (p.unis && p.unis.length ? p.unis : UNIS).join(ZH() ? '、' : ', ');
-  $('prog-lead').textContent = L(`Programmes you can realistically get into come first, ranked by how well they fit ${R.auto ? 'your bachelor\'s' : 'the jobs you want'} and your chance of staying in Singapore after them: how many of today's jobs in the programme's fields are open to foreigners and pay enough for a pass, their pay, and how its university's graduates do in the government's graduate employment survey. The admission chance compares your grades and school tier with what admitted students usually have. Reaches, and programmes you can't enter yet, are folded at the end. Press "Choose this programme" and the jobs, skills, plan, visa and money below follow it. ${fmt(progs.length)} full-time programmes at ${unis}.`,
-    `先放你现实能录的项目，按${R.auto ? '和你本科的对口程度' : '和你想做的岗位的对口程度'}和读完后留新加坡的机会排：这个项目对口的职位里，对外国人开放、工资够办准证的有多少，工资多少，以及这所学校毕业生在政府就业调查里的起薪。录取把握是拿你的成绩和学校档次，跟录取者的一般水平比。冲刺的、现在还进不去的折叠在最后。点「选这个项目」，下面的职位、技能、在校计划、签证和钱都会跟着它变。共 ${fmt(progs.length)} 个全日制项目，来自 ${unis}。`);
+  $('prog-lead').textContent = L(`Programmes you can realistically get into come first, ranked by how well they fit ${R.auto ? 'your bachelor\'s' : 'the jobs you want'} and your chance of staying in Singapore after them: the realistic openings among today's jobs in the programme's fields, meaning jobs you could really get permission to work for (not citizens/PRs only, not a public body, no "no visa sponsorship", pay enough for your pass, within reach), with locals-preferred ads and ads in a language you don't speak counted half and crowded ads counted less, scaled by how its university's graduates are paid in the government survey. The admission chance compares your grades and school tier with what admitted students usually have. Reaches, and programmes you can't enter yet, are folded at the end. Press "Choose this programme" and the jobs, skills, plan, visa and money below follow it. ${fmt(progs.length)} full-time programmes at ${unis}.`,
+    `先放你现实能录的项目，按${R.auto ? '和你本科的对口程度' : '和你想做的岗位的对口程度'}和读完后留新加坡的机会排。留新机会数的是"真实机会"：这个项目对口的职位里，你真能办下工作许可的（不是只招公民/PR、不是政府机构、没写不担保签证、工资够你的准证、经验够得着），"公民/PR 优先"的和要你不会的语言的算半个，投的人多的打折，再按这所学校毕业生在政府调查里的起薪调整。录取把握是拿你的成绩和学校档次，跟录取者的一般水平比。冲刺的、现在还进不去的折叠在最后。点「选这个项目」，下面的职位、技能、在校计划、签证和钱都会跟着它变。共 ${fmt(progs.length)} 个全日制项目，来自 ${unis}。`);
   const banner = !adm.sc ? `<p class="hint warn">${esc(adm.raw ? L('The grades on the left could not be read, so admission chances are not shown yet.', '左边的成绩没读懂，所以还没估录取把握。')
     : L('Enter your bachelor\'s grades on the left (average mark, GPA or degree class) to split these into programmes you are likely to get into, have a good chance at, or would be a reach.', '在左边填本科成绩（均分、GPA 或等级），这里会分出你能稳上、有机会和要冲刺的项目。'))}</p>` : '';
   const list = ui.progAll ? main : main.slice(0, 12);
@@ -1631,15 +1870,18 @@ function renderMoney() {
 
 // ---------- notes ----------
 function renderNotes() {
+  const gone = J && J.salesGone ? J.salesGone.size : 0;
   const a = (u, tx) => `<a href="${u}" target="_blank" rel="noopener">${tx}</a>`;
   const items = ZH() ? [
-    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每天完整扫描一次；网站主人点"刷新数据"会马上抓一次新职位，抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否办签证从职位描述按关键词识别。`,
+    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每天完整扫描一次；网站主人点"刷新数据"会马上抓一次新职位，抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否接受 LTVP、是否办签证从职位描述按关键词识别。`,
+    `去掉的销售岗位：卖理财、投资、保险产品的岗位（包括银行的理财经理、个人银行客户经理和财务顾问公司的各种"顾问"），房贷和房产销售，以及靠佣金、"活动推广/路演"批量招人的直销岗位。按职位名称、职位描述（比如"做自己的老板""佣金制""客户资源提供"、理财顾问执照考试 RES5/M9）和公司判断：一家公司有 4 个以上广告、40% 以上是这类岗位，它的其他广告也一起去掉（招聘中介只去掉它的销售类广告）。现在去掉 ${fmt(gone)} 个。银行的企业/商业客户经理、私人银行、保险公司的运营、理赔、核保，以及普通的 B2B 销售岗位都保留。`,
     `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），MOM 系统会拦下没登广告的 EP 申请。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
     `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索），每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。同一个职位常在几个平台同时发布。`,
-    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR；只属于工程、建筑、医疗、法律、科研这类行业的职位，要本科是对口专业才算；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；"只招本地人"按关键词识别，点开职位确认。`,
+    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛（LTVP 和公民/PR 不看工资）、对你开放（不是只招公民/PR、不是政府部门或法定机构、没写不担保签证；LTVP 身份可以投写了接受 LTVP 的）；只属于工程、建筑、医疗、法律、科研这类行业的职位，要本科是对口专业才算；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；这些都按关键词识别，点开职位确认。`,
     `录取把握：先把你的本科成绩换成国内百分制均分（如 WAM 70 ≈ 82、GPA 3.5/4 ≈ 85、二等一 ≈ 82），再按学校档次加分：C9 +8、985 +6、211 +4、双一流 +3、双非 0；海外世界前 100 左右 +7、约 100–350 +4、约 350–800 +1、其他 −1；新加坡私立院校 −2，在新加坡校区、合作院校或海外分校读的比本校低一档。得到的"相当于双非均分"和每个项目的录取线比：高 3 分以上为"稳"，差不到 2 分为"有机会"，差 2–6 分为"冲刺"，差更多为"很难"。录取线是双非学生被录取时的一般均分，按留学机构公开的录取案例总结（如新东方前途出国）和项目官网要求估：同一学校热门专业高、冷门专业低，比如 NUS 金融、量化金融、商业分析约 90，NTU 知识管理、创业与创新约 79。这是估算，实习、文书、面试和当年申请人数都会影响结果。`,
     `推荐顺序：先去掉进不去的（冲刺、很难、被考试/工作经验/专业背景卡住的折叠到最后），剩下的按"对口程度＋留新加坡的机会"排，"稳"的略加分。填了想做的岗位时，对口程度看项目的行业和你的方向重合多少；没填时，看你本科专业通常去的行业和项目的行业重合多少，和本科不同类、又不限背景的项目标为"转专业"。`,
-    `留新加坡的机会：读完后这个项目对口的行业（项目列出的前 3 个行业）里，对外国人开放（没写只招公民/PR）、工资够你那时办准证、经验要求你够得上的职位有多少，以及它们的月薪中位数；再加上这所学校本科毕业生的起薪中位数（政府 2025 年毕业生就业调查：NUS S$4,746、NTU S$4,550、SMU S$4,747、SUTD S$4,900、SIT S$4,230、SUSS S$4,224），SMU 的项目再加上官方公布的就业率和在新加坡工作的比例。职位多的为"高"，起薪中位数低于 S$4,400 的学校降一档。${a(GES_SRC, '政府毕业生就业调查 2025')}`,
+    `留新加坡的机会：数的是"真实机会"，也就是读完后这个项目对口的行业（项目列出的前 3 个）里，你真能投、真能办下工作许可的职位。一步一步筛：①对你开放：去掉只招公民/PR 的（包括"公民/PR/LTVP"这种名单）、政府部门和法定机构的（基本只招公民；A*STAR、公立医院、大学和理工学院不算在内）、写明不担保签证的；②工资够办准证：六所公立大学的硕士按 S$4,000 能办 EP 算，只够 S Pass 的算半个（S Pass 占公司的外籍名额、要交外劳税，很多公司不愿意）；LTVP 和公民/PR 不看工资；③读完后学历、本科背景、经验要求都够得着；④再打折：写"公民/PR 优先"的、要求你不会的语言的算半个；投的人越多分量越低（按每月大约多少人投算，30 人的算半个；人数是 MyCareersFuture 上投的，别的渠道投的看不到）。加起来再乘学校系数：这所学校本科毕业生起薪中位数 ÷ S$4,600（政府 2025 年毕业生就业调查：NUS S$4,746、NTU S$4,550、SMU S$4,747、SUTD S$4,900、SIT S$4,230、SUSS S$4,224）。${STAY_HI} 个以上为"高"，${STAY_MID}–${STAY_HI} 为"中"，不到 ${STAY_MID} 为"低"。排序还会加上这些职位的月薪中位数，SMU 的项目再加上官方公布的就业率和在新加坡工作的比例。这是按今天的招聘广告估的，不是被录用的概率。${a(GES_SRC, '政府毕业生就业调查 2025')}`,
+    `LTVP/LTVP+（配偶是新加坡公民或 PR）：雇主帮你申请 LOC（同意书）就能上班，一般一周左右批，不用 EP 或 S Pass，没有工资门槛，雇主不占外籍名额、不交外劳税；申请或续签 LTVP 时可以一起申请 PLOC（预先批准的 LOC），有了它找到工作直接上班、换工作也不用再申请（记者、编辑等少数职业除外）。选了这个身份，只有只招公民/PR 又没写接受 LTVP 的职位、政府机构的职位算不能投。留学生毕业后那一年找工作用的 LTVP 是另一种，不能用来工作。${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM：LTVP 持有人工作')}`,
     `职位部分跟着选中的项目：方向是项目对口的行业，加上你填的岗位（只算这些行业里的）；"读完硕士后"按毕业时的年龄、硕士学历和那时的经验算，"不读、现在直接找"按你现在的条件算。实习建议来自读完后能投的职位里最常见的职位名称。`,
     `EP：按在新加坡工作过的人的经验，六所公立大学毕业一年内找到月薪 S$4,000 以上的工作一般能办 EP，网站默认这样算；其他情况按 MOM 门槛算。MOM 官网写的 EP 最低月薪是 2027 年 1 月起 S$6,000（金融业 S$6,600），按年龄递增。${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
     `签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后按年龄递增；金融业更高。职位分类是"银行与金融"或"保险"、或雇主名字像金融机构的按金融业算，这是近似。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}、${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP 和 COMPASS')}`,
@@ -1650,13 +1892,15 @@ function renderNotes() {
     `资金：存款＝现有存款＋家里支持－一次性费用＋（月收入－月开销）× 汇率 × 工作月数，假设一直工作到入学前一个月；所需资金＝学费＋（生活费－兼职收入）× 月数，换算成你的货币后再加 10% 预留。奖学金、贷款和汇率变化没有算进来。汇率每天从 open.er-api.com 更新，可以自己改。`,
     `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把你的情况编码进链接，方便在别的设备打开。`,
   ] : [
-    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job re-reads everything once a day, and the site owner's Refresh button fetches new postings on demand and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only" and sponsorship are read from the description by keywords.`,
+    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job re-reads everything once a day, and the site owner's Refresh button fetches new postings on demand and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only", LTVP holders welcome and sponsorship are read from the description by keywords.`,
+    `Sales jobs left out: jobs selling wealth, investment or insurance products (including banks' wealth managers and personal bankers and the many "advisers" of financial advisory firms), mortgage and property sales, and direct-sales recruitment that pays by commission or hires in bulk for "events marketing" and roadshows. They are found by title, by the description (e.g. "be your own boss", "commission-based", "leads provided", the RES5 and M9 adviser exams) and by employer: when 40% or more of an employer's ads (4 or more) are such jobs, its other ads go too (only the sales-type ads of a recruitment agency). ${fmt(gone)} ads are left out now. Corporate and commercial relationship managers, private banking, insurance operations, claims and underwriting, and ordinary B2B sales jobs stay.`,
     `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), and MOM's system blocks EP applications without it. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
     `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites), and each employer links to its reviews on Glassdoor, JobStreet and Indeed. The same job is often posted on several platforms.`,
-    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age, and the ad doesn't say Singaporeans/PR only; jobs only in engineering, construction, healthcare, legal or laboratory industries count only if your bachelor's is in a matching field. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. "Locals only" is found by keywords; open the ad to check.`,
+    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age (no minimum with an LTVP or as a citizen/PR), and the ad is open to you (not citizens/PRs only, not a ministry or statutory board, no "no visa sponsorship"; with an LTVP, ads that take LTVP holders are open); jobs only in engineering, construction, healthcare, legal or laboratory industries count only if your bachelor's is in a matching field. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. These are found by keywords; open the ad to check.`,
     `Admission chances: your bachelor's grades are turned into a Chinese 100-point average (for example WAM 70 ≈ 82, GPA 3.5/4 ≈ 85, 2:1 ≈ 82), then your school tier adds to it: C9 +8, 985 +6, 211 +4, Double First-Class +3, other Chinese universities 0; elsewhere about world top 100 +7, about 100–350 +4, about 350–800 +1, others −1; Singapore private institutions −2, and a degree taken at a Singapore campus, partner college or overseas branch counts one tier below the university itself. The result is compared with each programme's bar: 3 or more above is "Likely", less than 2 below is "Good chance", 2–6 below is "Reach" and more is "Very hard". A bar is the usual average of admitted students from ordinary Chinese universities, estimated from published admission cases (e.g. 新东方前途出国) and each programme's stated minimum: popular programmes sit higher than less popular ones at the same university, e.g. about 90 for NUS Finance, Quantitative Finance and Business Analytics and about 79 for NTU Knowledge Management or Technopreneurship and Innovation. It is an estimate: internships, essays, interviews and each year's applicant numbers also matter.`,
     `Ranking: programmes you can't realistically enter (reach, very hard, or blocked by tests, work experience or background) are folded at the end; the rest are ranked by fit plus the chance of staying in Singapore, with a small bonus for "Likely". With job titles typed, fit is how much the programme's industries overlap your directions; without them, how much they overlap the industries your bachelor's field usually leads to. Programmes in a different field that accept any background are marked "Field switch".`,
-    `Chance of staying in Singapore: how many of today's jobs in the programme's industries (its first three) are open to foreigners (not "Singaporeans/PR only"), pay enough for your pass at that age and ask for experience you would have, with their median pay; plus the university's bachelor's graduates' median starting pay in the government's 2025 Graduate Employment Survey (NUS S$4,746, NTU S$4,550, SMU S$4,747, SUTD S$4,900, SIT S$4,230, SUSS S$4,224); for SMU programmes also SMU's published employment rate and share working in Singapore. Many jobs means "High"; universities with a median below S$4,400 go down one level. ${a(GES_SRC, 'Graduate Employment Survey 2025')}`,
+    `Chance of staying in Singapore: the count of "realistic openings", the jobs in the programme's industries (its first three) that a graduate in your situation could really take and get permission to work for. Step by step: (1) open to you: leaving out ads for citizens/PRs only (including lists like "citizens, PRs and LTVP holders"), government ministries and statutory boards (they hire citizens; A*STAR, public hospitals, universities and polytechnics are not left out) and ads that say they won't sponsor a pass; (2) pay enough for your pass: S$4,000 for an EP after a master's at one of the six public universities, with S Pass-only pay counted as half (it uses the employer's foreign-worker quota and levy, so many won't); no minimum with an LTVP or as a citizen/PR; (3) within reach after the master's: education, bachelor's background and experience; (4) weighted: ads that prefer citizens/PRs or ask for a language you don't have count half, and ads many people apply to count less (about 30 applicants a month counts half; MyCareersFuture only shows applications made through it). The total is scaled by the university's graduate pay: its bachelor's graduates' median starting pay ÷ S$4,600 (government Graduate Employment Survey 2025: NUS S$4,746, NTU S$4,550, SMU S$4,747, SUTD S$4,900, SIT S$4,230, SUSS S$4,224). ${STAY_HI} or more is "High", ${STAY_MID}–${STAY_HI} "Medium", fewer "Low". The ranking also uses their median pay and, for SMU programmes, SMU's published employment rate and share working in Singapore. It is an estimate from today's ads, not a probability of being hired. ${a(GES_SRC, 'Graduate Employment Survey 2025')}`,
+    `LTVP/LTVP+ married to a Singapore citizen or PR: you can work once the employer gets a Letter of Consent (LOC), usually within a week: no EP or S Pass, no salary minimum, and no foreign-worker quota or levy for the employer. When applying for or renewing the LTVP you can also ask for a Pre-approved LOC, which lets you start or change jobs without a new application (a few occupations such as journalist or editor still need an LOC). With this status only citizens/PRs-only ads that don't take LTVP holders, and public bodies, count as closed. The one-year LTVP graduates can get to look for work is a different pass and does not allow work. ${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM: working on an LTVP')}`,
     `The jobs part follows the chosen programme: its directions are the programme's industries plus the job titles you typed (only inside those industries). "After the master's" uses your age, a master's degree and your experience at graduation; "Applying now" uses your situation today. Internship ideas come from the most common job titles you could apply for after it.`,
     `EP: by default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. Other cases use MOM's minimum. MOM's published EP minimum is S$6,000 from 1 January 2027 (S$6,600 in financial services), rising with age. ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
     `Pass salaries: the S Pass and EP minimums for new applications from 1 January 2027, flat to age 23 and rising with age; financial services is higher. A job counts as financial services when its category is Banking and Finance or Insurance, or the employer looks like a financial firm, which is an approximation. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}, ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP and COMPASS')}`,
@@ -1673,7 +1917,8 @@ function renderNotes() {
 // ---------- status, labels ----------
 const hm = (s) => { const d = new Date(s); return isNaN(d) ? '' : ZH() ? `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function setStatus(extra) {
-  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.liveAt || J.updated)}`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.liveAt || J.updated)} 更新`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
+  const gone = J && J.salesGone ? J.salesGone.size : 0;
+  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs${gone ? ` (${fmt(gone)} sales ads left out)` : ''}, updated ${hm(J.liveAt || J.updated)}`, `MyCareersFuture：${fmt(J.rows.length)} 个职位${gone ? `（去掉 ${fmt(gone)} 个销售广告）` : ''}，${hm(J.liveAt || J.updated)} 更新`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
   const progs = S ? L(`${S.programmes.length} master's programmes checked ${S.programmes_asof}`, `${S.programmes.length} 个硕士项目，${S.programmes_asof} 整理`) : '';
   const oth = OTHER && OTHER.jobs ? L(`company career sites: ${fmt(OTHER.jobs.length)} jobs`, `公司官网：${fmt(OTHER.jobs.length)} 个职位`) : '';
   $('status').textContent = [jobs, oth, progs, L('MOM 2027 rules', 'MOM 2027 年规则'), J && J.stale ? L('the latest update failed; showing the previous data', '最近一次更新失败，显示的是上一批') : '', extra].filter(Boolean).join(' · ');
@@ -1723,10 +1968,10 @@ function reportText() {
   const Ls = [];
   Ls.push(`# ${t('title')} (${iso(TODAY)})`, '', $('headline').textContent, '', $('lede').textContent, '');
   Ls.push(L('## Your situation', '## 你的情况'),
-    `- ${L('Born', '出生')} ${p.birth}; ${L('school', '学校')} ${p.school || '—'} (COMPASS ${R.c2.pts}); IELTS ${p.ielts || '—'}; ${L('related experience', '相关经验')} ${p.exprel}${L(' yr', ' 年')}`,
+    `- ${L('Born', '出生')} ${p.birth}; ${L(OPTS.status.find((o) => o[0] === p.status)?.[1] || '', OPTS.status.find((o) => o[0] === p.status)?.[2] || '')}; ${L('school', '学校')} ${p.school || '—'} (COMPASS ${R.c2.pts}); IELTS ${p.ielts || '—'}; ${L('related experience', '相关经验')} ${p.exprel}${L(' yr', ' 年')}`,
     `- ${L('Skills', '技能')}: ${(p.skills || []).join(', ') || '—'}; ${L('languages', '语言')}: ${['English', ...(p.langs || [])].join(', ')}`,
     `- ${L('Directions', '方向')}: ${R.userTargets.map((x) => x.label).join(', ') || L('none typed: recommended from the bachelor\'s', '没填：按本科推荐')}`, '');
-  Ls.push(L('## Recommended master\'s programmes (top 15)', '## 推荐的硕士项目（前 15 个）'), ...progs.filter((x) => !x.fold).slice(0, 15).map((x, i) => `${i + 1}. ${x.prog.uni} ${x.prog.name}: ${x.chance ? L(CHANCE[x.chance][1], CHANCE[x.chance][2]) + '; ' : ''}${L('stay ', '留新 ')}${L(STAY[x.stayLv][1], STAY[x.stayLv][2])}${x.switch ? '; ' + L('field switch', '转专业') : ''}; ${L('jobs open after it', '读完对口职位')} ${fmt(x.jobsAll)}${x.payAll ? ' · S$' + fmt(x.payAll) : ''}; ${x.fee ? 'S$' + fmt(x.fee) : L('fee not published', '学费未公布')}; ${x.checks.map((c) => c[1]).join('; ')}; ${x.prog.url}`), '');
+  Ls.push(L('## Recommended master\'s programmes (top 15)', '## 推荐的硕士项目（前 15 个）'), ...progs.filter((x) => !x.fold).slice(0, 15).map((x, i) => `${i + 1}. ${x.prog.uni} ${x.prog.name}: ${x.chance ? L(CHANCE[x.chance][1], CHANCE[x.chance][2]) + '; ' : ''}${L('stay ', '留新 ')}${L(STAY[x.stayLv][1], STAY[x.stayLv][2])}${x.switch ? '; ' + L('field switch', '转专业') : ''}; ${L('realistic openings', '真实机会')} ${fmt(x.real)} (${L('within reach', '够得着')} ${fmt(x.jobsAll)})${x.payAll ? ' · S$' + fmt(x.payAll) : ''}; ${x.fee ? 'S$' + fmt(x.fee) : L('fee not published', '学费未公布')}; ${x.checks.map((c) => c[1]).join('; ')}; ${x.prog.url}`), '');
   Ls.push(L(`## Jobs after ${plan ? plan.prog.uni + ' ' + plan.prog.name : 'the master\'s'}`, `## 读完${plan ? ' ' + plan.prog.uni + ' ' + plan.prog.name + ' ' : '硕士'}能做的工作`), ...ranked.map((d) => `- ${d.tg.label}: ${d.label[1]}; ${L('strong/try after', '读完稳投/可试')} ${d.a.fit}/${d.a.stretch}; ${L('now', '现在')} ${d.n.fit}/${d.n.stretch}; ${L('median pay', '中位月薪')} S$${fmt(d.med)}`), '');
   const fits = [...after.res.entries()].filter(([, r]) => r.k === 'fit').sort((a, b) => JOBS[b[0]].mid - JOBS[a[0]].mid).slice(0, 25);
   Ls.push(L('## Strong matches after it (top 25 by pay)', '## 读完能稳投的职位（按薪资前 25 个）'), ...fits.map(([i]) => { const j = JOBS[i]; return `- ${j.t} · ${j.co} · S$${fmt(j.mn)}–${fmt(j.mx)} · ${MCF_JOB}${j.uuid}`; }), '');
@@ -1827,7 +2072,7 @@ async function refreshNow() {
   if (CONFIG.relay && J) {
     try {
       const r = await liveMcf((pg, n) => setLive(L(`Reading MyCareersFuture: page ${pg}, ${fmt(n)} recent jobs…`, `正在读 MyCareersFuture：第 ${pg} 页，${fmt(n)} 个近期职位…`)));
-      decodeJobs(); fillDatalists();
+      dropSales(); decodeJobs(); fillDatalists();
       msgs.push(L(`MyCareersFuture: ${fmt(r.added)} new job${r.added === 1 ? '' : 's'} since ${hm(J.base)}`, `MyCareersFuture：比 ${hm(J.base)} 新增 ${fmt(r.added)} 个职位`));
       mcfOk = true;
     } catch (e) { msgs.push(L('MyCareersFuture could not be reached just now', 'MyCareersFuture 暂时连不上')); }
@@ -1924,6 +2169,7 @@ async function loadLive(manual) {
     J = jobs; MK = market; FX = fx; if (other) OTHER = other;
     J.base = J.updated;
     applyDelta();
+    dropSales();
     decodeJobs(); fillDatalists(); buildForm(); moneyLabels();
     render();
     setStatus(manual ? (J.updated !== before ? L('updated to the latest data', '已更新到最新一批') : L('already the latest', '已经是最新')) : '');
