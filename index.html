@@ -1667,7 +1667,9 @@ function renderPlan() {
       esc(L(`Big employers open graduate and management-associate programmes 6–12 months before the start date. Apply in your main directions (${top.map((d) => d.tg.label).join(', ') || '—'}) using the job lists above, and ask your internship employer about a return offer.`,
         `大公司的应届生和管培生项目一般提前 6–12 个月开放申请。按主攻方向（${top.map((d) => d.tg.label).join('、') || '—'}）投，职位清单就在上面；实习的公司可以直接问能不能转正。`)), false),
     li(ym(grad), L('Graduate and stay to look for work', '毕业，留下找工作'),
-      esc(pub ? L(`Apply for the Long-Term Visit Pass to stay up to a year and keep interviewing. By the rule of thumb this site follows, a job paying S$4,000 or more found within a year of graduating usually gets an EP.`, `申请 LTVP，可以在新加坡留最长一年继续面试。按网站默认的经验，毕业一年内找到月薪 S$4,000 以上的工作，一般能办 EP。`)
+      esc(R.cit ? L('No pass needed: keep applying from the job lists above.', '不需要准证：按上面的职位清单继续投就行。')
+        : R.ltvp ? L('You stay on the LTVP your spouse sponsors; when you get an offer the employer applies for a Letter of Consent (about a week), or you start straight away with a Pre-approved LOC.', '你靠配偶担保的 LTVP 留在新加坡；拿到录用后雇主申请 LOC（约一周），有 PLOC 的话直接上班。')
+        : pub ? L(`Apply for the Long-Term Visit Pass to stay up to a year and keep interviewing. By the rule of thumb this site follows, a job paying S$4,000 or more found within a year of graduating usually gets an EP.`, `申请 LTVP，可以在新加坡留最长一年继续面试。按网站默认的经验，毕业一年内找到月薪 S$4,000 以上的工作，一般能办 EP。`)
         : L('Check whether the school is on ICA\'s list for the one-year Long-Term Visit Pass; your employer then applies for an S Pass or EP under MOM\'s salary rules.', '看学校在不在 ICA 的一年 LTVP 名单上；找到工作后雇主按 MOM 的工资门槛办 S Pass 或 EP。')), true),
   ];
   $('plan-lead').textContent = L(`For ${progLabel(pr)}: starting ${ym(intake)}, ${months} months, graduating ${ym(grad)}. Internship ideas come from the most common job titles you could apply for after it.`,
