@@ -32,10 +32,6 @@ button{cursor:pointer}
 .top .live a{color:inherit;text-decoration:underline}.top .live.ok{opacity:1;color:#bff0dc}.top .live.bad{opacity:1;color:#ffc9c9}
 .ext{font-size:12px;font-weight:400;margin-top:3px;line-height:1.6}.ext a{color:var(--teal);white-space:nowrap}.rv{display:inline-block;margin-top:2px;opacity:.9}
 #dirtable td.small a{color:inherit;text-decoration:underline dotted}
-dialog#ghdlg{max-width:560px;width:calc(100% - 32px);border:0;border-radius:10px;padding:0;box-shadow:0 10px 40px rgba(0,0,0,.25)}
-dialog#ghdlg::backdrop{background:rgba(0,0,0,.4)}
-.dlg{padding:20px 22px}.dlg h2{margin:0 0 8px;font-size:20px}.dlg p,.dlg li{font-size:14px}.dlg ol{padding-left:20px}
-.dlg input{width:100%;font:inherit;padding:8px 10px;border:1px solid #bbb;border-radius:6px;margin:6px 0}.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid currentColor;background:transparent;font-weight:600}
 .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
@@ -154,7 +150,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </div>
   </div>
 </header>
-<dialog id="ghdlg" aria-label="One-click fetching"></dialog>
 
 <main class="wrap grid">
 <aside class="side">
@@ -1334,28 +1329,25 @@ function fillDatalists() {
   $('kwList').innerHTML = [...tc].sort((a, b) => b[1] - a[1]).slice(0, 300).map(([k]) => `<option value="${esc(k)}">`).join('');
 }
 // ---------- fetching the newest jobs on demand ----------
-// Refresh runs the site's GitHub Actions update right away (owner only: needs a token kept in this browser),
-// then reloads the page data when the run has published. Everyone else gets the latest published data.
-const GH = 'https://api.github.com', WF = `/repos/${CONFIG.repo}/actions/workflows/refresh.yml`, TOKKEY = 'sg-gh-token';
-const getTok = () => { try { return localStorage.getItem(TOKKEY) || ''; } catch (e) { return ''; } };
+// A static page cannot read MyCareersFuture itself (the API only answers its own website), so new data comes from the
+// GitHub Actions update. "Fetch the newest jobs now" opens that update on GitHub, where the signed-in owner presses
+// "Run workflow"; this page watches GitHub's public API and reloads its data when the run has published.
+const GH = 'https://api.github.com', WF = `/repos/${CONFIG.repo}/actions/workflows/refresh.yml`, WF_PAGE = `https://github.com/${CONFIG.repo}/actions/workflows/refresh.yml`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-async function gh(path, opts = {}, tok = getTok()) {
-  const headers = {Accept: 'application/vnd.github+json', ...(tok ? {Authorization: 'Bearer ' + tok} : {}), ...(opts.headers || {})};
-  return fetch(GH + path, {...opts, headers, cache: 'no-store'});
-}
+const gh = (path) => fetch(GH + path, {headers: {Accept: 'application/vnd.github+json'}, cache: 'no-store'});
 function setLive(html, cls) { const e = $('live'); e.innerHTML = html; e.className = 'st live' + (cls ? ' ' + cls : ''); e.hidden = !html; }
-const setupLink = () => `<a href="#" data-setup>${L('One-click fetching (site owner)', '一键实时抓取（网站主人）')}</a>`;
-function idleLive() { setLive(getTok() ? L('Press Refresh to fetch the newest jobs from MyCareersFuture now.', '点"刷新数据"马上抓 MyCareersFuture 最新职位。') : L('The site re-reads MyCareersFuture once a day by itself. ', '网站每天自动完整抓一次。') + setupLink()); }
+const runLink = () => `<a href="${WF_PAGE}" target="_blank" rel="noopener" data-run>${L('Fetch the newest jobs now', '马上抓最新职位')}</a>`;
+const runHint = () => L(' (opens GitHub: press "Run workflow" twice; this page updates by itself 1–2 minutes later)', '（会打开 GitHub，点两下 "Run workflow"；这个页面 1–2 分钟后自动更新）');
+function idleLive() { setLive(L(`Data from ${J ? hm(J.updated) : '—'}. `, `数据时间：${J ? hm(J.updated) : '—'}。`) + runLink() + runHint()); }
 let watching = 0;
 function stepLabel(jobs) {
   const cur = jobs.find((j) => j.status === 'in_progress') || jobs.find((j) => j.status === 'queued');
   if (!cur) return L('starting', '启动中');
   if (/deploy/i.test(cur.name)) return L('publishing the site', '发布网站');
   const st = (cur.steps || []).find((s) => s.status === 'in_progress');
-  if (!st) return L('starting', '启动中');
-  if (/fetch listings/i.test(st.name)) return L('reading MyCareersFuture', '正在抓 MyCareersFuture');
-  if (/site together|upload/i.test(st.name)) return L('packing the site', '打包网站');
+  if (st && /fetch listings/i.test(st.name)) return L('reading MyCareersFuture', '正在抓 MyCareersFuture');
+  if (st && /site together|upload/i.test(st.name)) return L('packing the site', '打包网站');
   return L('getting ready', '准备中');
 }
 async function watchRun(run) {
@@ -1365,96 +1357,51 @@ async function watchRun(run) {
   btn.disabled = true;
   const t0 = Date.parse(run.created_at) || Date.now();
   const before = J ? new Set(J.rows.map((r) => r[0])) : null;
-  const authed = !!getTok();
   let done = null, step = L('waiting to start', '排队中');
-  for (let i = 0; i < 120 && watching === run.id; i++) {
+  for (let i = 0; i < 60 && watching === run.id; i++) {
     try {
       const r = await gh(`/repos/${CONFIG.repo}/actions/runs/${run.id}`);
-      if (r.ok) { const x = await r.json(); if (x.status === 'completed') { done = x; break; } if (x.status === 'in_progress') step = L('running', '运行中'); }
-      if (authed) { const jr = await gh(`/repos/${CONFIG.repo}/actions/runs/${run.id}/jobs`); if (jr.ok) step = stepLabel((await jr.json()).jobs || []); }
+      if (r.ok) { const x = await r.json(); if (x.status === 'completed') { done = x; break; } }
+      if (i % 2 === 0) { const jr = await gh(`/repos/${CONFIG.repo}/actions/runs/${run.id}/jobs`); if (jr.ok) step = stepLabel((await jr.json()).jobs || []); }
     } catch (e) { /* network hiccup: try again */ }
-    setLive(L(`Fetching the newest jobs: ${step} · ${mmss(Date.now() - t0)} (usually 2–4 minutes; the page reloads by itself)`, `正在抓最新职位：${step} · ${mmss(Date.now() - t0)}（一般 2–4 分钟，跑完页面自动更新）`));
-    await sleep(authed ? 6000 : 20000);
+    setLive(L(`Fetching the newest jobs: ${step} · ${mmss(Date.now() - t0)} (the page updates by itself)`, `正在抓最新职位：${step} · ${mmss(Date.now() - t0)}（跑完页面自动更新）`));
+    await sleep(10000);
   }
   btn.disabled = false; btn.textContent = t('refresh');
   watching = 0;
-  if (!done) { setLive(L('Still running on GitHub; reload the page later. ', 'GitHub 上还在跑，稍后刷新页面。') + `<a href="${esc(run.html_url)}" target="_blank" rel="noopener">GitHub</a>`); return; }
+  if (!done) { setLive(L('Still running on GitHub; press Refresh again in a minute. ', 'GitHub 上还在跑，过一分钟再点刷新。') + `<a href="${esc(run.html_url)}" target="_blank" rel="noopener">GitHub</a>`); return; }
   if (done.conclusion !== 'success') { setLive(L('This update did not finish; the site keeps the previous data. ', '这次更新没跑完，网站保留上一批数据。') + `<a href="${esc(done.html_url)}" target="_blank" rel="noopener">${L('details', '详情')}</a>`, 'bad'); return; }
   const old = J && J.updated;
   for (let k = 0; k < 4; k++) { await loadLive(false); if (!old || (J && J.updated !== old)) break; await sleep(8000); }
   const now = J ? new Set(J.rows.map((r) => r[0])) : null;
   const added = before && now ? [...now].filter((u) => !before.has(u)).length : 0;
   const gone = before && now ? [...before].filter((u) => !now.has(u)).length : 0;
-  setLive(L(`Updated in ${mmss(Date.now() - t0)}: ${fmt(added)} new job${added === 1 ? '' : 's'} and ${fmt(gone)} closed since the last update.`, `已更新（用时 ${mmss(Date.now() - t0)}）：比上一批新增 ${fmt(added)} 个职位，下架 ${fmt(gone)} 个。`), 'ok');
+  setLive(L(`Updated: ${fmt(added)} new job${added === 1 ? '' : 's'} and ${fmt(gone)} closed since the last update.`, `已更新：比上一批新增 ${fmt(added)} 个职位，下架 ${fmt(gone)} 个。`), 'ok');
   setStatus('');
 }
-async function checkRunning() {
-  try {
-    const r = await gh(`${WF}/runs?per_page=3`);
-    if (!r.ok) return idleLive();
-    const run = ((await r.json()).workflow_runs || []).find((x) => x.status !== 'completed');
-    if (run) watchRun(run); else idleLive();
-  } catch (e) { idleLive(); }
+async function runningRun() {
+  const r = await gh(`${WF}/runs?per_page=3`);
+  if (!r.ok) return null;
+  return ((await r.json()).workflow_runs || []).find((x) => x.status !== 'completed') || null;
 }
-async function fetchNow() {
-  const btn = $('refresh');
-  btn.disabled = true; btn.textContent = t('refreshing');
-  setLive(L('Starting the update on GitHub…', '正在 GitHub 上启动更新…'));
-  const t0 = Date.now();
-  try {
-    const running = await gh(`${WF}/runs?per_page=3`);
-    if (running.ok) { const run = ((await running.json()).workflow_runs || []).find((x) => x.status !== 'completed'); if (run) return watchRun(run); }
-    const res = await gh(`${WF}/dispatches`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ref: 'main'})});
-    if (res.status === 401 || res.status === 403 || res.status === 404) {
-      btn.disabled = false; btn.textContent = t('refresh');
-      return setLive(L('GitHub refused the token. It needs "Actions: Read and write" on this repository and must not be expired. ', 'GitHub 拒绝了这个令牌：它需要这个仓库的"Actions：读写"权限，而且不能过期。') + setupLink(), 'bad');
-    }
-    if (!res.ok) throw new Error('GitHub ' + res.status);
-    for (let i = 0; i < 20; i++) {
-      await sleep(3000);
-      const r = await gh(`${WF}/runs?event=workflow_dispatch&per_page=5`);
-      if (!r.ok) continue;
-      const mine = ((await r.json()).workflow_runs || []).find((x) => Date.parse(x.created_at) >= t0 - 120e3);
-      if (mine) return watchRun(mine);
-    }
-    throw new Error('run not found');
-  } catch (e) {
-    btn.disabled = false; btn.textContent = t('refresh');
-    setLive(L('Could not start the update: ', '没能启动更新：') + esc(e.message) + ` · <a href="https://github.com/${CONFIG.repo}/actions/workflows/refresh.yml" target="_blank" rel="noopener">GitHub</a>`, 'bad');
-  }
-}
-const TOKURL = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('sg-job-report refresh')}&description=${encodeURIComponent('Lets the planner page run the job data update')}&target_name=${CONFIG.repo.split('/')[0]}&expires_in=365&actions=write`;
-function openSetup() {
-  const d = $('ghdlg');
-  const has = !!getTok();
-  d.innerHTML = `<form method="dialog" class="dlg">
-    <h2>${L('One-click fetching', '一键实时抓取')}</h2>
-    <p>${L('With this set up, pressing Refresh runs the site\'s update on GitHub straight away: it reads the newest MyCareersFuture jobs and republishes the site in about 2–4 minutes, and this page reloads when it is done. GitHub needs a token that can only run this repository\'s update. The token stays in this browser and is sent only to GitHub.', '设好以后，点"刷新数据"会马上在 GitHub 上跑一次更新：抓 MyCareersFuture 最新职位并重新发布网站，大约 2–4 分钟，跑完这个页面自动更新。GitHub 需要一个只能运行这个仓库更新的令牌，令牌只存在这个浏览器里，只发给 GitHub。')}</p>
-    <ol>
-      <li><a href="${esc(TOKURL)}" target="_blank" rel="noopener">${L('Open GitHub\'s token page', '打开 GitHub 令牌页面')}</a>${L(' (name, permission and a one-year expiry are filled in).', '（名称、权限和一年有效期已经填好）。')}</li>
-      <li>${L('Under "Repository access" choose "Only select repositories" and pick sg-job-report.', '在 "Repository access" 选 "Only select repositories"，再选 sg-job-report。')}</li>
-      <li>${L('Check that "Actions" shows "Read and write", press "Generate token" and copy the token.', '确认 "Actions" 是 "Read and write"，点 "Generate token"，复制令牌。')}</li>
-      <li>${L('Paste it below and press Save.', '粘贴到下面，点保存。')}</li>
-    </ol>
-    <input type="password" id="ghtok" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
-    <p class="hint" id="ghmsg">${has ? L('A token is saved in this browser.', '这个浏览器里已经存了令牌。') : ''}</p>
-    <div class="row"><button type="button" class="btn pri" id="ghsave">${L('Save', '保存')}</button>${has ? `<button type="button" class="btn" id="ghdel">${L('Remove token', '删除令牌')}</button>` : ''}<button class="btn" value="close">${L('Close', '关闭')}</button></div>
-  </form>`;
-  d.querySelector('#ghsave').addEventListener('click', async () => {
-    const tok = d.querySelector('#ghtok').value.trim(), msg = d.querySelector('#ghmsg');
-    if (!tok) { msg.textContent = L('Paste the token first.', '先粘贴令牌。'); return; }
-    msg.textContent = L('Checking with GitHub…', '正在向 GitHub 核对…');
+async function checkRunning() { try { const run = await runningRun(); if (run) watchRun(run); else idleLive(); } catch (e) { idleLive(); } }
+// after "Fetch the newest jobs now" is clicked, look for the run that the owner starts on GitHub
+let waitingSince = 0;
+async function waitForNewRun() {
+  if (waitingSince) return;
+  waitingSince = Date.now();
+  setLive(L('Waiting for the update to start on GitHub (press "Run workflow" there)… ', '等你在 GitHub 上点 "Run workflow"… ') + runLink());
+  for (let i = 0; i < 36 && !watching; i++) {
+    await sleep(i < 6 ? 5000 : 10000);
     try {
-      const r = await gh(WF, {}, tok);
-      if (!r.ok) { msg.textContent = L(`GitHub did not accept it (${r.status}). Check the repository and permission.`, `GitHub 没接受（${r.status}），检查仓库和权限。`); return; }
-      try { localStorage.setItem(TOKKEY, tok); } catch (e) { msg.textContent = L('This browser would not save it (private mode?).', '这个浏览器存不了（无痕模式？）。'); return; }
-      d.close(); idleLive();
-      setLive(L('Saved. Press Refresh to fetch the newest jobs now.', '已保存。点"刷新数据"马上抓最新职位。'), 'ok');
-    } catch (e) { msg.textContent = L('Could not reach GitHub.', '连不上 GitHub。'); }
-  });
-  const del = d.querySelector('#ghdel');
-  if (del) del.addEventListener('click', () => { try { localStorage.removeItem(TOKKEY); } catch (e) { /* ignore */ } d.close(); idleLive(); });
-  d.showModal ? d.showModal() : d.setAttribute('open', '');
+      const r = await gh(`${WF}/runs?per_page=3`);
+      if (!r.ok) continue;
+      const run = ((await r.json()).workflow_runs || []).find((x) => x.status !== 'completed' || Date.parse(x.created_at) >= waitingSince - 60e3);
+      if (run && (run.status !== 'completed' || Date.parse(run.created_at) >= waitingSince - 60e3)) { waitingSince = 0; return run.status === 'completed' ? (await loadLive(true), idleLive()) : watchRun(run); }
+    } catch (e) { /* try again */ }
+  }
+  waitingSince = 0;
+  if (!watching) idleLive();
 }
 async function loadLive(manual) {
   const btn = $('refresh');
@@ -1521,11 +1468,11 @@ $('dl').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 $('refresh').addEventListener('click', async () => {
-  if (getTok()) return fetchNow();
+  try { const run = await runningRun(); if (run) return watchRun(run); } catch (e) { /* GitHub unreachable: just reload */ }
   await loadLive(true);
-  setLive(L('This is the newest published data (the site re-reads MyCareersFuture once a day). To fetch right now: ', '这是最新发布的数据（网站每天自动抓一次）。想马上抓最新的：') + setupLink());
+  idleLive();
 });
-document.addEventListener('click', (e) => { const s = e.target.closest('[data-setup]'); if (s) { e.preventDefault(); openSetup(); } });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-run]')) waitForNewRun(); });
 $('lang').addEventListener('click', () => { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (e) { /* private mode */ } applyLang(); render(); });
 
 // a #p=... link opened on an already loaded page only changes the hash: reload so boot() imports it

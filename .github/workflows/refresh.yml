@@ -1,8 +1,8 @@
 name: refresh-data
 
 # Reads MyCareersFuture and publishes the site (index.html + data) to GitHub Pages.
-# Once a day: a full scan. On demand from the page's Refresh button (site owner, through the GitHub API):
-# only the newest postings, so it takes about two minutes. Also runs when the code changes and from the Actions tab.
+# Once a day: a full scan. On demand ("Run workflow", linked from the page): only the newest postings,
+# so it takes about a minute and a half. Also runs when the code changes.
 # The job data is not committed to the repository: each run starts from the data on the live site.
 on:
   schedule:

@@ -5,7 +5,7 @@
 A standalone website: you enter your background, skills, languages, target roles and money, and the page matches you against live jobs on MyCareersFuture, Singapore's work pass rules and full-time master's programmes at the six public universities. It shows the page in English or Chinese (button at the top right).
 
 - Site: `https://felan858.github.io/sg-job-report/`, published by GitHub Pages
-- Job data: a GitHub Actions job re-reads MyCareersFuture once a day and publishes the site with the new data. The site owner presses **Refresh** on the page to fetch the newest postings straight away (see below).
+- Job data: a GitHub Actions job re-reads MyCareersFuture once a day and publishes the site with the new data; it can also be run on demand from the page (see below).
 - It does not use Claude and costs no Claude usage. To add features later, ask Claude to change this repository.
 
 ## What the report covers
@@ -30,14 +30,14 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 
 | Data | Source | How it updates |
 |---|---|---|
-| Jobs, skills, "Singaporeans only", languages, certificates | MyCareersFuture public API (`lib/mcf.mjs`, `scripts/refresh.mjs`) | GitHub Actions once a day, and on demand from the page's Refresh button (`.github/workflows/refresh.yml`) |
+| Jobs, skills, "Singaporeans only", languages, certificates | MyCareersFuture public API (`lib/mcf.mjs`, `scripts/refresh.mjs`) | GitHub Actions once a day, and on demand from the page (`.github/workflows/refresh.yml`) |
 | Exchange rates (about 160 currencies) | open.er-api.com | Same job, daily |
 | Master's programmes, MOM top-tier list, ICA list, categories | University sites, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py` |
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `index.html`) | Change when the policy changes |
 
 The job data is not committed to the repository: each run reads the previous data from the live site, updates it and publishes the site again, so the repository stays small. Once a week the job commits a one-line `.github/heartbeat` file, because GitHub pauses scheduled workflows in repositories with no commits for 60 days.
 
-**Update now (one click)**: press **Refresh data** on the page. For the site owner this runs the update on GitHub and reloads the page when it has published (about 2–4 minutes). It needs a one-time setup in each browser: Refresh → "One-click fetching" → create a fine-grained GitHub token with only this repository and **Actions: Read and write** (the link pre-fills it) → paste it. The token is kept in that browser's local storage and sent only to api.github.com. Without a token, Refresh just reloads the newest published data. You can also run it from Actions → `refresh-data` → `Run workflow` (tick "Force a full scan" for a complete re-read).
+**Update now**: press **Refresh data** on the page to load the newest published data. To fetch new postings right away, press **Fetch the newest jobs now** next to it: it opens this workflow on GitHub, where the repository owner (signed in to GitHub) presses **Run workflow**. The page watches GitHub's public API and reloads by itself when the run has published, about 1–2 minutes later. A static GitHub Pages site cannot read MyCareersFuture directly in the browser (its API only answers its own website), which is why new data always comes through this workflow. You can also tick "Force a full scan" there for a complete re-read.
 
 ## Other job sites
 
@@ -74,7 +74,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 一个独立的网站：填写你的背景、技能、语言、想做的岗位和资金情况，网页会对照 MyCareersFuture 上的在招职位、新加坡工作准证规则，以及六所公立大学的全日制硕士项目，现场算出你的个人报告。页面可以切换英文和中文（右上角按钮）。
 
 - 网址：`https://felan858.github.io/sg-job-report/`，GitHub Pages 托管
-- 职位数据：GitHub Actions 每天完整读取一次 MyCareersFuture，再把带新数据的网站发布出去。网站主人在网页上点**刷新数据**会马上抓最新职位（见下文）。
+- 职位数据：GitHub Actions 每天完整读取一次 MyCareersFuture，再把带新数据的网站发布出去；也可以从网页上随时启动（见下文）。
 - 不依赖 Claude，也不消耗 Claude 的额度。以后想加功能，让 Claude 改这个仓库就行。
 
 ## 报告里有什么
@@ -99,14 +99,14 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 | 内容 | 来源 | 更新方式 |
 |---|---|---|
-| 职位、技能、只招本地人、语言、证书 | MyCareersFuture 公开接口（`lib/mcf.mjs`、`scripts/refresh.mjs`） | GitHub Actions 每天一次，网页上点刷新随时抓（`.github/workflows/refresh.yml`） |
+| 职位、技能、只招本地人、语言、证书 | MyCareersFuture 公开接口（`lib/mcf.mjs`、`scripts/refresh.mjs`） | GitHub Actions 每天一次，也可以从网页上随时启动（`.github/workflows/refresh.yml`） |
 | 汇率（约 160 种货币） | open.er-api.com | 同一个任务，每天 |
 | 硕士项目、MOM 名校名单、ICA 院校名单、行业分类 | 各大学官网、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py` |
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `index.html`） | 政策变了再改 |
 
 职位数据不提交到仓库：每次运行先读线上网站的上一批数据，更新后再发布网站，所以仓库不会越来越大。任务每周会提交一个一行的 `.github/heartbeat` 文件，因为 GitHub 会暂停 60 天没有提交的仓库里的定时任务。
 
-**马上更新（一键）**：在网页上点**刷新数据**。网站主人点了会直接在 GitHub 上跑一次更新，发布后页面自动刷新（大约 2–4 分钟）。每个浏览器要先设置一次：点刷新 →"一键实时抓取"→ 用页面给的链接建一个 GitHub 细粒度令牌，只选这个仓库、权限 **Actions：Read and write** → 粘贴保存。令牌只存在这个浏览器的本地存储里，只发给 api.github.com。没设置令牌时，刷新只会重新载入最新发布的数据。也可以在 Actions → `refresh-data` → `Run workflow` 手动跑（想完整重扫就勾 "Force a full scan"）。
+**马上更新**：在网页上点**刷新数据**会载入最新发布的数据。想马上抓新职位，点旁边的**马上抓最新职位**：它会打开 GitHub 上的这个任务，仓库主人（已登录 GitHub）点 **Run workflow**，网页会通过 GitHub 公开接口盯着进度，发布后自动更新，大约 1–2 分钟。GitHub Pages 是纯静态网站，浏览器不能直接读 MyCareersFuture（它的接口只回应自己的网站），所以新数据都要经过这个任务。想完整重扫，可以在那里勾 "Force a full scan"。
 
 ## 其他招聘平台
 
