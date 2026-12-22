@@ -1,0 +1,5 @@
+{
+  "regions": ["sin1"],
+  "functions": {"api/live.js": {"maxDuration": 30}},
+  "redirects": [{"source": "/", "destination": "https://felan858.github.io/sg-job-report/", "permanent": false}]
+}

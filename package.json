@@ -1,0 +1,6 @@
+{
+  "name": "sg-job-report",
+  "private": true,
+  "type": "module",
+  "description": "Singapore job and master's planner: static site (GitHub Pages) plus a small live-data function (Vercel)"
+}

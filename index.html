@@ -264,6 +264,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <p class="small mute" id="jobcount"></p>
   <div class="scroll"><table class="stack" id="joblist"></table></div>
   <button class="more" type="button" id="jobmore" hidden></button>
+  <div id="othbox" hidden>
+    <h3 data-i="othH"></h3>
+    <p class="small mute" id="othlead"></p>
+    <div class="chips"><select class="sel" id="othdir" aria-label="direction"></select> <label class="ck"><input type="checkbox" id="othsen"> <span data-i="othSen"></span></label></div>
+    <div class="scroll"><table class="stack" id="othlist"></table></div>
+    <button class="more" type="button" id="othmore" hidden></button>
+  </div>
 </section>
 
 <section class="sec" id="s-skills">
@@ -314,7 +321,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<
 const fmt = (n) => (n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('en-US');
 const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
 const safeUrl = (u) => /^https:\/\//.test(String(u || '')) ? String(u) : null;
-const CONFIG = {repo: 'Felan858/sg-job-report'};
+// relay: the Vercel deployment of api/live.js that fetches live data for the Refresh button ('' = not set up)
+const CONFIG = {repo: 'Felan858/sg-job-report', relay: ''};
 const MCF_JOB = 'https://www.mycareersfuture.gov.sg/job/';
 
 // ---------- language: English by default, Chinese on request ----------
@@ -327,8 +335,9 @@ const L = (en, zh) => (ZH() ? zh : en);
 
 const T = {
   title: ['Singapore job and master\'s planner', '新加坡求职和读研规划'],
-  srcNote: ['Job counts come from MyCareersFuture: MOM requires employers to advertise there for at least 14 days before applying for an EP or S Pass, so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed and their terms forbid automatic collection, so the links under each direction open their live results for the same search.',
-    '职位数来自 MyCareersFuture：MOM 规定雇主申请 EP 或 S Pass 前必须先在上面登满 14 天，所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款也禁止自动抓取，所以每个方向下面的链接直接打开它们同一搜索的实时结果。'],
+  othH: ['More jobs: employers\' own career sites', '更多职位：公司官网招聘页'], othSen: ['Show senior titles', '显示高职级'],
+  srcNote: ['Job counts come from MyCareersFuture: MOM requires employers to advertise there for at least 14 days before applying for an EP or S Pass, so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed and their terms forbid automatic collection, so the links under each direction open their live results for the same search. Jobs from employers\' own career sites are listed under the job list.',
+    '职位数来自 MyCareersFuture：MOM 规定雇主申请 EP 或 S Pass 前必须先在上面登满 14 天，所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款也禁止自动抓取，所以每个方向下面的链接直接打开它们同一搜索的实时结果。公司官网招聘页的职位列在职位清单下面。'],
   refresh: ['Refresh data', '刷新数据'], refreshing: ['Refreshing…', '刷新中…'], download: ['Download report', '下载报告'], copy: ['Copy report', '复制报告'],
   copied: ['Copied', '已复制'], copyFail: ['Copy failed', '复制失败'],
   formTitle: ['Your situation', '你的情况'], saved: ['Saved in this browser', '已保存在本机'],
@@ -445,7 +454,7 @@ const EDU_LEVEL = {other: 1, diploma: 2, bachelor: 3, master: 4, phd: 5};
 const isDegree = (e) => e === 'bachelor' || e === 'master' || e === 'phd';
 
 // ---------- data ----------
-let S = null, J = null, MK = null, FX = null;
+let S = null, J = null, MK = null, FX = null, OTHER = null;
 let JOBS = [], SKN = [], SKFREQ = [];
 const CAT = new Map();
 let R = null;
@@ -875,6 +884,14 @@ function compute() {
   const relWork = p.wrel && plan ? M.worked(plan.earliest || plan.planIntake || grad) / 12 : 0;
   const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: p.citizen, perm: p.perm, u}, P0);
   const after = runScenario({age: gradAge, exp: (p.exprel || 0) + relWork + (p.intern || 0) / 12, edu: 4, citizen: p.citizen, perm: p.perm, u}, P0);
+  // jobs from employers' career sites (and Adzuna): no pay or years stated, so they are listed apart from the counts
+  const uExp = (p.exprel || 0) + (p.expother || 0) / 2;
+  const other = ((OTHER && OTHER.jobs) || []).map((j) => {
+    const tl = ' ' + String(j.title).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ';
+    const keys = targets.filter((tg) => tg.type === 'cat' ? (j.cats || []).includes(tg.id) : tg.rx.every((rx) => rx.test(tl))).map((tg) => tg.key);
+    const sen = j.level === 'entry_level' || j.level === 'internship' ? 0 : senFloor(j.title, 0);
+    return {...j, keys, sen, ok: sen <= uExp + 1};
+  }).filter((j) => j.keys.length);
   const dirs = targets.map((tg) => {
     const idx = P0.per.get(tg.key);
     const open = idx.filter((i) => !(JOBS[i].flags & FL.LOCAL));
@@ -884,7 +901,8 @@ function compute() {
     const tops = [...coCount].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
     const thrNow = p.citizen ? 0 : spass(ageNow, false);
     const n = now.by.get(tg.key), a = after.by.get(tg.key);
-    return {tg, idx, open, n, a, tops, med: mids.length ? mids[Math.floor(mids.length / 2)] : null,
+    const oth = other.filter((j) => j.keys.includes(tg.key) && j.ok).length;
+    return {tg, idx, open, n, a, tops, oth, med: mids.length ? mids[Math.floor(mids.length / 2)] : null,
       payOk: idx.filter((i) => JOBS[i].mid >= thrNow).length,
       local: idx.length - open.length, agency: idx.filter((i) => JOBS[i].flags & FL.AGENCY).length,
       score: n.fit * 3 + n.stretch * 2 + a.fit * 2 + a.stretch + open.length / 20};
@@ -895,7 +913,7 @@ function compute() {
     else if (d.n.fit + d.n.stretch + d.a.fit + d.a.stretch > 0) d.label = ['t-ok', L('Can apply', '可以投')];
     else d.label = ['t-mute', d.idx.length ? L('Hard for you now', '暂时难投') : L('No jobs found', '没找到职位')];
   });
-  R = {p, birth, M, u, targets, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked};
+  R = {p, birth, M, u, targets, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked, other};
   const badAge = ageNow < 15 || ageNow > 75;
   $('birthHint').hidden = !badAge;
   if (badAge) $('birthHint').textContent = L(`This makes you ${ageNow} years old: please check the year.`, `按这个出生年月你现在 ${ageNow} 岁，请检查年份。`);
@@ -984,7 +1002,7 @@ function renderJobs() {
   $('jobs-lead').textContent = L('Directions are ranked by: strong matches now × 3 + worth a try × 2 + strong matches after the master\'s × 2 + worth a try after + open jobs ÷ 20. The top three with any match are your main focus.',
     '方向按"现在能稳投 × 3 + 可以试 × 2 + 读完能稳投 × 2 + 读完可以试 + 开放职位 ÷ 20"排序，前三个有职位的是主攻方向。');
   $('dirtable').innerHTML = `<thead><tr><th>${L('Direction', '方向')}</th><th>${L('Advice', '建议')}</th><th class="n">${L('Jobs', '职位')}</th><th class="n">${L('Strong / try now', '现在稳投／可试')}</th><th class="n">${L('Strong after', '读完稳投')}</th><th class="n">${L('Median pay', '中位月薪')}</th><th class="n">${L('Locals only', '只招本地')}</th><th class="n">${L('Via agency', '中介代招')}</th><th>${L('Common employers', '常见雇主')}</th></tr></thead><tbody>` +
-    (ranked.length ? ranked.map((d) => `<tr><td class="jt">${esc(d.tg.label)}${extLinks(d.tg)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${fmt(d.idx.length)}</td><td class="n">${fmt(d.n.fit)} / ${fmt(d.n.stretch)}</td><td class="n">${fmt(d.a.fit)}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.idx.length ? pc(d.local, d.idx.length) + '%' : '—'}</td><td class="n">${d.idx.length ? pc(d.agency, d.idx.length) + '%' : '—'}</td><td class="small">${d.tops.length ? d.tops.map((c) => `<a href="https://www.glassdoor.sg/Search/results.htm?keyword=${encodeURIComponent(coName(c))}" target="_blank" rel="noopener" title="${esc(L('Glassdoor reviews', 'Glassdoor 公司评价'))}">${esc(c)}</a>`).join(ZH() ? '、' : ', ') : '—'}</td></tr>`).join('') : `<tr><td colspan="9">${L('Add a direction on the left.', '先在左边加方向。')}</td></tr>`) + '</tbody>';
+    (ranked.length ? ranked.map((d) => `<tr><td class="jt">${esc(d.tg.label)}${extLinks(d.tg)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${fmt(d.idx.length)}${d.oth ? `<br><span class="small mute">+${fmt(d.oth)} ${L('on company sites', '官网')}</span>` : ''}</td><td class="n">${fmt(d.n.fit)} / ${fmt(d.n.stretch)}</td><td class="n">${fmt(d.a.fit)}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.idx.length ? pc(d.local, d.idx.length) + '%' : '—'}</td><td class="n">${d.idx.length ? pc(d.agency, d.idx.length) + '%' : '—'}</td><td class="small">${d.tops.length ? d.tops.map((c) => `<a href="https://www.glassdoor.sg/Search/results.htm?keyword=${encodeURIComponent(coName(c))}" target="_blank" rel="noopener" title="${esc(L('Glassdoor reviews', 'Glassdoor 公司评价'))}">${esc(c)}</a>`).join(ZH() ? '、' : ', ') : '—'}</td></tr>`).join('') : `<tr><td colspan="9">${L('Add a direction on the left.', '先在左边加方向。')}</td></tr>`) + '</tbody>';
   const labels = {fit: L('Strong match', '稳投'), stretch: L('Worth a try', '可以试'), check: L('Check details', '待确认'), local: L('Locals only', '只招本地人')};
   $('srcnote').textContent = t('srcNote');
   $('jobchips').innerHTML = Object.entries(labels).map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${ui.jobK === k}">${esc(l)} ${fmt(now.cnt[k])}</button>`).join('');
@@ -1015,6 +1033,31 @@ function renderJobs() {
   $('jobmore').hidden = rows.length <= ui.jobN;
   $('jobmore').textContent = t('more30');
   R.jobRows = rows;
+  renderOther();
+}
+const SRC_NAME = {gh: 'Greenhouse', lv: 'Lever', ash: 'Ashby', sr: 'SmartRecruiters', adzuna: 'Adzuna'};
+function renderOther() {
+  const all = R.other || [];
+  const box = $('othbox');
+  if (!OTHER || !OTHER.jobs) { box.hidden = true; return; }
+  box.hidden = false;
+  const sites = (OTHER.sources || []).filter((x) => x.n > 0).length;
+  const dsel = $('othdir'), dv = dsel.value;
+  dsel.innerHTML = `<option value="all">${L('All directions', '全部方向')}</option>` + R.targets.map((tg) => `<option value="${esc(tg.key)}">${esc(tg.label)}</option>`).join('');
+  dsel.value = [...dsel.options].some((o) => o.value === dv) ? dv : 'all';
+  const showSen = $('othsen').checked;
+  const rows = all.filter((j) => (dsel.value === 'all' || j.keys.includes(dsel.value)) && (showSen || j.ok)).sort((x, y) => (y.posted || 0) - (x.posted || 0));
+  const az = all.some((j) => j.src === 'adzuna') || OTHER.adzuna;
+  $('othlead').innerHTML = esc(L(`${fmt(OTHER.jobs.length)} Singapore jobs read from ${sites} employers' own career sites${az ? ' and Adzuna' : ''} (${hm(OTHER.updated)}); ${fmt(all.length)} fit your directions. These ads rarely state pay or years of experience, so they are listed here instead of in the counts above; senior titles are hidden unless you tick the box.`,
+    `从 ${sites} 家公司的官网招聘页${az ? '和 Adzuna' : ''}读到 ${fmt(OTHER.jobs.length)} 个新加坡职位（${hm(OTHER.updated)}），其中 ${fmt(all.length)} 个属于你的方向。这些职位大多不写薪资和经验年限，所以单独列在这里，不算进上面的统计；高职级的默认隐藏，勾选后显示。`)) + (az ? ' <a href="https://www.adzuna.sg" target="_blank" rel="noopener">Jobs by Adzuna</a>' : '');
+  const shown = rows.slice(0, ui.othN || 20);
+  const tkey = new Map(R.targets.map((tg) => [tg.key, tg.label]));
+  const ago = (ms) => { if (!ms) return '—'; const n = Math.round((Date.now() - ms) / 864e5); return n <= 0 ? L('today', '今天') : L(n + 'd ago', n + ' 天前'); };
+  $('othlist').innerHTML = `<thead><tr><th>${L('Job', '职位')}</th><th>${L('Direction', '方向')}</th><th>${L('Source', '来源')}</th><th>${L('Posted', '发布')}</th><th>${L('Link', '链接')}</th></tr></thead><tbody>` +
+    (shown.length ? shown.map((j) => `<tr><td><span class="jt">${esc(j.title)}</span><br><span class="small mute">${esc(j.co)}${j.loc && !/^singapore$/i.test(j.loc) ? ' · ' + esc(j.loc) : ''}${j.sen ? ' · ' + esc(L('senior title', '职级偏高')) : ''}</span><br>${reviewLinks(j.co)}</td><td class="small">${esc(j.keys.map((k) => tkey.get(k)).slice(0, 2).join(' / '))}</td><td class="small">${esc(j.src === 'adzuna' ? 'Adzuna' : L('Company site', '公司官网') + ' (' + (SRC_NAME[j.src] || j.src) + ')')}</td><td class="small">${esc(ago(j.posted))}</td><td><a href="${esc(j.url)}" target="_blank" rel="noopener">${t('open')}</a></td></tr>`).join('')
+      : `<tr><td colspan="5">${L('None under this filter.', '当前筛选下没有。')}</td></tr>`) + '</tbody>';
+  $('othmore').hidden = rows.length <= shown.length;
+  $('othmore').textContent = t('more30');
 }
 
 // ---------- render: skills ----------
@@ -1237,9 +1280,10 @@ function renderNotes() {
 // ---------- status, labels ----------
 const hm = (s) => { const d = new Date(s); return isNaN(d) ? '' : ZH() ? `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function setStatus(extra) {
-  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.updated)}`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.updated)} 更新`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
+  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.liveAt || J.updated)}`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.liveAt || J.updated)} 更新`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
   const progs = S ? L(`${S.programmes.length} master's programmes checked ${S.programmes_asof}`, `${S.programmes.length} 个硕士项目，${S.programmes_asof} 整理`) : '';
-  $('status').textContent = [jobs, progs, L('MOM 2027 rules', 'MOM 2027 年规则'), J && J.stale ? L('the latest update failed; showing the previous data', '最近一次更新失败，显示的是上一批') : '', extra].filter(Boolean).join(' · ');
+  const oth = OTHER && OTHER.jobs ? L(`company career sites: ${fmt(OTHER.jobs.length)} jobs`, `公司官网：${fmt(OTHER.jobs.length)} 个职位`) : '';
+  $('status').textContent = [jobs, oth, progs, L('MOM 2027 rules', 'MOM 2027 年规则'), J && J.stale ? L('the latest update failed; showing the previous data', '最近一次更新失败，显示的是上一批') : '', extra].filter(Boolean).join(' · ');
 }
 function moneyLabels() {
   const c = P.cur, ic = P.incCur;
@@ -1328,6 +1372,77 @@ function fillDatalists() {
   for (const j of JOBS) { const k = j.t.toLowerCase().replace(/\s*[-–(|/].*$/, '').trim(); if (k.length > 3 && k.length < 40) tc.set(k, (tc.get(k) || 0) + 1); }
   $('kwList').innerHTML = [...tc].sort((a, b) => b[1] - a[1]).slice(0, 300).map(([k]) => `<option value="${esc(k)}">`).join('');
 }
+// ---------- Refresh: live data ----------
+const utcDay = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(2020, 0, 1)) / 864e5) : 0; };
+function mergeMcf(list) {
+  if (!J || !list.length) return {added: 0, changed: 0};
+  const coIdx = new Map(J.cos.map((c, i) => [c, i])), skIdx = new Map(J.skills.map((s, i) => [s, i])), rowIdx = new Map(J.rows.map((r, i) => [r[0], i]));
+  const id = (map, arr, s) => { let i = map.get(s); if (i == null) { i = arr.length; arr.push(s); map.set(s, i); } return i; };
+  const catSeen = new Set(J.cats.map((c) => c[0]));
+  let added = 0, changed = 0;
+  for (const j of list) {
+    for (const [cid, cname] of j.catNames || []) if (!catSeen.has(cid)) { J.cats.push([cid, cname]); catSeen.add(cid); }
+    const row = [j.uuid, j.title, id(coIdx, J.cos, j.co), j.mn, j.mx, j.exp, j.eqa, j.flags, j.cats, j.skills.map((s) => id(skIdx, J.skills, s)), j.posted, j.expiry, j.langs.join(','), j.certs.join(','), j.apps || 0];
+    const at = rowIdx.get(j.uuid);
+    if (at == null) { rowIdx.set(j.uuid, J.rows.length); J.rows.push(row); added++; } else { J.rows[at] = row; changed++; }
+  }
+  return {added, changed};
+}
+const LIVEKEY = 'sg-live-mcf';
+function saveDelta(list) { try { const old = JSON.parse(localStorage.getItem(LIVEKEY) || 'null'); const m = new Map((old && old.base === J.base ? old.jobs : []).map((j) => [j.uuid, j])); for (const j of list) m.set(j.uuid, j); localStorage.setItem(LIVEKEY, JSON.stringify({base: J.base, at: new Date().toISOString(), jobs: [...m.values()].slice(-4000)})); } catch (e) { /* storage full or private mode */ } }
+function applyDelta() { try { const d = JSON.parse(localStorage.getItem(LIVEKEY) || 'null'); if (!d || d.base !== J.base) { localStorage.removeItem(LIVEKEY); return 0; } const r = mergeMcf(d.jobs); J.liveAt = d.at; return r.added; } catch (e) { return 0; } }
+async function liveMcf(onProgress) {
+  const cutoff = utcDay(J.base);
+  const got = new Map();
+  let page = 0, done = false;
+  while (!done && page < 30) {
+    const batch = [page, page + 1, page + 2];
+    const res = await Promise.all(batch.map((pg) => fetch(`${CONFIG.relay}/api/live?src=mcf&page=${pg}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))));
+    for (const x of res) { for (const j of x.jobs || []) got.set(j.uuid, j); if (!x.n || (x.oldest && utcDay(x.oldest) < cutoff)) done = true; }
+    page += 3;
+    onProgress(page, got.size);
+  }
+  const list = [...got.values()];
+  const r = mergeMcf(list);
+  saveDelta(list);
+  J.liveAt = new Date().toISOString();
+  return r;
+}
+async function liveOther() {
+  let data = null, az = null;
+  if (CONFIG.relay) {
+    try { const r = await fetch(`${CONFIG.relay}/api/live?src=boards`); if (r.ok) data = await r.json(); } catch (e) { /* fall back to reading from this page */ }
+    try { const r = await fetch(`${CONFIG.relay}/api/live?src=adzuna`); if (r.ok) az = (await r.json()).jobs; } catch (e) { /* not set up */ }
+  }
+  let light = false;
+  if (!data) { const m = await import('./lib/boards.mjs'); data = await m.fetchBoards({light: true}); light = true; }
+  const prev = (OTHER && OTHER.jobs) || [];
+  const before = new Set(prev.map((j) => j.id));
+  const keep = [...(light ? prev.filter((j) => j.src === 'ash') : []), ...(az ? [] : prev.filter((j) => j.src === 'adzuna'))];
+  OTHER = {updated: data.updated, sources: data.sources, adzuna: !!az || !!(OTHER && OTHER.adzuna), jobs: [...data.jobs, ...keep, ...(az || [])]};
+  return {n: OTHER.jobs.length, added: OTHER.jobs.filter((j) => !before.has(j.id)).length, sites: data.sources.filter((x) => x.n > 0).length};
+}
+async function refreshNow() {
+  const btn = $('refresh');
+  btn.disabled = true; btn.textContent = t('refreshing');
+  setLive(L('Fetching the newest jobs…', '正在抓最新职位…'));
+  const msgs = [];
+  let mcfOk = false;
+  if (CONFIG.relay && J) {
+    try {
+      const r = await liveMcf((pg, n) => setLive(L(`Reading MyCareersFuture: page ${pg}, ${fmt(n)} recent jobs…`, `正在读 MyCareersFuture：第 ${pg} 页，${fmt(n)} 个近期职位…`)));
+      decodeJobs(); fillDatalists();
+      msgs.push(L(`MyCareersFuture: ${fmt(r.added)} new job${r.added === 1 ? '' : 's'} since ${hm(J.base)}`, `MyCareersFuture：比 ${hm(J.base)} 新增 ${fmt(r.added)} 个职位`));
+      mcfOk = true;
+    } catch (e) { msgs.push(L('MyCareersFuture could not be reached just now', 'MyCareersFuture 暂时连不上')); }
+  }
+  setLive(L('Reading employers\' career sites…', '正在读公司官网招聘页…'));
+  try { const r = await liveOther(); msgs.push(L(`company career sites: ${fmt(r.n)} jobs from ${r.sites} employers (${fmt(r.added)} new)`, `公司官网：${r.sites} 家公司共 ${fmt(r.n)} 个职位（新增 ${fmt(r.added)} 个）`)); } catch (e) { msgs.push(L('career sites could not be read just now', '公司官网暂时读不到')); }
+  render(); setStatus('');
+  btn.disabled = false; btn.textContent = t('refresh');
+  setLive(esc(L('Updated: ', '已更新：') + msgs.join(ZH() ? '；' : '; ')) + (mcfOk || !J ? '' : ' · ' + runLink() + runHint()), mcfOk ? 'ok' : '');
+}
+
 // ---------- fetching the newest jobs on demand ----------
 // A static page cannot read MyCareersFuture itself (the API only answers its own website), so new data comes from the
 // GitHub Actions update. "Fetch the newest jobs now" opens that update on GitHub, where the signed-in owner presses
@@ -1339,7 +1454,7 @@ const gh = (path) => fetch(GH + path, {headers: {Accept: 'application/vnd.github
 function setLive(html, cls) { const e = $('live'); e.innerHTML = html; e.className = 'st live' + (cls ? ' ' + cls : ''); e.hidden = !html; }
 const runLink = () => `<a href="${WF_PAGE}" target="_blank" rel="noopener" data-run>${L('Fetch the newest jobs now', '马上抓最新职位')}</a>`;
 const runHint = () => L(' (opens GitHub: press "Run workflow" twice; this page updates by itself 1–2 minutes later)', '（会打开 GitHub，点两下 "Run workflow"；这个页面 1–2 分钟后自动更新）');
-function idleLive() { setLive(L(`Data from ${J ? hm(J.updated) : '—'}. `, `数据时间：${J ? hm(J.updated) : '—'}。`) + runLink() + runHint()); }
+function idleLive() { setLive(CONFIG.relay ? L(`Data from ${J ? hm(J.liveAt || J.updated) : '—'}. Press Refresh for the newest jobs.`, `数据时间：${J ? hm(J.liveAt || J.updated) : '—'}。点"刷新数据"拿最新职位。`) : L(`Data from ${J ? hm(J.updated) : '—'}. Refresh reads employers' career sites live; for new MyCareersFuture jobs: `, `数据时间：${J ? hm(J.updated) : '—'}。点"刷新数据"会实时读公司官网；MyCareersFuture 的新职位：`) + runLink() + runHint()); }
 let watching = 0;
 function stepLabel(jobs) {
   const cur = jobs.find((j) => j.status === 'in_progress') || jobs.find((j) => j.status === 'queued');
@@ -1409,8 +1524,10 @@ async function loadLive(manual) {
   if (!J) $('headline').textContent = L('Loading today\'s jobs (about 2 MB)…', '正在载入今天的职位（约 2 MB）…');
   const before = J && J.updated;
   try {
-    const [jobs, market, fx] = await Promise.all([loadJson('data/jobs.json', true), loadJson('data/market.json', true).catch(() => null), loadJson('data/fx.json', true).catch(() => null)]);
-    J = jobs; MK = market; FX = fx;
+    const [jobs, market, fx, other] = await Promise.all([loadJson('data/jobs.json', true), loadJson('data/market.json', true).catch(() => null), loadJson('data/fx.json', true).catch(() => null), loadJson('data/other.json', true).catch(() => null)]);
+    J = jobs; MK = market; FX = fx; if (other) OTHER = other;
+    J.base = J.updated;
+    applyDelta();
     decodeJobs(); fillDatalists(); buildForm(); moneyLabels();
     render();
     setStatus(manual ? (J.updated !== before ? L('updated to the latest data', '已更新到最新一批') : L('already the latest', '已经是最新')) : '');
@@ -1467,11 +1584,10 @@ $('dl').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
-$('refresh').addEventListener('click', async () => {
-  try { const run = await runningRun(); if (run) return watchRun(run); } catch (e) { /* GitHub unreachable: just reload */ }
-  await loadLive(true);
-  idleLive();
-});
+$('refresh').addEventListener('click', () => refreshNow());
+$('othdir').addEventListener('change', () => { ui.othN = 20; renderOther(); });
+$('othsen').addEventListener('change', () => { ui.othN = 20; renderOther(); });
+$('othmore').addEventListener('click', () => { ui.othN = (ui.othN || 20) + 30; renderOther(); });
 document.addEventListener('click', (e) => { if (e.target.closest('[data-run]')) waitForNewRun(); });
 $('lang').addEventListener('click', () => { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (e) { /* private mode */ } applyLang(); render(); });
 

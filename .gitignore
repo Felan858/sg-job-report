@@ -5,3 +5,4 @@ __pycache__/
 data/jobs.json
 data/market.json
 data/fx.json
+data/other.json

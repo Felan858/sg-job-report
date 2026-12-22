@@ -15,7 +15,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths-ignore: ['README.md', '.github/heartbeat']
+    paths-ignore: ['README.md', '.github/heartbeat', 'api/**', 'vercel.json']
 
 permissions:
   contents: write
@@ -42,6 +42,8 @@ jobs:
         env:
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           FULL: ${{ inputs.full && '1' || '0' }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
 
       - name: Keep the schedule alive
         # GitHub pauses scheduled workflows after 60 days without commits; touch a small file once a week.
@@ -57,9 +59,10 @@ jobs:
 
       - name: Put the site together
         run: |
-          mkdir -p _site/data
+          mkdir -p _site/data _site/lib
           cp index.html .nojekyll _site/
           cp data/*.json _site/data/
+          cp lib/boards.mjs _site/lib/
 
       - uses: actions/upload-pages-artifact@v3
         with:

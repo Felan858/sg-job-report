@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {scan, merge, pack, unpack, marketStats, appendHistory, sgDate} from '../lib/mcf.mjs';
+import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -48,7 +49,23 @@ async function refreshFx(prev) {
 }
 
 const today = sgDate();
-const [prevJobs, prevMarket, prevFx] = await Promise.all([readPrevious('jobs.json'), readPrevious('market.json'), readPrevious('fx.json')]);
+const [prevJobs, prevMarket, prevFx, prevOther] = await Promise.all([readPrevious('jobs.json'), readPrevious('market.json'), readPrevious('fx.json'), readPrevious('other.json')]);
+
+// employers' own career sites (public job-board feeds) and, when a key is set, Adzuna -> data/other.json
+async function refreshOther(prev) {
+  try {
+    const b = await fetchBoards();
+    const az = await fetchAdzuna(process.env.ADZUNA_APP_ID, process.env.ADZUNA_APP_KEY).catch(() => null);
+    const jobs = [...b.jobs, ...(az || [])];
+    if (jobs.length < 50 && prev && prev.jobs && prev.jobs.length > 200) { console.log('other sources: too few answered, keeping the previous list'); return prev; }
+    console.log(`other sources: ${b.jobs.length} jobs from ${b.sources.filter((x) => x.n > 0).length} career sites${az ? `, ${az.length} from Adzuna` : ''}`);
+    return {updated: b.updated, sources: b.sources, adzuna: !!az, jobs};
+  } catch (e) {
+    console.log('other sources not updated:', e.message);
+    return prev;
+  }
+}
+const otherP = refreshOther(prevOther);
 const lastFull = prevJobs && prevJobs.full ? new Date(prevJobs.full) : null;
 const wantFull = process.env.FULL === '1' || !prevJobs || prevJobs.v !== 3 || !lastFull || (Date.now() - lastFull) / 3600e3 > FULL_EVERY_HOURS;
 
@@ -73,6 +90,8 @@ try {
   write('jobs.json', {...prevJobs, stale: true});
   if (prevMarket) write('market.json', prevMarket);
   write('fx.json', (await refreshFx(prevFx)) || prevFx || {});
+  const other = await otherP;
+  if (other) write('other.json', other);
   console.log('kept the previous data');
   process.exit(0);
 }
@@ -82,5 +101,7 @@ write('jobs.json', packed);
 write('market.json', {date: today, updated: info.updated, cats: marketStats(jobs), history: appendHistory(prevMarket && prevMarket.history, today, jobs)});
 const fx = await refreshFx(prevFx);
 if (fx) write('fx.json', fx);
+const other = await otherP;
+if (other) write('other.json', other);
 const size = fs.statSync(path.join(dataDir, 'jobs.json')).size;
 console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skills.length} skill tags, ${packed.cos.length} employers, ${(size / 1e6).toFixed(1)} MB`);
