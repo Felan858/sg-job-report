@@ -21,7 +21,7 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 
 ## Free-text inputs
 
-- **Field of study**: type it in your own words (English or Chinese, e.g. "Finance", "计算机科学与技术"). The page reads it as a broad field only to check master's programmes' background requirements, and shows how it read it.
+- **Field of study**: type it in your own words, no list to pick from (English or Chinese, e.g. "Finance", "Information Technology and Business", "金融 + 计算机"). The page reads every broad field the name mentions (a double or mixed major counts as each), only to check master's programmes' background requirements, and shows how it read it.
 - **School**: type any name (English or Chinese). It is matched against MOM's list of institutions awarded 20 COMPASS points (Group A all faculties, Group B listed faculties only); you can override the result.
 - **Skills, certificates and languages**: type anything and press Enter. Skills are matched against the employers' skill tags; certificates (CFA, ACCA, PMP, AWS…) and languages against what job descriptions ask for.
 - **Directions**: type job titles (Chinese is translated for the search, e.g. 护士 → nurse) and/or tick any of MyCareersFuture's 43 industry categories.
@@ -92,7 +92,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 ## 可以自由填写的地方
 
-- **专业**：用自己的话输入（中英文都行，比如 Finance、计算机科学与技术）。网页只把它归到大类，用来对照硕士项目的专业背景要求，并会显示归到了哪一类。
+- **专业**：直接用自己的话输入，不用从列表里选（中英文都行，比如 Finance、Information Technology and Business、金融 + 计算机）。网页会识别名称里提到的每个大类（双专业、交叉专业算两类），只用来对照硕士项目的专业背景要求，并会显示识别结果。
 - **学校**：中英文校名都可以，自动对照 MOM 的 COMPASS 20 分名单（A 组所有专业，B 组只限列出的专业），结果可以手动改。
 - **技能、证书和语言**：随便输入后按回车。技能对照雇主勾选的技能标签；证书（CFA、ACCA、PMP、AWS 等）和语言对照职位描述里的要求。
 - **方向**：输入岗位名称（中文会自动翻成英文去搜，比如"护士"→ nurse），也可以勾选 MyCareersFuture 的 43 个行业分类。
