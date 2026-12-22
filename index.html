@@ -110,6 +110,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .prog .hd b{font-size:18px;font-weight:800}
 .prog .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
 .prog .meta strong{color:var(--ink)}
+.prog .need{font-size:14px}
+details.reach{margin-top:18px;border-top:2px solid var(--line);padding-top:6px}
+details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 0}
 .chk{display:flex;flex-wrap:wrap;gap:6px}
 .chk span{font-size:13px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);background:var(--panel)}
 .chk .y{border-color:var(--teal);color:var(--teal)}.chk .x{border-color:var(--claret);color:var(--claret)}.chk .m{border-color:var(--amber);color:var(--amber)}
@@ -175,6 +178,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <input type="text" id="major" data-ph="majorPh" autocomplete="off"></label>
     <p class="hint" id="majorHint"></p>
     <label class="ck"><input type="checkbox" id="engmed"> <span data-i="engmed"></span></label>
+    <label class="f w"><span data-i="score"></span>
+      <input type="text" id="score" data-ph="scorePh" autocomplete="off"></label>
+    <label class="f w"><span data-i="scale"></span>
+      <select id="scale"><option value="auto"></option></select></label>
+    <label class="f w"><span data-i="tier"></span>
+      <select id="tier"><option value="auto"></option></select></label>
+    <p class="hint" id="admHint"></p>
   </fieldset>
   <fieldset><legend data-i="lgTests"></legend>
     <label class="f"><span data-i="ielts"></span> <input type="number" id="ielts" min="0" max="9" step="0.5"></label>
@@ -209,6 +219,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <fieldset><legend data-i="lgMasters"></legend>
     <p class="small" style="margin:4px 0" data-i="unis"></p>
     <div class="cks" id="unibox"></div>
+    <p class="small" style="margin:10px 0 4px" data-i="unisOpt"></p>
+    <div class="cks" id="unibox2"></div>
   </fieldset>
   <fieldset><legend data-i="lgMoney"></legend>
     <label class="f"><span data-i="cur"></span> <select id="cur"></select></label>
@@ -293,6 +305,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <p class="lead mute" id="prog-lead"></p>
   <div id="proglist"></div>
   <button class="more" type="button" id="progmore" hidden></button>
+  <details class="reach" id="progreach" hidden><summary><span data-i="progReach"></span> <span id="progreachN" class="mute small"></span></summary><div id="progreachlist"></div></details>
 </section>
 
 <section class="sec" id="s-money">
@@ -349,6 +362,8 @@ const T = {
   groupB: ['My degree is in one of the faculties MOM lists for this school', '我的学位属于 MOM 为这所学校列出的专业'],
   c2: ['COMPASS points for your degree', 'COMPASS 学历分'], major: ['Field of study (type it)', '所学专业（直接输入）'], majorPh: ['Type it, e.g. Information Technology and Business', '直接输入，如 金融、Information Technology and Business'],
   engmed: ['My degree was taught in English', '本科是全英文授课'],
+  score: ['Bachelor\'s grades (average mark, GPA or class)', '本科成绩（均分、GPA 或等级）'], scorePh: ['e.g. 85, 3.6/4, WAM 71.4, 2:1', '如 85、3.6/4、WAM 71.4、二等一'],
+  scale: ['How the grades are scored', '成绩的计分方式'], tier: ['School tier (for admission chances)', '学校档次（估录取用）'],
   ielts: ['IELTS overall (0 if not taken)', '雅思总分（没考填 0）'], gmat: ['Willing to take GMAT or GRE', '愿意考 GMAT 或 GRE'],
   ownTest: ['Willing to take a school\'s own test (e.g. SMU Admission Test)', '愿意考学校自己的入学测试（如 SMU 入学测试）'],
   exprel: ['Full-time experience related to your target roles (years)', '和目标岗位相关的全职经验（年）'],
@@ -361,6 +376,7 @@ const T = {
   cats: ['Industries (MyCareersFuture categories)', '行业（MyCareersFuture 分类）'], clear: ['clear', '清空'],
   perm: ['Only permanent roles (no contracts)', '只看长期职位（不要合同工）'],
   unis: ['Universities to consider (Singapore\'s six public universities)', '考虑哪些大学（新加坡六所公立大学）'],
+  unisOpt: ['Business schools that are not public universities (off unless ticked)', '非公立的商学院（默认不选）'],
   cur: ['Currency of your savings', '存款用什么货币'], incCur: ['Currency of your pay', '工资是什么货币'],
   wstart: ['Start work (blank = this month)', '开始工作（空着＝从这个月算）'], wyears: ['Years of work before the master\'s', '读研前打算工作几年'],
   wrel: ['This work is related to my target roles', '这份工作和目标岗位相关'],
@@ -375,6 +391,7 @@ const T = {
   notesH: ['Sources and how the numbers are worked out', '数据来源和计算方法'],
   planWith: ['Plan with', '按这个项目算'], feeOwn: ['Tuition (S$), not published: enter it', '学费（新元），官网没写，自己填'],
   more30: ['Show 30 more', '再显示 30 个'], moreProg: ['Show all programmes', '显示全部项目'], open: ['Open', '打开'],
+  progReach: ['Reach: unlikely, or not possible yet', '冲刺：把握不大，或现在还进不去'],
 };
 const t = (k) => { const v = T[k]; return v ? v[ZH() ? 1 : 0] : k; };
 const OPTS = {
@@ -382,8 +399,20 @@ const OPTS = {
     ['other', 'No degree or diploma (e.g. high school, A-level)', '没有学位或文凭（如高中、A-level）']],
   c2: [['auto', 'Work it out from the school', '按学校自动判断'], ['20', '20: on MOM\'s top-tier list', '20 分：在 MOM 名校名单上'], ['10', '10: other recognised degree', '10 分：其他认可学位'], ['0', '0: no degree', '0 分：没有学位']],
   jobsort: [['match', 'Sort: skills you have', '按技能匹配排序'], ['pay', 'Sort: pay', '按薪资排序'], ['new', 'Sort: newest', '按最新排序']],
+  scale: [['auto', 'Work it out', '自动判断'], ['cn100', 'Average mark out of 100 (China, Taiwan)', '百分制均分（国内、台湾等）'],
+    ['wam', 'Weighted average out of 100 (Australia WAM/CWA, NZ, Malaysia)', '百分制加权平均（澳洲 WAM/CWA、新西兰、马来西亚等）'],
+    ['ukpct', 'UK-style percentage: 70+ is a First (also India)', '英式百分制：70 分以上为一等（印度百分比也选这个）'],
+    ['ukclass', 'UK degree class (First, 2:1, 2:2)', '英式学位等级（一等、二等一、二等二）'],
+    ['gpa4', 'GPA out of 4.0', 'GPA（满分 4.0）'], ['gpa43', 'GPA out of 4.3', 'GPA（满分 4.3）'], ['gpa45', 'GPA out of 4.5', 'GPA（满分 4.5）'],
+    ['gpa5', 'GPA or CAP out of 5.0', 'GPA/CAP（满分 5.0）'], ['gpa7', 'GPA out of 7 (Australia)', 'GPA（满分 7，澳洲）'], ['cgpa10', 'CGPA out of 10', 'CGPA（满分 10）'],
+    ['ph', 'Philippine grade (1.0 is the highest)', '菲律宾分制（1.0 最高）']],
 };
 const UNIS = ['NUS', 'NTU', 'SMU', 'SUTD', 'SIT', 'SUSS'];
+// business schools whose graduates can also get the one-year job-search pass (LTVP); not public universities, so off unless ticked
+const OPT_UNIS = ['ESSEC', 'INSEAD', 'SP Jain'];
+// The site's default EP rule, from people who have worked in Singapore: a graduate of one of the six public universities
+// who finds a job within a year of graduating gets an EP from S$4,000 a month. MOM's published minimum (epq) is shown in the notes.
+const EP_FOLK = 4000;
 // field of study is typed freely; these classes are only used to check programmes' background requirements
 const MAJOR_CLASS = {business: ['business, finance, accounting or economics', '商科、金融、会计或经济'], computing: ['computing / IT', '计算机/IT'], engineering: ['engineering', '工程'],
   science: ['science', '理科'], math: ['mathematics or statistics', '数学或统计'], health: ['health, nursing or pharmacy', '医疗、护理或药学'], social: ['psychology or social sciences', '心理或社会科学'],
@@ -421,12 +450,12 @@ const QUICK = {skills: ['Excel', 'PowerPoint', 'SQL', 'Python', 'Power BI', 'Tab
   kws: ['data analyst', 'software engineer', 'accountant', 'compliance', 'operations executive', 'marketing executive', 'nurse', 'mechanical engineer', 'management associate']};
 
 // example defaults; each visitor fills in their own, which stays in their browser
-const DEF = {v: 3, birth: '2003-01', citizen: false, edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', engmed: false,
+const DEF = {v: 3, birth: '2003-01', citizen: false, edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
   ielts: 6.5, gmat: false, ownTest: false, exprel: 0, expother: 0, intern: 6,
   skills: ['Excel', 'PowerPoint'], langs: [], kws: ['data analyst'], cats: [5], perm: false, unis: UNIS.slice(),
   cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
   plan: '', planFee: 0};
-const SCALARS = ['birth', 'citizen', 'edu', 'school', 'c2', 'groupB', 'major', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
+const SCALARS = ['birth', 'citizen', 'edu', 'school', 'c2', 'groupB', 'major', 'score', 'scale', 'tier', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
   'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'sav', 'fam', 'oneoff', 'sgliv', 'ptime', 'fxSgd', 'fxInc'];
 let P = JSON.parse(JSON.stringify(DEF));
 
@@ -516,6 +545,7 @@ function buildLookups() {
   LANGIDX = S.langs.map(([code, en, zh, al]) => ({code, en, zh, keys: [...new Set([en, zh, ...al].map(norm))]}));
   CERTIDX = S.certs.map(([code, name, al]) => ({code, name, keys: [...new Set([name, ...al].map(norm))]}));
   KWZH = Object.entries(S.kw_zh).sort((a, b) => b[0].length - a[0].length);
+  buildTiers();
 }
 function matchIn(list, text) {
   const k = norm(text).replace(/^the /, '').replace(/\buniv\b/g, 'university');
@@ -540,10 +570,12 @@ const certName = (code) => { const c = CERTIDX.find((x) => x.code === code); ret
 const TAGF = ['skills', 'langs', 'kws'];
 function fillSelect(id, opts) { const e = $(id); const v = e.value; e.innerHTML = opts.map(([val, en, zh]) => `<option value="${esc(val)}">${esc(ZH() ? zh : en)}</option>`).join(''); if (v) e.value = v; }
 function buildForm() {
-  fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort);
+  fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort); fillSelect('scale', OPTS.scale);
+  fillSelect('tier', [['auto', 'Work it out from the school', '按学校自动判断'], ...(S && S.tiers ? TIER_ORDER.map((k) => [k, ...S.tiers.label[k]]) : [])]);
   const curs = [...new Set([...CURS, ...Object.keys((FX && FX.rates) || {}).sort()])];
   for (const id of ['cur', 'incCur']) { const e = $(id); const v = e.value || P[id]; e.innerHTML = curs.map((c) => `<option value="${c}">${c}</option>`).join(''); if (v && !curs.includes(v)) e.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}</option>`); if (v) e.value = v; }
   $('unibox').innerHTML = UNIS.map((u) => `<label class="ck"><input type="checkbox" data-uni="${u}"> ${u}</label>`).join('');
+  $('unibox2').innerHTML = OPT_UNIS.map((u) => `<label class="ck"><input type="checkbox" data-uni="${u}"> ${u}</label>`).join('');
   for (const f of TAGF) $$quick(f);
   if (S) {
     const counts = new Map(((MK && MK.cats) || []).map((r) => [r[0], r[1]]));
@@ -686,7 +718,7 @@ function classify(j, sc) {
   if (sc.perm && (j.flags & FL.CONTRACT)) return null;
   if (!sc.citizen && (j.flags & FL.LOCAL)) return {k: 'local'};
   if (j.edu > sc.edu) return {k: 'edu'};
-  const thr = sc.citizen ? 0 : spass(sc.age, j.fs), ep = epq(sc.age, j.fs);
+  const thr = sc.citizen ? 0 : spass(sc.age, j.fs), ep = sc.epFolk ? EP_FOLK : epq(sc.age, j.fs);
   if (!sc.citizen && j.mid < thr) return {k: 'low', thr};
   let k;
   const ex = j.exp == null ? (j.sen || null) : Math.max(j.exp, j.sen);
@@ -724,6 +756,152 @@ function c2Info(p) {
   return {pts, m, deg, ihl: matchIn(IHL, p.school)};
 }
 
+// ---------- admission chances ----------
+// School tiers and how much each adds, in "average mark at an ordinary Chinese university (双非)" terms: data/static.json (tools/tiers.py).
+const TIER_ORDER = ['c9', '985', '211', 'dfc', 'cn', 't1', 't2', 't3', 't4', 'pei'];
+const CN_TIERS = ['c9', '985', '211', 'dfc', 'cn'];
+let TIERIDX = null;
+const tierKey = (s) => norm(s).replace(/^the /, '').replace(/\buniv\b/g, 'university');
+const hasCJK = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+const wordHas = (hay, w) => hasCJK(w) ? hay.includes(w) : (' ' + hay + ' ').includes(' ' + w + ' ');
+function buildTiers() {
+  const T0 = S.tiers;
+  if (!T0) { TIERIDX = null; return; }
+  const ent = (name, country, tier, al) => ({name, country, tier, keys: [...new Set([name, ...al].map(tierKey))].filter(Boolean)});
+  TIERIDX = {list: [...T0.cn.map(([zh, tier, al]) => ent(zh, 'China', tier, al)), ...T0.intl.map(([n, c, tier, al]) => ent(n, c, tier, al))],
+    pei: T0.pei.map(tierKey).filter(Boolean), branch: T0.branch.map(([w, c]) => [tierKey(w), c])};
+}
+// mainland place names in English school names that are on none of the lists: such a school is an ordinary (双非) university
+const CN_PLACE = /\b(beijing|peking|shanghai|tianjin|chongqing|harbin|changchun|shenyang|dalian|jinan|qingdao|nanjing|hangzhou|hefei|fuzhou|xiamen|nanchang|zhengzhou|wuhan|changsha|guangzhou|shenzhen|nanning|haikou|chengdu|guiyang|kunming|lhasa|xi an|xian|lanzhou|xining|yinchuan|urumqi|hohhot|taiyuan|shijiazhuang|suzhou|wuxi|ningbo|wenzhou|shandong|jiangsu|zhejiang|anhui|fujian|jiangxi|henan|hubei|hunan|guangdong|guangxi|hainan|sichuan|guizhou|yunnan|shaanxi|shanxi|gansu|qinghai|ningxia|xinjiang|inner mongolia|heilongjiang|jilin|liaoning|hebei|yangtze|china|chinese)\b/;
+const NOT_MAINLAND = /台湾|臺灣|台北|臺北|台中|臺中|台南|臺南|高雄|國立|香港|澳门|澳門|马来西亚|馬來西亞|日本|韩国|韓國|新加坡|美国|英国|澳洲|澳大利亚|加拿大|新西兰/;
+function schoolTier(text) {
+  const k = tierKey(text);
+  if (!k || !TIERIDX) return null;
+  let best = null, bestKey = '', exact = false;
+  for (const e of TIERIDX.list) {
+    for (const a of e.keys) {
+      if (a === k || a === k + ' university' || a === 'university of ' + k || a === k + '大学') { best = e; bestKey = a; exact = true; break; }
+      const minLen = hasCJK(a) ? 4 : 3;
+      if (a.length >= minLen && a.length > bestKey.length && wordHas(k, a)) { best = e; bestKey = a; }
+    }
+    if (exact) break;
+  }
+  if (best) {
+    let tier = best.tier;
+    const how = [];
+    const sgCampus = best.country !== 'Singapore' && TIERIDX.pei.some((w) => wordHas(k, w));
+    const branch = !sgCampus && TIERIDX.branch.some(([w, c]) => c !== best.country && wordHas(k, w));
+    if (sgCampus || branch) { tier = S.tiers.down[tier] || tier; how.push(sgCampus ? 'sg' : 'branch'); }
+    // Chinese independent colleges are named "<university><name>学院" or "...分校"
+    if (best.country === 'China' && hasCJK(bestKey) && !exact) {
+      const rest = k.replace(bestKey, '').trim();
+      if (/学院$|分校$/.test(rest)) { tier = 'cn'; how.push('indep'); }
+    }
+    return {tier, base: best.tier, name: best.name, country: best.country, how};
+  }
+  if (hasCJK(k)) return !NOT_MAINLAND.test(text) && /大学|学院|学校/.test(k) ? {tier: 'cn', base: 'cn', name: String(text).trim(), country: 'China', how: ['cnOther']} : null;
+  const m = matchIn(SCHOOLS, text);
+  if (m) return {tier: m.group === 'A' ? 't1' : 't2', base: m.group === 'A' ? 't1' : 't2', name: m.name, country: m.country, how: ['mom']};
+  if (CN_PLACE.test(k)) return {tier: 'cn', base: 'cn', name: String(text).trim(), country: 'China', how: ['cnOther']};
+  if (TIERIDX.pei.some((w) => w !== 'singapore' && w !== '新加坡' && wordHas(k, w))) return {tier: 'pei', base: 'pei', name: String(text).trim(), country: 'Singapore', how: ['pei']};
+  return null;
+}
+// each grading scale mapped to a Chinese 100-point average (均分) at the same standing; straight lines between the points
+const SCALES = {
+  cn100: [[0, 0], [100, 100]],
+  wam: [[0, 40], [50, 66], [60, 74], [65, 78], [70, 82], [75, 86], [80, 89], [85, 92], [100, 97]],
+  ukpct: [[0, 40], [40, 68], [45, 71], [50, 75], [55, 78], [60, 82], [65, 85], [70, 88], [80, 92], [100, 97]],
+  gpa4: [[1, 55], [2, 65], [2.7, 74], [3, 78], [3.3, 82], [3.5, 85], [3.7, 88], [3.9, 92], [4, 93]],
+  gpa43: [[1, 55], [2, 65], [2.7, 73], [3, 77], [3.3, 81], [3.7, 86], [4, 90], [4.3, 94]],
+  gpa45: [[1, 55], [2, 65], [2.5, 70], [3, 76], [3.5, 82], [3.7, 84], [4, 88], [4.2, 91], [4.5, 95]],
+  gpa5: [[1, 52], [2, 62], [2.5, 67], [3, 73], [3.5, 79], [4, 85], [4.5, 90], [5, 95]],
+  gpa7: [[1, 50], [4, 70], [4.5, 74], [5, 78], [5.5, 82], [6, 86], [6.5, 90], [7, 94]],
+  cgpa10: [[0, 40], [5, 62], [6, 68], [6.5, 72], [7, 75], [7.5, 79], [8, 82], [8.5, 86], [9, 90], [9.5, 93], [10, 96]],
+  ph: [[1, 94], [1.25, 91], [1.5, 88], [1.75, 85], [2, 82], [2.25, 79], [2.5, 76], [2.75, 73], [3, 70], [5, 50]],
+};
+// Chinese universities' own 4-point GPAs are close to (average mark - 50) / 10
+const GPA4_CN = [[1, 60], [2, 70], [2.5, 75], [3, 80], [3.3, 83], [3.5, 85], [3.7, 88], [4, 92]];
+const SCALE_TOP = {cn100: 100, wam: 100, ukpct: 100, gpa4: 4, gpa43: 4.3, gpa45: 4.5, gpa5: 5, gpa7: 7, cgpa10: 10, ph: 5};
+const CLASSES = [[/high distinction|\bhd\b/, 90, 'High Distinction', '高级优秀（HD）'], [/\bfirst\b|一等|\b1st\b/, 88, 'First', '一等'],
+  [/2\s*[:.]\s*1|upper second|second upper|二等一|二等上|\b2a\b|\b2-1\b/, 82, '2:1', '二等一'], [/distinction/, 84, 'Distinction', '优秀（Distinction）'],
+  [/2\s*[:.]\s*2|lower second|second lower|二等二|二等下|\b2b\b|\b2-2\b/, 75, '2:2', '二等二'], [/\bcredit\b/, 78, 'Credit', '良好（Credit）'],
+  [/\bthird\b|三等|\b3rd\b/, 68, 'Third', '三等'], [/\bpass\b|ordinary|及格/, 64, 'Pass', '及格']];
+const lerp = (pts, x, xi, yi) => {
+  const a = pts.slice().sort((p, q) => p[xi] - q[xi]);
+  if (x <= a[0][xi]) return a[0][yi];
+  for (let i = 1; i < a.length; i++) if (x <= a[i][xi]) { const p0 = a[i - 1], p1 = a[i]; return p0[yi] + (p1[yi] - p0[yi]) * (x - p0[xi]) / (p1[xi] - p0[xi]); }
+  return a[a.length - 1][yi];
+};
+const HUNDRED_UK = ['UK', 'Ireland', 'India', 'Pakistan', 'Bangladesh', 'Sri Lanka', 'Nepal'];
+const hundredScale = (country) => ['China', 'Taiwan', 'Macau'].includes(country) ? 'cn100' : HUNDRED_UK.includes(country) ? 'ukpct' : country ? 'wam' : (ZH() ? 'cn100' : 'wam');
+const sgCap = (st) => st && st.country === 'Singapore' && st.tier !== 'pei' && !/management/i.test(st.name);
+function readScore(p, st) {
+  const raw = String(p.score || '').trim();
+  if (!raw) return null;
+  const s = raw.toLowerCase();
+  const country = st ? st.country : (hasCJK(p.school) ? 'China' : '');
+  let scale = p.scale && p.scale !== 'auto' ? p.scale : null;
+  const auto = !scale;
+  const nums = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const cls = CLASSES.find(([rx]) => rx.test(s));
+  if (scale === 'ukclass' || (!scale && cls && !nums.some((n) => n >= 10))) {
+    if (!cls) return {bad: true, scale: 'ukclass'};
+    return {v: cls[2], scale: 'ukclass', cn: cls[1], auto, cls};
+  }
+  if (!nums.length) return {bad: true};
+  const v = nums[0];
+  const mx = /(?:\/|out of|满分)\s*(\d+(?:\.\d+)?)/.exec(s);
+  const max = mx ? +mx[1] : null;
+  if (!scale) {
+    if (max) scale = max <= 4 ? 'gpa4' : max <= 4.3 ? 'gpa43' : max <= 4.5 ? 'gpa45' : max <= 5 ? 'gpa5' : max <= 7 ? 'gpa7' : max <= 10 ? 'cgpa10' : max <= 100 ? hundredScale(country) : null;
+    else if (/\bwam\b|\bcwa\b|\bwag\b|weighted average/.test(s)) scale = 'wam';
+    else if (/均分|平均分|加权/.test(s)) scale = 'cn100';
+    else if (/\bcap\b/.test(s)) scale = 'gpa5';
+    else if (/cgpa|\bcpi\b/.test(s) && v <= 10) scale = 'cgpa10';
+    else if (/%|percent|百分比/.test(s)) scale = HUNDRED_UK.includes(country) ? 'ukpct' : hundredScale(country);
+    else if (v <= 4) scale = country === 'Hong Kong' ? 'gpa43' : country === 'South Korea' ? 'gpa45' : sgCap(st) ? 'gpa5' : country === 'Philippines' && v >= 1 && v <= 3 ? 'ph' : 'gpa4';
+    else if (v <= 4.3) scale = country === 'South Korea' ? 'gpa45' : sgCap(st) ? 'gpa5' : 'gpa43';
+    else if (v <= 4.5) scale = country === 'South Korea' ? 'gpa45' : 'gpa5';
+    else if (v <= 5) scale = 'gpa5';
+    else if (v <= 7 && country === 'Australia') scale = 'gpa7';
+    else if (v <= 10) scale = 'cgpa10';
+    else if (v <= 100) scale = hundredScale(country);
+  }
+  if (!scale || !SCALES[scale] || v > SCALE_TOP[scale] + 1e-9 || (scale === 'ph' && v < 1)) return {bad: true, scale};
+  const pts = scale === 'gpa4' && country === 'China' ? GPA4_CN : SCALES[scale];
+  return {v, scale, cn: lerp(pts, v, 0, 1), auto, pts};
+}
+function admission(p) {
+  const st = String(p.school || '').trim() ? schoolTier(p.school) : null;
+  const manual = !!(p.tier && p.tier !== 'auto' && S.tiers && S.tiers.bonus[p.tier] != null);
+  const tier = manual ? p.tier : st ? st.tier : null;
+  const tierUse = tier || 't3';
+  const sc0 = readScore(p, st);
+  const sc = sc0 && !sc0.bad ? sc0 : null;
+  const bonus = S.tiers ? S.tiers.bonus[tierUse] : 0;
+  return {st, manual, tier, tierUse, guess: !tier, sc, bad: !!(sc0 && sc0.bad), raw: String(p.score || '').trim(), bonus, E: sc ? sc.cn + bonus : null,
+    sgPublic: !!(st && st.country === 'Singapore' && st.tier !== 'pei'), cnSchool: CN_TIERS.includes(tierUse) && !!sc && sc.scale === 'cn100'};
+}
+const tierName = (k) => { const l = S.tiers && S.tiers.label[k]; return l ? (ZH() ? l[1] : l[0]) : k; };
+const scaleName = (k) => { const o = OPTS.scale.find((x) => x[0] === k); return o ? (ZH() ? o[2] : o[1]) : k; };
+const SCALE_FMT = {cn100: (v) => L('average ', '均分 ') + v, wam: (v) => 'WAM ' + v, ukpct: (v) => v + '%', gpa4: (v) => 'GPA ' + v + '/4', gpa43: (v) => 'GPA ' + v + '/4.3',
+  gpa45: (v) => 'GPA ' + v + '/4.5', gpa5: (v) => 'GPA ' + v + '/5', gpa7: (v) => 'GPA ' + v + '/7', cgpa10: (v) => 'CGPA ' + v + '/10', ph: (v) => L('grade ', '成绩 ') + v};
+const classOf = (cn) => { const c = cn >= 88 ? CLASSES[1] : cn >= 82 ? CLASSES[2] : cn >= 75 ? CLASSES[4] : CLASSES[6]; return ZH() ? c[3] : c[2]; };
+const ownScore = (sc) => sc.scale === 'ukclass' ? (ZH() ? sc.cls[3] : sc.cls[2]) : SCALE_FMT[sc.scale](sc.v);
+// the grade needed on the visitor's own scale for a given 双非-equivalent mark
+function gradeFor(sc, cnNeed) {
+  if (sc.scale === 'ukclass') return classOf(cnNeed);
+  const ys = sc.pts.map((q) => q[1]);
+  if (cnNeed > Math.max(...ys)) return L('close to full marks', '接近满分');
+  if (cnNeed <= Math.min(...ys)) return null;
+  const v = lerp(sc.pts, cnNeed, 1, 0);
+  const r = sc.scale === 'ph' ? Math.floor(v * 100) / 100 : ['cn100', 'wam', 'ukpct'].includes(sc.scale) ? Math.ceil(v - 1e-9) : ['gpa7', 'cgpa10'].includes(sc.scale) ? Math.ceil(v * 10 - 1e-9) / 10 : Math.ceil(v * 100 - 1e-9) / 100;
+  return SCALE_FMT[sc.scale](sc.scale.startsWith('gpa') && sc.scale !== 'gpa7' ? r.toFixed(2) : r);
+}
+// chance: the visitor's 双非-equivalent mark minus the programme's bar
+const CHANCE = {safe: ['t-main', 'Likely', '稳'], good: ['t-ok', 'Good chance', '有机会'], reach: ['t-amb', 'Reach', '冲刺'], hard: ['t-warn', 'Very hard', '很难']};
+const chanceOf = (d) => d >= 3 ? 'safe' : d >= -2 ? 'good' : d >= -6 ? 'reach' : 'hard';
+
 // ---------- money ----------
 function rates(p) {
   const R0 = (FX && FX.rates) || S.fx.rates;
@@ -747,6 +925,12 @@ function intakeOnOrAfter(prog, d) {
   return null;
 }
 const symCur = (c) => CUR_SYM[c] || c + ' ';
+const feeSgdOf = (prog) => {
+  if (prog.fee == null) return null;
+  if (!prog.fee_cur || prog.fee_cur === 'SGD') return prog.fee;
+  const R0 = (FX && FX.rates) || S.fx.rates;
+  return R0[prog.fee_cur] && R0.SGD ? Math.round(prog.fee * R0.SGD / R0[prog.fee_cur] / 10) * 10 : null;
+};
 const money$ = (v, c) => symCur(c) + fmt(v);
 
 // ---------- programmes ----------
@@ -760,7 +944,7 @@ const BG = {
   law: {ok: ['law'], hard: true, en: 'law', zh: '法律'}, health: {ok: ['health'], hard: true, en: 'health or pharmacy', zh: '医疗或药学'},
   arch: {ok: ['design'], hard: true, en: 'architecture', zh: '建筑'}, computing: {ok: ['computing'], hard: true, en: 'computing', zh: '计算机'},
   noncomputing: {ok: ['business', 'engineering', 'science', 'math', 'health', 'social', 'arts', 'law', 'design', 'education', 'hospitality', 'other'], hard: false, en: 'non-computing', zh: '非计算机'},
-  psych: {ok: ['social', 'health'], hard: false, en: 'psychology', zh: '心理学'}, edu: {ok: ['education'], hard: false, en: 'education (teachers)', zh: '教育（教师）'},
+  psych: {ok: ['social', 'health'], hard: false, en: 'psychology', zh: '心理学'}, edu: {ok: ['education'], hard: true, en: 'education (teachers)', zh: '教育（教师）'},
   stem: {ok: ['engineering', 'computing', 'science', 'math'], hard: false, en: 'engineering or science', zh: '理工科'},
   science: {ok: ['science', 'engineering', 'health', 'math'], hard: false, en: 'science', zh: '理科'},
   math: {ok: ['math', 'engineering', 'computing', 'science'], hard: false, en: 'quantitative (maths, engineering, computing)', zh: '数理'},
@@ -768,7 +952,7 @@ const BG = {
 };
 function evalProg(prog, p, M, ctx) {
   const months = prog.months || 12;
-  const fee = prog.id === p.plan && !prog.fee && p.planFee ? p.planFee : prog.fee;
+  const fee = prog.id === p.plan && !prog.fee && p.planFee ? p.planFee : feeSgdOf(prog);
   const sgd = fee ? fee + ((p.sgliv || 0) - (p.ptime || 0)) * months : null;
   const need = sgd != null && M.rt.sgd ? sgd * M.rt.sgd * 1.1 : null;
   const minStart = addM(THIS_MONTH, 5);
@@ -787,6 +971,7 @@ function evalProg(prog, p, M, ctx) {
   const checks = [];
   let blocked = false;
   const x = (msg) => { checks.push(['x', msg]); blocked = true; };
+  if (!isDegree(p.edu)) x(L('Needs a bachelor\'s degree first', '要先有本科学位'));
   // English
   if (prog.lang === 'zh') checks.push(['y', L('Taught in Chinese', '中文授课')]);
   else if (prog.ielts) {
@@ -815,7 +1000,8 @@ function evalProg(prog, p, M, ctx) {
   if (bg && prog.bg === 'noncomputing') { if (mc.includes('computing')) checks.push(['m', L('Meant for graduates without a computing degree', '面向非计算机专业毕业生')]); }
   else if (bg && !mc.length) checks.push(['m', L(`Needs a ${bg.en} background: check that yours counts`, `要求${bg.zh}背景：看你的专业算不算`)]);
   else if (bg && !mc.some((c) => bg.ok.includes(c))) {
-    if (bg.hard) x(L(`Needs a ${bg.en} degree`, `要${bg.zh}背景的学位`));
+    if (prog.bg === 'edu') x(L('For practising teachers and educators', '面向在职教师和教育工作者'));
+    else if (bg.hard) x(L(`Needs a ${bg.en} degree`, `要${bg.zh}背景的学位`));
     else checks.push(['m', L(`Usually for ${bg.en} graduates`, `一般招${bg.zh}背景`)]);
   }
   // money
@@ -831,7 +1017,11 @@ function evalProg(prog, p, M, ctx) {
   const pn = ' ' + norm(prog.name) + ' ';
   if (ctx.targets.some((tg) => tg.type === 'kw' && tg.toks.every((w) => pn.includes(' ' + w)))) rel += 0.4;
   if (!ctx.targets.length) rel = 0.3;
-  return {prog, fee, sgd, need, planIntake, earliest, checks, blocked, rel, months, grad: at ? addM(at, months) : null, workNeed};
+  const ad = ctx.adm;
+  const diff = ad && ad.E != null && prog.bar != null ? ad.E - prog.bar : null;
+  const chance = diff == null ? null : chanceOf(diff);
+  return {prog, fee, sgd, need, planIntake, earliest, checks, blocked, rel, months, grad: at ? addM(at, months) : null, workNeed,
+    diff, chance, fold: blocked || chance === 'reach' || chance === 'hard'};
 }
 const NOTE_ZH = [
   [/^NIE programme for educators$/, 'NIE（国立教育学院）项目，面向教育工作者'], [/^NIE programme for teachers$/, 'NIE（国立教育学院）项目，面向教师'],
@@ -865,21 +1055,43 @@ function compute() {
   const targets = targetsOf(p);
   const P0 = buildPool(targets);
   const w = catWeights(P0);
-  const ctx = {u, targets, w, mc: majorClasses(p.major)};
+  const adm = admission(p);
+  const ctx = {u, targets, w, mc: majorClasses(p.major), adm};
   const unis = new Set(p.unis && p.unis.length ? p.unis : UNIS);
   const speaksZh = u.langs.has('zh');
   const progs = S.programmes.filter((x) => unis.has(x.uni) && (x.lang !== 'zh' || speaksZh)).map((x) => evalProg(x, p, M, ctx));
   const y = (d) => d ? d.getFullYear() * 12 + d.getMonth() : 1e9;
-  progs.sort((a, b) => (a.blocked - b.blocked) || (Math.round(b.rel * 10) - Math.round(a.rel * 10)) || ((a.need == null) - (b.need == null)) || (y(a.earliest) - y(b.earliest)) || ((a.fee || 1e9) - (b.fee || 1e9)));
-  let plan = progs.find((x) => x.prog.id === p.plan) || progs.find((x) => !x.blocked && x.need != null) || progs.find((x) => x.need != null) || progs[0];
+  // first pass, only to pick the programme whose graduation date sets the "after the master's" job check
+  progs.sort((a, b) => (a.fold - b.fold) || (Math.round(b.rel * 10) - Math.round(a.rel * 10)) || ((a.need == null) - (b.need == null)) || (y(a.earliest) - y(b.earliest)) || ((a.fee || 1e9) - (b.fee || 1e9)));
+  const pickPlan = () => progs.find((x) => x.prog.id === p.plan) || progs.find((x) => !x.fold && x.need != null) || progs.find((x) => x.need != null) || progs[0];
+  let plan = pickPlan();
   const c2 = c2Info(p);
   const eduNow = EDU_LEVEL[p.edu] || 3;
   const ageNow = ageAt(birth, TODAY);
-  const grad = plan && plan.grad ? plan.grad : addM(THIS_MONTH, 24);
-  const gradAge = ageAt(birth, grad);
-  const relWork = p.wrel && plan ? M.worked(plan.earliest || plan.planIntake || grad) / 12 : 0;
-  const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: p.citizen, perm: p.perm, u}, P0);
-  const after = runScenario({age: gradAge, exp: (p.exprel || 0) + relWork + (p.intern || 0) / 12, edu: 4, citizen: p.citizen, perm: p.perm, u}, P0);
+  const afterFor = (pl) => {
+    const g = pl && pl.grad ? pl.grad : addM(THIS_MONTH, 24);
+    const ga = ageAt(birth, g);
+    const relWork = p.wrel && pl ? M.worked(pl.earliest || pl.planIntake || g) / 12 : 0;
+    return {grad: g, gradAge: ga, sc: runScenario({age: ga, exp: (p.exprel || 0) + relWork + (p.intern || 0) / 12, edu: 4, citizen: p.citizen, perm: p.perm, u, epFolk: !!pl && UNIS.includes(pl.prog.uni)}, P0)};
+  };
+  const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: p.citizen, perm: p.perm, u, epFolk: adm.sgPublic && isDegree(p.edu)}, P0);
+  let A = afterFor(plan);
+  // how employable each programme makes you: jobs in its fields you could apply for after it, and their median pay
+  const okJobs = [];
+  for (const [i, r] of A.sc.res) if (r.k === 'fit' || r.k === 'stretch') okJobs.push(JOBS[i]);
+  for (const x of progs) {
+    const set = new Set((x.prog.fields || []).slice(0, 3)), pays = [];
+    for (const j of okJobs) if (j.cats.some((c) => set.has(c))) pays.push(j.mid);
+    pays.sort((a, b) => a - b);
+    x.jobs = pays.length;
+    x.pay = pays.length ? pays[pays.length >> 1] : null;
+    // SMU publishes each programme's employment rate: above or below 90% moves it a little
+    x.emp = x.rel + 0.6 * Math.log10(1 + x.jobs) + (x.pay ? 0.4 * x.pay / 6000 : 0) + (x.chance === 'safe' ? 0.15 : 0) + (x.prog.emp != null ? 0.03 * (x.prog.emp - 90) : 0);
+  }
+  progs.sort((a, b) => (a.fold - b.fold) || (a.fold ? (a.blocked - b.blocked) || ((b.diff ?? -99) - (a.diff ?? -99)) : 0) || (b.emp - a.emp) || ((a.need == null) - (b.need == null)) || (y(a.earliest) - y(b.earliest)));
+  const plan2 = pickPlan();
+  if (plan2 !== plan) { plan = plan2; A = afterFor(plan); }
+  const {grad, gradAge} = A, after = A.sc;
   // jobs from employers' career sites (and Adzuna): no pay or years stated, so they are listed apart from the counts
   const uExp = (p.exprel || 0) + (p.expother || 0) / 2;
   const other = ((OTHER && OTHER.jobs) || []).map((j) => {
@@ -909,7 +1121,7 @@ function compute() {
     else if (d.n.fit + d.n.stretch + d.a.fit + d.a.stretch > 0) d.label = ['t-ok', L('Can apply', '可以投')];
     else d.label = ['t-mute', d.idx.length ? L('Hard for you now', '暂时难投') : L('No jobs found', '没找到职位')];
   });
-  R = {p, birth, M, u, targets, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked, other};
+  R = {p, birth, M, u, targets, P0, ctx, progs, plan, c2, ageNow, gradAge, grad, now, after, dirs, ranked, other, adm};
   const badAge = ageNow < 15 || ageNow > 75;
   $('birthHint').hidden = !badAge;
   if (badAge) $('birthHint').textContent = L(`This makes you ${ageNow} years old: please check the year.`, `按这个出生年月你现在 ${ageNow} 岁，请检查年份。`);
@@ -1111,53 +1323,110 @@ function renderVisa() {
     : L('Not recognised as a usual field, so programme background checks will ask you to check the page. A more common name (e.g. Economics) helps.', '没识别出属于哪类专业，硕士项目的专业要求会提示你看官网。换个常见写法（比如 经济学）更准。');
   $('majorHint').className = 'hint' + (String(p.major || '').trim() && !mc.length ? ' warn' : (mc.length ? ' ok' : ''));
   $('groupBRow').hidden = !(c2.m && c2.m.group === 'B');
-  const afterPts = 20;
+  const OPT_NAME = {ESSEC: 'ESSEC Business School', INSEAD: 'INSEAD', 'SP Jain': 'S P Jain School of Global Management'};
+  const optM = plan && !UNIS.includes(plan.prog.uni) ? matchIn(SCHOOLS, OPT_NAME[plan.prog.uni] || plan.prog.uni) : null;
+  const afterPts = !plan || UNIS.includes(plan.prog.uni) ? 20 : optM && optM.group === 'A' ? 20 : 10;
   const ltvpNow = c2.ihl && (isDegree(p.edu) || p.edu === 'diploma');
   const card = (title, age, pts, sc, extra) => `<div class="card"><h3>${esc(title)}</h3><dl class="kv">
     <dt>${L('Age', '年龄')}</dt><dd>${age}</dd>
     <dt>${L('S Pass minimum (finance / other)', 'S Pass 门槛（金融业／其他）')}</dt><dd>S$${fmt(spass(age, true))} / ${fmt(spass(age, false))}</dd>
-    <dt>${L('EP minimum (finance / other)', 'EP 门槛（金融业／其他）')}</dt><dd>S$${fmt(epq(age, true))} / ${fmt(epq(age, false))}</dd>
+    <dt>${L('EP from', 'EP 门槛')}</dt><dd>${sc.sc.epFolk ? L(`S$${fmt(EP_FOLK)} (public-university graduate, job found within a year of graduating)`, `S$${fmt(EP_FOLK)}（公立大学毕业一年内找到工作）`) : `S$${fmt(epq(age, true))} / ${fmt(epq(age, false))} ` + L('(finance / other)', '（金融业／其他）')}</dd>
     <dt>${L('COMPASS points for the degree (of 20)', 'COMPASS 学历分（满分 20）')}</dt><dd>${pts}</dd>
     <dt>${L('Strong match or worth a try', '能稳投或可以试的职位')}</dt><dd>${fmt(sc.cnt.ok)}</dd>
-    <dt>${L('…of which pay EP level', '其中薪资够 EP 的')}</dt><dd>${sc.cnt.ok ? pc(sc.cnt.epOk, sc.cnt.ok) + '%' : '—'}</dd>
+    <dt>${L('…of which pay enough for an EP', '其中月薪够办 EP 的')}</dt><dd>${sc.cnt.ok ? pc(sc.cnt.epOk, sc.cnt.ok) + '%' : '—'}</dd>
     <dt>${L('Staying to look for work', '留在新加坡找工作')}</dt><dd>${esc(extra)}</dd></dl></div>`;
   $('visa-lead').textContent = p.citizen ? L('As a citizen or PR you need no work pass; the figures below are for reference.', '你是公民或 PR，不需要工作准证，下面的数字仅供参考。')
-    : L('An EP needs the qualifying salary and 40 points on COMPASS; an S Pass has no points test but uses the employer\'s quota and levy. Most new graduates start on an S Pass.', 'EP 要月薪过门槛，还要在 COMPASS 打分里拿到 40 分；S Pass 不打分，但占雇主的外籍配额，雇主要交额外费用。应届生大多走 S Pass。');
+    : L('Rule of thumb from people who have worked in Singapore: a graduate of one of the six public universities who finds a job within a year of graduating gets an EP from S$4,000 a month. In other cases an EP needs MOM\'s qualifying salary and 40 points on COMPASS; an S Pass has no points test but uses the employer\'s quota and levy.',
+      '按在新加坡工作过的人的经验：六所公立大学毕业一年内找到月薪 S$4,000 以上的工作，一般能办下 EP。其他情况 EP 按 MOM 的门槛和 COMPASS 40 分算；S Pass 不打分，但占雇主的外籍配额，雇主要交额外费用。');
   $('visacmp').innerHTML = card(L('Applying now', '现在直接找'), ageNow, c2.pts, now, ltvpNow ? L('LTVP possible if you just graduated here', '刚毕业的话可申请 LTVP') : L('No LTVP: short visits or remote search', '没有 LTVP，只能短期访问或在国外远程找')) +
     (plan ? card(L(`After ${plan.prog.uni} ${plan.prog.code || L('master\'s', '硕士')} (${ym(R.grad)})`, `读完 ${plan.prog.uni} ${plan.prog.code || '硕士'}（${ym(R.grad)}）`), gradAge, afterPts, after, L('Up to 1 year LTVP', '可申请最长一年 LTVP')) : '');
   const epShare = after.cnt.ok ? pc(after.cnt.epOk, after.cnt.ok) : 0;
-  $('visanotes').innerHTML = `<p>${esc(L(`A master's from any of Singapore's six public universities is on MOM's 20-point list (Group A), so the degree score goes from ${c2.pts} to 20. The other 20 points an EP needs come from salary (C1) and from the employer's nationality mix and local hiring (C3, C4), which depend on the company, not on you. With today's jobs, ${epShare}% of what you could apply for after the master's pays EP level, so the realistic route is usually an S Pass first, then an EP after a few pay rises.`,
-    `新加坡六所公立大学的硕士都在 MOM 20 分名单上（A 组），读完后学历分从 ${c2.pts} 分升到 20 分。EP 还差的 20 分要靠薪资（C1）和雇主的国籍多样性、本地雇员比例（C3、C4），这两项看公司，不看你。按今天的职位，读完后你能投的职位里有 ${epShare}% 的薪资够 EP，所以现实路线一般是先拿 S Pass，工作几年加薪后再转 EP。`))}</p>
+  const folk = after.sc.epFolk;
+  $('visanotes').innerHTML = `<p>${esc(folk ? L(`A master's from any of Singapore's six public universities is on MOM's 20-point list (Group A), so the degree score goes from ${c2.pts} to 20. With today's jobs, ${epShare}% of what you could apply for after the master's pays S$${fmt(EP_FOLK)} or more, which is enough for an EP if you find the job within a year of graduating. Later, or for other jobs, an S Pass is the usual route.`,
+    `新加坡六所公立大学的硕士都在 MOM 20 分名单上（A 组），读完后学历分从 ${c2.pts} 分升到 20 分。按今天的职位，读完后你能投的职位里有 ${epShare}% 月薪在 S$${fmt(EP_FOLK)} 以上，毕业一年内找到这样的工作就能办 EP；之后再找或其他工作，一般走 S Pass。`)
+    : L(`After this programme the degree scores ${afterPts} of 20 COMPASS points. With today's jobs, ${epShare}% of what you could apply for after it pays MOM's EP minimum, so the usual route is an S Pass first, then an EP after a few pay rises.`,
+      `读完这个项目，COMPASS 学历分是 ${afterPts} 分（满分 20）。按今天的职位，读完后你能投的职位里有 ${epShare}% 月薪够 MOM 的 EP 门槛，一般先拿 S Pass，加薪后再转 EP。`))}</p>
     <p class="small mute">${esc(L(`Pass minimums rise with age: at ${gradAge} the S Pass needs S$${fmt(spass(gradAge, false))} (S$${fmt(spass(gradAge, true))} in financial services). Some specialised tech, health and green-economy roles are on MOM's Shortage Occupation List and earn up to 20 bonus points, but most need several years of experience.`,
       `年龄越大门槛越高：${gradAge} 岁时 S Pass 要 S$${fmt(spass(gradAge, false))}（金融业 S$${fmt(spass(gradAge, true))}）。一些专业的科技、医疗和绿色经济岗位在 MOM 短缺职业清单上，最多加 20 分，但大多要几年经验。`))}</p>`;
 }
 
 // ---------- render: programmes ----------
-function renderProgs() {
-  const {progs, p, M} = R;
-  $('prog-lead').textContent = L(`Ranked by: can you get in (tests, work experience, background), then how well the programme's fields match your directions, then the earliest start you can afford. ${fmt(progs.length)} full-time programmes at ${(p.unis || UNIS).join(', ')}.`,
-    `排序：先看能不能入学（考试、工作经验、背景），再看和你的方向对不对口，最后看钱够的最早入学时间。共 ${fmt(progs.length)} 个全日制项目，来自 ${(p.unis || UNIS).join('、')}。`);
-  const list = ui.progAll ? progs : progs.slice(0, 12);
-  const jobsIn = (pr) => { const set = new Set(pr.fields || []); let n = 0; for (const [i, r] of R.after.res) if ((r.k === 'fit' || r.k === 'stretch') && JOBS[i].cats.some((c) => set.has(c))) n++; return n; };
-  $('proglist').innerHTML = list.map((x, i) => {
-    const pr = x.prog, u = safeUrl(pr.url), rl = relLabel(x.rel);
-    const meta = [
-      pr.fee ? L('Tuition ', '学费 ') + `<strong>S$${fmt(pr.fee)}</strong>${pr.fee_year ? ` <span class="small">(${esc(pr.fee_year)})</span>` : ''}` : L('Tuition <strong>not published</strong>', '学费 <strong>官网没写</strong>'),
-      x.need != null ? L('Total about ', '总花费约 ') + `<strong>${money$(x.need, p.cur)}</strong>` : '',
-      pr.months ? L('Length ', '时长 ') + `<strong>${pr.months} ${L('months', '个月')}</strong>` : '',
-      pr.intake ? L('Intake ', '入学 ') + `<strong>${esc(pr.intake)}</strong>` : '',
-      pr.apply ? L('Applications ', '申请 ') + `<strong>${esc(applyText(pr.apply))}</strong>` : '',
-      pr.emp != null ? L('Employed ', '就业率 ') + `<strong>${pr.emp}%</strong> · ${L('in Singapore ', '在新加坡 ')}<strong>${pr.sg_share}%</strong>` : '',
-      L('Jobs in its fields you could try after ', '对口可投职位 ') + `<strong>${fmt(jobsIn(pr))}</strong>`,
-      L('Earliest affordable start ', '钱够的最早入学 ') + `<strong>${x.need == null ? '—' : x.earliest ? esc(ym(x.earliest)) : L('not within 15 years', '15 年内不够')}</strong>`,
-    ].filter(Boolean).map((s) => `<span>${s}</span>`).join('');
-    return `<div class="prog"><div class="hd"><span class="rank">${i + 1}</span><span class="uni">${esc(pr.uni)}</span><b>${esc(pr.name)}</b><span class="tag ${rl[0]}">${esc(rl[1])}</span>${x.blocked ? `<span class="tag t-warn">${L('Can\'t get in yet', '目前进不去')}</span>` : ''}</div>
+// what admitted students usually have, on the visitor's own scale
+function needText(x) {
+  const ad = R.adm, pr = x.prog;
+  if (!ad || !ad.sc || pr.bar == null) return '';
+  const need = pr.bar - 2;
+  if (ad.cnSchool) {
+    const b = S.tiers.bonus;
+    const parts = [['cn', L('ordinary university', '双非')], ['211', '211'], ['985', '985']].map(([k, lb]) => `${lb} ${Math.round(need - b[k])}`);
+    return L(`Admitted students usually have an average of about: ${parts.join(', ')}. Yours: ${ownScore(ad.sc)} (${tierName(ad.tierUse)}).`,
+      `一般要均分约：${parts.join('、')}；你是${tierName(ad.tierUse)} ${ownScore(ad.sc)}。`);
+  }
+  const g = gradeFor(ad.sc, need - ad.bonus);
+  if (!g) return L(`Grades are rarely the deciding factor here for your school tier. Yours: ${ownScore(ad.sc)}.`, `按你的学校档次，这个项目成绩一般不卡人；你是 ${ownScore(ad.sc)}。`);
+  return L(`From a school of your tier, admitted students usually have ${g} or better. Yours: ${ownScore(ad.sc)}.`, `按你的学校档次，一般要 ${g} 或更好；你是 ${ownScore(ad.sc)}。`);
+}
+function progCard(x, i) {
+  const {p} = R;
+  const pr = x.prog, u = safeUrl(pr.url), rl = relLabel(x.rel), ch = x.chance ? CHANCE[x.chance] : null;
+  const feeTxt = pr.fee == null ? L('Tuition <strong>not published</strong>', '学费 <strong>官网没写</strong>')
+    : L('Tuition ', '学费 ') + (pr.fee_cur && pr.fee_cur !== 'SGD' ? `<strong>${symCur(pr.fee_cur)}${fmt(pr.fee)}</strong>${x.fee ? ` ≈ S$${fmt(x.fee)}` : ''}` : `<strong>S$${fmt(pr.fee)}</strong>`) + (pr.fee_year ? ` <span class="small">(${esc(pr.fee_year)})</span>` : '');
+  const meta = [
+    feeTxt,
+    x.need != null ? L('Total about ', '总花费约 ') + `<strong>${money$(x.need, p.cur)}</strong>` : '',
+    pr.months ? L('Length ', '时长 ') + `<strong>${pr.months} ${L('months', '个月')}</strong>` : '',
+    pr.intake ? L('Intake ', '入学 ') + `<strong>${esc(pr.intake)}</strong>` : '',
+    pr.apply ? L('Applications ', '申请 ') + `<strong>${esc(applyText(pr.apply))}</strong>` : '',
+    pr.emp != null ? L('Employed ', '就业率 ') + `<strong>${pr.emp}%</strong> · ${L('in Singapore ', '在新加坡 ')}<strong>${pr.sg_share}%</strong>` : '',
+    L('Jobs in its fields you could apply for after it ', '读完后对口能投 ') + `<strong>${fmt(x.jobs)}</strong>` + (x.pay ? L(', median pay ', '，月薪中位数 ') + `<strong>S$${fmt(x.pay)}</strong>` : ''),
+    L('Earliest affordable start ', '钱够的最早入学 ') + `<strong>${x.need == null ? '—' : x.earliest ? esc(ym(x.earliest)) : L('not within 15 years', '15 年内不够')}</strong>`,
+  ].filter(Boolean).map((t0) => `<span>${t0}</span>`).join('');
+  const nt = needText(x);
+  return `<div class="prog"><div class="hd"><span class="rank">${i + 1}</span><span class="uni">${esc(pr.uni)}</span><b>${esc(pr.name)}</b>${ch ? `<span class="tag ${ch[0]}">${esc(L(ch[1], ch[2]))}</span>` : ''}<span class="tag ${rl[0]}">${esc(rl[1])}</span>${x.blocked ? `<span class="tag t-warn">${L('Can\'t get in yet', '目前进不去')}</span>` : ''}</div>
       <div class="meta">${meta}</div>
+      ${nt ? `<div class="need">${esc(nt)}</div>` : ''}
       <div class="chk">${x.checks.map(([c, tx]) => `<span class="${c}">${esc(tx)}</span>`).join('')}</div>
-      <div class="small mute">${esc(pr.fields.slice(0, 3).map(catName).join(' · '))}${pr.note ? ' · ' + esc(noteText(pr.note)) : ''}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a>` : ''}</div></div>`;
-  }).join('') || `<p class="mute">${L('No programmes for the universities you picked.', '你选的大学没有项目。')}</p>`;
-  $('progmore').hidden = ui.progAll || progs.length <= 12;
+      <div class="small mute">${esc((pr.fields || []).slice(0, 3).map(catName).join(' · '))}${pr.note ? ' · ' + esc(noteText(pr.note)) : ''}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a>` : ''}</div></div>`;
+}
+function renderAdm() {
+  const ad = R.adm, p = R.p;
+  const parts = [];
+  if (ad.manual) parts.push(L(`School tier: ${tierName(ad.tier)} (your choice).`, `学校档次：${tierName(ad.tier)}（你选的）。`));
+  else if (ad.st) {
+    const st = ad.st;
+    let t0 = L(`School tier: ${tierName(st.tier)}`, `学校档次：${tierName(st.tier)}`);
+    if (st.name && tierKey(st.name) !== tierKey(p.school)) t0 += L(` (read as ${st.name})`, `（按 ${st.name}）`);
+    if (st.how.includes('sg')) t0 += L(`; a degree taught at a Singapore campus or partner college counts one tier below the university itself (${tierName(st.base)})`, `；在新加坡校区或合作院校读的，比本校（${tierName(st.base)}）低一档算`);
+    if (st.how.includes('branch')) t0 += L(`; an overseas branch campus counts one tier below the university itself (${tierName(st.base)})`, `；海外分校比本校（${tierName(st.base)}）低一档算`);
+    if (st.how.includes('indep')) t0 += L('; an independent college counts as an ordinary university', '；独立学院按双非算');
+    if (st.how.includes('cnOther')) t0 += L(' (not on the 985, 211 or Double First-Class lists)', '（不在 985、211、双一流名单上）');
+    if (st.how.includes('mom')) t0 += L(' (on MOM\'s top-tier list)', '（在 MOM 名校名单上）');
+    parts.push(t0 + L('. If that is wrong, pick the tier above.', '。不对的话在上面选。'));
+  } else if (String(p.school || '').trim()) parts.push(L(`School tier not recognised, so it is estimated as "${tierName('t3')}" for now: pick the tier above.`, `没认出学校档次，暂按「${tierName('t3')}」估，请在上面选一个档次。`));
+  else parts.push(L('Type your school to work out its tier.', '输入学校后自动判断档次。'));
+  if (!ad.raw) parts.push(L('Enter your grades to see admission chances.', '填成绩后才能估录取把握。'));
+  else if (!ad.sc) parts.push(L('Could not read the grades: write a number such as 85, 3.6/4 or WAM 71, or a class such as 2:1.', '没读懂这个成绩，请写成数字（如 85、3.6/4、WAM 71）或等级（如 二等一）。'));
+  else parts.push(L(`Grades read as ${scaleName(ad.sc.scale)}: ${ownScore(ad.sc)}${ad.sc.auto ? ' (change the scale above if that is wrong)' : ''}. With your school tier that is like an average of about ${Math.round(ad.E)} at an ordinary Chinese university, the same terms every programme's bar is set in.`,
+    `成绩按「${scaleName(ad.sc.scale)}」读：${ownScore(ad.sc)}${ad.sc.auto ? '（计分方式不对的话在上面改）' : ''}。加上学校档次，相当于国内双非本科均分约 ${Math.round(ad.E)}，各项目的录取线也按这个口径。`));
+  $('admHint').textContent = parts.join(' ');
+  $('admHint').className = 'hint ' + (ad.sc && !ad.guess ? 'ok' : 'warn');
+}
+function renderProgs() {
+  const {progs, p, adm} = R;
+  renderAdm();
+  const main = progs.filter((x) => !x.fold), reach = progs.filter((x) => x.fold);
+  const unis = (p.unis && p.unis.length ? p.unis : UNIS).join(ZH() ? '、' : ', ');
+  $('prog-lead').textContent = L(`Programmes you can realistically get into come first, ranked by how employable they make you in Singapore: how many of today's jobs in the programme's fields you could apply for after it, their median pay, and how well it fits your directions. The chance of admission compares your grades and school tier with what admitted students usually have, from published admission cases and each programme's stated minimum. Programmes that are a reach, or that you can't enter yet (tests, work experience, background), are folded at the end. ${fmt(progs.length)} full-time programmes at ${unis}.`,
+    `先放你现实能录的项目，按在新加坡好不好就业排序：读完后这个项目对口的职位里你能投多少个、这些职位的月薪中位数、和你方向的对口程度。录取把握是拿你的成绩和学校档次，跟公开录取案例里录取者的一般水平和项目最低要求比。把握不大、或现在还进不去（考试、工作经验、专业背景）的项目折叠在最后。共 ${fmt(progs.length)} 个全日制项目，来自 ${unis}。`);
+  const banner = !adm.sc ? `<p class="hint warn">${esc(adm.raw ? L('The grades on the left could not be read, so admission chances are not shown yet.', '左边的成绩没读懂，所以还没估录取把握。')
+    : L('Enter your bachelor\'s grades on the left (average mark, GPA or degree class) to split these into programmes you are likely to get into, have a good chance at, or would be a reach.', '在左边填本科成绩（均分、GPA 或等级），这里会分出你能稳上、有机会和要冲刺的项目。'))}</p>` : '';
+  const list = ui.progAll ? main : main.slice(0, 12);
+  $('proglist').innerHTML = banner + (list.map((x, i) => progCard(x, i)).join('') || `<p class="mute">${progs.length ? L('No programme looks within reach with your grades and situation now: the closest ones are under "Reach" below.', '按你现在的成绩和条件，没有把握大的项目，看下面「冲刺」里差得最少的。') : L('No programmes for the universities you picked.', '你选的大学没有项目。')}</p>`);
+  $('progmore').hidden = ui.progAll || main.length <= 12;
   $('progmore').textContent = t('moreProg');
+  $('progreach').hidden = !reach.length;
+  $('progreachN').textContent = `(${fmt(reach.length)})`;
+  $('progreachlist').innerHTML = reach.map((x, i) => progCard(x, i)).join('');
 }
 
 // ---------- render: money ----------
@@ -1252,10 +1521,13 @@ function renderNotes() {
     `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），MOM 系统会拦下没登广告的 EP 申请。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
     `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索），每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。同一个职位常在几个平台同时发布。`,
     `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；"只招本地人"按关键词识别，点开职位确认。`,
+    `录取把握：先把你的本科成绩换成国内百分制均分（如 WAM 70 ≈ 82、GPA 3.5/4 ≈ 85、二等一 ≈ 82），再按学校档次加分：C9 +8、985 +6、211 +4、双一流 +3、双非 0；海外世界前 100 左右 +7、约 100–350 +4、约 350–800 +1、其他 −1；新加坡私立院校 −2，在新加坡校区、合作院校或海外分校读的比本校低一档。得到的"相当于双非均分"和每个项目的录取线比：高 3 分以上为"稳"，差不到 2 分为"有机会"，差 2–6 分为"冲刺"，差更多为"很难"。录取线是双非学生被录取时的一般均分，按留学机构公开的录取案例总结（如新东方前途出国）和项目官网要求估：同一学校热门专业高、冷门专业低，比如 NUS 金融、量化金融、商业分析约 90，NTU 知识管理、创业与创新约 79。这是估算，实习、文书、面试和当年申请人数都会影响结果。`,
+    `EP：按在新加坡工作过的人的经验，六所公立大学毕业一年内找到月薪 S$4,000 以上的工作一般能办 EP，网站默认这样算；其他情况按 MOM 门槛算。MOM 官网写的 EP 最低月薪是 2027 年 1 月起 S$6,000（金融业 S$6,600），按年龄递增。${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
     `签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后按年龄递增；金融业更高。职位分类是"银行与金融"或"保险"、或雇主名字像金融机构的按金融业算，这是近似。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}、${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP 和 COMPASS')}`,
     `COMPASS 学历分：MOM 2026 年 11 月发布、2027 年 1 月 1 日起适用的 20 分名单（A 组所有专业、B 组指定专业），其他认可学位 10 分。页面按你输入的校名匹配，分校、其他写法可能匹配不上，可以手动改。${a(S.toptier.src, 'MOM 20 分名单')}`,
     `毕业后找工作：ICA 批准的高等院校（NUS、NTU、SMU、SUTD、SIT、SUSS、五所理工学院等）毕业生可申请最长一年的 LTVP，不能用它工作。${a('https://www.ica.gov.sg/visitor/studentpass/ihl', 'ICA 院校名单')}`,
     `硕士项目：2026 年 12 月 21–22 日从 NUS、NTU、SMU、SUTD、SIT、SUSS 官网整理的全日制授课型硕士：国际生学费（含 GST，注明学年）、时长、申请时间、英语、GMAT/GRE 和工作经验要求。官网没写的标为"看官网"；学院统一的英语最低要求单独标注。以项目官网为准。SMU 部分项目的就业率和在新加坡工作比例来自 SMU 2025 届硕士就业统计。`,
+    `另外可选 3 所有一年找工作签证（LTVP）的商学院：ESSEC 的 3 个项目、INSEAD 硕士管理、SP Jain 全球商业硕士。它们不是公立大学，默认不选，在左边勾上才会列出；学费来自第三方网站，欧元学费按当天汇率换成新元。`,
     `资金：存款＝现有存款＋家里支持－一次性费用＋（月收入－月开销）× 汇率 × 工作月数，假设一直工作到入学前一个月；所需资金＝学费＋（生活费－兼职收入）× 月数，换算成你的货币后再加 10% 预留。奖学金、贷款和汇率变化没有算进来。汇率每天从 open.er-api.com 更新，可以自己改。`,
     `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把你的情况编码进链接，方便在别的设备打开。`,
   ] : [
@@ -1263,10 +1535,13 @@ function renderNotes() {
     `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), and MOM's system blocks EP applications without it. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
     `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites), and each employer links to its reviews on Glassdoor, JobStreet and Indeed. The same job is often posted on several platforms.`,
     `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age, and the ad doesn't say Singaporeans/PR only. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. "Locals only" is found by keywords; open the ad to check.`,
+    `Admission chances: your bachelor's grades are turned into a Chinese 100-point average (for example WAM 70 ≈ 82, GPA 3.5/4 ≈ 85, 2:1 ≈ 82), then your school tier adds to it: C9 +8, 985 +6, 211 +4, Double First-Class +3, other Chinese universities 0; elsewhere about world top 100 +7, about 100–350 +4, about 350–800 +1, others −1; Singapore private institutions −2, and a degree taken at a Singapore campus, partner college or overseas branch counts one tier below the university itself. The result is compared with each programme's bar: 3 or more above is "Likely", less than 2 below is "Good chance", 2–6 below is "Reach" and more is "Very hard". A bar is the usual average of admitted students from ordinary Chinese universities, estimated from published admission cases (e.g. 新东方前途出国) and each programme's stated minimum: popular programmes sit higher than less popular ones at the same university, e.g. about 90 for NUS Finance, Quantitative Finance and Business Analytics and about 79 for NTU Knowledge Management or Technopreneurship and Innovation. It is an estimate: internships, essays, interviews and each year's applicant numbers also matter.`,
+    `EP: by default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. Other cases use MOM's minimum. MOM's published EP minimum is S$6,000 from 1 January 2027 (S$6,600 in financial services), rising with age. ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
     `Pass salaries: the S Pass and EP minimums for new applications from 1 January 2027, flat to age 23 and rising with age; financial services is higher. A job counts as financial services when its category is Banking and Finance or Insurance, or the employer looks like a financial firm, which is an approximation. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}, ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP and COMPASS')}`,
     `COMPASS degree points: MOM's list of institutions awarded 20 points (released November 2026, for applications from 1 January 2027): Group A for all faculties, Group B for listed faculties only. Other recognised degrees score 10. The page matches the school name you type; branch campuses and other spellings may not match, so you can override it. ${a(S.toptier.src, 'MOM 20-point list')}`,
     `Staying after graduation: graduates of ICA-approved institutes of higher learning (NUS, NTU, SMU, SUTD, SIT, SUSS, the five polytechnics and a few others) can apply for a Long-Term Visit Pass of up to a year to look for work; it does not allow work. ${a('https://www.ica.gov.sg/visitor/studentpass/ihl', 'ICA list')}`,
     `Master's programmes: full-time coursework programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, collected 21–22 December 2026 from each university's site: tuition for international students including GST (with the year), length, application window, English, GMAT/GRE and work experience. Anything a page didn't state is marked "check the page"; faculty-wide English minimums are labelled. Always confirm on the programme page. Employment rates for some SMU programmes come from SMU's 2025 postgraduate employment survey.`,
+    `Optional business schools whose graduates can also get the one-year job-search pass (LTVP): three ESSEC programmes, INSEAD's Master in Management and SP Jain's Master of Global Business. They are not public universities, so they only appear when ticked on the left; fees come from third-party listings and euro fees are converted at today's rate.`,
     `Money: funds = savings + family support − one-off costs + (pay − spending) × exchange rate × months worked, assuming you work until the month before the intake; cost = tuition + (living cost − part-time income) × months, converted to your currency, plus a 10% buffer. Scholarships, loans and exchange-rate moves are not included. Rates update daily from open.er-api.com and you can change them.`,
     `What you type stays in your browser and is never uploaded. "Copy a link with my answers" puts your situation into a link so you can open it on another device.`,
   ];
@@ -1334,7 +1609,7 @@ function reportText() {
   Ls.push(L('## Strong matches now (top 25 by pay)', '## 现在能稳投的职位（按薪资前 25 个）'), ...fits.map(([i]) => { const j = JOBS[i]; return `- ${j.t} · ${j.co} · S$${fmt(j.mn)}–${fmt(j.mx)} · ${MCF_JOB}${j.uuid}`; }), '');
   Ls.push(L('## What to learn first', '## 最该补的'), ...(R.gaps || []).map((g, i) => `${i + 1}. ${g.name}${g.where.length ? ' (' + g.where.join(', ') + ')' : ''}`), '');
   Ls.push(L('## Work pass', '## 签证'), ...[...$('visacmp').querySelectorAll('.card')].map((c) => '- ' + txt(c).replace(/\n+/g, '; ')), '', txt($('visanotes')), '');
-  Ls.push(L('## Master\'s programmes (top 15)', '## 硕士项目（前 15 个）'), ...progs.slice(0, 15).map((x, i) => `${i + 1}. ${x.prog.uni} ${x.prog.name}: ${relLabel(x.rel)[1]}; ${x.prog.fee ? 'S$' + fmt(x.prog.fee) : L('fee not published', '学费未公布')}; ${x.checks.map((c) => c[1]).join('; ')}; ${x.prog.url}`), '');
+  Ls.push(L('## Master\'s programmes you can realistically get into (top 15)', '## 现实能录的硕士项目（前 15 个）'), ...progs.filter((x) => !x.fold).slice(0, 15).map((x, i) => `${i + 1}. ${x.prog.uni} ${x.prog.name}: ${x.chance ? L(CHANCE[x.chance][1], CHANCE[x.chance][2]) + '; ' : ''}${relLabel(x.rel)[1]}; ${L('jobs after it', '读完对口能投')} ${fmt(x.jobs)}${x.pay ? ' · S$' + fmt(x.pay) : ''}; ${x.fee ? 'S$' + fmt(x.fee) : L('fee not published', '学费未公布')}; ${x.checks.map((c) => c[1]).join('; ')}; ${x.prog.url}`), '');
   if (plan) Ls.push(L(`## Money and timeline (${plan.prog.uni} ${plan.prog.name})`, `## 钱和时间线（${plan.prog.uni} ${plan.prog.name}）`), $('money-lead').textContent, ...[...$('whatif').children].map((c) => '- ' + txt(c).replace(/\n+/g, ': ')), ...(R.steps || []).map(([d, tx]) => `- ${ym(d)}: ${tx}`), '');
   Ls.push(L(`Data: MyCareersFuture ${J.date}; programmes ${S.programmes_asof}; MOM lists for 2027.`, `数据：MyCareersFuture ${J.date}；硕士项目 ${S.programmes_asof}；MOM 2027 年名单。`));
   return Ls.join('\n');

@@ -6,7 +6,7 @@ from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import programmes, toptier
+import programmes, toptier, bars, tiers
 
 # MyCareersFuture job categories: (id, English name as MCF spells it, Chinese, group)
 CATS = [
@@ -160,8 +160,17 @@ def toptier_json():
 
 def main():
     progs = programmes.build()
-    keep = ['id', 'uni', 'code', 'name', 'fac', 'fields', 'months', 'fee', 'fee_year', 'ielts', 'ielts_src', 'test', 'test_note', 'work',
-            'bg', 'intake', 'apply', 'lang', 'url', 'note', 'emp', 'sg_share']
+    for p in progs:
+        p['bar'] = bars.bar_for(p)
+        # NIE programmes for practising teachers: only education jobs, and a teaching background is required
+        if p.get('fac') == 'NIE' and re.search(r'for teachers|for educators|education experience', p.get('note') or ''):
+            p['bg'], p['fields'] = 'edu', [10]
+        # RSIS (international affairs): public service first
+        if p.get('fac') == 'RSIS':
+            p['fields'] = [30, 7]
+    progs += [dict(e) for e in bars.EXTRA]
+    keep = ['id', 'uni', 'code', 'name', 'fac', 'fields', 'months', 'fee', 'fee_cur', 'fee_year', 'ielts', 'ielts_src', 'test', 'test_note', 'work',
+            'bg', 'intake', 'apply', 'lang', 'url', 'note', 'emp', 'sg_share', 'bar', 'opt']
     plist = [{k: p[k] for k in keep if p.get(k) not in (None, '') or k in ('fee', 'ielts', 'work', 'months')} for p in progs]
     data = {
         'built': date.today().isoformat(),
@@ -173,6 +182,7 @@ def main():
         'kw_zh': KW_ZH,
         'fx': FX_DEFAULT,
         'toptier': toptier_json(),
+        'tiers': tiers.export(),
         'programmes': plist,
     }
     out = os.path.join(HERE, '..', 'data', 'static.json')
