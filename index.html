@@ -110,7 +110,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .prog .hd b{font-size:18px;font-weight:800}
 .prog .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
 .prog .meta strong{color:var(--ink)}
-.prog .need{font-size:14px}
+.prog .admline{font-size:14px;color:var(--ink)}
 details.reach{margin-top:18px;border-top:2px solid var(--line);padding-top:6px}
 details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 0}
 .chk{display:flex;flex-wrap:wrap;gap:6px}
@@ -1041,6 +1041,11 @@ const NOTE_ZH = [
   [/^Full-time over 3 trimesters; fee is per credit \((\d+) credits\)$/, '全日制 3 个学期；按学分收费（$1 学分）'],
   [/^Taught in Chinese\. SUSS lists this for international students; check duration and fee$/, '中文授课。SUSS 列为国际生可读，时长和学费以官网为准'],
   [/^SUSS lists this for international students; check duration and fee$/, 'SUSS 列为国际生可读，时长和学费以官网为准'],
+  [/^Taught in Singapore, with a 4-6 month internship; fee from a third-party listing$/, '在新加坡上课，含 4–6 个月实习；学费来自第三方网站'],
+  [/^One year after a 4-year degree, two years after a 3-year degree; Singapore or France campus; fee from a third-party listing$/, '四年制本科读一年，三年制本科读两年；新加坡或法国校区；学费来自第三方网站'],
+  [/^Flexible 2-3 year track that continues in Singapore, France or Morocco; fee is two years at EUR 25,300$/, '灵活 2–3 年，后面可在新加坡、法国或摩洛哥读；学费按每年 €25,300 读两年算'],
+  [/^GMAT or GRE required; 14-16 months across France and Singapore; fee from a third-party listing$/, '必须考 GMAT 或 GRE；14–16 个月，在法国和新加坡上课；学费来自第三方网站'],
+  [/^Singapore and Dubai, includes a 4-month internship; fee on the school's fees page$/, '在新加坡和迪拜上课，含 4 个月实习；学费看学校的费用页面'],
 ];
 const noteText = (s) => { if (!s || !ZH()) return s || ''; for (const [rx, zh] of NOTE_ZH) if (rx.test(s)) return s.replace(rx, zh); return s; };
 const applyText = (s) => !s || !ZH() ? (s || '') : s.replace(/^Usually closes 31 May$/, '通常 5 月 31 日截止').replace(/^Usually closes in May for August$/, '通常 5 月截止（8 月入学）');
@@ -1384,7 +1389,7 @@ function progCard(x, i) {
   const nt = needText(x);
   return `<div class="prog"><div class="hd"><span class="rank">${i + 1}</span><span class="uni">${esc(pr.uni)}</span><b>${esc(pr.name)}</b>${ch ? `<span class="tag ${ch[0]}">${esc(L(ch[1], ch[2]))}</span>` : ''}<span class="tag ${rl[0]}">${esc(rl[1])}</span>${x.blocked ? `<span class="tag t-warn">${L('Can\'t get in yet', '目前进不去')}</span>` : ''}</div>
       <div class="meta">${meta}</div>
-      ${nt ? `<div class="need">${esc(nt)}</div>` : ''}
+      ${nt ? `<div class="admline">${esc(nt)}</div>` : ''}
       <div class="chk">${x.checks.map(([c, tx]) => `<span class="${c}">${esc(tx)}</span>`).join('')}</div>
       <div class="small mute">${esc((pr.fields || []).slice(0, 3).map(catName).join(' · '))}${pr.note ? ' · ' + esc(noteText(pr.note)) : ''}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a>` : ''}</div></div>`;
 }
