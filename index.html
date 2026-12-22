@@ -1214,8 +1214,8 @@ function renderSummary() {
   const why = auto ? L(`You haven't typed the jobs you want, so the page works from your bachelor's (${p.major || '—'}) and picks directions from the programme. `, `你没填想做的岗位，所以按你的本科（${p.major || '—'}）推荐，方向也按这个项目来找。`) : '';
   const moneyTxt = plan.need == null ? L('tuition not published', '学费官网没写') : moneyOK ? L('the money is ready on plan', '按计划钱够') : when ? L(`the money is enough by ${when}`, `钱要到 ${when} 才够`) : L('the money is not enough within 15 years', '15 年内钱都不够');
   $('lede').textContent = L(
-    `${why}${chTxt}After it (graduating ${ym(R.grad)} at ${gradAge}) you could apply to ${fmt(a.fit)} strong matches and ${fmt(a.stretch)} more in its directions; chance of staying in Singapore: ${st[1].toLowerCase()}. Without the master's, applying now: ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} to try. Money: ${moneyTxt}. Choose another programme below and the whole page follows it.`,
-    `${why}${chTxt}读完后（${ym(R.grad)}毕业，那时 ${gradAge} 岁）在这个项目对口的方向能稳投 ${fmt(a.fit)} 个、可以试 ${fmt(a.stretch)} 个职位；留新加坡的机会：${st[2]}。不读硕士、现在直接找：能稳投 ${fmt(f.fit)} 个、可以试 ${fmt(f.stretch)} 个。钱：${moneyTxt}。在下面点别的项目，整页会跟着换。`);
+    `${why}${chTxt}After it (graduating ${ym(R.grad)} at ${gradAge}) you could apply to ${fmt(a.fit)} strong matches and ${fmt(a.stretch)} more in its directions; chance of staying in Singapore: ${st[1].toLowerCase()}. Without the master's, applying now: ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} to try.${f.fit + f.stretch > a.fit + a.stretch ? ' (Pass salaries rise with age, so the later count is lower; the master\'s mainly gets you into Singapore to interview, with a one-year job-search pass, full degree points and internships that turn into offers.)' : ''} Money: ${moneyTxt}. Choose another programme below and the whole page follows it.`,
+    `${why}${chTxt}读完后（${ym(R.grad)}毕业，那时 ${gradAge} 岁）在这个项目对口的方向能稳投 ${fmt(a.fit)} 个、可以试 ${fmt(a.stretch)} 个职位；留新加坡的机会：${st[2]}。不读硕士、现在直接找：能稳投 ${fmt(f.fit)} 个、可以试 ${fmt(f.stretch)} 个。${f.fit + f.stretch > a.fit + a.stretch ? '（年龄越大准证工资门槛越高，所以读完后的数字反而少一些；读硕士的价值主要是人在新加坡能面试、毕业有一年找工作的 LTVP、学历分拿满、实习能转正。）' : ''}钱：${moneyTxt}。在下面点别的项目，整页会跟着换。`);
   const gap = plan.need != null ? plan.need - M.fundsAt(plan.planIntake) : null;
   $('tiles').innerHTML = [
     tile(ch ? L(ch[1], ch[2]) : '—', [L('Admission chance', '录取把握'), pr.bar != null && R.adm.sc ? needText(plan).replace(/[。.]$/, '') : L('enter your grades', '填成绩后显示')], ch ? (plan.chance === 'safe' || plan.chance === 'good' ? 'ok' : 'warn') : ''),
@@ -1366,7 +1366,7 @@ function renderSkills() {
 const cleanTitle = (t0) => {
   let s = String(t0 || '').replace(/\(.*?\)|\[.*?\]/g, ' ').split(/\s[-–|\/]\s|,|\s\/\s/)[0];
   s = s.replace(/\b(senior|sr\.?|junior|jr\.?|ii|iii|iv)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-  if (s.length < 3 || s.length > 48 || /fellow|manager|director|\bhead\b|\blead\b|principal|president|chief|partner|professor|lecturer|specialist ii/i.test(s)) return '';
+  if (s.length < 3 || s.length > 48 || /fellow|manager|director|\bhead\b|\blead\b|principal|president|chief|partner|professor|lecturer|specialist ii|advis[eo]r|strategist|broker|agent|planner|financial consultant|wealth manager/i.test(s)) return '';
   return s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b(Kyc|Aml|It|Hr|Ai|Ui|Ux|Qa|Esg|Erp|Sap|Crm|Fp&a)\b/g, (m) => m.toUpperCase());
 };
 function titlesOf(d, sc, k) {
