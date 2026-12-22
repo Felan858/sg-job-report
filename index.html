@@ -485,7 +485,7 @@ const SEN_MID = /\b(senior|snr|sr|lead|manager|architect|staff engineer|consulta
 const SEN_JR = /\b(assistant|lead generation|management associate|management trainee|manager trainee|graduate|trainee|junior|intern)\b/i;
 const senFloor = (t, flags) => (flags & 64) ? 0 : SEN_HI.test(t) ? 4 : (SEN_MID.test(t) && !SEN_JR.test(t)) ? 2 : 0;
 // recruitment agencies that post under their own name (newer data marks these when it is scraped)
-const AGENCY_NAME = /recruit|staffing|personnel|manpower|adecco|randstad|persol|kelly services|hays|michael page|robert walters|robert half|morgan mckinley|talent|search|placement|\bhr\b|employment|consultancy|gmp |gravitas|scientec|\beque\b|ambition|d ?l resources|\bstaff|outsourc|hudson|kerry consulting|charterhouse|cornerstone global|morgan philips|bgc group|beathchapman|quess|jac recruitment|pasona|primestaff|workforce|\bjobs?\b/i;
+const AGENCY_NAME = /recruit|staffing|personnel|manpower|adecco|randstad|persol|kelly services|hays|michael page|robert walters|robert half|morgan mckinley|talent|search|placement|\bhr\b|employment|consultancy|gmp |gravitas|scientec|\beque\b|ambition|d ?l resources|\bstaff|outsourc|hudson|kerry consulting|charterhouse|cornerstone global|morgan philips|bgc group|beathchapman|quess|jac recruitment|pasona|primestaff|workforce|\bjobs?\b|jobster|wecruit|careers\b|flintex/i;
 function decodeJobs() {
   const d = J;
   SKN = d.skills.map(skNorm);
