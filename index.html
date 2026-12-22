@@ -720,10 +720,14 @@ function userContext(p) {
   const have = SKN.map((s) => us.some((u) => s === u || wordIn(s, u) || (s.length >= 3 && wordIn(u, s))));
   return {have, langs: langCodes(p.langs), certs: certCodes(p.skills)};
 }
+// industries whose jobs usually need a matching bachelor's; an ad counts if any of its industries is open to your field
+const CAT_NEEDS = {11: ['engineering', 'science'], 43: ['engineering'], 33: ['engineering'], 6: ['engineering', 'design'], 4: ['design', 'engineering'], 27: ['health'], 18: ['health', 'science'], 23: ['law'], 36: ['science', 'engineering', 'health', 'math']};
+const bgOk = (j, cls) => !cls || !cls.length || !j.cats.length || j.cats.some((c) => !CAT_NEEDS[c] || CAT_NEEDS[c].some((x) => cls.includes(x)));
 function classify(j, sc) {
   if (sc.perm && (j.flags & FL.CONTRACT)) return null;
   if (!sc.citizen && (j.flags & FL.LOCAL)) return {k: 'local'};
   if (j.edu > sc.edu) return {k: 'edu'};
+  if (sc.cls && !bgOk(j, sc.cls)) return {k: 'bg'};
   const thr = sc.citizen ? 0 : spass(sc.age, j.fs), ep = sc.epFolk ? EP_FOLK : epq(sc.age, j.fs);
   if (!sc.citizen && j.mid < thr) return {k: 'low', thr};
   let k;
@@ -740,7 +744,7 @@ function classify(j, sc) {
   return {k, thr, ep, epOk: j.mid >= ep, needL, hasL, m};
 }
 function runScenario(sc, P0) {
-  const res = new Map(), cnt = {fit: 0, stretch: 0, check: 0, local: 0, low: 0, exp: 0, edu: 0, epOk: 0, ok: 0};
+  const res = new Map(), cnt = {fit: 0, stretch: 0, check: 0, local: 0, low: 0, exp: 0, edu: 0, bg: 0, epOk: 0, ok: 0};
   const by = new Map([...P0.per.keys()].map((k) => [k, {fit: 0, stretch: 0, check: 0, local: 0}]));
   for (const [i, keys] of P0.pool) {
     const r = classify(JOBS[i], sc);
@@ -1104,7 +1108,7 @@ function compute() {
   // Chance of staying in Singapore: every MyCareersFuture job a graduate of the programme could apply for (not locals-only,
   // pay enough for a pass, experience within reach), checked at a typical graduation date, plus the university's graduate salaries.
   const g0 = addM(THIS_MONTH, 30);
-  const sc0 = {age: ageAt(birth, g0), exp: expAfter(null, g0), edu: 4, citizen: p.citizen, perm: p.perm, u};
+  const sc0 = {age: ageAt(birth, g0), exp: expAfter(null, g0), edu: 4, citizen: p.citizen, perm: p.perm, u, cls: mc};
   const okAll = [];
   for (const j of JOBS) { const r = classify(j, sc0); if (r && (r.k === 'fit' || r.k === 'stretch')) okAll.push(j); }
   const okMine = auto ? okAll : okAll.filter((j) => P1.pool.has(j.i));
@@ -1151,8 +1155,8 @@ function compute() {
   const P0 = buildPool(targets);
   const grad = plan && plan.grad ? plan.grad : addM(THIS_MONTH, 24);
   const gradAge = ageAt(birth, grad);
-  const after = runScenario({age: gradAge, exp: expAfter(plan, grad), edu: 4, citizen: p.citizen, perm: p.perm, u, epFolk: !!plan && UNIS.includes(plan.prog.uni)}, P0);
-  const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: p.citizen, perm: p.perm, u, epFolk: adm.sgPublic && isDegree(p.edu)}, P0);
+  const after = runScenario({age: gradAge, exp: expAfter(plan, grad), edu: 4, citizen: p.citizen, perm: p.perm, u, cls: mc, epFolk: !!plan && UNIS.includes(plan.prog.uni)}, P0);
+  const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: p.citizen, perm: p.perm, u, cls: mc, epFolk: adm.sgPublic && isDegree(p.edu)}, P0);
   // jobs from employers' career sites (and Adzuna): no pay or years stated, so they are listed apart from the counts
   const uExp = (p.exprel || 0) + (p.expother || 0) / 2;
   const other = ((OTHER && OTHER.jobs) || []).map((j) => {
@@ -1248,7 +1252,7 @@ function extLinks(tg) {
 
 // employer names on MyCareersFuture are legal names ("DBS BANK LTD."): trim them for review searches
 const coShow = (s) => String(s || '').replace(/\((?:s|pte\.?)\)/gi, ' ').replace(/\b(pte|private|ltd|limited|llp|inc|incorporated|corp|corporation|plc|bhd|sdn)\b\.?/gi, ' ')
-  .replace(/[.,]+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b(Dbs|Ocbc|Uob|Pwc|Kpmg|Ey|Nus|Ntu|Smu|Moe|Hsbc|Ubs|Dhl|Psa|Ihi|Abb|Bnp|Ib|Sgx)\b/g, (m) => m.toUpperCase()) || String(s || '');
+  .replace(/[.,]+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b(Dbs|Ocbc|Uob|Pwc|Kpmg|Ey|Nus|Ntu|Smu|Moe|Hsbc|Ubs|Dhl|Psa|Ihi|Abb|Bnp|Ib|Sgx)\b/g, (m) => m.toUpperCase()).replace(/\bSt Engineering\b/, 'ST Engineering').replace(/\bPWC\b/, 'PwC') || String(s || '');
 const coName = (s) => String(s || '').replace(/\((?:s|singapore)\)/gi, ' ').replace(/[.,]/g, ' ')
   .replace(/\b(pte|private|ltd|limited|llp|inc|incorporated|corp|corporation|plc|co|company|bhd|sdn|holdings?|group|singapore branch|branch|singapore)\b/gi, ' ')
   .replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) || String(s || '');
@@ -1632,7 +1636,7 @@ function renderNotes() {
     `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每天完整扫描一次；网站主人点"刷新数据"会马上抓一次新职位，抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否办签证从职位描述按关键词识别。`,
     `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），MOM 系统会拦下没登广告的 EP 申请。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
     `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索），每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。同一个职位常在几个平台同时发布。`,
-    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；"只招本地人"按关键词识别，点开职位确认。`,
+    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR；只属于工程、建筑、医疗、法律、科研这类行业的职位，要本科是对口专业才算；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；"只招本地人"按关键词识别，点开职位确认。`,
     `录取把握：先把你的本科成绩换成国内百分制均分（如 WAM 70 ≈ 82、GPA 3.5/4 ≈ 85、二等一 ≈ 82），再按学校档次加分：C9 +8、985 +6、211 +4、双一流 +3、双非 0；海外世界前 100 左右 +7、约 100–350 +4、约 350–800 +1、其他 −1；新加坡私立院校 −2，在新加坡校区、合作院校或海外分校读的比本校低一档。得到的"相当于双非均分"和每个项目的录取线比：高 3 分以上为"稳"，差不到 2 分为"有机会"，差 2–6 分为"冲刺"，差更多为"很难"。录取线是双非学生被录取时的一般均分，按留学机构公开的录取案例总结（如新东方前途出国）和项目官网要求估：同一学校热门专业高、冷门专业低，比如 NUS 金融、量化金融、商业分析约 90，NTU 知识管理、创业与创新约 79。这是估算，实习、文书、面试和当年申请人数都会影响结果。`,
     `推荐顺序：先去掉进不去的（冲刺、很难、被考试/工作经验/专业背景卡住的折叠到最后），剩下的按"对口程度＋留新加坡的机会"排，"稳"的略加分。填了想做的岗位时，对口程度看项目的行业和你的方向重合多少；没填时，看你本科专业通常去的行业和项目的行业重合多少，和本科不同类、又不限背景的项目标为"转专业"。`,
     `留新加坡的机会：读完后这个项目对口的行业（项目列出的前 3 个行业）里，对外国人开放（没写只招公民/PR）、工资够你那时办准证、经验要求你够得上的职位有多少，以及它们的月薪中位数；再加上这所学校本科毕业生的起薪中位数（政府 2025 年毕业生就业调查：NUS S$4,746、NTU S$4,550、SMU S$4,747、SUTD S$4,900、SIT S$4,230、SUSS S$4,224），SMU 的项目再加上官方公布的就业率和在新加坡工作的比例。职位多的为"高"，起薪中位数低于 S$4,400 的学校降一档。${a(GES_SRC, '政府毕业生就业调查 2025')}`,
@@ -1649,7 +1653,7 @@ function renderNotes() {
     `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job re-reads everything once a day, and the site owner's Refresh button fetches new postings on demand and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only" and sponsorship are read from the description by keywords.`,
     `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), and MOM's system blocks EP applications without it. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
     `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites), and each employer links to its reviews on Glassdoor, JobStreet and Indeed. The same job is often posted on several platforms.`,
-    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age, and the ad doesn't say Singaporeans/PR only. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. "Locals only" is found by keywords; open the ad to check.`,
+    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age, and the ad doesn't say Singaporeans/PR only; jobs only in engineering, construction, healthcare, legal or laboratory industries count only if your bachelor's is in a matching field. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. "Locals only" is found by keywords; open the ad to check.`,
     `Admission chances: your bachelor's grades are turned into a Chinese 100-point average (for example WAM 70 ≈ 82, GPA 3.5/4 ≈ 85, 2:1 ≈ 82), then your school tier adds to it: C9 +8, 985 +6, 211 +4, Double First-Class +3, other Chinese universities 0; elsewhere about world top 100 +7, about 100–350 +4, about 350–800 +1, others −1; Singapore private institutions −2, and a degree taken at a Singapore campus, partner college or overseas branch counts one tier below the university itself. The result is compared with each programme's bar: 3 or more above is "Likely", less than 2 below is "Good chance", 2–6 below is "Reach" and more is "Very hard". A bar is the usual average of admitted students from ordinary Chinese universities, estimated from published admission cases (e.g. 新东方前途出国) and each programme's stated minimum: popular programmes sit higher than less popular ones at the same university, e.g. about 90 for NUS Finance, Quantitative Finance and Business Analytics and about 79 for NTU Knowledge Management or Technopreneurship and Innovation. It is an estimate: internships, essays, interviews and each year's applicant numbers also matter.`,
     `Ranking: programmes you can't realistically enter (reach, very hard, or blocked by tests, work experience or background) are folded at the end; the rest are ranked by fit plus the chance of staying in Singapore, with a small bonus for "Likely". With job titles typed, fit is how much the programme's industries overlap your directions; without them, how much they overlap the industries your bachelor's field usually leads to. Programmes in a different field that accept any background are marked "Field switch".`,
     `Chance of staying in Singapore: how many of today's jobs in the programme's industries (its first three) are open to foreigners (not "Singaporeans/PR only"), pay enough for your pass at that age and ask for experience you would have, with their median pay; plus the university's bachelor's graduates' median starting pay in the government's 2025 Graduate Employment Survey (NUS S$4,746, NTU S$4,550, SMU S$4,747, SUTD S$4,900, SIT S$4,230, SUSS S$4,224); for SMU programmes also SMU's published employment rate and share working in Singapore. Many jobs means "High"; universities with a median below S$4,400 go down one level. ${a(GES_SRC, 'Graduate Employment Survey 2025')}`,
