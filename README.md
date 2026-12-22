@@ -10,12 +10,15 @@ A standalone website: you enter your background, skills, languages, target roles
 
 ## What the report covers
 
-1. **Summary**: how many jobs you can apply for now (strong match / worth a try), how many after the master's you plan with, and when your money is enough.
-2. **Directions and jobs**: every job title you type or industry you tick becomes a direction, with job counts, median pay, "Singaporeans only" and agency shares, common employers and a job list with links.
-3. **What employers ask for**: the skill tags, certificates and languages in those jobs, marked as yours or to learn, and a short list of what to learn first.
-4. **Work pass**: S Pass and EP salaries for your age now and at graduation, COMPASS degree points (your school is checked against MOM's 2027 top-tier list), and the one-year job-search pass (LTVP). By default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. MOM's published EP minimum (S$6,000 from January 2027) is shown in the notes.
-5. **Master's programmes**: about 290 full-time programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, plus five optional ones at ESSEC, INSEAD and SP Jain (off unless ticked). Each gets an admission chance from your grades and school tier (Likely / Good chance / Reach / Very hard). Programmes you can realistically get into come first, ranked by employability in Singapore: how many of today's jobs in the programme's fields you could apply for after it, their median pay and how well it fits your directions. Reaches, and programmes blocked by tests, work experience or background, are folded at the end.
-6. **Money and timeline**: savings over time in your currency, what-ifs, and a timeline from starting work to graduating.
+The page starts from the master's programme and everything below follows the one you choose.
+
+1. **Summary**: the recommended (or chosen) programme, your admission chance, how many jobs you could apply for after it, your chance of staying in Singapore, when your money is enough, and one line comparing with applying now without a master's.
+2. **Master's programmes**: about 290 full-time programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, plus five optional ones at ESSEC, INSEAD and SP Jain (off unless ticked). Programmes you can realistically get into (Likely / Good chance) come first, ranked by fit plus the chance of staying in Singapore; reaches and programmes blocked by tests, work experience or background are folded at the end. If you type no job titles, the page recommends from your bachelor's field and marks field-switch programmes. Press "Choose this programme" to make the rest of the page follow it.
+3. **Jobs after the chosen programme**: its industries (plus the job titles you typed, inside those industries) as directions with counts, pay, locals-only and agency shares and common employers; open a direction for its job list and the matching jobs on employers' own career sites. A switch shows the same lists for applying now.
+4. **What employers ask for**: skill tags, certificates and languages in those jobs, marked as yours or to learn, and what to learn first.
+5. **What to do while studying**: before term, the first month, internships (common job titles with search links), applying for full-time roles and graduating, dated by the programme's intake and length.
+6. **Work pass**: S Pass and EP salaries for your age now and at graduation, COMPASS degree points and the one-year job-search pass (LTVP). By default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. MOM's published EP minimum (S$6,000 from January 2027) is shown in the notes.
+7. **Money and timeline**: savings over time in your currency, what-ifs, and a timeline from starting work to the start of the programme.
 
 Everything you type is stored only in your browser (localStorage). "Copy a link with my answers" creates a link that carries your answers to another device.
 
@@ -25,7 +28,7 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 - **School**: type any name (English or Chinese, including short names such as 北大 or 西财). It is matched against MOM's list of institutions awarded 20 COMPASS points (Group A all faculties, Group B listed faculties only) and given a tier for admission chances: China's C9, 985, 211 and Double First-Class lists, about 340 universities elsewhere in four bands, and Singapore private institutions. Unlisted mainland universities count as ordinary (双非); a Singapore campus, partner college or overseas branch counts one tier below the university itself. Both results can be overridden.
 - **Grades**: type them as you know them: an average mark (85), a GPA (3.6/4, 4.2 on a 5-point scale), WAM/CWA, CGPA out of 10, a UK class (2:1) or a Philippine grade. The scale is worked out from the number and the school's country, and can be changed.
 - **Skills, certificates and languages**: type anything and press Enter. Skills are matched against the employers' skill tags; certificates (CFA, ACCA, PMP, AWS…) and languages against what job descriptions ask for.
-- **Directions**: type job titles (Chinese is translated for the search, e.g. 护士 → nurse) and/or tick any of MyCareersFuture's 43 industry categories.
+- **Directions (optional)**: leave empty and the page recommends programmes from your bachelor's and finds the jobs each one leads to; or type job titles (Chinese is translated for the search, e.g. 护士 → nurse) and/or tick any of MyCareersFuture's 43 industry categories to rank programmes for them.
 
 ## How the data is updated
 
@@ -64,6 +67,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 - "Strong match": experience within yours, education met, pay midpoint at least your S Pass minimum at that age, and not "Singaporeans/PR only". "Worth a try": up to a year short of experience, or a language you didn't list. Keyword-based labels can be wrong; open the ad to check.
 - A job counts as financial services (higher pass salaries) when its category is Banking and Finance or Insurance, or the employer looks like a financial firm.
 - Programme fees and requirements were copied from each programme's page in December 2026. Where a page didn't publish something, the site says so; confirm on the programme page before applying. Fees for the optional ESSEC, INSEAD and SP Jain programmes come from third-party listings.
+- Chance of staying in Singapore: today's MyCareersFuture jobs in the programme's first three industries that are open to foreigners, pay enough for your pass at that age and ask for experience you would have, with their median pay; plus the university's bachelor's graduates' median starting pay in the government's 2025 Graduate Employment Survey (NUS S$4,746, NTU S$4,550, SMU S$4,747, SUTD S$4,900, SIT S$4,230, SUSS S$4,224) and, for SMU, its published employment rate and share working in Singapore.
 - Admission chances: grades are converted to a Chinese 100-point average (e.g. WAM 70 ≈ 82, GPA 3.5/4 ≈ 85, 2:1 ≈ 82) and the school tier is added (C9 +8, 985 +6, 211 +4, Double First-Class +3, other Chinese universities 0; elsewhere about world top 100 +7, 100–350 +4, 350–800 +1, others −1; Singapore private institutions −2). The result is compared with each programme's bar, the usual average of admitted students from ordinary Chinese universities, estimated from published admission cases and each programme's minimum (`tools/bars.py`, `tools/tiers.py`). It is an estimate: internships, essays, interviews and each year's applicant pool also matter.
 - Money: no scholarships, loans or exchange-rate changes.
 
@@ -83,12 +87,15 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 ## 报告里有什么
 
-1. **结论**：现在能投多少职位（稳投／可以试）、读完计划的硕士后能投多少、钱什么时候够。
-2. **方向和职位**：你输入的每个岗位、勾选的每个行业都是一个方向，显示职位数、中位月薪、只招本地人和中介代招的比例、常见雇主，以及可以点开投递的职位清单。
-3. **要掌握什么**：这些职位要求的技能标签、证书和语言，标出你已具备的和要补的，并列出最该先补的几项。
-4. **签证可行性**：你现在和毕业时年龄对应的 S Pass、EP 门槛，COMPASS 学历分（自动对照 MOM 2027 年名校名单），以及毕业后一年的找工作准证（LTVP）。网站默认按在新加坡工作过的人的经验：六所公立大学毕业一年内找到月薪 S$4,000 以上的工作，一般能办 EP。MOM 官网写的 EP 最低月薪（2027 年 1 月起 S$6,000）放在数据来源里。
-5. **硕士项目**：NUS、NTU、SMU、SUTD、SIT、SUSS 约 290 个全日制项目，另有 ESSEC、INSEAD、SP Jain 的 5 个项目可选（默认不选）。每个项目按你的成绩和学校档次估录取把握（稳／有机会／冲刺／很难）。现实能录的排在前面，按在新加坡好不好就业排序：读完后这个项目对口的职位里你能投多少个、这些职位的月薪中位数、和你方向的对口程度。冲刺的、以及被考试、工作经验、专业背景卡住的项目折叠在最后。
-6. **钱和时间线**：用你的货币算存款曲线、"多赚一点/少花一点会提前多少"，以及从开始工作到毕业的时间线。
+页面从硕士项目开始，下面所有内容都跟着你选的项目走。
+
+1. **结论**：推荐（或你选）的项目、录取把握、读完后能投多少职位、留新加坡的机会、钱什么时候够，再加一行和"不读硕士、现在直接找"的对比。
+2. **硕士项目**：NUS、NTU、SMU、SUTD、SIT、SUSS 约 290 个全日制项目，另有 ESSEC、INSEAD、SP Jain 的 5 个项目可选（默认不选）。现实能录的（稳／有机会）排前面，按对口程度加留新加坡的机会排；冲刺的、被考试、工作经验或专业背景卡住的折叠在最后。没填想做的岗位时，按本科专业推荐，并标出"转专业"的项目。点"选这个项目"，下面全部跟着它变。
+3. **读完这个项目能做的工作**：项目对口的行业（加上你填的、这些行业里的岗位）作为方向，显示职位数、月薪、只招本地人和中介代招的比例、常招的公司；点开一个方向看职位清单和公司官网上的对应职位。可以切换成"不读、现在直接找"看同样的清单。
+4. **要掌握什么**：这些职位要求的技能标签、证书和语言，标出已具备和要补的，并列出最该先补的几项。
+5. **在校期间怎么做**：开学前、开学第一个月、找实习（常见职位名称和搜索链接）、投全职、毕业，按项目的入学时间和时长排好日期。
+6. **签证可行性**：你现在和毕业时年龄对应的 S Pass、EP 门槛，COMPASS 学历分，以及毕业后一年的找工作准证（LTVP）。网站默认按在新加坡工作过的人的经验：六所公立大学毕业一年内找到月薪 S$4,000 以上的工作，一般能办 EP。MOM 官网写的 EP 最低月薪（2027 年 1 月起 S$6,000）放在数据来源里。
+7. **钱和时间线**：用你的货币算存款曲线、"多赚一点/少花一点会提前多少"，以及从开始工作到入学的时间线。
 
 你填的内容只存在你自己的浏览器里（localStorage）。"复制带我信息的链接"可以把你的情况带到另一台设备上。
 
@@ -98,7 +105,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 - **学校**：中英文校名都可以，也认常见简称（如北大、西财）。自动对照 MOM 的 COMPASS 20 分名单（A 组所有专业，B 组只限列出的专业），并判断学校档次用来估录取：国内按 C9、985、211、双一流名单，海外约 340 所大学分四档，另有新加坡私立院校。名单外的国内大学按双非算；在新加坡校区、合作院校或海外分校读的，比本校低一档。两项结果都可以手动改。
 - **成绩**：按你知道的写：均分（85）、GPA（3.6/4，或 5 分制 4.2）、WAM/CWA、10 分制 CGPA、英式等级（二等一）或菲律宾分制都行。计分方式按数字和学校所在国家自动判断，也可以手动改。
 - **技能、证书和语言**：随便输入后按回车。技能对照雇主勾选的技能标签；证书（CFA、ACCA、PMP、AWS 等）和语言对照职位描述里的要求。
-- **方向**：输入岗位名称（中文会自动翻成英文去搜，比如"护士"→ nurse），也可以勾选 MyCareersFuture 的 43 个行业分类。
+- **方向（可以不填）**：留空的话，网站按你的本科推荐硕士，再找每个项目读完能做的工作；也可以输入岗位名称（中文会自动翻成英文去搜，比如"护士"→ nurse）或勾选 MyCareersFuture 的 43 个行业分类，让项目按这些方向排。
 
 ## 数据怎么更新
 
@@ -137,5 +144,6 @@ python3 -m http.server 8000       # 然后打开 http://localhost:8000
 - "稳投"：经验要求不超过你的、学历满足、月薪中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR。"可以试"：经验差一年以内，或要求一门你没填的语言。按关键词识别的标签可能有误，点开职位确认。
 - 职位分类是"银行与金融"或"保险"、或雇主像金融机构的，按金融业（更高的签证门槛）算。
 - 硕士项目的学费和要求是 2026 年 12 月从各项目官网抄下来的。官网没写的会标出来；申请前以项目官网为准。ESSEC、INSEAD、SP Jain 的学费来自第三方网站。
+- 留新加坡的机会：今天 MyCareersFuture 上，项目前 3 个对口行业里对外国人开放、工资够你那时办准证、经验要求够得上的职位数和月薪中位数，再加上这所学校本科毕业生在政府 2025 年毕业生就业调查里的起薪中位数（NUS S$4,746、NTU S$4,550、SMU S$4,747、SUTD S$4,900、SIT S$4,230、SUSS S$4,224），SMU 项目再加上官方公布的就业率和在新加坡工作的比例。
 - 录取把握：成绩先换成国内百分制均分（如 WAM 70 ≈ 82、GPA 3.5/4 ≈ 85、二等一 ≈ 82），再加学校档次分（C9 +8、985 +6、211 +4、双一流 +3、双非 0；海外世界前 100 左右 +7、100–350 +4、350–800 +1、其他 −1；新加坡私立院校 −2），和每个项目的录取线比。录取线是双非学生被录取时的一般均分，按公开的录取案例和项目最低要求估（`tools/bars.py`、`tools/tiers.py`）。这是估算，实习、文书、面试和当年申请人数都会影响结果。
 - 资金计算不含奖学金、贷款和汇率变化。
