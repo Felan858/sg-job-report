@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Singapore job and master's planner</title>
-<meta name="description" content="Enter your background, skills and savings; the page matches you against live MyCareersFuture jobs, Singapore work pass rules and master's programmes at NUS, NTU, SMU, SUTD, SIT and SUSS. Job data updates every hour.">
+<meta name="description" content="Enter your background, skills and savings; the page matches you against live MyCareersFuture jobs, Singapore work pass rules and master's programmes at NUS, NTU, SMU, SUTD, SIT and SUSS. Job data updates daily and on demand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
 <style>
@@ -30,7 +30,8 @@ button{cursor:pointer}
 .top h1{font-size:clamp(24px,3.6vw,36px)}
 .top .st{font-size:13px;opacity:.85;margin:6px 0 0}
 .top .live a{color:inherit;text-decoration:underline}.top .live.ok{opacity:1;color:#bff0dc}.top .live.bad{opacity:1;color:#ffc9c9}
-.ext{font-size:12px;font-weight:400;margin-top:3px;line-height:1.6}.ext a{color:var(--teal);white-space:nowrap}
+.ext{font-size:12px;font-weight:400;margin-top:3px;line-height:1.6}.ext a{color:var(--teal);white-space:nowrap}.rv{display:inline-block;margin-top:2px;opacity:.9}
+#dirtable td.small a{color:inherit;text-decoration:underline dotted}
 dialog#ghdlg{max-width:560px;width:calc(100% - 32px);border:0;border-radius:10px;padding:0;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 dialog#ghdlg::backdrop{background:rgba(0,0,0,.4)}
 .dlg{padding:20px 22px}.dlg h2{margin:0 0 8px;font-size:20px}.dlg p,.dlg li{font-size:14px}.dlg ol{padding-left:20px}
@@ -969,13 +970,23 @@ function extLinks(tg) {
   return `<div class="ext">${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</div>`;
 }
 
+// employer names on MyCareersFuture are legal names ("DBS BANK LTD."): trim them for review searches
+const coName = (s) => String(s || '').replace(/\((?:s|singapore)\)/gi, ' ').replace(/[.,]/g, ' ')
+  .replace(/\b(pte|private|ltd|limited|llp|inc|incorporated|corp|corporation|plc|co|company|bhd|sdn|holdings?|group|singapore branch|branch|singapore)\b/gi, ' ')
+  .replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) || String(s || '');
+function reviewLinks(co) {
+  const n = coName(co); if (!n) return '';
+  const e = encodeURIComponent(n), p = e.replace(/%20/g, '+');
+  return `<span class="ext rv">${L('Reviews', '公司评价')}: <a href="https://www.glassdoor.sg/Search/results.htm?keyword=${e}" target="_blank" rel="noopener">Glassdoor</a> · <a href="https://sg.jobstreet.com/companies/search?searchTerm=${p}" target="_blank" rel="noopener">JobStreet</a> · <a href="https://sg.indeed.com/companies/search?q=${e}" target="_blank" rel="noopener">Indeed</a></span>`;
+}
+
 // ---------- render: directions and jobs ----------
 function renderJobs() {
   const {now, ranked} = R;
   $('jobs-lead').textContent = L('Directions are ranked by: strong matches now × 3 + worth a try × 2 + strong matches after the master\'s × 2 + worth a try after + open jobs ÷ 20. The top three with any match are your main focus.',
     '方向按"现在能稳投 × 3 + 可以试 × 2 + 读完能稳投 × 2 + 读完可以试 + 开放职位 ÷ 20"排序，前三个有职位的是主攻方向。');
   $('dirtable').innerHTML = `<thead><tr><th>${L('Direction', '方向')}</th><th>${L('Advice', '建议')}</th><th class="n">${L('Jobs', '职位')}</th><th class="n">${L('Strong / try now', '现在稳投／可试')}</th><th class="n">${L('Strong after', '读完稳投')}</th><th class="n">${L('Median pay', '中位月薪')}</th><th class="n">${L('Locals only', '只招本地')}</th><th class="n">${L('Via agency', '中介代招')}</th><th>${L('Common employers', '常见雇主')}</th></tr></thead><tbody>` +
-    (ranked.length ? ranked.map((d) => `<tr><td class="jt">${esc(d.tg.label)}${extLinks(d.tg)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${fmt(d.idx.length)}</td><td class="n">${fmt(d.n.fit)} / ${fmt(d.n.stretch)}</td><td class="n">${fmt(d.a.fit)}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.idx.length ? pc(d.local, d.idx.length) + '%' : '—'}</td><td class="n">${d.idx.length ? pc(d.agency, d.idx.length) + '%' : '—'}</td><td class="small">${esc(d.tops.join(ZH() ? '、' : ', ')) || '—'}</td></tr>`).join('') : `<tr><td colspan="9">${L('Add a direction on the left.', '先在左边加方向。')}</td></tr>`) + '</tbody>';
+    (ranked.length ? ranked.map((d) => `<tr><td class="jt">${esc(d.tg.label)}${extLinks(d.tg)}</td><td><span class="tag ${d.label[0]}">${esc(d.label[1])}</span></td><td class="n">${fmt(d.idx.length)}</td><td class="n">${fmt(d.n.fit)} / ${fmt(d.n.stretch)}</td><td class="n">${fmt(d.a.fit)}</td><td class="n">${d.med ? 'S$' + fmt(d.med) : '—'}</td><td class="n">${d.idx.length ? pc(d.local, d.idx.length) + '%' : '—'}</td><td class="n">${d.idx.length ? pc(d.agency, d.idx.length) + '%' : '—'}</td><td class="small">${d.tops.length ? d.tops.map((c) => `<a href="https://www.glassdoor.sg/Search/results.htm?keyword=${encodeURIComponent(coName(c))}" target="_blank" rel="noopener" title="${esc(L('Glassdoor reviews', 'Glassdoor 公司评价'))}">${esc(c)}</a>`).join(ZH() ? '、' : ', ') : '—'}</td></tr>`).join('') : `<tr><td colspan="9">${L('Add a direction on the left.', '先在左边加方向。')}</td></tr>`) + '</tbody>';
   const labels = {fit: L('Strong match', '稳投'), stretch: L('Worth a try', '可以试'), check: L('Check details', '待确认'), local: L('Locals only', '只招本地人')};
   $('srcnote').textContent = t('srcNote');
   $('jobchips').innerHTML = Object.entries(labels).map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${ui.jobK === k}">${esc(l)} ${fmt(now.cnt[k])}</button>`).join('');
@@ -1001,7 +1012,7 @@ function renderJobs() {
       if (j.sen && (j.exp == null || j.sen > j.exp)) tags.push(L('senior title: counted as ' + j.sen + '+ yr', '职级偏高：按 ' + j.sen + ' 年以上经验算'));
       const needs = [...(r.needL || []).map((l) => L('needs ', '要') + langName(l)), ...j.certs.slice(0, 2).map(certName)];
       const sk = j.sk.length ? `${r.m || 0}/${j.sk.length} ${L('tags', '项')}` : '';
-      return `<tr><td><span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)}${tags.length ? ' · ' + esc(tags.join(' · ')) : ''}</span></td><td class="small">${esc((R.P0.pool.get(i) || []).map((k) => tkey.get(k)).slice(0, 2).join(' / '))}</td><td class="n">${fmt(j.mn)}–${fmt(j.mx)}${r.epOk ? `<br><span class="tag t-ok">${L('EP-level', '够 EP')}</span>` : ''}</td><td class="n">${j.exp == null ? '—' : j.exp + L(' yr', ' 年')}</td><td class="small">${esc(sk)}${needs.length ? '<br><span class="need">' + esc(needs.join(', ')) + '</span>' : ''}</td><td class="small">${esc(ago(j.posted))}</td><td><a href="${esc(MCF_JOB + j.uuid)}" target="_blank" rel="noopener">${t('open')}</a></td></tr>`;
+      return `<tr><td><span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)}${tags.length ? ' · ' + esc(tags.join(' · ')) : ''}</span>${j.flags & FL.HIDDENCO ? '' : '<br>' + reviewLinks(j.co)}</td><td class="small">${esc((R.P0.pool.get(i) || []).map((k) => tkey.get(k)).slice(0, 2).join(' / '))}</td><td class="n">${fmt(j.mn)}–${fmt(j.mx)}${r.epOk ? `<br><span class="tag t-ok">${L('EP-level', '够 EP')}</span>` : ''}</td><td class="n">${j.exp == null ? '—' : j.exp + L(' yr', ' 年')}</td><td class="small">${esc(sk)}${needs.length ? '<br><span class="need">' + esc(needs.join(', ')) + '</span>' : ''}</td><td class="small">${esc(ago(j.posted))}</td><td><a href="${esc(MCF_JOB + j.uuid)}" target="_blank" rel="noopener">${t('open')}</a></td></tr>`;
     }).join('') : `<tr><td colspan="7">${L('No jobs under this filter.', '当前筛选下没有职位。')}</td></tr>`) + '</tbody>';
   $('jobmore').hidden = rows.length <= ui.jobN;
   $('jobmore').textContent = t('more30');
@@ -1200,9 +1211,9 @@ function renderMoney() {
 function renderNotes() {
   const a = (u, tx) => `<a href="${u}" target="_blank" rel="noopener">${tx}</a>`;
   const items = ZH() ? [
-    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每小时运行一次（每天一次完整扫描，其余只取新职位；点"刷新数据"也能马上跑一次），抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否办签证从职位描述按关键词识别。`,
+    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每天完整扫描一次；网站主人点"刷新数据"会马上抓一次新职位，抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否办签证从职位描述按关键词识别。`,
     `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），MOM 系统会拦下没登广告的 EP 申请。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
-    `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索）。同一个职位常在几个平台同时发布。`,
+    `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索），每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。同一个职位常在几个平台同时发布。`,
     `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛、没写只招公民/PR；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；"只招本地人"按关键词识别，点开职位确认。`,
     `签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后按年龄递增；金融业更高。职位分类是"银行与金融"或"保险"、或雇主名字像金融机构的按金融业算，这是近似。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}、${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP 和 COMPASS')}`,
     `COMPASS 学历分：MOM 2026 年 11 月发布、2027 年 1 月 1 日起适用的 20 分名单（A 组所有专业、B 组指定专业），其他认可学位 10 分。页面按你输入的校名匹配，分校、其他写法可能匹配不上，可以手动改。${a(S.toptier.src, 'MOM 20 分名单')}`,
@@ -1211,9 +1222,9 @@ function renderNotes() {
     `资金：存款＝现有存款＋家里支持－一次性费用＋（月收入－月开销）× 汇率 × 工作月数，假设一直工作到入学前一个月；所需资金＝学费＋（生活费－兼职收入）× 月数，换算成你的货币后再加 10% 预留。奖学金、贷款和汇率变化没有算进来。汇率每天从 open.er-api.com 更新，可以自己改。`,
     `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把你的情况编码进链接，方便在别的设备打开。`,
   ] : [
-    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job runs every hour (a full scan once a day, otherwise only new postings; Refresh can also run it on demand) and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only" and sponsorship are read from the description by keywords.`,
+    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job re-reads everything once a day, and the site owner's Refresh button fetches new postings on demand and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only" and sponsorship are read from the description by keywords.`,
     `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), and MOM's system blocks EP applications without it. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
-    `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites). The same job is often posted on several platforms.`,
+    `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites), and each employer links to its reviews on Glassdoor, JobStreet and Indeed. The same job is often posted on several platforms.`,
     `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age, and the ad doesn't say Singaporeans/PR only. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. "Locals only" is found by keywords; open the ad to check.`,
     `Pass salaries: the S Pass and EP minimums for new applications from 1 January 2027, flat to age 23 and rising with age; financial services is higher. A job counts as financial services when its category is Banking and Finance or Insurance, or the employer looks like a financial firm, which is an approximation. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}, ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP and COMPASS')}`,
     `COMPASS degree points: MOM's list of institutions awarded 20 points (released November 2026, for applications from 1 January 2027): Group A for all faculties, Group B for listed faculties only. Other recognised degrees score 10. The page matches the school name you type; branch campuses and other spellings may not match, so you can override it. ${a(S.toptier.src, 'MOM 20-point list')}`,
@@ -1228,7 +1239,7 @@ function renderNotes() {
 // ---------- status, labels ----------
 const hm = (s) => { const d = new Date(s); return isNaN(d) ? '' : ZH() ? `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function setStatus(extra) {
-  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.updated)} (every hour)`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.updated)} 更新（每小时）`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
+  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs, updated ${hm(J.updated)}`, `MyCareersFuture：${fmt(J.rows.length)} 个职位，${hm(J.updated)} 更新`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
   const progs = S ? L(`${S.programmes.length} master's programmes checked ${S.programmes_asof}`, `${S.programmes.length} 个硕士项目，${S.programmes_asof} 整理`) : '';
   $('status').textContent = [jobs, progs, L('MOM 2027 rules', 'MOM 2027 年规则'), J && J.stale ? L('the latest update failed; showing the previous data', '最近一次更新失败，显示的是上一批') : '', extra].filter(Boolean).join(' · ');
 }
@@ -1332,8 +1343,7 @@ async function gh(path, opts = {}, tok = getTok()) {
 }
 function setLive(html, cls) { const e = $('live'); e.innerHTML = html; e.className = 'st live' + (cls ? ' ' + cls : ''); e.hidden = !html; }
 const setupLink = () => `<a href="#" data-setup>${L('One-click fetching (site owner)', '一键实时抓取（网站主人）')}</a>`;
-function nextAuto() { const d = new Date(); d.setUTCMinutes(17, 0, 0); if (d <= new Date()) d.setUTCHours(d.getUTCHours() + 1); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
-function idleLive() { setLive(L(`Next automatic update around ${nextAuto()}. `, `下次自动更新约 ${nextAuto()}。`) + (getTok() ? L('Refresh fetches the newest jobs now.', '点"刷新数据"马上抓最新职位。') : setupLink())); }
+function idleLive() { setLive(getTok() ? L('Press Refresh to fetch the newest jobs from MyCareersFuture now.', '点"刷新数据"马上抓 MyCareersFuture 最新职位。') : L('The site re-reads MyCareersFuture once a day by itself. ', '网站每天自动完整抓一次。') + setupLink()); }
 let watching = 0;
 function stepLabel(jobs) {
   const cur = jobs.find((j) => j.status === 'in_progress') || jobs.find((j) => j.status === 'queued');
@@ -1510,7 +1520,7 @@ $('dl').addEventListener('click', () => {
 $('refresh').addEventListener('click', async () => {
   if (getTok()) return fetchNow();
   await loadLive(true);
-  setLive(L('This is the newest published data; the site reads MyCareersFuture every hour by itself. ', '这是最新发布的数据，网站每小时自动抓一次 MyCareersFuture。') + setupLink());
+  setLive(L('This is the newest published data (the site re-reads MyCareersFuture once a day). To fetch right now: ', '这是最新发布的数据（网站每天自动抓一次）。想马上抓最新的：') + setupLink());
 });
 document.addEventListener('click', (e) => { const s = e.target.closest('[data-setup]'); if (s) { e.preventDefault(); openSetup(); } });
 $('lang').addEventListener('click', () => { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (e) { /* private mode */ } applyLang(); render(); });

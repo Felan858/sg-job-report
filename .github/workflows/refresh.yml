@@ -1,12 +1,12 @@
 name: refresh-data
 
 # Reads MyCareersFuture and publishes the site (index.html + data) to GitHub Pages.
-# Every hour: a full scan once a day, otherwise only the newest postings. Also runs when the code changes,
-# from the page's Refresh button (site owner, through the GitHub API) and by hand from the Actions tab.
+# Once a day: a full scan. On demand from the page's Refresh button (site owner, through the GitHub API):
+# only the newest postings, so it takes about two minutes. Also runs when the code changes and from the Actions tab.
 # The job data is not committed to the repository: each run starts from the data on the live site.
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 19 * * *'   # 03:17 in Singapore
   workflow_dispatch:
     inputs:
       full:
@@ -47,7 +47,7 @@ jobs:
         # GitHub pauses scheduled workflows after 60 days without commits; touch a small file once a week.
         if: github.event_name == 'schedule'
         run: |
-          if [ "$(date -u +%u)" = "1" ] && [ "$(date -u +%H)" -lt "6" ]; then
+          if [ "$(date -u +%u)" = "1" ]; then
             date -u +%F > .github/heartbeat
             git config user.name "sg-job-report bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
