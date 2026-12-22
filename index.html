@@ -1120,7 +1120,6 @@ function compute() {
     cache.set(key, r);
     return r;
   };
-  const hiN = Math.max(60, okAll.length * 0.06), midN = Math.max(20, okAll.length * 0.02);
   for (const x of progs) {
     const F = (x.prog.fields || []).slice(0, 3);
     const all = countIn(okAll, F, 'a'), mine = auto ? all : countIn(okMine, F, 'm');
@@ -1128,18 +1127,19 @@ function compute() {
     const ges = GES[x.prog.uni];
     x.stay = 0.6 * Math.log10(1 + all.n) + (all.pay ? 0.4 * all.pay / 6000 : 0) + (ges ? 0.5 * (ges.pay - 4500) / 1000 : 0)
       + (x.prog.emp != null ? 0.02 * (x.prog.emp - 90) : 0) + (x.prog.sg_share != null ? 0.01 * (x.prog.sg_share - 80) : 0);
-    let lv = all.n >= hiN ? 2 : all.n >= midN ? 1 : 0;
-    if (ges && ges.pay < 4400 && lv > 0) lv--;
-    x.stayLv = ['lo', 'mid', 'hi'][lv];
     // fit: with no directions, how close the programme is to the bachelor's field; field-switch programmes are marked
     const pcl = progClasses(x.prog), overlap = mc.some((c) => pcl.includes(c));
     const bg = BG[x.prog.bg], bgMiss = !!(bg && mc.length && x.prog.bg !== 'noncomputing' && !mc.some((c) => bg.ok.includes(c)));
     const catFit = Math.min(1, F.reduce((sum, c, i) => sum + (mcat.includes(c) ? [1, 0.7, 0.5][i] : 0), 0));
     x.switch = (mc.length > 0 || mcat.length > 0) && !overlap && catFit === 0 && !x.blocked;
     x.fitLv = x.switch ? 'switch' : catFit >= 0.7 ? 'match' : (catFit > 0 || overlap) ? 'some' : null;
-    x.fit = auto ? (!mc.length && !mcat.length ? 0.4 : 0.9 * catFit + (overlap ? 0.2 : 0) - (bgMiss ? 0.3 : 0)) : x.rel + (overlap ? 0.2 : 0);
+    x.bgMiss = bgMiss;
+    x.fit = (auto ? (!mc.length && !mcat.length ? 0.4 : 0.9 * catFit + (overlap ? 0.2 : 0)) : x.rel + (overlap ? 0.2 : 0)) - (bgMiss ? 0.6 : 0);
     x.rec = x.fit + x.stay + (x.chance === 'safe' ? 0.15 : 0);
   }
+  const stays = progs.map((x) => x.stay).sort((a, b) => b - a);
+  const cutHi = stays[Math.floor(stays.length * 0.35)] ?? 0, cutMid = stays[Math.floor(stays.length * 0.7)] ?? 0;
+  for (const x of progs) x.stayLv = x.stay >= cutHi ? 'hi' : x.stay >= cutMid ? 'mid' : 'lo';
   progs.sort((a, b) => (a.fold - b.fold) || (a.fold ? (a.blocked - b.blocked) || ((b.diff ?? -99) - (a.diff ?? -99)) : 0) || (b.rec - a.rec));
   const plan = progs.find((x) => x.prog.id === p.plan) || progs.find((x) => !x.fold) || progs[0] || null;
   // the jobs part follows the chosen programme: its industries, plus the job titles you typed, inside those industries
@@ -1247,6 +1247,8 @@ function extLinks(tg) {
 }
 
 // employer names on MyCareersFuture are legal names ("DBS BANK LTD."): trim them for review searches
+const coShow = (s) => String(s || '').replace(/\((?:s|pte\.?)\)/gi, ' ').replace(/\b(pte|private|ltd|limited|llp|inc|incorporated|corp|corporation|plc|bhd|sdn)\b\.?/gi, ' ')
+  .replace(/[.,]+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b(Dbs|Ocbc|Uob|Pwc|Kpmg|Ey|Nus|Ntu|Smu|Moe|Hsbc|Ubs|Dhl|Psa|Ihi|Abb|Bnp|Ib|Sgx)\b/g, (m) => m.toUpperCase()) || String(s || '');
 const coName = (s) => String(s || '').replace(/\((?:s|singapore)\)/gi, ' ').replace(/[.,]/g, ' ')
   .replace(/\b(pte|private|ltd|limited|llp|inc|incorporated|corp|corporation|plc|co|company|bhd|sdn|holdings?|group|singapore branch|branch|singapore)\b/gi, ' ')
   .replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) || String(s || '');
@@ -1306,7 +1308,7 @@ function renderJobs() {
       d.idx.length ? L('Locals only ', '只招本地 ') + `${pc(d.local, d.idx.length)}%` : '',
       d.agency ? L('Via agency ', '中介代招 ') + `${pc(d.agency, d.idx.length)}%` : '',
       d.oth ? `+${fmt(d.oth)} ${L('on company sites', '官网')}` : '',
-      d.tops.length ? L('Hiring: ', '常招的公司：') + esc(d.tops.map(coName).join(ZH() ? '、' : ', ')) : '',
+      d.tops.length ? L('Hiring: ', '常招的公司：') + esc(d.tops.map(coShow).join(ZH() ? '、' : ', ')) : '',
     ].filter(Boolean).map((s) => `<span>${s}</span>`).join('');
     return `<details class="dir" data-key="${esc(d.tg.key)}"${open ? ' open' : ''}><summary><span class="nm">${esc(d.tg.label)}</span><span class="tag ${d.label[0]}">${esc(d.label[1])}</span><span class="dm">${meta}</span></summary><div class="body">${open ? dirBody(d, sc) : ''}</div></details>`;
   }).join('') : `<p class="mute">${L('No jobs found in this programme\'s industries today.', '今天这个项目对口的行业里没有找到职位。')}</p>`;
@@ -1360,7 +1362,7 @@ function renderSkills() {
 const cleanTitle = (t0) => {
   let s = String(t0 || '').replace(/\(.*?\)|\[.*?\]/g, ' ').split(/\s[-–|\/]\s|,|\s\/\s/)[0];
   s = s.replace(/\b(senior|sr\.?|junior|jr\.?|ii|iii|iv)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-  if (s.length < 3 || s.length > 48) return '';
+  if (s.length < 3 || s.length > 48 || /fellow|manager|director|\bhead\b|\blead\b|principal|president|chief|partner|professor|lecturer|specialist ii/i.test(s)) return '';
   return s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b(Kyc|Aml|It|Hr|Ai|Ui|Ux|Qa|Esg|Erp|Sap|Crm|Fp&a)\b/g, (m) => m.toUpperCase());
 };
 function titlesOf(d, sc, k) {
@@ -1387,7 +1389,7 @@ function renderPlan() {
   const dirTitles = top.map((d) => [d, titlesOf(d, after, 4)]);
   const emp = new Map();
   for (const [i, r] of after.res) { if (r.k !== 'fit' && r.k !== 'stretch') continue; const j = JOBS[i]; if (j.flags & (FL.AGENCY | FL.HIDDENCO)) continue; emp.set(j.co, (emp.get(j.co) || 0) + 1); }
-  const topEmp = [...emp].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => coName(c));
+  const topEmp = [...emp].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => coShow(c));
   const gaps = (R.gaps || []).slice(0, 4).map((g) => g.name);
   const pub = UNIS.includes(pr.uni);
   const li = (d0, title, html, hot) => `<li class="${hot ? 'hot' : ''}"><time>${esc(d0)}</time><b>${esc(title)}</b><div class="small">${html}</div></li>`;
