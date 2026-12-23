@@ -725,10 +725,11 @@ const COUNSEL_T = /\b(?<!admissions? )(?<!course )(?<!education )(?<!student )(?
 const HEALTH_T = /\b(nurses?|nursing(?! home)|pharmacists?|pharmacy technicians?|physiotherapists?|occupational therapists?|speech (?:and language )?therapists?|radiographers?|radiation therapists?|audiologists?|dietitians?|dieticians?|optometrists?|opticians?|doctors?|physicians?|medical officers?|dentists?|dental (?:surgeon|therapist|hygienist)s?|sonographers?|phlebotomists?|paramedics?|midwi(?:fe|ves)|podiatrists?|prosthetists?|orthoptists?|chiropractors?|psychiatrists?|clinicians?|anaesthetists?|surgeons?|veterinar\w*)\b/i;
 const LAW_T = /\b(lawyers?|legal counsel|in-?house counsel|solicitors?|attorneys?|barristers?|(?:litigation|disputes|conveyancing) associates?)\b/i;
 // a master's that trains you for technical jobs: computing, data science, AI, cyber security, analytics, information
-// systems, engineering, or one that needs a computing, engineering, maths or science bachelor's to enter
-const TECH_BGS = ['computing', 'noncomputing', 'stem', 'math', 'science'];
+// systems or engineering by its name (not management programmes such as engineering or technology management), or a
+// computing conversion programme
+const TECH_BGS = ['computing', 'noncomputing'];
 const TECH_PROG = /comput|software|cyber|information systems|information technology|data science|machine learning|signal processing|automation|robotic|engineering|artificial intelligence|\bAI\b|analytics/i;
-const NONTECH_PROG = /ethics|education|instructional|medicine|humanities|human capital|marketing|social|accounting|geographic|architectur|in finance|for business|business artificial|innovation with|design and artificial/i;
+const NONTECH_PROG = /ethics|education|instructional|medicine|humanities|human capital|marketing|social|accounting|geographic|architectur|in finance|for business|business artificial|innovation with|design and artificial|management|administration|leadership|policy/i;
 const techProg = (pr) => TECH_BGS.includes(pr.bg) || ((TECH_PROG.test(pr.name) || /\bIT\b/.test(pr.name)) && !NONTECH_PROG.test(pr.name));
 const NEED_FAM = [
   {k: 'preschool', rx: PRESCHOOL_T, cls: ['education'], prog: (pr) => /early childhood/i.test(pr.name)},
