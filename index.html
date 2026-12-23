@@ -2266,6 +2266,8 @@ async function waitForNewRun() {
   waitingSince = 0;
   if (!watching) idleLive();
 }
+// if the job data can't be read (for example while the site is being republished), try again a few times by itself
+let loadTries = 0;
 async function loadLive(manual) {
   const btn = $('refresh');
   btn.disabled = true; btn.textContent = t('refreshing');
@@ -2281,7 +2283,14 @@ async function loadLive(manual) {
     render();
     setStatus(manual ? (J.updated !== before ? L('updated to the latest data', '已更新到最新一批') : L('already the latest', '已经是最新')) : '');
   } catch (e) {
-    if (!J) { $('headline').textContent = L('The job data is not ready yet. It appears after the first update finishes (a few minutes after setup); refresh then.', '职位数据还没准备好，第一次更新跑完（部署后几分钟）就会出现，到时刷新页面。'); }
+    if (!J) {
+      loadTries++;
+      const wait = Math.min(60, 10 * loadTries);
+      if (loadTries <= 6) {
+        $('headline').textContent = L(`The job data didn't load (the site may be updating). Trying again in ${wait} seconds…`, `职位数据暂时没载入（网站可能正在更新），${wait} 秒后自动重试…`);
+        setTimeout(() => { if (!J) loadLive(false); }, wait * 1000);
+      } else $('headline').textContent = L('The job data could not be loaded. Please refresh the page in a few minutes.', '职位数据没能载入，请过几分钟刷新页面。');
+    }
     setStatus(manual ? L('refresh failed, try again later', '刷新失败，稍后再试') : '');
   } finally { btn.disabled = false; btn.textContent = t('refresh'); }
 }
