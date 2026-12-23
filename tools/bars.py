@@ -7,6 +7,14 @@ import re
 
 # rules are tried in order; the first pattern found in "<uni> <id> <faculty>" wins
 RULES = [
+    # Calibrated on real admits from the 指南者留学 case library (compassedu.hk, Dec 2026): the bar is set so that about
+    # eight in ten admitted students come out at "good chance" or better (20th percentile of their converted marks + 2).
+    # SMU MiM: 28 admits (lowest: 同济 71.63, 对外经贸 GPA 2.8, 澳门科技 GPA 3.09, 上海杉达 80, SIM/UoL 62); SMU MQF: 20;
+    # SMU MITB: 13; NUS MSc Supply Chain Management: 21 (almost all 985/211 with 88+).
+    ('SMU', r'\bmim\b', 82),
+    ('SMU', r'\bmqf\b', 84),
+    ('SMU', r'\bmitb\b', 87),
+    ('NUS', r'supply-chain-management', 93),
     # NUS: the most competitive programmes
     ('NUS', r'msc-finance(?= |$)|msc-business-analytics|quantitative-finance|msc-statistics(?= |$)|data-science-and-machine-learning|master-of-computing|digital-financial-technology|financial-engineering', 90),
     ('NUS', r'history-nus-lse', 90),
