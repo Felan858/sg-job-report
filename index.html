@@ -921,14 +921,25 @@ function userContext(p) {
 // industries whose jobs usually need a matching bachelor's; an ad counts if any of its industries is open to your field
 const CAT_NEEDS = {11: ['engineering', 'science'], 43: ['engineering'], 33: ['engineering'], 6: ['engineering', 'design'], 4: ['design', 'engineering'], 27: ['health'], 18: ['health', 'science'], 23: ['law'], 36: ['science', 'engineering', 'health', 'math']};
 const bgOk = (j, cls) => !cls || !cls.length || !j.cats.length || j.cats.some((c) => !CAT_NEEDS[c] || CAT_NEEDS[c].some((x) => cls.includes(x)));
-// closed to someone who is not a citizen or PR: locals-only ads and public bodies (LTVP holders can take those that
-// accept LTVP/LOC holders), and for a work-pass holder ads that say they won't sponsor a pass
-function closedTo(j, sc) {
-  if (sc.citizen) return false;
-  const okL = sc.ltvp && (j.flags & FL.LTVPOK);
-  if (((j.flags & FL.LOCAL) || j.gov) && !okL) return true;
-  return !sc.ltvp && !!(j.flags & FL.NOSPONSOR);
+// How open an ad is to you, from 0 (closed) to 1. Citizens and PRs: every ad. Work-pass seekers: not locals-only ads,
+// public bodies or ads that won't sponsor a pass; ads that prefer citizens/PRs count half. LTVP holders sit between the
+// two: an LOC uses no quota or levy, so some employers whose ads say citizens/PRs only still take them and others don't
+// (local-hire grants, systems that only offer citizen/PR), so those ads count half and ads that prefer citizens/PRs
+// three quarters; public bodies stay closed (they hire citizens and PRs); ads that take LTVP/LOC holders are fully open.
+function openW(j, sc) {
+  if (sc.citizen) return 1;
+  if (sc.ltvp) {
+    if (j.flags & FL.LTVPOK) return 1;
+    if (j.gov) return 0;
+    if (j.flags & FL.LOCAL) return 0.5;
+    return (j.flags & FL.LOCALISH) ? 0.75 : 1;
+  }
+  if ((j.flags & (FL.LOCAL | FL.NOSPONSOR)) || j.gov) return 0;
+  return (j.flags & FL.LOCALISH) ? 0.5 : 1;
 }
+const closedTo = (j, sc) => openW(j, sc) === 0;
+// an ad for citizens/PRs only that an LTVP holder may or may not get (shown as "worth a try" at best)
+const ltvpMaybe = (j, sc) => !!sc.ltvp && !!(j.flags & FL.LOCAL) && !(j.flags & FL.LTVPOK) && !j.gov;
 function classify(j, sc) {
   if (sc.perm && (j.flags & FL.CONTRACT)) return null;
   if (closedTo(j, sc)) return {k: 'local'};
@@ -946,32 +957,35 @@ function classify(j, sc) {
   const needL = j.langs.filter((l) => !sc.u.langs.has(l));
   const hasL = j.langs.filter((l) => sc.u.langs.has(l));
   if (needL.length && k === 'fit') k = 'stretch';
+  const maybe = ltvpMaybe(j, sc);
+  if (maybe && k === 'fit') k = 'stretch';
   let m = 0;
   for (const s of j.sk) if (sc.u.have[s]) m++;
   // citizens see whether a job would pay enough for an EP for reference; with an LOC it doesn't matter
-  return {k, thr, ep, epOk: !sc.ltvp && j.mid >= epRef, free, needL, hasL, m};
+  return {k, thr, ep, epOk: !sc.ltvp && j.mid >= epRef, free, needL, hasL, m, maybe};
 }
 // ---------- chance of staying in Singapore: realistic openings ----------
-// A job is a realistic opening for a graduate when it is open to them (see closedTo), pays enough for their pass (EP from
-// the folk line for public-university graduates; an S Pass-only salary counts half; no minimum with an LOC or for
-// citizens) and is within reach (education, bachelor's background, experience). Ads that prefer citizens and PRs, and
-// ads asking for a language they don't speak, count half; ads many people apply to count for less (about 30
-// applicants a month: half). 600 or more is a high chance, 250 or more medium (fixed, so a weaker market shows lower).
+// A job is a realistic opening for a graduate when it is open to them (see openW, which also weighs ads that prefer
+// or only take citizens/PRs), pays enough for their pass (EP from the folk line for public-university graduates; an
+// S Pass-only salary counts half; no minimum with an LOC or for citizens) and is within reach (education, bachelor's
+// background, experience). Ads asking for a language they don't speak count half; ads many people apply to count for
+// less (about 30 applicants a month: half). 600 or more is a high chance, 250 or more medium (fixed, so a weaker market
+// shows lower). Programmes are recommended in this order.
 const TODAY_DAY = Math.round((Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()) - DAY0) / 864e5);
 const STAY_HI = 600, STAY_MID = 250, CROWD = 30;
 const crowdW = (j) => { const perMonth = (j.apps || 0) * 30 / Math.max(7, TODAY_DAY - (j.posted || TODAY_DAY)); return 1 / (1 + perMonth / CROWD); };
 function realOpening(j, sc) {
   if (sc.perm && (j.flags & FL.CONTRACT)) return null;
-  if (closedTo(j, sc)) return {step: 0};
+  const wOpen = openW(j, sc);
+  if (!wOpen) return {step: 0};
   let wPay = 1;
   if (!sc.citizen && !sc.ltvp) {
     if (j.mid < (sc.epFolk ? EP_FOLK : epq(sc.age, j.fs))) { if (j.mid >= spass(sc.age, j.fs)) wPay = 0.5; else return {step: 1}; }
   }
   const ex = j.exp == null ? (j.sen || null) : Math.max(j.exp, j.sen);
   if (j.edu > sc.edu || (sc.cls && !bgOk(j, sc.cls)) || (ex != null && ex - sc.exp > 1 + 1e-9)) return {step: 2, wPay};
-  const wPref = !sc.citizen && (j.flags & FL.LOCALISH) && !(sc.ltvp && (j.flags & FL.LTVPOK)) ? 0.5 : 1;
   const wLang = j.langs.some((l) => !sc.u.langs.has(l)) ? 0.5 : 1;
-  return {step: 3, wPay, w: wPay * wPref * wLang * crowdW(j)};
+  return {step: 3, wPay, w: wPay * wOpen * wLang * crowdW(j)};
 }
 function runScenario(sc, P0) {
   const res = new Map(), cnt = {fit: 0, stretch: 0, check: 0, local: 0, low: 0, exp: 0, edu: 0, bg: 0, epOk: 0, ok: 0};
@@ -1237,12 +1251,13 @@ function evalProg(prog, p, M, ctx) {
   if (prog.code === 'MWM' && ctx.u.certs.has('cfa')) checks.push(['y', L('CFA can replace the work experience ✓', 'CFA 可代替工作经验 ✓')]);
   // background
   const bg = BG[prog.bg], mc = ctx.mc;
+  let softBg = false;   // usually takes another background: admission one level harder
   if (bg && prog.bg === 'noncomputing') { if (mc.includes('computing')) checks.push(['m', L('Meant for graduates without a computing degree', '面向非计算机专业毕业生')]); }
   else if (bg && !mc.length) checks.push(['m', L(`Needs a ${bg.en} background: check that yours counts`, `要求${bg.zh}背景：看你的专业算不算`)]);
   else if (bg && !mc.some((c) => bg.ok.includes(c))) {
     if (prog.bg === 'edu') x(L('For practising teachers and educators', '面向在职教师和教育工作者'));
     else if (bg.hard) x(L(`Needs a ${bg.en} degree`, `要${bg.zh}背景的学位`));
-    else checks.push(['m', L(`Usually for ${bg.en} graduates`, `一般招${bg.zh}背景`)]);
+    else { softBg = true; checks.push(['m', L(`Usually for ${bg.en} graduates, so the admission chance is one level lower`, `一般招${bg.zh}背景，录取把握降一档`)]); }
   }
   // money
   if (need == null) checks.push(['m', L('Tuition not published: check the page', '官网没写学费，点链接看')]);
@@ -1259,9 +1274,11 @@ function evalProg(prog, p, M, ctx) {
   if (!ctx.targets.length) rel = 0.3;
   const ad = ctx.adm;
   const diff = ad && ad.E != null && prog.bar != null ? ad.E - prog.bar : null;
-  const chance = diff == null ? null : chanceOf(diff);
+  const LEVELS = ['safe', 'good', 'reach', 'hard'];
+  const chance0 = diff == null ? null : chanceOf(diff);
+  const chance = chance0 && softBg ? LEVELS[Math.min(3, LEVELS.indexOf(chance0) + 1)] : chance0;
   return {prog, fee, sgd, need, planIntake, earliest, checks, blocked, rel, months, grad: at ? addM(at, months) : null, workNeed,
-    diff, chance, fold: blocked || chance === 'reach' || chance === 'hard'};
+    diff, chance, softBg, fold: blocked || chance === 'reach' || chance === 'hard'};
 }
 const NOTE_ZH = [
   [/^NIE programme for educators$/, 'NIE（国立教育学院）项目，面向教育工作者'], [/^NIE programme for teachers$/, 'NIE（国立教育学院）项目，面向教师'],
@@ -1382,7 +1399,9 @@ function compute() {
     x.fit = (auto ? (!mc.length && !mcat.length ? 0.4 : 0.9 * catFit + (overlap ? 0.2 : 0)) : x.rel + (overlap ? 0.2 : 0)) - (bgMiss ? 0.6 : 0);
     x.rec = x.fit + x.stay + (x.chance === 'safe' ? 0.15 : 0);
   }
-  progs.sort((a, b) => (a.fold - b.fold) || (a.fold ? (a.blocked - b.blocked) || ((b.diff ?? -99) - (a.diff ?? -99)) : 0) || (b.rec - a.rec));
+  // programmes you can realistically get into first, each group by the chance of staying in Singapore (realistic
+  // openings), then by fit, pay and admission chance when two are level
+  progs.sort((a, b) => (a.fold - b.fold) || (b.real - a.real) || (b.rec - a.rec));
   const plan = progs.find((x) => x.prog.id === p.plan) || progs.find((x) => !x.fold) || progs[0] || null;
   // the jobs part follows the chosen programme: its industries, plus the job titles you typed, inside those industries
   const F = plan ? (plan.prog.fields || []).slice(0, 3) : [];
@@ -1403,9 +1422,10 @@ function compute() {
     const sen = j.level === 'entry_level' || j.level === 'internship' ? 0 : senFloor(j.title, 0);
     return {...j, keys, sen, ok: sen <= uExp + 1};
   }).filter((j) => j.keys.length);
+  const scS = {citizen: cit, ltvp};   // who you are, for which ads are open to you
   const dirs = targets.map((tg) => {
     const idx = P0.per.get(tg.key);
-    const open = idx.filter((i) => !(JOBS[i].flags & FL.LOCAL));
+    const open = idx.filter((i) => !closedTo(JOBS[i], scS));
     const mids = open.map((i) => JOBS[i].mid).sort((a, b) => a - b);
     const coCount = new Map();
     for (const i of open) { const r = after.res.get(i); if (!r || (r.k !== 'fit' && r.k !== 'stretch')) continue; const j = JOBS[i]; if (j.flags & (FL.AGENCY | FL.HIDDENCO)) continue; coCount.set(j.co, (coCount.get(j.co) || 0) + 1); }
@@ -1440,8 +1460,8 @@ function stayWhy(x, short) {
   const steps = isCit(p)
     ? L(` (${fmt(f.n)} jobs in its fields, ${fmt(f.reach)} within reach after it; ads with many applicants count less)`, `（对口职位 ${fmt(f.n)} 个，读完后经验够得着 ${fmt(f.reach)} 个；投的人多的打折）`)
     : isLtvp(p)
-      ? L(` (${fmt(f.n)} jobs in its fields → ${fmt(f.open)} open to LTVP holders, leaving out citizens/PRs-only ads and public bodies unless they accept LTVP → any pay works with an LOC → ${fmt(f.reach)} within reach after it; ads that prefer citizens/PRs or ask for a language you don't have count half, ads with many applicants count less)`,
-        `（对口职位 ${fmt(f.n)} 个 → LTVP 能投 ${fmt(f.open)} 个，去掉只招公民/PR 的和政府机构的，写了接受 LTVP 的除外 → 凭 LOC 不看工资 → 读完后经验够得着 ${fmt(f.reach)} 个；写"公民/PR 优先"的、要你不会的语言的算半个，投的人多的打折）`)
+      ? L(` (${fmt(f.n)} jobs in its fields → ${fmt(f.open)} open to LTVP holders, leaving out public bodies unless they take LTVP holders → any pay works with an LOC → ${fmt(f.reach)} within reach after it; ads for citizens/PRs only count half and ads that prefer citizens/PRs three quarters unless they take LTVP holders, ads in a language you don't have count half, ads with many applicants count less)`,
+        `（对口职位 ${fmt(f.n)} 个 → LTVP 能投 ${fmt(f.open)} 个，去掉政府机构的，写了接受 LTVP 的除外 → 凭 LOC 不看工资 → 读完后经验够得着 ${fmt(f.reach)} 个；写"只招公民/PR"的算半个、"公民/PR 优先"的算 3/4 个（写了接受 LTVP 的不打折），要你不会的语言的算半个，投的人多的打折）`)
       : L(` (${fmt(f.n)} jobs in its fields → ${fmt(f.open)} open to foreigners, leaving out citizens/PRs-only ads, public bodies and ads that won't sponsor a pass → ${fmt(f.pay)} pay enough for a pass, ${fmt(f.payEp)} of them for an EP${x.prog && UNIS.includes(x.prog.uni) ? ` (S$${fmt(EP_FOLK)}+)` : ''}, S Pass-only ones count half → ${fmt(f.reach)} within reach after it; ads that prefer citizens/PRs or ask for a language you don't have count half, ads with many applicants count less)`,
         `（对口职位 ${fmt(f.n)} 个 → 外国人能投 ${fmt(f.open)} 个，去掉只招公民/PR 的、政府机构的、写明不担保签证的 → 工资够办准证 ${fmt(f.pay)} 个，其中够 EP 的 ${fmt(f.payEp)} 个${x.prog && UNIS.includes(x.prog.uni) ? `（S$${fmt(EP_FOLK)} 以上）` : ''}，只够 S Pass 的算半个 → 读完后经验够得着 ${fmt(f.reach)} 个；写"公民/PR 优先"的、要你不会的语言的算半个，投的人多的打折）`);
   return head + steps + L(`. High from ${STAY_HI}, medium from ${STAY_MID}.`, `。${STAY_HI} 个以上算高，${STAY_MID} 个以上算中。`);
@@ -1466,7 +1486,8 @@ function renderSummary() {
   const when = plan.earliest ? ym(plan.earliest) : null;
   $('headline').textContent = picked ? L(`Your choice: ${progLabel(pr)}`, `你选的：${progLabel(pr)}`) : L(`Recommended for you: ${progLabel(pr)}`, `推荐你读：${progLabel(pr)}`);
   const chTxt = ch ? L(`Admission chance: ${ch[1]}. `, `录取把握：${ch[2]}。`) : L('Enter your grades on the left to see the admission chance. ', '在左边填本科成绩，才能估录取把握。');
-  const why = auto ? L(`You haven't typed the jobs you want, so the page works from your bachelor's (${p.major || '—'}) and picks directions from the programme. `, `你没填想做的岗位，所以按你的本科（${p.major || '—'}）推荐，方向也按这个项目来找。`) : '';
+  const why = (picked ? '' : L('Of the programmes you can realistically get into, this one gives the best chance of staying in Singapore. ', '在你现实能录的项目里，这个留新加坡的机会最高。'))
+    + (auto ? L(`You haven't typed the jobs you want, so the directions come from the programme's industries. `, `你没填想做的岗位，方向按这个项目对口的行业来找。`) : '');
   const moneyTxt = plan.need == null ? L('tuition not published', '学费官网没写') : moneyOK ? L('the money is ready on plan', '按计划钱够') : when ? L(`the money is enough by ${when}`, `钱要到 ${when} 才够`) : L('the money is not enough within 15 years', '15 年内钱都不够');
   $('lede').textContent = L(
     `${why}${chTxt}After it (graduating ${ym(R.grad)} at ${gradAge}) you could apply to ${fmt(a.fit)} strong matches and ${fmt(a.stretch)} more in its directions; chance of staying in Singapore: ${st[1].toLowerCase()} (about ${fmt(plan.real)} realistic openings). Without the master's, applying now: ${fmt(f.fit)} strong matches and ${fmt(f.stretch)} to try.${f.fit + f.stretch > a.fit + a.stretch ? ' (Pass salaries rise with age, so the later count is lower; the master\'s mainly gets you into Singapore to interview, with a one-year job-search pass, full degree points and internships that turn into offers.)' : ''} Money: ${moneyTxt}. Choose another programme below and the whole page follows it.`,
@@ -1539,6 +1560,7 @@ function dirBody(d, sc) {
       if (j.flags & FL.PASSOK) tags.push(L('passes welcome', '写明欢迎外国人'));
       if (j.flags & FL.NOSPONSOR) tags.push(L('no sponsorship', '写明不办签证'));
       if (j.flags & FL.LOCALISH) tags.push(L('mentions SC/PR', '提到公民/PR'));
+      if (r.maybe) tags.push(L('citizens/PRs only: may not take LTVP holders', '只招公民/PR，LTVP 不一定收'));
       if (j.sen && (j.exp == null || j.sen > j.exp)) tags.push(L('senior title: counted as ' + j.sen + '+ yr', '职级偏高：按 ' + j.sen + ' 年以上经验算'));
       const needs = [...(r.needL || []).map((l) => L('needs ', '要') + langName(l)), ...j.certs.slice(0, 2).map(certName)];
       const sk = j.sk.length ? `${r.m || 0}/${j.sk.length} ${L('tags', '项')}` : '';
@@ -1553,8 +1575,14 @@ function renderJobs() {
   const {plan, ranked, now, after, auto, missing} = R;
   const sc = ui.scen === 'now' ? now : after;
   $('jobs-h').textContent = plan ? L(`Jobs after ${plan.prog.uni} ${plan.prog.code || plan.prog.name}`, `读完 ${plan.prog.uni} ${plan.prog.code || plan.prog.name} 能做的工作`) : L('Jobs', '能做的工作');
-  $('jobs-lead').textContent = !plan ? '' : L(`Directions come from the programme's industries${auto ? '' : ' and the job titles you typed (only inside those industries)'}. Counts use today's MyCareersFuture jobs: "strong" means the experience, education and pay (enough for your pass at that age) fit and the ad is open to you (not citizens/PRs only, not a public body, no "no visa sponsorship"). Sales jobs for wealth or insurance products and direct-sales recruitment are left out. Open a direction to see its jobs.`,
-    `方向来自这个项目对口的行业${auto ? '' : '，加上你填的岗位（只算这些行业里的）'}。数字按今天 MyCareersFuture 上的职位算："稳投"＝经验、学历、月薪（够你那时办准证）都符合，而且对你开放（不是只招公民/PR、不是政府机构、没写不担保签证）。卖理财、卖保险和靠佣金的直销岗位已经去掉。点开一个方向看具体职位。`);
+  const strongEn = R.cit ? '"strong" means the experience and education fit (as a citizen or PR every ad is open to you and pay doesn\'t matter)'
+    : R.ltvp ? '"strong" means the experience and education fit and the ad is open to you (any pay with an LOC; public bodies are not; ads for citizens/PRs only that don\'t mention LTVP are "worth a try" at best)'
+      : '"strong" means the experience, education and pay (enough for your pass at that age) fit and the ad is open to you (not citizens/PRs only, not a public body, no "no visa sponsorship")';
+  const strongZh = R.cit ? '"稳投"＝经验、学历都符合（公民/PR 所有职位都能投，不看工资）'
+    : R.ltvp ? '"稳投"＝经验、学历都符合，而且对你开放（凭 LOC 不看工资；政府机构不算；写"只招公民/PR"、没提 LTVP 的最多算"可以试"）'
+      : '"稳投"＝经验、学历、月薪（够你那时办准证）都符合，而且对你开放（不是只招公民/PR、不是政府机构、没写不担保签证）';
+  $('jobs-lead').textContent = !plan ? '' : L(`Directions come from the programme's industries${auto ? '' : ' and the job titles you typed (only inside those industries)'}. Counts use today's MyCareersFuture jobs: ${strongEn}. Sales jobs for wealth or insurance products and direct-sales recruitment are left out. Open a direction to see its jobs.`,
+    `方向来自这个项目对口的行业${auto ? '' : '，加上你填的岗位（只算这些行业里的）'}。数字按今天 MyCareersFuture 上的职位算：${strongZh}。卖理财、卖保险和靠佣金的直销岗位已经去掉。点开一个方向看具体职位。`);
   $('jobscen').innerHTML = [['after', L('After the master\'s', '读完硕士后'), after.cnt], ['now', L('Applying now, without it', '不读、现在直接找'), now.cnt]]
     .map(([k, l, c]) => `<button type="button" class="chip" data-scen="${k}" aria-pressed="${(ui.scen || 'after') === k}">${esc(l)} ${fmt(c.fit + c.stretch)}</button>`).join('');
   $('jobmiss').hidden = !missing.length;
@@ -1582,7 +1610,8 @@ function renderJobs() {
 
 // ---------- render: skills ----------
 function skillStats(key) {
-  const idx = (key === 'all' ? [...R.P0.pool.keys()] : R.P0.per.get(key) || []).filter((i) => !(JOBS[i].flags & FL.LOCAL));
+  const scS = {citizen: R.cit, ltvp: R.ltvp};
+  const idx = (key === 'all' ? [...R.P0.pool.keys()] : R.P0.per.get(key) || []).filter((i) => !closedTo(JOBS[i], scS));
   const sk = new Map(), ce = new Map(), la = new Map();
   for (const i of idx) { const j = JOBS[i]; for (const s of j.sk) sk.set(s, (sk.get(s) || 0) + 1); for (const c of j.certs) ce.set(c, (ce.get(c) || 0) + 1); for (const l of j.langs) la.set(l, (la.get(l) || 0) + 1); }
   return {n: idx.length, sk: [...sk].sort((a, b) => b[1] - a[1]), ce: [...ce].sort((a, b) => b[1] - a[1]), la: [...la].sort((a, b) => b[1] - a[1])};
@@ -1713,8 +1742,8 @@ function renderVisa() {
     <dt>${L('…of which pay enough for an EP', '其中月薪够办 EP 的')}</dt><dd>${sc.cnt.ok ? pc(sc.cnt.epOk, sc.cnt.ok) + '%' : '—'}</dd>
     <dt>${L('Staying to look for work', '留在新加坡找工作')}</dt><dd>${esc(extra)}</dd></dl></div>`;
   $('visa-lead').textContent = isCit(p) ? L('As a citizen or PR you need no work pass; the figures below are for reference.', '你是公民或 PR，不需要工作准证，下面的数字仅供参考。')
-    : isLtvp(p) ? L('As an LTVP/LTVP+ holder married to a citizen or PR you work with a Letter of Consent (LOC) that the employer applies for, usually within a week: no EP or S Pass, no salary minimum, and no foreign-worker quota or levy for the employer. Asking for a Pre-approved LOC when you apply for or renew the LTVP lets you start or change jobs without a new application. Ads for citizens and PRs only stay closed unless they also take LTVP holders.',
-      '你持 LTVP/LTVP+、配偶是公民或 PR：雇主帮你申请 LOC（同意书）就能上班，一般一周左右批，不用 EP 或 S Pass，没有工资门槛，雇主也不占外籍名额、不交外劳税。申请或续签 LTVP 时一起申请 PLOC（预先批准的 LOC），找到工作直接上班，换工作也不用再申请。只招公民/PR 的职位还是不能投，除非写了也接受 LTVP。')
+    : isLtvp(p) ? L('As an LTVP/LTVP+ holder married to a citizen or PR you work with a Letter of Consent (LOC) that the employer applies for, usually within a week: no EP or S Pass, no salary minimum, and no foreign-worker quota or levy for the employer. Asking for a Pre-approved LOC when you apply for or renew the LTVP lets you start or change jobs without a new application. Ads for citizens and PRs only count half here (some of those employers take LOC holders, some don\'t), ads that prefer them three quarters, and public bodies stay closed, unless the ad says it takes LTVP holders.',
+      '你持 LTVP/LTVP+、配偶是公民或 PR：雇主帮你申请 LOC（同意书）就能上班，一般一周左右批，不用 EP 或 S Pass，没有工资门槛，雇主也不占外籍名额、不交外劳税。申请或续签 LTVP 时一起申请 PLOC（预先批准的 LOC），找到工作直接上班，换工作也不用再申请。写"只招公民/PR"的职位算半个（有的公司收 LOC，有的不收），"公民/PR 优先"的算 3/4 个，政府机构不算；写了接受 LTVP 的不打折。')
     : L('Rule of thumb from people who have worked in Singapore: a graduate of one of the six public universities who finds a job within a year of graduating gets an EP from S$4,000 a month. In other cases an EP needs MOM\'s qualifying salary and 40 points on COMPASS; an S Pass has no points test but uses the employer\'s quota and levy.',
       '按在新加坡工作过的人的经验：六所公立大学毕业一年内找到月薪 S$4,000 以上的工作，一般能办下 EP。其他情况 EP 按 MOM 的门槛和 COMPASS 40 分算；S Pass 不打分，但占雇主的外籍配额，雇主要交额外费用。');
   $('visacmp').innerHTML = card(L('Applying now', '现在直接找'), ageNow, c2.pts, now, ltvpNow ? L('One-year job-search LTVP possible if you just graduated here (no work on it)', '刚在这里毕业的话可申请一年找工作的 LTVP（不能用它工作）') : L('No job-search LTVP: short visits or remote search', '没有找工作的 LTVP，只能短期访问或在国外远程找')) +
@@ -1802,8 +1831,14 @@ function renderProgs() {
   renderAdm();
   const main = progs.filter((x) => !x.fold), reach = progs.filter((x) => x.fold);
   const unis = (p.unis && p.unis.length ? p.unis : UNIS).join(ZH() ? '、' : ', ');
-  $('prog-lead').textContent = L(`Programmes you can realistically get into come first, ranked by how well they fit ${R.auto ? 'your bachelor\'s' : 'the jobs you want'} and your chance of staying in Singapore after them: the realistic openings among today's jobs in the programme's fields, meaning jobs you could really get permission to work for (not citizens/PRs only, not a public body, no "no visa sponsorship", pay enough for your pass, within reach), with locals-preferred ads and ads in a language you don't speak counted half and crowded ads counted less, scaled by how its university's graduates are paid in the government survey. The admission chance compares your grades and school tier with what admitted students usually have. Reaches, and programmes you can't enter yet, are folded at the end. Press "Choose this programme" and the jobs, skills, plan, visa and money below follow it. ${fmt(progs.length)} full-time programmes at ${unis}.`,
-    `先放你现实能录的项目，按${R.auto ? '和你本科的对口程度' : '和你想做的岗位的对口程度'}和读完后留新加坡的机会排。留新机会数的是"真实机会"：这个项目对口的职位里，你真能办下工作许可的（不是只招公民/PR、不是政府机构、没写不担保签证、工资够你的准证、经验够得着），"公民/PR 优先"的和要你不会的语言的算半个，投的人多的打折，再按这所学校毕业生在政府调查里的起薪调整。录取把握是拿你的成绩和学校档次，跟录取者的一般水平比。冲刺的、现在还进不去的折叠在最后。点「选这个项目」，下面的职位、技能、在校计划、签证和钱都会跟着它变。共 ${fmt(progs.length)} 个全日制项目，来自 ${unis}。`);
+  const openEn = R.cit ? 'as a citizen or PR every ad counts, whatever it pays'
+    : R.ltvp ? 'not a public body, any pay with an LOC; ads for citizens/PRs only count half and ads that prefer them three quarters, unless they take LTVP holders'
+      : 'not citizens/PRs only, not a public body, no "no visa sponsorship", pay enough for your pass; ads that prefer citizens/PRs count half';
+  const openZh = R.cit ? '公民/PR 所有职位都能投，不看工资'
+    : R.ltvp ? '不是政府机构，凭 LOC 不看工资；写"只招公民/PR"的算半个、"公民/PR 优先"的算 3/4 个，写了接受 LTVP 的不打折'
+      : '不是只招公民/PR、不是政府机构、没写不担保签证、工资够你的准证；"公民/PR 优先"的算半个';
+  $('prog-lead').textContent = L(`Programmes you can realistically get into (Likely or Good chance) come first, from the best chance of staying in Singapore down, including ones outside your bachelor's field (marked "Field switch"). The chance counts realistic openings: today's jobs in the programme's fields that you could really apply for and work in (${openEn}; within reach after it), with ads in a language you don't speak counted half and crowded ads counted less, scaled by how its university's graduates are paid in the government survey. The admission chance compares your grades and school tier with what admitted students usually have; a programme that usually takes another background is one level harder. Reaches, and programmes you can't enter yet, are folded at the end, also by the chance of staying. Press "Choose this programme" and the jobs, skills, plan, visa and money below follow it. ${fmt(progs.length)} full-time programmes at ${unis}.`,
+    `先放你现实能录的项目（稳、有机会），按读完后留新加坡的机会从高到低排；跟本科不对口的也一起排，标了"转专业"。留新机会数的是"真实机会"：这个项目对口的职位里，你真能投、真能上班的（${openZh}；读完后经验够得着），要你不会的语言的算半个，投的人多的打折，再按这所学校毕业生在政府调查里的起薪调整。录取把握是拿你的成绩和学校档次，跟录取者的一般水平比；项目一般招别的专业背景的，降一档。冲刺的、现在还进不去的折叠在最后，也按留新机会排。点「选这个项目」，下面的职位、技能、在校计划、签证和钱都会跟着它变。共 ${fmt(progs.length)} 个全日制项目，来自 ${unis}。`);
   const banner = !adm.sc ? `<p class="hint warn">${esc(adm.raw ? L('The grades on the left could not be read, so admission chances are not shown yet.', '左边的成绩没读懂，所以还没估录取把握。')
     : L('Enter your bachelor\'s grades on the left (average mark, GPA or degree class) to split these into programmes you are likely to get into, have a good chance at, or would be a reach.', '在左边填本科成绩（均分、GPA 或等级），这里会分出你能稳上、有机会和要冲刺的项目。'))}</p>` : '';
   const list = ui.progAll ? main : main.slice(0, 12);
@@ -1901,11 +1936,11 @@ function renderNotes() {
     `去掉的销售岗位：卖理财、投资、保险产品的岗位（包括银行的理财经理、个人银行客户经理和财务顾问公司的各种"顾问"），房贷和房产销售，以及靠佣金、"活动推广/路演"批量招人的直销岗位。按职位名称、职位描述（比如"做自己的老板""佣金制""客户资源提供"、理财顾问执照考试 RES5/M9）和公司判断：一家公司有 4 个以上广告，其中 40% 以上是这类岗位，或 60% 以上是这类岗位加上"入门级、包培训、不要经验"的销售/市场广告，或（8 个以上广告时）75% 以上是销售/市场、90% 以上不要经验，就当作直销公司，它的其他广告也一起去掉（招聘中介只去掉它的销售类广告）。现在去掉 ${fmt(gone)} 个。银行的企业/商业客户经理、私人银行、保险公司的运营、理赔、核保，以及普通的 B2B 销售岗位都保留。`,
     `为什么以 MyCareersFuture 为准：雇主申请 EP 或 S Pass 前，必须先在 MyCareersFuture 上登满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），MOM 系统会拦下没登广告的 EP 申请。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}`,
     `其他平台：LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以没有并进统计；每个方向下面有直达它们实时搜索结果的链接（含 eFinancialCareers 和汇总各网站的 Google 职位搜索），每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。同一个职位常在几个平台同时发布。`,
-    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛（LTVP 和公民/PR 不看工资）、对你开放（不是只招公民/PR、不是政府部门或法定机构、没写不担保签证；LTVP 身份可以投写了接受 LTVP 的）；只属于工程、建筑、医疗、法律、科研这类行业的职位，要本科是对口专业才算；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；这些都按关键词识别，点开职位确认。`,
+    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛（LTVP 和公民/PR 不看工资）、对你开放（不是只招公民/PR、不是政府部门或法定机构、没写不担保签证；LTVP 身份：政府部门不算，写"只招公民/PR"、没提 LTVP 的最多算"可以试"；公民/PR 都能投）；只属于工程、建筑、医疗、法律、科研这类行业的职位，要本科是对口专业才算；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；这些都按关键词识别，点开职位确认。`,
     `录取把握：先把你的本科成绩换成国内百分制均分（如 WAM 70 ≈ 82、GPA 3.5/4 ≈ 85、二等一 ≈ 82），再按学校档次加分：C9 +8、985 +6、211 +4、双一流 +3、双非 0；海外世界前 100 左右 +7、约 100–350 +4、约 350–800 +1、其他 −1；新加坡私立院校 −2，在新加坡校区、合作院校或海外分校读的比本校低一档。得到的"相当于双非均分"和每个项目的录取线比：高 3 分以上为"稳"，差不到 2 分为"有机会"，差 2–6 分为"冲刺"，差更多为"很难"。录取线是双非学生被录取时的一般均分，按留学机构公开的录取案例总结（如新东方前途出国）和项目官网要求估：同一学校热门专业高、冷门专业低，比如 NUS 金融、量化金融、商业分析约 90，NTU 知识管理、创业与创新约 79。这是估算，实习、文书、面试和当年申请人数都会影响结果。`,
-    `推荐顺序：先去掉进不去的（冲刺、很难、被考试/工作经验/专业背景卡住的折叠到最后），剩下的按"对口程度＋留新加坡的机会"排，"稳"的略加分。填了想做的岗位时，对口程度看项目的行业和你的方向重合多少；没填时，看你本科专业通常去的行业和项目的行业重合多少，和本科不同类、又不限背景的项目标为"转专业"。`,
-    `留新加坡的机会：数的是"真实机会"，也就是读完后这个项目对口的行业（项目列出的前 3 个）里，你真能投、真能办下工作许可的职位。一步一步筛：①对你开放：去掉只招公民/PR 的（包括"公民/PR/LTVP"这种名单）、政府部门和法定机构的（基本只招公民；A*STAR、公立医院、大学和理工学院不算在内）、写明不担保签证的；②工资够办准证：六所公立大学的硕士按 S$4,000 能办 EP 算，只够 S Pass 的算半个（S Pass 占公司的外籍名额、要交外劳税，很多公司不愿意）；LTVP 和公民/PR 不看工资；③读完后学历、本科背景、经验要求都够得着；④再打折：写"公民/PR 优先"的、要求你不会的语言的算半个；投的人越多分量越低（按每月大约多少人投算，30 人的算半个；人数是 MyCareersFuture 上投的，别的渠道投的看不到）。加起来再乘学校系数：这所学校本科毕业生起薪中位数 ÷ S$4,600（政府 2025 年毕业生就业调查：NUS S$4,746、NTU S$4,550、SMU S$4,747、SUTD S$4,900、SIT S$4,230、SUSS S$4,224）。${STAY_HI} 个以上为"高"，${STAY_MID}–${STAY_HI} 为"中"，不到 ${STAY_MID} 为"低"。排序还会加上这些职位的月薪中位数，SMU 的项目再加上官方公布的就业率和在新加坡工作的比例。这是按今天的招聘广告估的，不是被录用的概率。${a(GES_SRC, '政府毕业生就业调查 2025')}`,
-    `LTVP/LTVP+（配偶是新加坡公民或 PR）：雇主帮你申请 LOC（同意书）就能上班，一般一周左右批，不用 EP 或 S Pass，没有工资门槛，雇主不占外籍名额、不交外劳税；申请或续签 LTVP 时可以一起申请 PLOC（预先批准的 LOC），有了它找到工作直接上班、换工作也不用再申请（记者、编辑等少数职业除外）。选了这个身份，只有只招公民/PR 又没写接受 LTVP 的职位、政府机构的职位算不能投。留学生毕业后那一年找工作用的 LTVP 是另一种，不能用来工作。${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM：LTVP 持有人工作')}`,
+    `推荐顺序：先把进不去的折叠到最后（冲刺、很难、被考试/工作经验/专业背景卡住的），剩下"稳"和"有机会"的按留新加坡的机会（真实机会数）从高到低排，跟本科不对口的也一起排；真实机会一样多时，再看对口程度、职位月薪和录取把握。项目写明一般招别的专业背景（比如计算机）而你不是的，录取把握降一档。和本科不同类、又不限背景的项目标为"转专业"。折叠的那些也按真实机会排。`,
+    `留新加坡的机会：数的是"真实机会"，也就是读完后这个项目对口的行业（项目列出的前 3 个）里，你真能投、真能办下工作许可的职位。一步一步筛：①对你开放：需要准证的，去掉只招公民/PR 的（包括"公民/PR/LTVP"这种名单）、政府部门和法定机构的（基本只招公民/PR；A*STAR、公立医院、大学和理工学院不算在内）、写明不担保签证的；LTVP 只去掉政府机构的，写"只招公民/PR"、没提 LTVP 的算半个；公民/PR 一条都不去掉；②工资够办准证：六所公立大学的硕士按 S$4,000 能办 EP 算，只够 S Pass 的算半个（S Pass 占公司的外籍名额、要交外劳税，很多公司不愿意）；LTVP 和公民/PR 不看工资；③读完后学历、本科背景、经验要求都够得着；④再打折：写"公民/PR 优先"的，需要准证的算半个、LTVP 算 3/4 个（写了接受 LTVP 的不打折）；要求你不会的语言的算半个；投的人越多分量越低（按每月大约多少人投算，30 人的算半个；人数是 MyCareersFuture 上投的，别的渠道投的看不到）。加起来再乘学校系数：这所学校本科毕业生起薪中位数 ÷ S$4,600（政府 2025 年毕业生就业调查：NUS S$4,746、NTU S$4,550、SMU S$4,747、SUTD S$4,900、SIT S$4,230、SUSS S$4,224）。${STAY_HI} 个以上为"高"，${STAY_MID}–${STAY_HI} 为"中"，不到 ${STAY_MID} 为"低"。推荐的项目就按这个数从高到低排。这是按今天的招聘广告估的，不是被录用的概率。${a(GES_SRC, '政府毕业生就业调查 2025')}`,
+    `LTVP/LTVP+（配偶是新加坡公民或 PR）：雇主帮你申请 LOC（同意书）就能上班，一般一周左右批，不用 EP 或 S Pass，没有工资门槛，雇主不占外籍名额、不交外劳税；申请或续签 LTVP 时可以一起申请 PLOC（预先批准的 LOC），有了它找到工作直接上班、换工作也不用再申请（记者、编辑等少数职业除外）。选了这个身份：政府机构的职位算不能投；写"只招公民/PR"、没提 LTVP 的算半个（凭 LOC 不占名额、不交外劳税，有的公司会收；也有公司因为拿本地员工补贴、或招聘系统只能选公民/PR 而不收），在职位清单里最多算"可以试"；写"公民/PR 优先"的算 3/4 个；写了接受 LTVP 的不打折。留学生毕业后那一年找工作用的 LTVP 是另一种，不能用来工作。${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM：LTVP 持有人工作')}`,
     `职位部分跟着选中的项目：方向是项目对口的行业，加上你填的岗位（只算这些行业里的）；"读完硕士后"按毕业时的年龄、硕士学历和那时的经验算，"不读、现在直接找"按你现在的条件算。实习建议来自读完后能投的职位里最常见的职位名称。`,
     `EP：按在新加坡工作过的人的经验，六所公立大学毕业一年内找到月薪 S$4,000 以上的工作一般能办 EP，网站默认这样算；其他情况按 MOM 门槛算。MOM 官网写的 EP 最低月薪是 2027 年 1 月起 S$6,000（金融业 S$6,600），按年龄递增。${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
     `签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后按年龄递增；金融业更高。职位分类是"银行与金融"或"保险"、或雇主名字像金融机构的按金融业算，这是近似。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}、${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP 和 COMPASS')}`,
@@ -1920,11 +1955,11 @@ function renderNotes() {
     `Sales jobs left out: jobs selling wealth, investment or insurance products (including banks' wealth managers and personal bankers and the many "advisers" of financial advisory firms), mortgage and property sales, and direct-sales recruitment that pays by commission or hires in bulk for "events marketing" and roadshows. They are found by title, by the description (e.g. "be your own boss", "commission-based", "leads provided", the RES5 and M9 adviser exams) and by employer: an employer with 4 or more ads counts as a direct-sales outfit when 40% or more of them are such jobs, 60% or more are such jobs or entry-level "training provided, no experience" sales and marketing ads, or (with 8 or more ads) 75% or more are sales or marketing ads and 90% or more ask for no experience; its other ads go too (only the sales-type ads of a recruitment agency). ${fmt(gone)} ads are left out now. Corporate and commercial relationship managers, private banking, insurance operations, claims and underwriting, and ordinary B2B sales jobs stay.`,
     `Why MyCareersFuture: employers must advertise there for 14 days before applying for an EP or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), and MOM's system blocks EP applications without it. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}`,
     `Other platforms: LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed, their terms forbid automatic collection and they block server traffic, so they are not counted here. Each direction links to their live search results instead (plus eFinancialCareers and Google's job search, which gathers many sites), and each employer links to its reviews on Glassdoor, JobStreet and Indeed. The same job is often posted on several platforms.`,
-    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age (no minimum with an LTVP or as a citizen/PR), and the ad is open to you (not citizens/PRs only, not a ministry or statutory board, no "no visa sponsorship"; with an LTVP, ads that take LTVP holders are open); jobs only in engineering, construction, healthcare, legal or laboratory industries count only if your bachelor's is in a matching field. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. These are found by keywords; open the ad to check.`,
+    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age (no minimum with an LTVP or as a citizen/PR), and the ad is open to you (not citizens/PRs only, not a ministry or statutory board, no "no visa sponsorship"; with an LTVP, public bodies are not, and ads for citizens/PRs only that don't mention LTVP are "worth a try" at best; citizens and PRs can apply to all); jobs only in engineering, construction, healthcare, legal or laboratory industries count only if your bachelor's is in a matching field. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. These are found by keywords; open the ad to check.`,
     `Admission chances: your bachelor's grades are turned into a Chinese 100-point average (for example WAM 70 ≈ 82, GPA 3.5/4 ≈ 85, 2:1 ≈ 82), then your school tier adds to it: C9 +8, 985 +6, 211 +4, Double First-Class +3, other Chinese universities 0; elsewhere about world top 100 +7, about 100–350 +4, about 350–800 +1, others −1; Singapore private institutions −2, and a degree taken at a Singapore campus, partner college or overseas branch counts one tier below the university itself. The result is compared with each programme's bar: 3 or more above is "Likely", less than 2 below is "Good chance", 2–6 below is "Reach" and more is "Very hard". A bar is the usual average of admitted students from ordinary Chinese universities, estimated from published admission cases (e.g. 新东方前途出国) and each programme's stated minimum: popular programmes sit higher than less popular ones at the same university, e.g. about 90 for NUS Finance, Quantitative Finance and Business Analytics and about 79 for NTU Knowledge Management or Technopreneurship and Innovation. It is an estimate: internships, essays, interviews and each year's applicant numbers also matter.`,
-    `Ranking: programmes you can't realistically enter (reach, very hard, or blocked by tests, work experience or background) are folded at the end; the rest are ranked by fit plus the chance of staying in Singapore, with a small bonus for "Likely". With job titles typed, fit is how much the programme's industries overlap your directions; without them, how much they overlap the industries your bachelor's field usually leads to. Programmes in a different field that accept any background are marked "Field switch".`,
-    `Chance of staying in Singapore: the count of "realistic openings", the jobs in the programme's industries (its first three) that a graduate in your situation could really take and get permission to work for. Step by step: (1) open to you: leaving out ads for citizens/PRs only (including lists like "citizens, PRs and LTVP holders"), government ministries and statutory boards (they hire citizens; A*STAR, public hospitals, universities and polytechnics are not left out) and ads that say they won't sponsor a pass; (2) pay enough for your pass: S$4,000 for an EP after a master's at one of the six public universities, with S Pass-only pay counted as half (it uses the employer's foreign-worker quota and levy, so many won't); no minimum with an LTVP or as a citizen/PR; (3) within reach after the master's: education, bachelor's background and experience; (4) weighted: ads that prefer citizens/PRs or ask for a language you don't have count half, and ads many people apply to count less (about 30 applicants a month counts half; MyCareersFuture only shows applications made through it). The total is scaled by the university's graduate pay: its bachelor's graduates' median starting pay ÷ S$4,600 (government Graduate Employment Survey 2025: NUS S$4,746, NTU S$4,550, SMU S$4,747, SUTD S$4,900, SIT S$4,230, SUSS S$4,224). ${STAY_HI} or more is "High", ${STAY_MID}–${STAY_HI} "Medium", fewer "Low". The ranking also uses their median pay and, for SMU programmes, SMU's published employment rate and share working in Singapore. It is an estimate from today's ads, not a probability of being hired. ${a(GES_SRC, 'Graduate Employment Survey 2025')}`,
-    `LTVP/LTVP+ married to a Singapore citizen or PR: you can work once the employer gets a Letter of Consent (LOC), usually within a week: no EP or S Pass, no salary minimum, and no foreign-worker quota or levy for the employer. When applying for or renewing the LTVP you can also ask for a Pre-approved LOC, which lets you start or change jobs without a new application (a few occupations such as journalist or editor still need an LOC). With this status only citizens/PRs-only ads that don't take LTVP holders, and public bodies, count as closed. The one-year LTVP graduates can get to look for work is a different pass and does not allow work. ${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM: working on an LTVP')}`,
+    `Ranking: programmes you can't realistically enter (reach, very hard, or blocked by tests, work experience or background) are folded at the end; the rest ("Likely" and "Good chance") are ranked from the best chance of staying in Singapore (the count of realistic openings) down, including those outside your bachelor's field; when two are level, fit, pay and admission chance decide. A programme that usually takes another background (for example computing) is one admission level harder if yours differs. Programmes in a different field that accept any background are marked "Field switch". The folded ones are ranked the same way.`,
+    `Chance of staying in Singapore: the count of "realistic openings", the jobs in the programme's industries (its first three) that a graduate in your situation could really take and get permission to work for. Step by step: (1) open to you: for a work-pass seeker, leaving out ads for citizens/PRs only (including lists like "citizens, PRs and LTVP holders"), government ministries and statutory boards (they hire citizens and PRs; A*STAR, public hospitals, universities and polytechnics are not left out) and ads that say they won't sponsor a pass; with an LTVP only public bodies are left out and ads for citizens/PRs only that don't mention LTVP count half; citizens and PRs keep every ad; (2) pay enough for your pass: S$4,000 for an EP after a master's at one of the six public universities, with S Pass-only pay counted as half (it uses the employer's foreign-worker quota and levy, so many won't); no minimum with an LTVP or as a citizen/PR; (3) within reach after the master's: education, bachelor's background and experience; (4) weighted: ads that prefer citizens/PRs count half for a work-pass seeker and three quarters with an LTVP (fully if they take LTVP holders), ads in a language you don't have count half, and ads many people apply to count less (about 30 applicants a month counts half; MyCareersFuture only shows applications made through it). The total is scaled by the university's graduate pay: its bachelor's graduates' median starting pay ÷ S$4,600 (government Graduate Employment Survey 2025: NUS S$4,746, NTU S$4,550, SMU S$4,747, SUTD S$4,900, SIT S$4,230, SUSS S$4,224). ${STAY_HI} or more is "High", ${STAY_MID}–${STAY_HI} "Medium", fewer "Low". Recommended programmes are ranked by this count, highest first. It is an estimate from today's ads, not a probability of being hired. ${a(GES_SRC, 'Graduate Employment Survey 2025')}`,
+    `LTVP/LTVP+ married to a Singapore citizen or PR: you can work once the employer gets a Letter of Consent (LOC), usually within a week: no EP or S Pass, no salary minimum, and no foreign-worker quota or levy for the employer. When applying for or renewing the LTVP you can also ask for a Pre-approved LOC, which lets you start or change jobs without a new application (a few occupations such as journalist or editor still need an LOC). With this status public bodies count as closed; ads for citizens/PRs only that don't mention LTVP count half (an LOC uses no quota or levy, so some of those employers take LTVP holders, while others need locals for hiring grants or can only pick citizen/PR in their system) and are "worth a try" at best in the job lists; ads that prefer citizens/PRs count three quarters; ads that take LTVP holders count fully. The one-year LTVP graduates can get to look for work is a different pass and does not allow work. ${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM: working on an LTVP')}`,
     `The jobs part follows the chosen programme: its directions are the programme's industries plus the job titles you typed (only inside those industries). "After the master's" uses your age, a master's degree and your experience at graduation; "Applying now" uses your situation today. Internship ideas come from the most common job titles you could apply for after it.`,
     `EP: by default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. Other cases use MOM's minimum. MOM's published EP minimum is S$6,000 from 1 January 2027 (S$6,600 in financial services), rising with age. ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
     `Pass salaries: the S Pass and EP minimums for new applications from 1 January 2027, flat to age 23 and rising with age; financial services is higher. A job counts as financial services when its category is Banking and Finance or Insurance, or the employer looks like a financial firm, which is an approximation. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}, ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP and COMPASS')}`,
