@@ -22,6 +22,24 @@ The page starts from the master's programme and everything below follows the one
 
 Everything you type is stored only in your browser (localStorage). "Copy a link with my answers" creates a link that carries your answers to another device.
 
+## Application prep (prep.html) and SMU test practice (test.html)
+
+Every programme card has a **How to apply** button (also "Application prep" at the top). It opens a step-by-step guide for that programme, built from your profile:
+
+1. **Where you stand**: grades (the admission verdict from the main page), background, admission test, English, work experience by the intake and skills, each marked fine / to work on / a real problem.
+2. **Timeline**: the application window for your planned intake (the first intake after the work you plan, or one you pick) and dated steps back from it: projects, documents, referees, test practice, applying early, interview, offer, Student's Pass.
+3. **Documents**: a checklist with what each item needs.
+4. **CV**: what the programme wants to see, the order of sections for you, a CV builder with a live one-page preview (save as PDF) and a free rule-based checker (missing sections, lines without numbers, weak openings with rewrite hints, self-praise words, personal details to remove, programme keywords).
+5. **Essays and referees**: the essay questions (paraphrased; check the form for the exact wording), a draft builder that turns your notes into a skeleton to rewrite, and how to choose and brief referees.
+6. **Projects to build**: two or three projects matched to the programme type and to your industry (typed as your job), with steps, real public data sources, a CV line and how to talk about it.
+7. **Admission test**: SMU Admissions Test facts and tips, with links to the practice test.
+8. **Interview**: common and programme-specific questions with what they check and how to answer, hints from your profile, and a practice mode (random question, 2-minute timer, optional recording that stays on your device).
+9. **After you get in**: internship and job search basics, and a link back to the jobs this programme leads to.
+
+The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026); all other programmes get the general version, with dates moved from the programme listing. Ticks, the CV and essay notes are saved only in your browser. Nothing calls an AI service.
+
+**test.html** is a timed practice of the SMU Admissions Test in the format of SMU's official candidate guide: numerical reasoning (6 minutes, 18 statements), verbal reasoning (6 minutes, 18 statements) and inductive-logical reasoning (12 minutes, 12 questions), scored +1 / −0.5 / 0, with an exam mode and a practice mode that shows answers as you go. Numerical and pattern questions are generated fresh each time (a check rejects any pattern question that another rule could also explain); the verbal part has three company cases written for this site. No questions from paid courses or real tests are used.
+
 ## Free-text inputs
 
 - **Field of study**: type it in your own words, no list to pick from (English or Chinese, e.g. "Finance", "Information Technology and Business", "金融 + 计算机"). The page reads every broad field the name mentions (a double or mixed major counts as each), only to check master's programmes' background requirements, and shows how it read it.
@@ -100,6 +118,24 @@ python3 -m http.server 8000       # then open http://localhost:8000
 7. **钱和时间线**：用你的货币算存款曲线、"多赚一点/少花一点会提前多少"，以及从开始工作到入学的时间线。
 
 你填的内容只存在你自己的浏览器里（localStorage）。"复制带我信息的链接"可以把你的情况带到另一台设备上。
+
+## 申请准备（prep.html）和 SMU 内测模拟（test.html）
+
+每个项目卡片上都有 **怎么申请** 按钮（页面顶部也有"申请准备"），打开后是这个项目的一步步攻略，按你的资料定制：
+
+1. **差距检查**：成绩（用主页算出的录取把握）、背景、入学考试、英语、入学时的工作年限和技能，逐项标出没问题、要补、还是真问题。
+2. **时间表**：你计划入学那一期的申请期（默认是你工作计划结束后的第一期，也可以自己选），并从它往前排好日期：做项目、准备材料、找推荐人、练内测、尽早递交、面试、录取、学生签证。
+3. **材料清单**：每样材料要什么，可以打勾。
+4. **简历**：这个项目想看到什么、你的简历顺序、带一页实时预览的简历制作（可存成 PDF），以及免费的规则检查（缺哪部分、哪些条目没数字、开头太弱并给改写提示、空洞的自夸词、要删的个人信息、项目关键词）。
+5. **文书和推荐人**：文书题目（意译，准确题目以申请表为准）、把你的要点排成骨架再自己改写的草稿工具，以及怎么选推荐人、怎么给他们提示。
+6. **要打造的项目**：按项目类型和你的行业（填的工作）挑 2–3 个项目，给出步骤、真实的公开数据来源、简历写法和面试讲法。
+7. **入学考试**：SMU 内测的官方信息和技巧，链接到模拟考。
+8. **面试**：通用题和项目专属题，写明考察什么、怎么答，按你的资料给提示，还有练习模式（随机抽题、2 分钟计时、可选录音，录音只留在你的设备上）。
+9. **录取后**：找实习和工作的基本做法，并链接回这个项目对应的职位。
+
+SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对）；其他项目是通用版，日期按项目列表推算。打勾、简历和文书要点只存在你的浏览器里，不调用任何 AI 服务。
+
+**test.html** 是 SMU 内测的计时模拟，格式和 SMU 官方考生指南一样：数字推理（6 分钟 18 题）、文字推理（6 分钟 18 题）、图形规律（12 分钟 12 题），答对 +1、答错 −0.5、不答 0 分，有考试模式和边做边看答案的练习模式。数字和图形题每次重新生成（图形题会检查，换一条规则也能解释的题直接丢掉）；文字部分是本站写的 3 套公司案例。没有用任何付费课程或真实考试的题目。
 
 ## 可以自由填写的地方
 

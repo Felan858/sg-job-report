@@ -112,6 +112,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .prog .meta strong{color:var(--ink)}
 .prog .admline{font-size:14px;color:var(--ink)}
 .prog.chosen{border:2px solid var(--teal);border-radius:12px;padding:14px 12px;background:var(--panel)}
+.prepgo{min-height:34px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:700;font-size:14px;text-decoration:none}.prepgo:hover{background:var(--tealsoft)}
+.top a.btn{display:inline-flex;align-items:center;color:var(--bg);text-decoration:none}
 .pick{margin-left:auto;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 details.dir{border-bottom:1px solid var(--line);padding:10px 0}
 details.dir>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
@@ -163,6 +165,7 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
       <button class="btn pri" id="refresh" type="button" data-i="refresh"></button>
       <button class="btn" id="dl" type="button" data-i="download"></button>
       <button class="btn" id="copy" type="button" data-i="copy"></button>
+      <a class="btn" id="preplink" href="prep.html" data-i="prepLink"></a>
       <button class="btn" id="lang" type="button" lang="zh">中文</button>
     </div>
   </div>
@@ -528,6 +531,7 @@ const T = {
   othH: ['More jobs: employers\' own career sites', '更多职位：公司官网招聘页'], othSen: ['Show senior titles', '显示高职级'],
   srcNote: ['Job counts come from MyCareersFuture: MOM requires employers to advertise there for at least 14 days before applying for an EP or S Pass, so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed and their terms forbid automatic collection, so the links under each direction open their live results for the same search. Jobs from employers\' own career sites are listed under the job list.',
     '职位数来自 MyCareersFuture：MOM 规定雇主申请 EP 或 S Pass 前必须先在上面登满 14 天，所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款也禁止自动抓取，所以每个方向下面的链接直接打开它们同一搜索的实时结果。公司官网招聘页的职位列在职位清单下面。'],
+  prepLink: ['Application prep', '申请准备'], prepBtn: ['How to apply →', '怎么申请 →'],
   refresh: ['Refresh data', '刷新数据'], refreshing: ['Refreshing…', '刷新中…'], download: ['Download report', '下载报告'], copy: ['Copy report', '复制报告'],
   copied: ['Copied', '已复制'], copyFail: ['Copy failed', '复制失败'],
   formTitle: ['Your situation', '你的情况'], saved: ['Saved in this browser', '已保存在本机'],
@@ -1843,7 +1847,8 @@ function progCard(x, i) {
   const fitTag = auto ? (x.fitLv === 'switch' ? `<span class="tag t-amb">${L('Field switch', '转专业')}</span>` : x.fitLv === 'match' ? `<span class="tag t-ok">${L('Matches your bachelor\'s', '和本科对口')}</span>` : x.fitLv === 'some' ? `<span class="tag t-mute">${L('Partly related', '和本科部分相关')}</span>` : '')
     : `<span class="tag ${rl[0]}">${esc(rl[1])}</span>${x.switch ? ` <span class="tag t-amb">${L('Field switch', '转专业')}</span>` : ''}`;
   const pick = chosen ? `<span class="tag t-main">${L('Chosen', '已选')}</span>` : `<button type="button" class="pick" data-pick="${esc(pr.id)}">${esc(t('pick'))}</button>`;
-  return `<div class="prog${chosen ? ' chosen' : ''}"><div class="hd"><span class="rank">${i + 1}</span><span class="uni">${esc(pr.uni)}</span><b>${esc(pr.name)}</b>${ch ? `<span class="tag ${ch[0]}">${esc(L(ch[1], ch[2]))}</span>` : ''}<span class="tag ${st[0]}">${esc(L('Stay: ' + st[1], '留新 ' + st[2]))}</span>${fitTag}${x.blocked ? `<span class="tag t-warn">${L('Can\'t get in yet', '目前进不去')}</span>` : ''}${pick}</div>
+  const prepA = `<a class="prepgo" href="prep.html?p=${encodeURIComponent(pr.id)}">${esc(t('prepBtn'))}</a>`;
+  return `<div class="prog${chosen ? ' chosen' : ''}"><div class="hd"><span class="rank">${i + 1}</span><span class="uni">${esc(pr.uni)}</span><b>${esc(pr.name)}</b>${ch ? `<span class="tag ${ch[0]}">${esc(L(ch[1], ch[2]))}</span>` : ''}<span class="tag ${st[0]}">${esc(L('Stay: ' + st[1], '留新 ' + st[2]))}</span>${fitTag}${x.blocked ? `<span class="tag t-warn">${L('Can\'t get in yet', '目前进不去')}</span>` : ''}${pick}${prepA}</div>
       <div class="meta">${meta}</div>
       <div class="admline">${esc(stayTxt)}</div>
       ${nt ? `<div class="admline">${esc(nt)}</div>` : ''}
@@ -1874,9 +1879,21 @@ function renderAdm() {
   $('admHint').textContent = parts.join(' ');
   $('admHint').className = 'hint ' + (ad.sc && !ad.guess ? 'ok' : 'warn');
 }
+// the application-prep page (prep.html) shows each programme's admission verdict: keep it in the browser
+function saveCtx(progs) {
+  try {
+    const keep = LANG, out = {};
+    for (const x of progs) {
+      LANG = 'en'; const en = needText(x); LANG = 'zh'; const zh = needText(x); LANG = keep;
+      out[x.prog.id] = {ch: x.chance || null, st: x.stayLv || null, fit: x.fitLv || null, sw: !!x.switch, bl: !!x.blocked, soft: !!x.softBg, need: [en, zh]};
+    }
+    localStorage.setItem('sg-report-ctx', JSON.stringify({at: Date.now(), progs: out}));
+  } catch (e) { /* storage full or private mode */ }
+}
 function renderProgs() {
   const {progs, p, adm} = R;
   renderAdm();
+  saveCtx(progs);
   const main = progs.filter((x) => !x.fold), reach = progs.filter((x) => x.fold);
   const unis = (p.unis && p.unis.length ? p.unis : UNIS).join(ZH() ? '、' : ', ');
   const openEn = R.cit ? 'as a citizen or PR every ad counts, whatever it pays'
