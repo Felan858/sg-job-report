@@ -29,21 +29,25 @@ Every programme card has a **How to apply** button (also "Application prep" at t
 1. **Where you stand**: grades (the admission verdict from the main page), background, admission test, English, work experience by the intake and skills, each marked fine / to work on / a real problem.
 2. **Timeline**: the application window for your planned intake (the first intake after the work you plan, or one you pick) and dated steps back from it: projects, documents, referees, test practice, applying early, interview, offer, Student's Pass.
 3. **Documents**: a checklist with what each item needs. For MITB it follows the list SMU admissions confirmed in December 2026: CV, degree certificate and transcripts, passport, two personal statements, two different referees, proof that your degree was taught in English, and GMAT/GRE or the SMU Admissions Test. Whether the English test is waived is decided by the programme office after you submit.
-4. **CV**: a separate draft for each programme. Paste the text of your transcript under "Your situation" and the page reads every course and mark. It then builds the CV from:
-   - the two courses that best fit the programme, as course projects (you can tick others)
-   - one work entry from your job
-   - one or two projects from section 7
-   - a skills line
+4. **CV**: written for you from a few questions at the top of the page, mostly one click each:
+   - what you do at work and roughly how many people you serve
+   - what you have achieved (an improvement, disruptions handled, praise, training others)
+   - projects and certificates you have finished, tools and languages
+   - the job you want, and why this programme
 
-   Each [bracket] is a place to write what you really did; grades are written exactly as on the transcript (for example "CWA 70.25/100"). Then a CV builder with a live one-page preview (save as PDF) and a free rule-based checker (missing sections, lines without numbers, weak openings with rewrite hints, self-praise words, personal details to remove, programme keywords).
-5. **Personal statements**: SMU's two usual questions (your goals and why this programme; and one of: your biggest weakness, an ability your grades don't show, or an ethical dilemma). The questions on the application form are the ones to answer. A draft builder for each turns your notes into a skeleton to rewrite, and the page suggests a topic for the second one from your profile.
-6. **Referees**: who to ask (your work supervisor, and the lecturer of your best course that relates to the programme), what each should confirm for this programme, an English brief and request email to copy, and when to ask.
+   Paste your transcript and the two courses that fit the programme best are written into Education. Only what you tick is written in; anything not done yet is left out rather than left as a blank. Grades are written exactly as on the transcript (for example "CWA 70.25/100"). Save it as a PDF or copy the text. A free rule-based checker for a CV you already have is still there.
+5. **Personal statements**: both statements written from the same answers, in English and within the word limit (500–600 for SMU):
+   - statement 1: an opening from a real moment you pick, the course that turned you towards the field, what you have done and what you still lack, why this programme (for MITB, named courses in the track you choose), and your goals
+   - statement 2: two abilities your grades do not show, or a weakness and how you worked on it
+
+   The questions on the application form are the ones to answer.
+6. **Referees**: who to ask (your supervisor, and a more senior manager or a lecturer), a sample letter for each referee to adapt, and the emails to ask them.
 7. **Projects to build**: two or three projects matched to the programme type and to your industry (typed as your job), with steps, real public data sources, a CV line and how to talk about it.
 8. **Admission test**: SMU Admissions Test facts and tips, with links to the practice test.
 9. **Interview**: common and programme-specific questions with what they check and how to answer, hints from your profile, and a practice mode (random question, 2-minute timer, optional recording that stays on your device).
 10. **After you get in**: internship and job search basics, and a link back to the jobs this programme leads to.
 
-The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026 and then weekly, see below). MITB has the most detail; other programmes get the CV, statements and referee advice by programme type (business IT, technology, management, finance, quantitative, economics, accounting, operations). All other universities get the general version, with dates moved from the programme listing. Ticks, CVs, statements and courses are saved only in your browser. Nothing calls an AI service.
+The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026 and then weekly, see below). MITB has the most detail; other programmes get the CV, statements and referee advice by programme type (business IT, technology, management, finance, quantitative, economics, accounting, operations). All other universities get the general version, with dates moved from the programme listing. Your answers, ticks and courses are saved only in your browser. The materials are written by fixed rules in the page itself: nothing calls an AI service and nothing costs money.
 
 **test.html** is a timed practice of the SMU Admissions Test in the format of SMU's official candidate guide: numerical reasoning (6 minutes, 18 statements), verbal reasoning (6 minutes, 18 statements) and inductive-logical reasoning (12 minutes, 12 questions), scored +1 / −0.5 / 0, with an exam mode and a practice mode that shows answers as you go. Numerical and pattern questions are generated fresh each time (a check rejects any pattern question that another rule could also explain); the verbal part has three company cases written for this site. No questions from paid courses or real tests are used.
 
@@ -149,21 +153,25 @@ python3 -m http.server 8000       # then open http://localhost:8000
 1. **差距检查**：成绩（用主页算出的录取把握）、背景、入学考试、英语、入学时的工作年限和技能，逐项标出没问题、要补、还是真问题。
 2. **时间表**：你计划入学那一期的申请期（默认是你工作计划结束后的第一期，也可以自己选），并从它往前排好日期：做项目、准备材料、找推荐人、练内测、尽早递交、面试、录取、学生签证。
 3. **材料清单**：每样材料要什么，可以打勾。MITB 按 SMU 招生处 2026 年 12 月确认的清单：简历、学位证和成绩单、护照、两篇个人陈述、两位不同的推荐人、本科全英文授课证明、GMAT/GRE 或 SMU 内测成绩。能不能免英语考试，由项目老师在你提交申请后评估。
-4. **简历**：每个项目单独一份草稿。在"你的情况"里贴上成绩单的文字，网页会读出每门课和分数，再用这些搭简历：
-   - 和这个项目最相关的 2 门课，写成课程项目（可以勾选换别的课）
-   - 1 段工作经历（按你填的工作）
-   - 第 7 部分的 1–2 个自己的项目
-   - 一行技能
+4. **简历**：回答页面最上面的几个问题（大多点一下就行），自动写好：
+   - 你平时做哪些事、大概服务多少人
+   - 做到过什么（改进过流程、处理过大延误、收到表扬、带过新人）
+   - 做完的项目和证书、会用的工具和语言
+   - 读完想做什么、为什么读这个项目
 
-   每个[括号]都要填你真实做过的内容；成绩按成绩单原样写（比如"CWA 70.25/100"）。下面还有带一页实时预览的简历制作（可存成 PDF），以及免费的规则检查（缺哪部分、哪些条目没数字、开头太弱并给改写提示、空洞的自夸词、要删的个人信息、项目关键词）。
-5. **个人陈述**：SMU 常用的两道题（职业目标和为什么读这个项目；以及三选一：最大的弱点、成绩体现不出来的能力、遇到过的道德两难）。以申请表上的题目为准。每篇都有草稿工具，把你的要点排成骨架再自己改写；第二篇会按你的情况建议选哪个题目。
-6. **推荐人**：找谁（工作上的主管，以及和这个项目最相关、分数最好那门课的老师）、每人要重点证明什么、可直接复制的英文提示单和请求邮件，以及什么时候联系。
+   贴上成绩单，会把最适合这个项目的 2 门课写进教育经历。只写你勾了的；没做到的不写进去，也不留空格。成绩按成绩单原样写（比如"CWA 70.25/100"）。可以存成 PDF 或复制文字。已有简历也可以用免费的规则检查。
+5. **个人陈述**：两篇都按同一套答案自动写好，英文，控制在字数要求内（SMU 是 500–600 词）：
+   - 第一篇：用你选的真实经历开头 → 让你转向这个方向的课 → 做过什么、还缺什么 → 为什么选这个项目（MITB 会写出你选的方向里的具体课程）→ 你的目标
+   - 第二篇：成绩体现不出来的两种能力，或者最大的弱点和你怎么改
+
+   以申请表上的题目为准。
+6. **推荐人**：找谁（你的主管，加一位更高一级的经理或大学老师）、每位推荐人的推荐信样稿（给他们参考，改成自己的话），以及请他们帮忙的邮件。
 7. **要打造的项目**：按项目类型和你的行业（填的工作）挑 2–3 个项目，给出步骤、真实的公开数据来源、简历写法和面试讲法。
 8. **入学考试**：SMU 内测的官方信息和技巧，链接到模拟考。
 9. **面试**：通用题和项目专属题，写明考察什么、怎么答，按你的资料给提示，还有练习模式（随机抽题、2 分钟计时、可选录音，录音只留在你的设备上）。
 10. **录取后**：找实习和工作的基本做法，并链接回这个项目对应的职位。
 
-SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对，之后每周自动核对，见下文）。MITB 最细；其他项目的简历、个人陈述和推荐人建议按项目类型生成（商业 IT、技术、管理、金融、量化、经济、会计、运营）。其他大学是通用版，日期按项目列表推算。打勾、简历、个人陈述和课程只存在你的浏览器里，不调用任何 AI 服务。
+SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对，之后每周自动核对，见下文）。MITB 最细；其他项目的简历、个人陈述和推荐人建议按项目类型生成（商业 IT、技术、管理、金融、量化、经济、会计、运营）。其他大学是通用版，日期按项目列表推算。你的答案、打勾和课程只存在你的浏览器里。材料由网页里固定的规则写出来，不调用任何 AI 服务，也不花钱。
 
 **test.html** 是 SMU 内测的计时模拟，格式和 SMU 官方考生指南一样：数字推理（6 分钟 18 题）、文字推理（6 分钟 18 题）、图形规律（12 分钟 12 题），答对 +1、答错 −0.5、不答 0 分，有考试模式和边做边看答案的练习模式。数字和图形题每次重新生成（图形题会检查，换一条规则也能解释的题直接丢掉）；文字部分是本站写的 3 套公司案例。没有用任何付费课程或真实考试的题目。
 
