@@ -15,8 +15,10 @@ const dataDir = path.join(root, 'data');
 const PAGES_URL = (process.env.PAGES_URL || '').replace(/\/?$/, '/');
 const HEADERS = {'User-Agent': 'Mozilla/5.0 (compatible; sg-job-report/1.0; +https://felan858.github.io/sg-job-report/)', Accept: 'text/html,application/xhtml+xml'};
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-const MON = '(january|february|march|april|may|june|july|august|september|october|november|december)';
-const mIdx = (s) => MONTHS.indexOf(String(s).toLowerCase()) + 1;
+// full names and short forms (Aug, Sept), as the pages use both
+const MON = '\\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\b';
+const mIdx = (s) => MONTHS.findIndex((m) => m.startsWith(String(s).toLowerCase().slice(0, 3))) + 1;
+const lastDay = (m) => new Date(Date.UTC(2001, m, 0)).getUTCDate();
 
 export function htmlText(html) {
   return String(html || '')
@@ -38,20 +40,35 @@ export function howToApply(html) {
   return htmlText(s.slice(Math.max(0, s.lastIndexOf('<', a)), Math.min(b, a + 120000)));
 }
 // "August 1 September to 31 May" / "August Intake: 1 September – 31 May" / "August September to May each year"
+// Application periods, one per intake month, as {intake, o: [month, day], c: [month, day]} (months 1-12). The SMU pages
+// write them in several ways:
+//   "August | 1 September to 31 May", "Aug Intake: 1 September – 31 May"           (days given)
+//   "August 2027 | September 2026 to May 2027"                                     (months with years)
+//   "January | February to October each year", "August 2027 | September to May each year"
+//   "The online application for the August 2027 intake starts 1 September 2026 … Phase 3 - 1 Apr to 30 Jun 2027"
+// Pages that give only deadlines (MBA rounds, "Now to 31 May") are left to the built-in dates.
 export function parsePeriods(text) {
   const t = String(text || '').replace(/\s+/g, ' '), out = [], seen = new Set();
-  const re1 = new RegExp(`${MON}(?:\\s+intake)?\\s*:?\\s*(\\d{1,2})\\s+${MON}(?:\\s+\\d{4})?\\s*(?:to|-|–|—|until)\\s*(\\d{1,2})\\s+${MON}`, 'gi');
-  const re2 = new RegExp(`${MON}(?:\\s+intake)?\\s*:?\\s*${MON}\\s+to\\s+${MON}\\s+each\\s+year`, 'gi');
-  let m;
-  while ((m = re1.exec(t))) {
-    const p = {intake: mIdx(m[1]), o: [mIdx(m[3]), +m[2]], c: [mIdx(m[5]), +m[4]]};
-    if (p.o[1] > 31 || p.c[1] > 31 || seen.has(p.intake)) continue;
+  const add = (p) => {
+    if (!p.intake || !p.o[0] || !p.c[0] || p.o[1] < 1 || p.o[1] > 31 || p.c[1] < 1 || p.c[1] > 31 || seen.has(p.intake)) return;
     seen.add(p.intake); out.push(p);
+  };
+  const Y = '(?:\\s+\\d{4})?', TO = '\\s*(?:to|-|–|—|until)\\s*', HEAD = `${Y}(?:\\s+intake)?\\s*:?\\s*`;
+  const re1 = new RegExp(`${MON}${HEAD}(\\d{1,2})\\s+${MON}${Y}${TO}(\\d{1,2})\\s+${MON}`, 'gi');
+  const re3 = new RegExp(`${MON}\\s+(\\d{4})(?:\\s+intake)?\\s*:?\\s*${MON}\\s+(\\d{4})${TO}${MON}\\s+(\\d{4})`, 'gi');
+  const re2 = new RegExp(`${MON}${HEAD}${MON}${TO}${MON}\\s+each\\s+year`, 'gi');
+  const re4 = new RegExp(`for the ${MON}\\s+\\d{4}\\s+intake\\s+(?:starts|opens|begins)(?:\\s+on)?\\s+(\\d{1,2})\\s+${MON}`, 'gi');
+  let m;
+  while ((m = re1.exec(t))) add({intake: mIdx(m[1]), o: [mIdx(m[3]), +m[2]], c: [mIdx(m[5]), +m[4]]});
+  while ((m = re3.exec(t))) {
+    const [yi, yo, yc] = [+m[2], +m[4], +m[6]];
+    if (yo <= yc && yc <= yi && yi - yo <= 2) add({intake: mIdx(m[1]), o: [mIdx(m[3]), 1], c: [mIdx(m[5]), lastDay(mIdx(m[5]))]});
   }
-  while ((m = re2.exec(t))) {
-    const im = mIdx(m[1]), cm = mIdx(m[3]);
-    if (seen.has(im)) continue;
-    seen.add(im); out.push({intake: im, o: [mIdx(m[2]), 1], c: [cm, new Date(Date.UTC(2001, cm, 0)).getUTCDate()]});
+  while ((m = re2.exec(t))) add({intake: mIdx(m[1]), o: [mIdx(m[2]), 1], c: [mIdx(m[3]), lastDay(mIdx(m[3]))]});
+  while ((m = re4.exec(t))) {
+    const tail = t.slice(m.index + m[0].length, m.index + m[0].length + 600);
+    const ph = [...tail.matchAll(new RegExp(`phase\\s*\\d+\\s*[-–:]\\s*\\d{1,2}\\s+${MON}${Y}${TO}(\\d{1,2})\\s+${MON}`, 'gi'))];
+    if (ph.length) { const last = ph[ph.length - 1]; add({intake: mIdx(m[1]), o: [mIdx(m[3]), +m[2]], c: [mIdx(last[3]), +last[2]]}); }
   }
   return out;
 }
@@ -112,8 +129,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   });
   await pool(others, 6, async (p) => { const r = await get(p.url, 25000); alive[p.id] = r.status || r.err || 0; });
   const ok = Object.values(progs).filter((x) => x.hash).length, changed = Object.entries(progs).filter(([, x]) => x.changed === today).map(([id]) => id);
-  const dead = Object.entries(alive).filter(([, s]) => !(s >= 200 && s < 400));
+  const dead = Object.entries(alive).filter(([, s]) => s === 404 || s === 410), blocked = Object.entries(alive).filter(([, s]) => [401, 403, 429].includes(s)).length;
   write({checked: new Date().toISOString(), progs, alive});
-  console.log(`SMU pages read: ${ok}/${smu.length}; changed this week: ${changed.join(', ') || 'none'}; other programme pages not opening: ${dead.length}/${others.length}`);
+  console.log(`SMU pages read: ${ok}/${smu.length}; changed this week: ${changed.join(', ') || 'none'}; other programme pages gone (404/410): ${dead.length}/${others.length}${dead.length ? ' (' + dead.map(([id]) => id).join(', ') + ')' : ''}; turned the check away (401/403/429): ${blocked}`);
   for (const [id, x] of Object.entries(progs)) console.log(' ', id, x.status, x.periods ? JSON.stringify(x.periods) : x.err, JSON.stringify(x.facts || {}));
 }

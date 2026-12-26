@@ -1057,7 +1057,7 @@ function secDocs() {
 function watchNote() {
   if (!WATCH || !WATCH.checked) return '';
   const when = WATCH.checked.slice(0, 10);
-  if (!WT) return PR.uni === 'SMU' ? '' : (WATCH.alive && WATCH.alive[PR.id] != null && !(WATCH.alive[PR.id] >= 200 && WATCH.alive[PR.id] < 400)) ? `<p class="hint warn">${esc(L(`The official page did not open in the weekly check (${when}); the link may have moved.`, `每周自动检查时（${when}）官网打不开，链接可能换了。`))}</p>` : '';
+  if (!WT) return PR.uni === 'SMU' ? '' : (WATCH.alive && [404, 410].includes(WATCH.alive[PR.id])) ? `<p class="hint warn">${esc(L(`The official page did not open in the weekly check (${when}); the link may have moved.`, `每周自动检查时（${when}）官网打不开，链接可能换了。`))}</p>` : '';
   if (!WT.hash) return `<p class="hint">${esc(L(`The weekly check could not read the official page (${when}).`, `每周自动检查（${when}）没能读到官网内容。`))}</p>`;
   const changed = WT.changed && WT.changed > '2026-12-31';
   return `<p class="hint ${changed ? 'warn' : 'ok'}">${esc(changed ? L(`The official "How to Apply" text changed on ${WT.changed}: read the new text below and check the dates and documents.`, `官网"How to Apply"内容在 ${WT.changed} 有变化：请看下面的新原文，核对日期和材料。`) : L(`Checked automatically against the official page every week (last ${WT.seen}); no change since ${WT.first}.`, `每周自动和官网核对（上次 ${WT.seen}），自 ${WT.first} 起没有变化。`))}</p>
