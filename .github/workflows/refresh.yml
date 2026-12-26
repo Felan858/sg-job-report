@@ -13,6 +13,10 @@ on:
         description: 'Force a full scan'
         type: boolean
         default: false
+      watch:
+        description: 'Check the official programme pages now (normally weekly)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths-ignore: ['README.md', '.github/heartbeat', 'api/**', 'vercel.json']
@@ -44,6 +48,15 @@ jobs:
           FULL: ${{ inputs.full && '1' || '0' }}
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+
+      - name: Check official programme pages (weekly)
+        # SMU "How to Apply" text, application periods and test rules; whether other programme pages still open (scripts/watch.mjs)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: node scripts/watch.mjs
+        env:
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          WATCH_FORCE: ${{ inputs.watch && '1' || '0' }}
 
       - name: Keep the schedule alive
         # GitHub pauses scheduled workflows after 60 days without commits; touch a small file once a week.

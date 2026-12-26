@@ -7,9 +7,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {scan, merge, pack, unpack, marketStats, appendHistory, sgDate} from '../lib/mcf.mjs';
+import {scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum} from '../lib/mcf.mjs';
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
 import {salesOut} from '../lib/sales.mjs';
+import {dupesOut} from '../lib/dedupe.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -68,7 +69,7 @@ async function refreshOther(prev) {
 }
 const otherP = refreshOther(prevOther);
 const lastFull = prevJobs && prevJobs.full ? new Date(prevJobs.full) : null;
-const wantFull = process.env.FULL === '1' || !prevJobs || prevJobs.v !== 3 || !lastFull || (Date.now() - lastFull) / 3600e3 > FULL_EVERY_HOURS;
+const wantFull = process.env.FULL === '1' || !prevJobs || prevJobs.v !== 4 || !lastFull || (Date.now() - lastFull) / 3600e3 > FULL_EVERY_HOURS;
 
 let last = '';
 const onStep = (s) => { if (s !== last) { last = s; console.log(s); } };
@@ -101,8 +102,12 @@ const packed = pack(jobs, catNames, info);
 write('jobs.json', packed);
 // the per-industry counts and the daily totals leave out the sales jobs the page leaves out (lib/sales.mjs)
 const all = [...jobs.values()], {out: salesIdx} = salesOut(all);
-const clean = new Map(all.filter((_, i) => !salesIdx.has(i)).map((r) => [r.uuid, r]));
+const kept = all.filter((_, i) => !salesIdx.has(i));
+// duplicates and long-reposted ads are counted once / left out, as on the page (lib/dedupe.mjs)
+const dd = dupesOut(kept, dayNum(today));
+const clean = new Map(kept.filter((_, i) => !dd.dup.has(i) && !dd.ghost.has(i)).map((r) => [r.uuid, r]));
 console.log(`sales jobs left out on the page: ${salesIdx.size} of ${all.length}`);
+console.log(`duplicates left out: ${dd.dup.size} (${JSON.stringify(dd.n)}); long-reposted ads left out: ${dd.ghost.size} (reposted ${dd.lim.rep}+ times, or first posted ${dd.lim.age}+ days ago and reposted twice)`);
 write('market.json', {date: today, updated: info.updated, cats: marketStats(clean), history: appendHistory(prevMarket && prevMarket.history, today, clean)});
 const fx = await refreshFx(prevFx);
 if (fx) write('fx.json', fx);

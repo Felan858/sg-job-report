@@ -28,15 +28,22 @@ Every programme card has a **How to apply** button (also "Application prep" at t
 
 1. **Where you stand**: grades (the admission verdict from the main page), background, admission test, English, work experience by the intake and skills, each marked fine / to work on / a real problem.
 2. **Timeline**: the application window for your planned intake (the first intake after the work you plan, or one you pick) and dated steps back from it: projects, documents, referees, test practice, applying early, interview, offer, Student's Pass.
-3. **Documents**: a checklist with what each item needs.
-4. **CV**: what the programme wants to see, the order of sections for you, a CV builder with a live one-page preview (save as PDF) and a free rule-based checker (missing sections, lines without numbers, weak openings with rewrite hints, self-praise words, personal details to remove, programme keywords).
-5. **Essays and referees**: the essay questions (paraphrased; check the form for the exact wording), a draft builder that turns your notes into a skeleton to rewrite, and how to choose and brief referees.
-6. **Projects to build**: two or three projects matched to the programme type and to your industry (typed as your job), with steps, real public data sources, a CV line and how to talk about it.
-7. **Admission test**: SMU Admissions Test facts and tips, with links to the practice test.
-8. **Interview**: common and programme-specific questions with what they check and how to answer, hints from your profile, and a practice mode (random question, 2-minute timer, optional recording that stays on your device).
-9. **After you get in**: internship and job search basics, and a link back to the jobs this programme leads to.
+3. **Documents**: a checklist with what each item needs. For MITB it follows the list SMU admissions confirmed in December 2026: CV, degree certificate and transcripts, passport, two personal statements, two different referees, proof that your degree was taught in English, and GMAT/GRE or the SMU Admissions Test. Whether the English test is waived is decided by the programme office after you submit.
+4. **CV**: a separate draft for each programme. Paste the text of your transcript under "Your situation" and the page reads every course and mark. It then builds the CV from:
+   - the two courses that best fit the programme, as course projects (you can tick others)
+   - one work entry from your job
+   - one or two projects from section 7
+   - a skills line
 
-The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026); all other programmes get the general version, with dates moved from the programme listing. Ticks, the CV and essay notes are saved only in your browser. Nothing calls an AI service.
+   Each [bracket] is a place to write what you really did; grades are written exactly as on the transcript (for example "CWA 70.25/100"). Then a CV builder with a live one-page preview (save as PDF) and a free rule-based checker (missing sections, lines without numbers, weak openings with rewrite hints, self-praise words, personal details to remove, programme keywords).
+5. **Personal statements**: SMU's two usual questions (your goals and why this programme; and one of: your biggest weakness, an ability your grades don't show, or an ethical dilemma). The questions on the application form are the ones to answer. A draft builder for each turns your notes into a skeleton to rewrite, and the page suggests a topic for the second one from your profile.
+6. **Referees**: who to ask (your work supervisor, and the lecturer of your best course that relates to the programme), what each should confirm for this programme, an English brief and request email to copy, and when to ask.
+7. **Projects to build**: two or three projects matched to the programme type and to your industry (typed as your job), with steps, real public data sources, a CV line and how to talk about it.
+8. **Admission test**: SMU Admissions Test facts and tips, with links to the practice test.
+9. **Interview**: common and programme-specific questions with what they check and how to answer, hints from your profile, and a practice mode (random question, 2-minute timer, optional recording that stays on your device).
+10. **After you get in**: internship and job search basics, and a link back to the jobs this programme leads to.
+
+The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026 and then weekly, see below). MITB has the most detail; other programmes get the CV, statements and referee advice by programme type (business IT, technology, management, finance, quantitative, economics, accounting, operations). All other universities get the general version, with dates moved from the programme listing. Ticks, CVs, statements and courses are saved only in your browser. Nothing calls an AI service.
 
 **test.html** is a timed practice of the SMU Admissions Test in the format of SMU's official candidate guide: numerical reasoning (6 minutes, 18 statements), verbal reasoning (6 minutes, 18 statements) and inductive-logical reasoning (12 minutes, 12 questions), scored +1 / −0.5 / 0, with an exam mode and a practice mode that shows answers as you go. Numerical and pattern questions are generated fresh each time (a check rejects any pattern question that another rule could also explain); the verbal part has three company cases written for this site. No questions from paid courses or real tests are used.
 
@@ -56,6 +63,22 @@ The 15 SMU programmes have the detailed version (application windows, test rules
 | Exchange rates (about 160 currencies) | open.er-api.com | Same job, daily |
 | Master's programmes, MOM top-tier list, ICA list, categories | University sites, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py` |
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `index.html`) | Change when the policy changes |
+| Duplicate and long-reposted ads | Worked out from the same MyCareersFuture data (`lib/dedupe.mjs`) | Every scan; the page applies the same rules to postings from **Refresh data** |
+| SMU application periods and requirements; whether other programme pages still open | The programmes' official pages (`scripts/watch.mjs`) → `data/watch.json` | Once a week, inside the same daily job |
+
+**Cleaning the job data.** Before anything is counted, the scan leaves out sales jobs (see above) and two kinds of noise:
+
+- **Duplicates**: the same job posted more than once. An ad counts as a copy if it has:
+  - the same description text and the same job title as another ad; or
+  - the same job title at the same named employer, with overlapping pay; or
+  - the same text as two or more other ads from the same poster account (agency templates).
+
+  The newest copy is kept.
+- **Long-reposted ads**: ads reposted far more often than almost all others (at least 3 times and in the top 5%), or first posted long ago (at least 120 days and in the oldest 5%) and reposted at least twice. These are often ads kept up for show or to collect CVs.
+
+The limits are worked out again from each day's data (the 95th percentile), so they follow the market without anyone retuning them. The rules are fixed code: no AI service is used and nothing costs money. The status line on the page shows how many ads were left out.
+
+**Weekly check of official pages.** Once a week the daily job reads the 15 SMU programme pages, takes the "How to Apply" part, reads the application periods from it and keeps a fingerprint of the text. The main page and the prep page then use those periods instead of the built-in ones. When the text changes, the prep page shows the date and the new official text so you can check the documents too. For other universities it only checks that each programme page still opens, and flags links that stopped working. Run it at once from Actions → `refresh-data` → `Run workflow` with "Check the official programme pages now" ticked.
 
 The job data is not committed to the repository: each run reads the previous data from the live site, updates it and publishes the site again, so the repository stays small. Once a week the job commits a one-line `.github/heartbeat` file, because GitHub pauses scheduled workflows in repositories with no commits for 60 days.
 
@@ -125,15 +148,22 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 1. **差距检查**：成绩（用主页算出的录取把握）、背景、入学考试、英语、入学时的工作年限和技能，逐项标出没问题、要补、还是真问题。
 2. **时间表**：你计划入学那一期的申请期（默认是你工作计划结束后的第一期，也可以自己选），并从它往前排好日期：做项目、准备材料、找推荐人、练内测、尽早递交、面试、录取、学生签证。
-3. **材料清单**：每样材料要什么，可以打勾。
-4. **简历**：这个项目想看到什么、你的简历顺序、带一页实时预览的简历制作（可存成 PDF），以及免费的规则检查（缺哪部分、哪些条目没数字、开头太弱并给改写提示、空洞的自夸词、要删的个人信息、项目关键词）。
-5. **文书和推荐人**：文书题目（意译，准确题目以申请表为准）、把你的要点排成骨架再自己改写的草稿工具，以及怎么选推荐人、怎么给他们提示。
-6. **要打造的项目**：按项目类型和你的行业（填的工作）挑 2–3 个项目，给出步骤、真实的公开数据来源、简历写法和面试讲法。
-7. **入学考试**：SMU 内测的官方信息和技巧，链接到模拟考。
-8. **面试**：通用题和项目专属题，写明考察什么、怎么答，按你的资料给提示，还有练习模式（随机抽题、2 分钟计时、可选录音，录音只留在你的设备上）。
-9. **录取后**：找实习和工作的基本做法，并链接回这个项目对应的职位。
+3. **材料清单**：每样材料要什么，可以打勾。MITB 按 SMU 招生处 2026 年 12 月确认的清单：简历、学位证和成绩单、护照、两篇个人陈述、两位不同的推荐人、本科全英文授课证明、GMAT/GRE 或 SMU 内测成绩。能不能免英语考试，由项目老师在你提交申请后评估。
+4. **简历**：每个项目单独一份草稿。在"你的情况"里贴上成绩单的文字，网页会读出每门课和分数，再用这些搭简历：
+   - 和这个项目最相关的 2 门课，写成课程项目（可以勾选换别的课）
+   - 1 段工作经历（按你填的工作）
+   - 第 7 部分的 1–2 个自己的项目
+   - 一行技能
 
-SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对）；其他项目是通用版，日期按项目列表推算。打勾、简历和文书要点只存在你的浏览器里，不调用任何 AI 服务。
+   每个[括号]都要填你真实做过的内容；成绩按成绩单原样写（比如"CWA 70.25/100"）。下面还有带一页实时预览的简历制作（可存成 PDF），以及免费的规则检查（缺哪部分、哪些条目没数字、开头太弱并给改写提示、空洞的自夸词、要删的个人信息、项目关键词）。
+5. **个人陈述**：SMU 常用的两道题（职业目标和为什么读这个项目；以及三选一：最大的弱点、成绩体现不出来的能力、遇到过的道德两难）。以申请表上的题目为准。每篇都有草稿工具，把你的要点排成骨架再自己改写；第二篇会按你的情况建议选哪个题目。
+6. **推荐人**：找谁（工作上的主管，以及和这个项目最相关、分数最好那门课的老师）、每人要重点证明什么、可直接复制的英文提示单和请求邮件，以及什么时候联系。
+7. **要打造的项目**：按项目类型和你的行业（填的工作）挑 2–3 个项目，给出步骤、真实的公开数据来源、简历写法和面试讲法。
+8. **入学考试**：SMU 内测的官方信息和技巧，链接到模拟考。
+9. **面试**：通用题和项目专属题，写明考察什么、怎么答，按你的资料给提示，还有练习模式（随机抽题、2 分钟计时、可选录音，录音只留在你的设备上）。
+10. **录取后**：找实习和工作的基本做法，并链接回这个项目对应的职位。
+
+SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对，之后每周自动核对，见下文）。MITB 最细；其他项目的简历、个人陈述和推荐人建议按项目类型生成（商业 IT、技术、管理、金融、量化、经济、会计、运营）。其他大学是通用版，日期按项目列表推算。打勾、简历、个人陈述和课程只存在你的浏览器里，不调用任何 AI 服务。
 
 **test.html** 是 SMU 内测的计时模拟，格式和 SMU 官方考生指南一样：数字推理（6 分钟 18 题）、文字推理（6 分钟 18 题）、图形规律（12 分钟 12 题），答对 +1、答错 −0.5、不答 0 分，有考试模式和边做边看答案的练习模式。数字和图形题每次重新生成（图形题会检查，换一条规则也能解释的题直接丢掉）；文字部分是本站写的 3 套公司案例。没有用任何付费课程或真实考试的题目。
 
@@ -153,6 +183,22 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 | 汇率（约 160 种货币） | open.er-api.com | 同一个任务，每天 |
 | 硕士项目、MOM 名校名单、ICA 院校名单、行业分类 | 各大学官网、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py` |
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `index.html`） | 政策变了再改 |
+| 重复广告和反复重发的广告 | 用同一份 MyCareersFuture 数据算出（`lib/dedupe.mjs`） | 每次扫描；网页对**刷新数据**拿到的新职位用同样的规则 |
+| SMU 申请期和材料要求；其他项目的官网是否还打得开 | 各项目官网（`scripts/watch.mjs`）→ `data/watch.json` | 每周一次，在同一个每日任务里 |
+
+**职位数据怎么去噪。** 统计之前，除了去掉销售岗（见上文），还去掉两类噪音：
+
+- **重复广告**：同一个职位贴了不止一次。符合下面任一条就算重复：
+  - 职位描述正文和职位名称都和另一条一样；
+  - 同一家具名公司、同一个职位名称，薪资范围有重叠；
+  - 同一个发布账号把同样的正文贴了 3 次或以上（中介模板）。
+
+  只保留最新的一条。
+- **反复重发的广告**：重发次数远多于几乎所有广告（至少 3 次，并且排在最多的 5%），或者首次发布已经很久（至少 120 天，并且排在最老的 5%）又重发过至少 2 次。这类往往是挂着做样子或收简历的广告。
+
+这些界线每天按当天的数据重新算（第 95 百分位），市场变了界线也跟着变，不用人去调。规则是固定代码，不调用任何 AI 服务，也不花钱。网页的状态栏会显示去掉了多少条。
+
+**每周核对官网。** 每周一次，每日任务会读 SMU 15 个项目的官网，取出"How to Apply"部分，读出申请期，并记下这段文字的指纹。主页和申请准备页就用这些申请期，代替内置的日期。文字有变化时，申请准备页会显示变化日期和官网新的原文，方便你一并核对材料。其他大学只检查每个项目的官网还打不打得开，打不开会提示链接可能换了。想马上核对，可以在 Actions → `refresh-data` → `Run workflow` 勾选 "Check the official programme pages now"。
 
 职位数据不提交到仓库：每次运行先读线上网站的上一批数据，更新后再发布网站，所以仓库不会越来越大。任务每周会提交一个一行的 `.github/heartbeat` 文件，因为 GitHub 会暂停 60 天没有提交的仓库里的定时任务。
 

@@ -507,6 +507,82 @@ function salesOut(list, outfits = null) {
 
 return {salesTitle, salesText, salesCompanies, salesCoRow, salesOut};
 })();
+// ---------- duplicate-ad rules (copied from lib/dedupe.mjs by the build) ----------
+const DEDUPE = (() => {
+// Duplicate and long-reposted job ads. Shared by the daily scan (scripts/refresh.mjs) and the page, which copies this
+// file in at build time. A job seeker should see one ad per real opening, so copies are counted once:
+//   1. the same ad text under the same job title (copies, or one agency advertising it for several clients);
+//   2. the same job title at the same named employer with overlapping pay (reposts, or several agencies with one role);
+//   3. three or more ads from one posting account that share one text under different titles (template ads).
+// In each group the newest ad stays. An ad counts as long-reposted (often an always-open or "pipeline" ad rather than a
+// real vacancy) when it has been reposted more often than 95% of ads and at least 3 times, or was first posted longer
+// ago than 95% of ads and at least 120 days ago, and reposted at least twice. The limits are worked out again from each
+// day's data, so they follow the market instead of being fixed by hand.
+// Items: {title, co, mn, mx, flags, fp, by, rep, orig, posted, apps}; fp/by/rep/orig come from lib/mcf.mjs (may be empty
+// in older data, in which case only rule 2 applies). Days are counted from 2020-01-01 like everywhere else.
+const HIDDEN_CO = 256;
+// words that don't change what the job is: urgency, contract length, pay, place, "fresh graduates welcome" and the like.
+// What is in brackets stays (it often names the specialisation, e.g. two research fellow posts in different labs).
+const TITLE_NOISE = /\b(urgent(ly)?|hiring|immediate(ly)?|vacanc(y|ies)|wanted|needed|apply now|walk[- ]?in|asap|perm(anent)?|contract(ual)?|temp(orary)?|\d+\s*(months?|mths?|years?|yrs?|days?)|one year|renewable|convertible|full[- ]?time|up to|basic|bonus|aws|attractive|fresh (graduates?|grads?)( are)? welcome|entry[- ]level( welcome)?|no experience( needed| required)?|training provided|office hours|5 days?|mon\s*-?\s*fri|east|west|north|south|central|islandwide|island wide|cbd|jurong|tampines|changi|woodlands|raffles place|tuas|ubi|ang mo kio|amk|bishan|toa payoh|paya lebar|one north|singapore)\b/g;
+function normTitle(t) {
+  return String(t || '').toLowerCase()
+    .split(/\s[|]\s|\s\/\/\s|\s@\s/)[0]
+    .replace(/s?\$\s?[\d,.]+\s?k?\b|\b\d+(\.\d+)?k\b/g, ' ')
+    .replace(TITLE_NOISE, ' ')
+    .replace(/[^a-z0-9+#&]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function normCo(c) {
+  return String(c || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/\b(pte|ltd|limited|private|inc|llp|llc|co|company|corporation|corp|singapore|s'?pore|branch)\b/g, ' ')
+    .replace(/[^a-z0-9&]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function q95(arr) {
+  if (!arr.length) return 0;
+  const s = arr.slice().sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor(s.length * 0.95))];
+}
+function dupesOut(list, today) {
+  const dup = new Set(), ghost = new Set(), n = {same_text: 0, same_role: 0, template: 0};
+  const better = (a, b) => (list[a].posted || 0) - (list[b].posted || 0) || (list[a].apps || 0) - (list[b].apps || 0) || b - a;
+  const groups = (keyOf) => {
+    const m = new Map();
+    list.forEach((x, i) => { if (dup.has(i)) return; const k = keyOf(x); if (!k) return; const g = m.get(k); if (g) g.push(i); else m.set(k, [i]); });
+    return [...m.values()].filter((g) => g.length > 1);
+  };
+  // 1. same text, same title
+  for (const g of groups((x) => (x.fp ? x.fp + '|' + normTitle(x.title) : ''))) {
+    g.sort((a, b) => better(b, a));
+    for (const i of g.slice(1)) { dup.add(i); n.same_text++; }
+  }
+  // 2. same title at the same named employer, pay ranges overlapping
+  for (const g of groups((x) => { if (x.flags & HIDDEN_CO) return ''; const t = normTitle(x.title), c = normCo(x.co); return t && c ? t + '|' + c : ''; })) {
+    g.sort((a, b) => better(b, a));
+    const kept = [];
+    for (const i of g) {
+      const x = list[i];
+      if (kept.some((k) => Math.max(list[k].mn, x.mn) <= Math.min(list[k].mx, x.mx))) { dup.add(i); n.same_role++; } else kept.push(i);
+    }
+  }
+  // 3. one account, one text, many titles
+  for (const g of groups((x) => (x.by && x.fp ? x.by + '|' + x.fp : ''))) {
+    if (g.length < 3) continue;
+    g.sort((a, b) => better(b, a));
+    for (const i of g.slice(1)) { dup.add(i); n.template++; }
+  }
+  // long-reposted ads, with limits taken from today's data
+  const withDates = list.filter((x) => x.orig > 0);
+  const repLim = Math.max(3, q95(withDates.map((x) => x.rep || 0)));
+  const ageLim = Math.max(120, q95(withDates.map((x) => today - x.orig)));
+  list.forEach((x, i) => {
+    if (dup.has(i) || !(x.orig > 0)) return;
+    const age = today - x.orig, rep = x.rep || 0;
+    if (rep >= repLim || (age >= ageLim && rep >= 2)) ghost.add(i);
+  });
+  return {dup, ghost, n, lim: {rep: repLim, age: ageLim}};
+}
+
+return {dupesOut, normTitle, normCo};
+})();
 {
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -716,6 +792,18 @@ function dropSales() {
   if (!J.salesGone) J.salesGone = new Set();
   if (!out.size) return;
   J.rows = J.rows.filter((r, i) => { if (!out.has(i)) return true; J.salesGone.add(r[0]); return false; });
+}
+// duplicate ads and long-reposted ads (rules in lib/dedupe.mjs, copied into this page by the build)
+function dropDupes() {
+  if (!J) return;
+  const today = Math.floor((Date.now() - Date.UTC(2020, 0, 1)) / 864e5);
+  const list = J.rows.map((r) => ({title: r[1], co: J.cos[r[2]] || '', mn: r[3], mx: r[4], flags: r[7], posted: r[10], apps: r[14] || 0, fp: r[15] || '', by: r[16] || '', rep: r[17] || 0, orig: r[18] || 0}));
+  const {dup, ghost, lim} = DEDUPE.dupesOut(list, today);
+  if (!J.dupGone) J.dupGone = new Set();
+  if (!J.ghostGone) J.ghostGone = new Set();
+  J.dedupeLim = lim;
+  if (!dup.size && !ghost.size) return;
+  J.rows = J.rows.filter((r, i) => { if (dup.has(i)) { J.dupGone.add(r[0]); return false; } if (ghost.has(i)) { J.ghostGone.add(r[0]); return false; } return true; });
 }
 // Jobs that need a particular degree, licence or training, read from the title. Each family lists who can take it:
 // bachelor's field classes (majorClasses), words in the bachelor's field, or master's programmes that qualify.
@@ -1354,6 +1442,23 @@ const NOTE_ZH = [
 ];
 const noteText = (s) => { if (!s || !ZH()) return s || ''; for (const [rx, zh] of NOTE_ZH) if (rx.test(s)) return s.replace(rx, zh); return s; };
 const applyText = (s) => !s || !ZH() ? (s || '') : s.replace(/^Usually closes 31 May$/, '通常 5 月 31 日截止').replace(/^Usually closes in May for August$/, '通常 5 月截止（8 月入学）');
+// Weekly check of the official pages (scripts/watch.mjs → data/watch.json): for SMU, the application periods read from each
+// programme's own page replace the snapshot ones, so a change on the official page reaches the cards within a week.
+function applyWatch(w) {
+  if (!w || !w.progs || !S) return;
+  for (const pr of S.programmes) {
+    const x = w.progs[pr.id];
+    if (!x || !x.hash || !Array.isArray(x.periods)) continue;
+    const ps = x.periods.filter((q) => q && q.intake >= 1 && q.intake <= 12 && Array.isArray(q.o) && Array.isArray(q.c)).sort((a, b) => a.intake - b.intake);
+    if (!ps.length) continue;
+    pr.intake = ps.map((q) => MON[q.intake - 1]).join('/');
+    pr.applyWin = {ps, seen: x.seen};
+  }
+}
+const dayMon = (m, d) => ZH() ? `${m} 月 ${d} 日` : `${d} ${MON[m - 1]}`;
+const applyLine = (pr) => !pr.applyWin ? applyText(pr.apply) : pr.applyWin.ps.map((q) => ZH() ? `${q.intake} 月入学：${dayMon(q.o[0], q.o[1])}–${dayMon(q.c[0], q.c[1])}` : `${MON[q.intake - 1]} intake ${dayMon(q.o[0], q.o[1])} – ${dayMon(q.c[0], q.c[1])}`).join(ZH() ? '；' : '; ')
+  + (ZH() ? `（官网，${pr.applyWin.seen} 核对）` : ` (official page, checked ${pr.applyWin.seen})`);
+const dmy = (d) => ZH() ? `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日` : `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
 const relLabel = (r) => r >= 1.2 ? ['t-main', L('Strong fit', '很对口')] : r >= 0.6 ? ['t-ok', L('Good fit', '对口')] : r >= 0.25 ? ['t-amb', L('Some fit', '部分对口')] : ['t-mute', L('Less related', '不太相关')];
 
 // ---------- compute ----------
@@ -1835,8 +1940,8 @@ function progCard(x, i) {
     feeTxt,
     x.need != null ? L('Total about ', '总花费约 ') + `<strong>${money$(x.need, p.cur)}</strong>` : '',
     pr.months ? L('Length ', '时长 ') + `<strong>${pr.months} ${L('months', '个月')}</strong>` : '',
-    pr.intake ? L('Intake ', '入学 ') + `<strong>${esc(pr.intake)}</strong>` : '',
-    pr.apply ? L('Applications ', '申请 ') + `<strong>${esc(applyText(pr.apply))}</strong>` : '',
+    pr.intake ? L('Intake ', '入学 ') + `<strong>${esc(ZH() ? String(pr.intake).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, (m0, m1) => `${MONTH_IX[m1.toLowerCase()] + 1} 月`) : pr.intake)}</strong>` : '',
+    pr.apply || pr.applyWin ? L('Applications ', '申请 ') + `<strong>${esc(applyLine(pr))}</strong>` : '',
     pr.emp != null ? L('SMU: employed ', 'SMU 官方：就业率 ') + `<strong>${pr.emp}%</strong> · ${L('working in Singapore ', '在新加坡工作 ')}<strong>${pr.sg_share}%</strong>` : '',
     L('Earliest affordable start ', '钱够的最早入学 ') + `<strong>${x.need == null ? '—' : x.earliest ? esc(ym(x.earliest)) : L('not within 15 years', '15 年内不够')}</strong>`,
   ].filter(Boolean).map((t0) => `<span>${t0}</span>`).join('');
@@ -1982,8 +2087,14 @@ function renderMoney() {
     if (plan.prog.ielts && !p.engmed && (p.ielts || 0) < plan.prog.ielts) tests.push(L(`IELTS ${plan.prog.ielts}`, `雅思 ${plan.prog.ielts}`));
     if (plan.prog.test === 'req' || plan.prog.test === 'own') tests.push(plan.prog.test === 'own' && p.ownTest && !p.gmat ? L('the school\'s admission test', '学校入学测试') : (plan.prog.test_note || 'GMAT/GRE'));
     if (tests.length) steps.push([addM(intake, -14), L(`Prepare for ${tests.join(' and ')}`, `准备${tests.join('和')}`), true]);
-    const win = plan.prog.apply ? (/\d{1,2}\/\d{1,2}\/\d{4}/.test(plan.prog.apply) ? L(` (current cycle: ${plan.prog.apply})`, `（本轮：${plan.prog.apply}）`) : L(` (${plan.prog.apply})`, `（${applyText(plan.prog.apply)}）`)) : '';
-    steps.push([addM(intake, -11), L(`Applications open around now${win}; check the programme page`, `这时前后开放申请${win}，以官网为准`), false]);
+    const aw = plan.prog.applyWin && plan.prog.applyWin.ps.find((q) => q.intake === intake.getMonth() + 1);
+    if (aw) {
+      const yr = (m) => intake.getFullYear() - (m >= aw.intake ? 1 : 0), od = new Date(yr(aw.o[0]), aw.o[0] - 1, aw.o[1]), cd = new Date(yr(aw.c[0]), aw.c[0] - 1, aw.c[1]);
+      steps.push([new Date(od.getFullYear(), od.getMonth(), 1), L(`Applications open ${dmy(od)} and close ${dmy(cd)} (official page, checked ${plan.prog.applyWin.seen}); apply early`, `${dmy(od)} 开放申请，${dmy(cd)} 截止（官网 ${plan.prog.applyWin.seen} 核对）；尽早递交`), false]);
+    } else {
+      const win = plan.prog.apply ? (/\d{1,2}\/\d{1,2}\/\d{4}/.test(plan.prog.apply) ? L(` (current cycle: ${plan.prog.apply})`, `（本轮：${plan.prog.apply}）`) : L(` (${plan.prog.apply})`, `（${applyText(plan.prog.apply)}）`)) : '';
+      steps.push([addM(intake, -11), L(`Applications open around now${win}; check the programme page`, `这时前后开放申请${win}，以官网为准`), false]);
+    }
     if (M.wEnd < intake) steps.push([M.wEnd, L(`Planned end of work${plan.earliest && plan.planIntake && plan.earliest > plan.planIntake ? ': money not enough yet, consider working longer' : ''}`, `按计划结束工作${plan.earliest && plan.planIntake && plan.earliest > plan.planIntake ? '：钱还不够，考虑多做一段时间' : ''}`), !!(plan.earliest && plan.planIntake && plan.earliest > plan.planIntake)]);
     steps.push([intake, L(`Start ${plan.prog.name}; what to do from here is under "What to do while studying"`, `入学 ${plan.prog.name}；之后怎么做见上面"在校期间怎么做"`), false]);
   }
@@ -2035,14 +2146,20 @@ function renderNotes() {
     `Money: funds = savings + family support − one-off costs + (pay − spending) × exchange rate × months worked, assuming you work until the month before the intake; cost = tuition + (living cost − part-time income) × months, converted to your currency, plus a 10% buffer. Scholarships, loans and exchange-rate moves are not included. Rates update daily from open.er-api.com and you can change them.`,
     `What you type stays in your browser and is never uploaded. "Copy a link with my answers" puts your situation into a link so you can open it on another device.`,
   ];
+  const dl = (J && J.dedupeLim) || {rep: 3, age: 120}, dg = J && J.dupGone ? J.dupGone.size : 0, gg = J && J.ghostGone ? J.ghostGone.size : 0;
+  items.splice(2, 0, ZH()
+    ? `去掉的重复广告和长期反复挂的广告（每天自动重算，规则见 lib/dedupe.mjs）：同一段职位描述配同一个职位名称（复制贴、或同一中介替几家客户贴）只算一个；同一家公司同一个职位、工资区间重叠的（重复刊登、或几家中介贴同一个职位）只算一个；同一个发布账号用同一段描述换不同职位名称贴 3 条以上的只留一条。每组保留最新的一条。职位名称括号里的内容会保留（常常是具体方向，比如不同实验室的研究员是不同的职位）。"长期反复挂"＝重新刊登次数超过 95% 的广告、而且至少 ${dl.rep} 次，或者第一次刊登已经超过 95% 的广告、至少 ${dl.age} 天、又重新刊登过 2 次以上：这类多半是常年挂着收简历的广告，不一定真有空缺。这两个门槛每天按当天的数据重新算。现在去掉了 ${fmt(dg)} 个重复广告、${fmt(gg)} 个长期反复挂的广告。`
+    : `Duplicates and long-reposted ads left out (worked out again every day; rules in lib/dedupe.mjs): the same ad text under the same job title (copies, or one agency posting it for several clients) counts once; the same job title at the same employer with overlapping pay (reposts, or several agencies with one role) counts once; three or more ads from one posting account with one text under different titles keep only one. The newest ad of each group stays. Words in brackets in a title are kept (they often name the specialisation, e.g. research fellow posts in different labs are different jobs). "Long-reposted" = reposted more often than 95% of ads and at least ${dl.rep} times, or first posted longer ago than 95% of ads and at least ${dl.age} days ago, and reposted at least twice: these are mostly always-open ads that collect CVs and may not be a real vacancy. Both limits are worked out from each day's data. ${fmt(dg)} duplicates and ${fmt(gg)} long-reposted ads are left out now.`);
   $('notes').innerHTML = items.map((x) => `<li>${x}</li>`).join('');
 }
 
 // ---------- status, labels ----------
 const hm = (s) => { const d = new Date(s); return isNaN(d) ? '' : ZH() ? `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function setStatus(extra) {
-  const gone = J && J.salesGone ? J.salesGone.size : 0;
-  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs${gone ? ` (${fmt(gone)} sales ads left out)` : ''}, updated ${hm(J.liveAt || J.updated)}`, `MyCareersFuture：${fmt(J.rows.length)} 个职位${gone ? `（去掉 ${fmt(gone)} 个销售广告）` : ''}，${hm(J.liveAt || J.updated)} 更新`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
+  const gone = J && J.salesGone ? J.salesGone.size : 0, dg = J && J.dupGone ? J.dupGone.size : 0, gg = J && J.ghostGone ? J.ghostGone.size : 0;
+  const outEn = [gone ? `${fmt(gone)} sales ads` : '', dg ? `${fmt(dg)} duplicates` : '', gg ? `${fmt(gg)} long-reposted ads` : ''].filter(Boolean).join(', ');
+  const outZh = [gone ? `${fmt(gone)} 个销售广告` : '', dg ? `${fmt(dg)} 个重复广告` : '', gg ? `${fmt(gg)} 个长期反复挂的广告` : ''].filter(Boolean).join('、');
+  const jobs = J ? L(`MyCareersFuture: ${fmt(J.rows.length)} jobs${outEn ? ` (${outEn} left out)` : ''}, updated ${hm(J.liveAt || J.updated)}`, `MyCareersFuture：${fmt(J.rows.length)} 个职位${outZh ? `（去掉 ${outZh}）` : ''}，${hm(J.liveAt || J.updated)} 更新`) : L('MyCareersFuture jobs: not loaded', 'MyCareersFuture 职位：没载入');
   const progs = S ? L(`${S.programmes.length} master's programmes checked ${S.programmes_asof}`, `${S.programmes.length} 个硕士项目，${S.programmes_asof} 整理`) : '';
   const oth = OTHER && OTHER.jobs ? L(`company career sites: ${fmt(OTHER.jobs.length)} jobs`, `公司官网：${fmt(OTHER.jobs.length)} 个职位`) : '';
   $('status').textContent = [jobs, oth, progs, L('MOM 2027 rules', 'MOM 2027 年规则'), J && J.stale ? L('the latest update failed; showing the previous data', '最近一次更新失败，显示的是上一批') : '', extra].filter(Boolean).join(' · ');
@@ -2146,7 +2263,7 @@ function mergeMcf(list) {
   const fresh = [];
   for (const j of list) {
     for (const [cid, cname] of j.catNames || []) if (!catSeen.has(cid)) { J.cats.push([cid, cname]); catSeen.add(cid); }
-    const row = [j.uuid, j.title, id(coIdx, J.cos, j.co), j.mn, j.mx, j.exp, j.eqa, j.flags, j.cats, j.skills.map((s) => id(skIdx, J.skills, s)), j.posted, j.expiry, j.langs.join(','), j.certs.join(','), j.apps || 0];
+    const row = [j.uuid, j.title, id(coIdx, J.cos, j.co), j.mn, j.mx, j.exp, j.eqa, j.flags, j.cats, j.skills.map((s) => id(skIdx, J.skills, s)), j.posted, j.expiry, j.langs.join(','), j.certs.join(','), j.apps || 0, j.fp || '', j.by || '', j.rep || 0, j.orig || 0, j.vac || 1];
     const at = rowIdx.get(j.uuid);
     if (at == null) { rowIdx.set(j.uuid, J.rows.length); J.rows.push(row); added++; fresh.push(j); } else { J.rows[at] = row; changed++; }
   }
@@ -2196,7 +2313,7 @@ async function refreshNow() {
   if (CONFIG.relay && J) {
     try {
       const r = await liveMcf((pg, n) => setLive(L(`Reading MyCareersFuture: page ${pg}, ${fmt(n)} recent jobs…`, `正在读 MyCareersFuture：第 ${pg} 页，${fmt(n)} 个近期职位…`)));
-      dropSales(); decodeJobs(); fillDatalists();
+      dropSales(); dropDupes(); decodeJobs(); fillDatalists();
       msgs.push(L(`MyCareersFuture: ${fmt(r.added)} new job${r.added === 1 ? '' : 's'} since ${hm(J.base)}`, `MyCareersFuture：比 ${hm(J.base)} 新增 ${fmt(r.added)} 个职位`));
       mcfOk = true;
     } catch (e) { msgs.push(L('MyCareersFuture could not be reached just now', 'MyCareersFuture 暂时连不上')); }
@@ -2295,7 +2412,7 @@ async function loadLive(manual) {
     J = jobs; MK = market; FX = fx; if (other) OTHER = other;
     J.base = J.updated;
     applyDelta();
-    dropSales();
+    dropSales(); dropDupes();
     decodeJobs(); fillDatalists(); buildForm(); moneyLabels();
     render();
     setStatus(manual ? (J.updated !== before ? L('updated to the latest data', '已更新到最新一批') : L('already the latest', '已经是最新')) : '');
@@ -2388,7 +2505,9 @@ async function boot() {
   P = {...JSON.parse(JSON.stringify(DEF)), ...(saved || {})};
   applyLang();
   if (matchMedia('(max-width: 999px)').matches) $('formbox').open = false;
+  const watchP = Promise.race([loadJson('data/watch.json', true).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 4000))]);
   try { S = await loadJson('data/static.json', true); } catch (e) { $('headline').textContent = L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。'); return; }
+  applyWatch(await watchP);
   buildLookups(); buildForm(); moneyLabels(); setStatus('');
   await loadLive(false);
   checkRunning();

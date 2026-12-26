@@ -96,6 +96,22 @@ fieldset .f.w{grid-template-columns:minmax(0,1fr)}
 .cvm p{margin:0}.cvm.bad{border-left:4px solid var(--claret)}.cvm.warn{border-left:4px solid var(--amber)}.cvm.info{border-left:4px solid var(--mute)}.cvm.ok{border-left:4px solid var(--teal)}
 .rw{margin:8px 0 0;font-size:14px}.rw li{margin:6px 0}
 .prompts li{margin:8px 0}
+h4{font-size:15px;margin:4px 0 6px;font-weight:700}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 0;background:var(--field)}
+.pkg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:10px 0}
+@media(min-width:900px){.pkg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pkg>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pkg ul{padding-left:18px}.pkg li{margin:6px 0}
+.cp{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.cp:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.csel{display:grid;gap:4px;margin:6px 0;max-height:220px;overflow:auto}.csel label{display:flex;gap:6px;align-items:center}
+.topics{display:grid;gap:8px;margin:8px 0}
+.topic{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);cursor:pointer}
+.topic.on{border-color:var(--teal);box-shadow:inset 4px 0 0 var(--teal)}.topic input{accent-color:var(--teal)}
+.refs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:10px 0}
+@media(min-width:900px){.refs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.refc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.refc textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field);margin:6px 0}
+.refc details{margin:8px 0}.refc summary{cursor:pointer;font-weight:600;font-size:14px}
 .esq{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
 @media(min-width:760px){.esq{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .draft{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
@@ -165,7 +181,7 @@ const SMUAT = {
 // what SMU asks for, by programme (application windows are given relative to the intake year Y: [month, day, yearOffset])
 const SMU_COMMON = {
   fee: ['Application fee S$100. After an offer, a registration fee (S$400 for citizens/PRs, S$500 for others at the business school).', '申请费 100 新币；拿到录取后交注册费（商学院：公民/PR 400 新币，其他 500 新币）。'],
-  eng: ['IELTS/TOEFL is only needed if your degree was not taught in English. If yours was, keep a document that says so (transcript note or a letter from your university).', '只有本科不是英文授课才要雅思/托福。是英文授课的，准备一份证明（成绩单上的说明或学校开的证明信）。'],
+  eng: ['IELTS/TOEFL is only needed if your degree was not taught in English. If yours was, upload proof (a letter from your university or a transcript note); SMU admissions say the programme office decides on the waiver after you submit.', '只有本科不是英文授课才要雅思/托福。是英文授课的，上传证明（学校开的信或成绩单上的说明）；SMU 招生处说，能不能豁免由项目老师在你提交申请后评估。'],
   rolling: ['SMU decides on a rolling basis: the earlier you apply in the window, the more seats and scholarships are left.', 'SMU 是滚动录取：申请期内越早交，名额和奖学金越多。'],
   pass: ['International students: SMU starts the Student\'s Pass application for you near the end of the admission cycle.', '国际学生：学生签证由 SMU 在录取季快结束时帮你启动申请。'],
 };
@@ -176,9 +192,15 @@ const SMU = {
     test: {cut: 56, att: 4, en: 'GMAT, GRE or the SMU Admissions Test (cut-off T-score 56, up to 4 attempts per intake). Graduates of SMU and the other Singapore public universities can use a high GPA instead.', zh: 'GMAT、GRE 或 SMU 内测（要求 T 分数 56 以上，每个入学批次最多考 4 次）。SMU 和新加坡其他公立大学毕业、GPA 够高的可以免考。'},
     eng: ['IELTS 6.5 or TOEFL 90, only if your degree was not taught in English.', '雅思 6.5 或托福 90，只有本科不是英文授课才要。'],
     work: {pref: 2, en: 'Preferably 2+ years in a business or technology role. Not compulsory; part-time work and internships also count.', zh: '最好有 2 年以上商业或技术类工作经验；不是硬性要求，兼职和实习也算。'},
-    docs: ['cv', 'trans', 'passport', 'ref2'],
-    essays: null,
-    noEssay: ['The official page lists no essay: your CV, two referees and the interview carry the weight.', '官网没要求写文书：重点是简历、两位推荐人和面试。'],
+    docs: ['cv', 'trans', 'passport', 'ps', 'ref2', 'eng', 'test'],
+    // what SMU admissions told an applicant in December 2026 (the programme page itself lists no essay)
+    src: ['List confirmed by SMU admissions in December 2026: CV, degree certificate and transcripts, passport, two personal statements, two different referees, proof of English-medium study, GMAT/GRE or the SMU Admissions Test. (The programme page itself does not mention the statements.)', '清单经 SMU 招生处 2026 年 12 月确认：简历、学位证和成绩单、护照、两篇个人陈述、两位不同的推荐人、英文授课证明、GMAT/GRE 或 SMU 内测。（项目官网页面上没写个人陈述。）'],
+    engWaive: true,
+    essays: [
+      {w: '500–600', en: 'Your career and personal goals, and why you want the MITB.', zh: '你的职业和个人目标，以及为什么想读 MITB。', check: true},
+      {w: '500–600', en: 'Pick one: your biggest weakness and how you have worked on it; talents and abilities your grades do not show; or the most ethically complex situation you have faced and how you helped resolve it.', zh: '三选一：你最大的弱点和你怎么改进；成绩体现不出来的才能和能力；或者你遇到过最难的道德两难，你怎么帮忙解决。', check: true},
+    ],
+    essayNote: ['SMU admissions did not give the topics; these are SMU\'s usual two questions (used by its business programmes). Check the wording on the form when applications open.', '招生处没给题目；这里用的是 SMU 常用的两道题（商学院各项目在用）。申请开放后以申请表上的题目为准。'],
     interview: ['After you apply, the admissions team contacts you; shortlisted applicants are interviewed by the programme director.', '交申请后招生组会联系你，进入候选的人由项目主任面试。'],
     extra: [
       ['SMU says it weighs work experience, aptitude, test score, referees, past grades and the interview.', 'SMU 写明看：工作经验、能力倾向、考试分数、推荐人评价、以往成绩和面试表现。'],
@@ -646,6 +668,94 @@ const CVW = {
   heads: {edu: /^(education|academic|qualifications?)\b/i, exp: /^(work )?(experience|employment|professional experience|work history)\b/i, proj: /^(projects?|portfolio)\b/i, skill: /^(skills?|technical skills|competenc|languages?|certifications?)\b/i, act: /^(leadership|activities|extra-?curricular|volunteer|awards?|achievements?)\b/i},
 };
 
+// ---------- the application package: courses -> CV projects, work lines, statements, referees ----------
+// how much each kind of course says about readiness for a programme type (title words -> weight)
+const COURSE_KW = {
+  itbiz: [[/information system|business information|information technology|database|programming|computing|software/i, 3], [/project management/i, 3], [/quantitative|statistic|analytics|data|decision making|econometric/i, 3], [/digital|e-?commerce/i, 1], [/operations|supply chain/i, 1.5], [/finance|financial/i, 0.6]],
+  tech: [[/programming|computing|software|algorithm|database|information system/i, 3], [/statistic|quantitative|mathematic|calculus|linear algebra|analytics|data/i, 3], [/project management/i, 1]],
+  mgmt: [[/management|organi[sz]ation|leadership|human resource/i, 2], [/entrepreneur|strategy|strategic|business mind|innovation/i, 3], [/marketing|consumer|brand/i, 2], [/global business|international business/i, 2], [/project management/i, 2], [/quantitative|analytics|statistic/i, 1]],
+  fin: [[/corporate finance|financial decision|financial management/i, 3], [/investment|portfolio|valuation|securities|derivative|financial instruments|fixed income/i, 3], [/finance principles|international finance|banking|financial markets/i, 2], [/quantitative|statistic|econometric/i, 1.5], [/accounting/i, 1]],
+  quant: [[/derivative|financial instruments|portfolio|fixed income|risk/i, 3], [/quantitative|statistic|econometric|mathematic|calculus|probability/i, 3], [/corporate finance|investment/i, 1.5], [/programming|computing/i, 2]],
+  econ: [[/economics|economy|econometric/i, 3], [/quantitative|statistic|mathematic/i, 3], [/international finance|global business/i, 1.5], [/finance/i, 1]],
+  acct: [[/accounting|audit|tax|financial reporting|financial decision/i, 3], [/corporate finance|finance principles/i, 1.5], [/information system|analytics|quantitative/i, 1.5]],
+  ops: [[/operations|supply chain|logistics/i, 3], [/project management/i, 3], [/quantitative|statistic|analytics|decision making/i, 2.5], [/information system/i, 1.5]],
+  other: [[/research|method/i, 2], [/management|communication/i, 1], [/quantitative|statistic/i, 1]],
+};
+// what a course project usually is, by kind of course; bullets are templates: fill the brackets from your real assignment
+const COURSE_KINDS = [
+  {k: 'pm', re: /project management|project planning/i,
+    b: ['Planned [the project, e.g. an IT system or service rollout for a case company] in a team of [N]: scope, work breakdown and a [X]-week Gantt schedule with a budget of [S$ amount]', 'Built a risk register of [N] risks with owners and responses and presented the plan to [the class / a panel]'],
+    pull: ['From the assignment brief: what project you planned, team size, tools (MS Project, Excel), schedule length, budget, the main risks and your part in it.', '从作业要求里找：规划的是什么项目、几个人、用了什么工具（MS Project、Excel）、工期多长、预算多少、主要风险、你负责哪部分。']},
+  {k: 'quant', re: /quantitative|statistic|analytics|data|econometric|decision making|forecast/i,
+    b: ['Analysed [a dataset, e.g. N records of sales / prices / survey answers] in [Excel / SPSS / R] with [regression / hypothesis tests / forecasting] to answer [the question]', 'Found [the main result, e.g. which factor drives Y and by how much] and recommended [an action]'],
+    pull: ['From the assignment: the data you used and how many rows, the method, the tool, the main result.', '从作业里找：用了什么数据、多少条、什么方法、什么工具、主要结论。']},
+  {k: 'is', re: /information system|business information|information technology|database|programming|computing|software/i,
+    b: ['Designed [a system / database / app] for [a case]: requirements, data model and [tool]', 'Delivered [what it did] for [users]; [result or grade]'],
+    pull: ['From the assignment: the system, the users, the tools and what you built yourself.', '从作业里找：做的是什么系统、给谁用、用了什么工具、你自己做了哪部分。']},
+  {k: 'corpfin', re: /corporate finance|financial decision|financial management/i,
+    b: ['Built a capital-budgeting model in Excel (NPV, IRR, payback) for [a project or company] and tested [N] scenarios', 'Recommended [accept / reject] using a [x]% cost of capital and explained the main risks'],
+    pull: ['From the assignment: the company or project, the methods, the cost of capital, your recommendation.', '从作业里找：分析的公司或项目、用的方法、资本成本、你的结论。']},
+  {k: 'invest', re: /investment|portfolio|valuation|securities|derivative|financial instruments|fixed income/i,
+    b: ['Valued [company] with DCF and peer multiples / built a [N]-asset portfolio using [method]', 'Reached [a target price / a return against a benchmark] and set out the main risks'],
+    pull: ['From the assignment: the company or assets, the method, the result.', '从作业里找：分析的公司或资产、方法、结果。']},
+  {k: 'mkt', re: /marketing|e-?commerce|social media|digital|brand|consumer/i,
+    b: ['Designed a [digital marketing / e-commerce] plan for [brand]: channels, budget and KPIs such as click-through and conversion', 'Estimated [the reach / sales effect] and presented it to [the class / the client]'],
+    pull: ['From the assignment: the brand, the channels, the numbers you used.', '从作业里找：品牌、渠道、用到的数字。']},
+  {k: 'entre', re: /entrepreneur|business mind|innovation|strategy|strategic|new venture/i,
+    b: ['Developed a business plan for [the idea]: market size, [N] customer interviews and a [3]-year financial forecast', 'Pitched it to [a panel]; [the result]'],
+    pull: ['From the assignment: the idea, the research you did, the numbers, the result.', '从作业里找：创意、做了什么调研、数字、结果。']},
+  {k: 'econ', re: /economics|economy|international finance|global business/i,
+    b: ['Analysed [an economic or international business issue] using [data / model]', 'Concluded [finding] and its effect on [businesses / policy]'],
+    pull: ['From the assignment: the question, data, method and conclusion.', '从作业里找：问题、数据、方法、结论。']},
+  {k: 'acct', re: /accounting|audit|tax/i,
+    b: ['Prepared [financial statements / an audit plan / a tax computation] for [a case company]', 'Identified [issue] and proposed [fix]'],
+    pull: ['From the assignment: the company, the task, what you found.', '从作业里找：公司、任务、发现了什么。']},
+  {k: 'gen', re: /./,
+    b: ['[What you did in the main assignment] for [whom / what case]', '[Result, with a number where possible]'],
+    pull: ['From the assignment brief: the task, your part and the result.', '从作业要求里找：任务、你的部分、结果。']},
+];
+// how to describe the job before the master's, by programme type (templates; fill with real numbers)
+const WORK_LINES = {
+  itbiz: [['Handled [~N] customers / passengers per shift using [the main system, e.g. a departure-control or booking system], with [an accuracy or on-time figure]', '每班服务约 [N] 位客户/旅客，用 [主要系统，比如离港或订票系统]，[准确率或准点率]'],
+    ['Tracked [queue / delay / error] data for [N] weeks and proposed [a change] that cut [the measure] by [X]% (see project)', '记录 [排队/延误/差错] 数据 [N] 周，提出 [改进]，让 [指标] 下降 [X]%（见项目经历）'],
+    ['Coordinated with [teams] during disruptions to rebook or reroute [N] customers within [time]', '在突发情况下和 [各部门] 配合，[时间] 内为 [N] 位客户改签或改线']],
+  ops: [['Mapped the [main process] and removed [a step / a wait], cutting the time per [unit] from [X] to [Y] minutes', '梳理 [主要流程]，去掉 [某步骤/等待]，每 [单位] 用时从 [X] 降到 [Y] 分钟'],
+    ['Kept [a service level, e.g. on-time rate] at [X]% while handling [N] cases per shift', '每班处理 [N] 单的同时保持 [服务水平，比如准点率] 在 [X]%'],
+    ['Coordinated [N] teams during [peaks / disruptions]', '在 [高峰/突发] 时协调 [N] 个部门']],
+  mgmt: [['Trained [N] new colleagues on [procedures], reducing their errors in the first month by [X]%', '带 [N] 位新同事熟悉 [流程]，第一个月差错减少 [X]%'],
+    ['Led [a shift task / a small team] of [N], handling [N] customers a day', '带领 [N] 人的 [班组/小团队]，每天服务 [N] 位客户'],
+    ['Resolved [N] complaints a week with [a resolution rate]', '每周处理 [N] 宗投诉，解决率 [X]%']],
+  fin: [['Reconciled [payments / cash] of about [S$ amount] per shift with [zero errors]', '每班对账约 [金额]，[零差错]'],
+    ['Prepared [a daily / weekly] report on [figures] for [manager]', '为 [主管] 做 [每日/每周] 的 [数字] 报表'],
+    ['Handled [N] customer cases a day under time pressure', '在时间压力下每天处理 [N] 个客户案例']],
+  other: [['[Main responsibility] for [N customers / cases] per [day / shift]', '[主要职责]，每 [天/班] [N] 位客户/个案例'],
+    ['[Something you improved] → [result with a number]', '[你改进的事] → [带数字的结果]'],
+    ['[A teamwork example] → [result]', '[一个团队合作例子] → [结果]']],
+};
+const WORK_TYPE = {itbiz: 'itbiz', tech: 'itbiz', ops: 'ops', mgmt: 'mgmt', fin: 'fin', quant: 'fin', econ: 'fin', acct: 'fin', other: 'other'};
+// what the statements should stress, by programme type
+const PS_ANGLE = {
+  itbiz: ['A business problem you saw at work that technology could fix, what you already tried (data, automation, Python/SQL), and how the track you choose gets you to a tech-business role.', '你在工作中看到的、技术能解决的业务问题，你已经尝试过什么（数据、自动化、Python/SQL），以及你选的方向怎么把你带到科技＋商业的岗位。'],
+  tech: ['Your technical foundation, the problems you want to solve, and why this programme\'s depth matters.', '你的技术基础、想解决的问题、为什么需要这个项目的深度。'],
+  mgmt: ['Why business, the people and results you have led, and the role you want after.', '为什么做商业、你带过的人和做成的事、之后想做的岗位。'],
+  fin: ['A real interest in markets shown by what you did (a report, CFA study), and a specific finance role in Singapore.', '用做过的事证明你对市场的兴趣（研究报告、CFA 学习），以及在新加坡的具体金融岗位。'],
+  quant: ['Your maths and programming, the models you built, and the quant role you want.', '你的数学和编程、做过的模型、想做的量化岗位。'],
+  econ: ['An economic question you care about and how you would study it.', '你关心的一个经济问题，以及你会怎么研究它。'],
+  acct: ['Why accounting, accuracy and integrity examples, and the career you want.', '为什么选会计、细心和诚信的例子、想走的职业路线。'],
+  ops: ['Processes you improved, what you measured, and why you want to do it at larger scale.', '你改进过的流程、量过什么、为什么想在更大的规模上做。'],
+  other: ['Why this field, what you have done in it, and what you will do after.', '为什么选这个领域、做过什么、之后做什么。'],
+};
+// what each referee should be asked to stress, by programme type
+const REF_STRESS = {
+  itbiz: {work: [['How you solve problems with data or new tools at work', '你怎么用数据或新工具解决工作问题'], ['That you are reliable under time pressure and work well with other teams', '你在时间压力下靠得住、和其他部门合作好'], ['Your potential for a role that mixes business and technology', '你做科技＋商业岗位的潜力']],
+    uni: [['Your analytical and quantitative ability in their course', '你在他课上的分析和数字能力'], ['The quality of your project work and how you worked in a team', '你项目作业的质量和团队合作'], ['That you can handle a demanding technical master\'s', '你能应付有难度的技术类硕士']]},
+  quant: {work: [['Accuracy and numerical work', '细心和数字能力'], ['Learning new tools quickly', '学新工具快']], uni: [['Your maths and quantitative grades and how you rank in the class', '你的数学/量化成绩和班上排名'], ['Independent problem solving', '独立解决问题']]},
+  fin: {work: [['Accuracy with numbers and handling responsibility', '数字准确、能担责任'], ['Professional conduct with customers', '对客户专业']], uni: [['Your finance knowledge and analysis in their course', '你在他课上的金融知识和分析'], ['Quality of written work', '书面作业质量']]},
+  mgmt: {work: [['Leadership and initiative', '领导力和主动性'], ['Teamwork and communication', '团队合作和沟通']], uni: [['Contribution in class and group work', '课堂和小组作业里的贡献'], ['Maturity and motivation', '成熟度和动机']]},
+  other: {work: [['Reliability and initiative', '靠谱和主动'], ['Teamwork', '团队合作']], uni: [['Academic ability in their course', '在他课上的学习能力'], ['Motivation for this field', '对这个领域的动机']]},
+};
+const REF_TYPE = {itbiz: 'itbiz', tech: 'itbiz', ops: 'itbiz', quant: 'quant', econ: 'quant', fin: 'fin', acct: 'fin', mgmt: 'mgmt', other: 'other'};
+
 // ---------- application prep: one programme, from where you stand to the first job ----------
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -655,16 +765,16 @@ try { LANG = localStorage.getItem('sg-lang') || 'en'; } catch (e) { LANG = 'en';
 const ZH = () => LANG === 'zh';
 const L = (en, zh) => (ZH() ? zh : en);
 const T2 = (pair) => (pair ? (ZH() ? pair[1] : pair[0]) : '');
-const PKEY = 'sg-report-profile', CKEY = 'sg-report-ctx', TKEY = 'sg-prep-ticks', CVKEY = 'sg-cv', EKEY = 'sg-essay';
+const PKEY = 'sg-report-profile', CKEY = 'sg-report-ctx', TKEY = 'sg-prep-ticks', CVKEY = 'sg-cv', EKEY = 'sg-essay', CVSKEY = 'sg-cvs', CVCKEY = 'sg-cv-contact', E2KEY = 'sg-essay2';
 const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH = {jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12};
 const CH = {safe: ['t-main', 'Likely', '稳'], good: ['t-ok', 'Good chance', '有机会'], reach: ['t-amb', 'Reach', '冲刺'], hard: ['t-warn', 'Very hard', '很难']};
 const STY = {hi: ['t-main', 'High', '高'], mid: ['t-ok', 'Medium', '中'], lo: ['t-amb', 'Low', '低']};
 
-let S = null, P = {}, CTX = null, PR = null, PT = null, PTK = 'other', IND = IND_DEFAULT, SD = null, TICKS = {}, CV = null, ES = {};
+let S = null, P = {}, CTX = null, PR = null, PT = null, PTK = 'other', IND = IND_DEFAULT, SD = null, TICKS = {}, CV = null, ES = {}, ES2 = {}, CVS = {}, CVC = {}, WATCH = null, WT = null;
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
-function saveProfile() { const cur = load(PKEY, {}); save(PKEY, {...cur, job: P.job || '', intake: P.intake || '', plan: P.plan || cur.plan || ''}); }
+function saveProfile() { const cur = load(PKEY, {}); save(PKEY, {...cur, job: P.job || '', intake: P.intake || '', plan: P.plan || cur.plan || '', courses: P.courses || [], courseSel: P.courseSel || {}}); }
 
 // ---------- dates ----------
 const D = (y, m, d = 1) => new Date(y, m - 1, d);
@@ -698,7 +808,7 @@ function windowFor(intake) {
   const y = intake.getFullYear(), m = intake.getMonth() + 1;
   if (SD) {
     const w = SD.win.find((x) => x.m === m) || SD.win[0];
-    return {open: D(y + w.o[2], w.o[0], w.o[1]), close: D(y + w.c[2], w.c[0], w.c[1]), approx: !!w.approx, rounds: (w.rounds || []).map((r) => D(y + r[2], r[0], r[1])), src: 'smu'};
+    return {open: D(y + w.o[2], w.o[0], w.o[1]), close: D(y + w.c[2], w.c[0], w.c[1]), approx: !!w.approx && w.src !== 'watch', rounds: (w.rounds || []).map((r) => D(y + r[2], r[0], r[1])), src: w.src || 'smu'};
   }
   const ms = intakeMonths(), txt = String(PR.apply || '');
   const rgx = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/g;
@@ -720,12 +830,57 @@ function gradeLine() {
   const sc = String(P.score || '').trim();
   if (!sc) return '';
   const v = parseFloat(sc);
-  if (P.scale === 'wam' || (/wam/i.test(sc) || (AU.test(P.school || '') && v > 40 && v <= 100))) {
-    const band = v >= 80 ? ['High Distinction', '高分优秀（HD）'] : v >= 70 ? ['Distinction', '优秀（D）'] : v >= 60 ? ['Credit', '良好（C）'] : ['Pass', '及格'];
-    return {txt: `WAM ${sc}`, band, au: AU.test(P.school || '')};
-  }
+  if (/curtin/i.test(P.school || '') && v > 0 && v <= 100) return {txt: `CWA ${sc}/100`, term: 'CWA'};
+  if (P.scale === 'wam' || /wam/i.test(sc) || (AU.test(P.school || '') && v > 40 && v <= 100)) return {txt: `WAM ${sc}/100`, term: 'WAM'};
+  if (P.scale === 'gpa4' && v <= 4) return {txt: `GPA ${sc}/4.0`, term: 'GPA'};
+  if (P.scale === 'gpa5' && v <= 5) return {txt: `GPA ${sc}/5.0`, term: 'GPA'};
   return {txt: sc};
 }
+// ---------- the courses on your transcript ----------
+// paste from a transcript: lines with a course code (e.g. "FNCE2000 Introduction to Finance Principles 25.0 9 93") or "Course title 85"
+const NOT_COURSE = /\b(university|bachelor|master of|award|conferred|registrar|weighted average|good standing|total credits|page \d|end of|this pdf|grading system|student number|date of issue)\b/i;
+function parseCourses(text) {
+  const rows = String(text || '').split(/\n+/).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const coded = rows.some((x) => /\b[A-Z]{2,5}\s?\d{3,5}[A-Z]?\b/.test(x));
+  const out = [];
+  let lastCoded = false;
+  for (const line of rows) {
+    if (NOT_COURSE.test(line)) { lastCoded = false; continue; }
+    const cm = /\b([A-Z]{2,5})\s?(\d{3,5}[A-Z]?)\b/.exec(line);
+    let rest = cm ? line.slice(cm.index + cm[0].length) : line;
+    const ints = [...rest.matchAll(/(?<![\d.])(\d{1,3})(?![\d.])/g)].map((m) => +m[1]).filter((n) => n <= 100);
+    const title = rest.replace(/(?<![A-Za-z])\d+(?:\.\d+)?(?![A-Za-z])/g, ' ').replace(/\s+/g, ' ').replace(/^[-–:·,;\s]+|[-–:·,;\s]+$/g, '').trim();
+    if (!cm && coded) {   // a wrapped title from the line above
+      if (lastCoded && out.length && !ints.length && /^[A-Za-z]/.test(title)) out[out.length - 1].title += ' ' + title;
+      lastCoded = false;
+      continue;
+    }
+    if (!/[A-Za-z]{3}/.test(title) || title.length < 4 || (!coded && !ints.length)) { lastCoded = false; continue; }
+    const mark = ints.length ? ints[ints.length - 1] : null;
+    out.push({code: cm ? cm[1] + cm[2] : '', title, mark: mark != null && (coded ? ints.length >= 1 : true) ? mark : null});
+    lastCoded = !!cm;
+  }
+  const seen = new Set();
+  return out.filter((c) => { const k = (c.code || c.title).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+const courseKey = (c) => (c.code || c.title);
+const courseKind = (c) => COURSE_KINDS.find((k) => k.re.test(c.title)) || COURSE_KINDS[COURSE_KINDS.length - 1];
+function courseScore(c) {
+  const w = (COURSE_KW[PTK] || COURSE_KW.other).reduce((a, [re, x]) => (re.test(c.title) ? Math.max(a, x) : a), 0);
+  return w * (c.mark != null ? 0.5 + c.mark / 200 : 0.45);
+}
+function pickCourses() {
+  const cs = P.courses || [];
+  const sel = ((P.courseSel || {})[PR.id] || []).map((k) => cs.find((c) => courseKey(c) === k)).filter(Boolean);
+  if (sel.length) return sel.slice(0, 2);
+  const ranked = cs.map((c) => [courseScore(c), c]).filter(([x]) => x > 0).sort((a, b) => b[0] - a[0]).map(([, c]) => c);
+  const out = [];
+  for (const c of ranked) { if (out.length === 2) break; if (!out.length || courseKind(out[0]).k !== courseKind(c).k || ranked.length < 3) out.push(c); }
+  for (const c of ranked) { if (out.length === 2) break; if (!out.includes(c)) out.push(c); }
+  return out;
+}
+const degreeName = () => (/curtin/i.test(P.school || '') && /financ/i.test(P.major || '') ? 'Bachelor of Commerce (Finance)' : P.major ? `Bachelor's degree in ${P.major}` : "Bachelor's degree");
+const workDates = () => (/^\d{4}-\d{2}$/.test(P.wstart || '') ? `${MON[+P.wstart.slice(5)]} ${P.wstart.slice(0, 4)} – Present` : '');
 function workAtIntake(intake) {
   let y = (+P.exprel || 0) + (+P.expother || 0);
   const w = /^\d{4}-\d{2}$/.test(P.wstart || '') ? D(+P.wstart.slice(0, 4), +P.wstart.slice(5)) : D(NOW.getFullYear(), NOW.getMonth() + 1);
@@ -772,17 +927,25 @@ function secMe() {
   const g = gradeLine();
   const facts = [
     [L('Bachelor\'s', '本科'), [P.school, P.major].filter(Boolean).join(' · ') || L('not filled in', '没填')],
-    [L('Grades', '成绩'), g ? g.txt + (g.band && g.au ? ` (${L(g.band[0], g.band[1])})` : '') : L('not filled in', '没填')],
+    [L('Grades', '成绩'), g ? g.txt : L('not filled in', '没填')],
     [L('English', '英语'), P.engmed ? L('degree taught in English', '本科英文授课') : P.ielts ? `IELTS ${P.ielts}` : L('not filled in', '没填')],
     [L('Work by the intake', '入学时工作年限'), `${workAtIntake(t.d)} ${L('years', '年')}`],
     [L('Skills', '技能'), (P.skills || []).join(', ') || L('none listed', '没填')],
   ];
-  return `<details class="box me" ${P.job ? '' : 'open'}><summary>${L('Your situation for this plan', '你的情况')}</summary>
+  return `<details class="box me" ${P.job && (P.courses || []).length ? '' : 'open'}><summary>${L('Your situation for this plan', '你的情况')}</summary>
     <div class="grid2"><label class="f w"><span>${L('Your job before the master\'s (used to fit the projects)', '读研前做什么工作（用来定制项目）')}</span><input id="job" type="text" value="${esc(P.job || '')}" placeholder="${L('e.g. airport ground staff', '比如：机场地勤')}"></label>
     <label class="f w"><span>${L('Planned intake', '打算哪一期入学')}</span><select id="intake"><option value="">${L('Automatic: ', '自动：')}${esc(ym(t.auto ? t.d : (intakeOptions().find((o) => o >= readyDate()) || t.d)))}</option>${opts.map((o) => `<option value="${o.getFullYear()}-${String(o.getMonth() + 1).padStart(2, '0')}" ${!t.auto && +o === +t.d ? 'selected' : ''}>${esc(ym(o))}</option>`).join('')}</select></label></div>
     <p class="hint" id="indhint">${indHint()}</p>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <label class="f w"><span>${L('Your courses: open your transcript, select all, copy and paste here (or type "Course title 85", one per line). Used to pick course projects for each programme.', '你的课程：打开成绩单，全选复制粘贴到这里（或者每行写"课程名 分数"）。用来给每个项目挑课程项目。')}</span><textarea id="courses" rows="3" placeholder="FNCE2000 Introduction to Finance Principles 93">${esc(ui.coursePaste || '')}</textarea></label>
+    <p class="small" id="coursesum">${courseSummary()}</p>
     <p class="small"><a href="index.html">${L('Change these on the main page', '在主页修改这些信息')}</a></p></details>`;
+}
+function courseSummary() {
+  const cs = P.courses || [];
+  if (!cs.length) return L('No courses yet.', '还没有课程。');
+  const withMark = cs.filter((c) => c.mark != null).length;
+  return esc(L(`${cs.length} courses read (${withMark} with a mark): `, `已读到 ${cs.length} 门课（${withMark} 门有分数）：`)) + cs.slice(0, 40).map((c) => `<span class="chip">${esc(c.code ? c.code + ' ' : '')}${esc(c.title)}${c.mark != null ? ` <b>${c.mark}</b>` : ''}</span>`).join(' ');
 }
 function indHint() { return esc(L(`Automatic = the first intake after your planned work (from ${P.wstart || 'this month'}, ${P.wyears || 0} years). Projects fitted to: ${IND.en}.`, `自动＝按你的工作计划（${P.wstart || '从这个月'}起 ${P.wyears || 0} 年）之后的第一期。项目按「${IND.zh}」定制。`)); }
 function progress() {
@@ -807,13 +970,14 @@ function secGap() {
   const test = SD ? SD.test : null;
   if (test && test.none) rows.push(['ok', L('Admission test', '入学考试'), L(test.en, test.zh), '']);
   else if (PR.uni === 'SMU' && PR.test !== 'none') rows.push([P.ownTest ? 'todo' : 'chk', L('Admission test', '入学考试'), test ? L(test.en, test.zh) : L('GMAT, GRE or the SMU Admissions Test.', 'GMAT、GRE 或 SMU 内测。'),
-    P.gmat ? L('Use your GMAT/GRE if it is 600+; otherwise plan the SMU test.', 'GMAT/GRE 有 600 以上就用；否则准备内测。') : L('Plan the SMU Admissions Test (section 7 has a full practice test).', '准备 SMU 内测（第 7 部分有完整模拟考）。')]);
+    P.gmat ? L('Use your GMAT/GRE if it is 600+; otherwise plan the SMU test.', 'GMAT/GRE 有 600 以上就用；否则准备内测。') : L('Plan the SMU Admissions Test (section 8 has a full practice test).', '准备 SMU 内测（第 8 部分有完整模拟考）。')]);
   else if (PR.test === 'req') rows.push([P.gmat ? 'ok' : 'warn', L('Admission test', '入学考试'), L(`Required: ${PR.test_note || 'GMAT or GRE'}.`, `必须考：${PR.test_note || 'GMAT 或 GRE'}。`), P.gmat ? '' : L('You said you would rather not take GMAT/GRE: this programme needs it.', '你说过不想考 GMAT/GRE：这个项目要求考。')]);
   else if (PR.test === 'opt') rows.push(['ok', L('Admission test', '入学考试'), L('GMAT/GRE optional: a good score helps but is not needed.', 'GMAT/GRE 可选：考得好加分，不考也行。'), '']);
   else rows.push(['ok', L('Admission test', '入学考试'), L('No admission test listed.', '没有要求入学考试。'), '']);
   // English
   const need = SD && SD.eng ? T2(SD.eng) : PR.ielts ? L(`IELTS ${PR.ielts} if your degree was not taught in English (most Singapore universities waive it otherwise; check the page).`, `本科不是英文授课要雅思 ${PR.ielts}（多数新加坡大学英文授课可免，以官网为准）。`) : L('Check the page for English rules.', '英语要求以官网为准。');
-  if (P.engmed) rows.push(['ok', L('English', '英语'), L('Your degree was taught in English, so no IELTS/TOEFL should be needed.', '你本科英文授课，一般不用考雅思/托福。'), L('Get a letter or transcript note from your university that says so, and keep it with your documents.', '向学校要一份英文授课证明（信或成绩单上的说明），和材料放在一起。')]);
+  if (P.engmed && PR.uni === 'SMU') rows.push(['todo', L('English', '英语'), L('Upload proof that your degree was taught in English. SMU admissions say the programme office decides whether you can skip IELTS/TOEFL after you submit.', '上传英文授课证明。SMU 招生处说，能不能免雅思/托福由项目老师在你提交申请后评估。'), L(`Ask your university for an English-medium letter now. Just in case, leave time to take IELTS (${PR.ielts || 6.5} needed; results last 2 years).`, `现在就向学校要英文授课证明。以防万一，留出考雅思的时间（要 ${PR.ielts || 6.5} 分，成绩有效 2 年）。`)]);
+  else if (P.engmed) rows.push(['ok', L('English', '英语'), L('Your degree was taught in English, so IELTS/TOEFL is usually waived.', '你本科英文授课，一般可以免雅思/托福。'), L('Get a letter or transcript note from your university that says so; the programme decides.', '向学校要一份英文授课证明（信或成绩单上的说明），最终由项目决定。')]);
   else if (P.ielts && PR.ielts && +P.ielts >= +PR.ielts) rows.push(['ok', L('English', '英语'), need, L('IELTS results are valid for 2 years: retake if yours will be older at application.', '雅思成绩有效期 2 年，申请时过期就要重考。')]);
   else rows.push(['todo', L('English', '英语'), need, L('Book IELTS early enough to retake once if needed.', '雅思尽早考，留出重考一次的时间。')]);
   // work
@@ -821,10 +985,10 @@ function secGap() {
   const wtxt = SD ? L(w.en, w.zh) : PR.work ? L(`About ${PR.work} year(s) of work experience expected.`, `要求约 ${PR.work} 年工作经验。`) : L('No work experience required.', '不要求工作经验。');
   if (w.max != null && yrs > w.max) rows.push(['warn', L('Work experience', '工作经验'), wtxt, L(`You will have about ${yrs} years: more than this programme allows.`, `你到时约有 ${yrs} 年，超过了这个项目的上限。`)]);
   else if ((w.pref || 0) > yrs) rows.push([w.strict ? 'warn' : 'todo', L('Work experience', '工作经验'), wtxt, L(`You will have about ${yrs} years by ${ym(t.d)}.`, `到 ${ym(t.d)} 你约有 ${yrs} 年。`)]);
-  else rows.push(['ok', L('Work experience', '工作经验'), wtxt, yrs ? L(`You will have about ${yrs} years by ${ym(t.d)}.`, `到 ${ym(t.d)} 你约有 ${yrs} 年。`) + (PTK === 'itbiz' && IND.k !== 'tech' ? L(' Frame it around operations and the problems you fixed; the work-fix project (section 6) turns it into "business + technology" experience.', '把它讲成运营经验和你解决过的问题；第 6 部分的"工作改进项目"能把它变成"商业＋技术"经历。') : '') : '']);
+  else rows.push(['ok', L('Work experience', '工作经验'), wtxt, yrs ? L(`You will have about ${yrs} years by ${ym(t.d)}.`, `到 ${ym(t.d)} 你约有 ${yrs} 年。`) + (PTK === 'itbiz' && IND.k !== 'tech' ? L(' Frame it around operations and the problems you fixed; the work-fix project (section 7) turns it into "business + technology" experience.', '把它讲成运营经验和你解决过的问题；第 7 部分的"工作改进项目"能把它变成"商业＋技术"经历。') : '') : '']);
   // skills
   const sk = PT.skills.filter((s) => !hasSkill(s));
-  if (PT.skills.length) rows.push([sk.length > 2 ? 'todo' : 'ok', L('Skills that help here', '这个项目看重的技能'), PT.skills.join(', '), sk.length ? L(`Not on your profile yet: ${sk.join(', ')}. Pick them up through the projects in section 6.`, `你还没有：${sk.join('、')}。通过第 6 部分的项目补上。`) : L('You list them all.', '你都有了。')]);
+  if (PT.skills.length) rows.push([sk.length > 2 ? 'todo' : 'ok', L('Skills that help here', '这个项目看重的技能'), PT.skills.join(', '), sk.length ? L(`Not on your profile yet: ${sk.join(', ')}. Pick them up through the projects in section 7.`, `你还没有：${sk.join('、')}。通过第 7 部分的项目补上。`) : L('You list them all.', '你都有了。')]);
   const ic = {ok: '✓', todo: '!', warn: '✕', chk: '?'};
   return `<p class="lead2">${L('What this programme looks for, next to where you are now. "!" = something to work on, "✕" = a real problem.', '项目要求和你现在的情况对照。"!"＝要补的，"✕"＝真问题。')}</p>
     <div class="gap">${rows.map(([s, k, v, a]) => `<div class="gr ${s}"><span class="ic" aria-hidden="true">${ic[s]}</span><div><b>${esc(k)}</b><p>${esc(v)}</p>${a ? `<p class="act">${a.startsWith('<a') ? a : esc(a)}</p>` : ''}</div></div>`).join('')}</div>
@@ -844,10 +1008,10 @@ function secTime() {
   add(addM(W, -6), 'tl-check', 'Re-read the official requirements (they change every year) and pick 3–5 programmes', '重新看一遍官网要求（每年会变），定下 3–5 个要申请的项目');
   add(addM(W, -4), 'tl-p3', `Finish project 2; do project 3 if time allows: ${fill(pr[2].en, 'en')}`, `完成项目 2；有时间做项目 3：${fill(pr[2].zh, 'zh')}`);
   add(addM(W, -3), 'tl-docs', 'Final CV; first draft of essays; ask your two referees; request transcripts and an English-medium letter', '定稿简历；写文书初稿；联系两位推荐人；申请成绩单和英文授课证明');
-  if (PR.uni === 'SMU' && !(SD && SD.test && SD.test.none)) add(addM(W, -1), 'tl-mock', 'Do at least 5 full practice tests (section 7)', '至少做 5 套完整模拟考（第 7 部分）');
+  if (PR.uni === 'SMU' && !(SD && SD.test && SD.test.none)) add(addM(W, -1), 'tl-mock', 'Do at least 5 full practice tests (section 8)', '至少做 5 套完整模拟考（第 8 部分）');
   add(W, 'tl-apply', `Applications open: submit in the first weeks${PR.uni === 'SMU' ? ' (SMU admits on a rolling basis)' : ''}`, `申请开放：头几周就交${PR.uni === 'SMU' ? '（SMU 滚动录取）' : ''}`, win.approx ? L('date approximate', '日期为估计') : '');
   if (PR.uni === 'SMU' && !(SD && SD.test && SD.test.none)) add(addM(W, 0.5), 'tl-test', 'Pay the S$125 test fee in Applicant Self Service, email the programme office, take the SMU test within about 2 weeks', '在 Applicant Self Service 付 125 新币考试费，发邮件给项目办公室，约 2 周内考完内测');
-  add(addM(W, 1), 'tl-iv', 'Interview: prepare with section 8', '面试：用第 8 部分准备');
+  add(addM(W, 1), 'tl-iv', 'Interview: prepare with section 9', '面试：用第 9 部分准备');
   (win.rounds || []).forEach((r, i) => add(r, 'tl-r' + i, `Round ${i + 1} deadline`, `第 ${i + 1} 轮截止`));
   add(win.close, 'tl-close', 'Applications close (aim to be done well before this)', '申请截止（最好远早于这天交完）');
   add(addM(W, 2), 'tl-offer', `Offer${PR.uni === 'SMU' ? ' (rolling: often 3–4 weeks after the interview)' : ''}: accept it and pay the registration fee`, `拿到录取${PR.uni === 'SMU' ? '（滚动录取：面试后常 3–4 周出结果）' : ''}：确认入读、交注册费`);
@@ -855,9 +1019,10 @@ function secTime() {
   add(addM(t.d, -1), 'tl-arrive', 'Arrive in Singapore; orientation', '到新加坡，参加新生活动');
   add(t.d, 'tl-start', `Programme starts (${ym(t.d)}); start the internship search in the first term`, `开学（${ym(t.d)}），第一学期就开始找实习`);
   items.sort((a, b) => a.dt - b.dt);
+  const watched = win.src === 'watch' && WT ? L(` (from the official page, checked ${WT.seen})`, `（来自官网，${WT.seen} 自动核对）`) : '';
   const winTxt = win.src === 'guess' ? L('The listing gives no dates, so these are estimates: check the official page.', '项目列表没写日期，下面是估计，以官网为准。')
     : L(`Applications for ${ym(t.d)}: ${ymd(win.open)} to ${ymd(win.close)}${win.approx ? ' (approximate)' : ''}${win.src === 'listed' ? ', moved from this year\'s listed dates; check them when the year comes' : ''}.`,
-      `${ym(t.d)} 入学的申请期：${ymd(win.open)} 至 ${ymd(win.close)}${win.approx ? '（估计）' : ''}${win.src === 'listed' ? '，按今年公布的日期推算，到时以官网为准' : ''}。`);
+      `${ym(t.d)} 入学的申请期：${ymd(win.open)} 至 ${ymd(win.close)}${win.approx ? '（估计）' : ''}${win.src === 'listed' ? '，按今年公布的日期推算，到时以官网为准' : ''}。`) + watched;
   return `<p class="lead2">${esc(winTxt)}</p><ol class="tl">${items.map((x) => `<li class="${x.dt < NOW && x.id !== 'tl-profile' ? 'past' : ''}"><span class="when">${esc(ym(x.dt < NOW ? NOW : x.dt))}</span>${tick(x.id, esc(L(x.en, x.zh)) + (x.note ? ` <span class="small mute">(${esc(x.note)})</span>` : ''))}</li>`).join('')}</ol>`;
 }
 function fill(s, lang) {
@@ -873,34 +1038,65 @@ const DOCS = {
   degree: ['Degree scroll (certificate)', '学位证书', 'A clear scan of the certificate itself.', '学位证书本身的清晰扫描件。'],
   passport: ['Passport (and NRIC/FIN if you have one)', '护照（有新加坡身份证/FIN 的一起）', 'Make sure it is valid well past the start date.', '确保护照有效期远超开学日期。'],
   photo: ['Passport-style photo', '证件照', 'Uploaded through Applicant Self Service.', '在 Applicant Self Service 上传。'],
-  ref2: ['Two referees', '两位推荐人', 'You enter their names and emails; the system emails them a form. See section 5 for who to ask.', '填他们的名字和邮箱，系统会发表格给他们。找谁见第 5 部分。'],
+  ref2: ['Two referees', '两位推荐人', 'You enter their names and emails; the system emails them a form. See section 6 for who to ask.', '填他们的名字和邮箱，系统会发表格给他们。找谁见第 6 部分。'],
   ps: ['Personal statement(s)', '个人陈述', 'Prompts and a draft builder in section 5.', '题目和草稿工具在第 5 部分。'],
-  test: ['Admission test score', '入学考试成绩', 'Section 7.', '见第 7 部分。'],
+  test: ['Admission test score', '入学考试成绩', 'Section 8.', '见第 8 部分。'],
   eng: ['English: proof of English-medium degree, or IELTS/TOEFL', '英语：英文授课证明，或雅思/托福', 'A letter or transcript note from your university; otherwise an IELTS/TOEFL report.', '学校开的证明信或成绩单说明；否则交雅思/托福成绩。'],
 };
 function secDocs() {
   const list = SD ? ['form', ...SD.docs] : ['form', 'cv', 'trans', 'passport', 'ref2', 'ps'];
   if (!list.includes('eng')) list.push('eng');
-  if ((PR.uni === 'SMU' && !(SD && SD.test && SD.test.none) && PR.test !== 'none') || PR.test === 'req') list.push('test');
+  if (((PR.uni === 'SMU' && !(SD && SD.test && SD.test.none) && PR.test !== 'none') || PR.test === 'req') && !list.includes('test')) list.push('test');
   const common = PR.uni === 'SMU' ? [SMU_COMMON.fee, SMU_COMMON.eng, SMU_COMMON.rolling, SMU_COMMON.pass] : [];
   return `<p class="lead2">${SD ? L(`From SMU's official page (checked ${CHECKED[0]}).`, `来自 SMU 官网（${CHECKED[1]}核对）。`) : L('The usual set for Singapore master\'s programmes; check the official page for extras such as a financial statement or portfolio.', '新加坡硕士申请的常见材料；资金证明、作品集等额外要求以官网为准。')}${SD && SD.mail ? ` ${L('Questions:', '有问题可以发邮件：')} <a href="mailto:${esc(SD.mail)}">${esc(SD.mail)}</a>` : ''}</p>
+    ${SD && SD.src ? `<p class="hint ok">${esc(T2(SD.src))}</p>` : ''}${watchNote()}
     <ul class="docs">${list.map((k) => { const d = DOCS[k]; return d ? `<li>${tick('doc-' + k, `<b>${esc(L(d[0], d[1]))}</b>`)}<p class="small mute">${esc(L(d[2], d[3]))}</p></li>` : ''; }).join('')}</ul>
     ${common.length ? `<h3>${L('SMU rules that apply to every programme', 'SMU 所有项目通用的规定')}</h3><ul>${common.map((x) => `<li>${esc(T2(x))}</li>`).join('')}</ul>` : ''}`;
 }
 
+function watchNote() {
+  if (!WATCH || !WATCH.checked) return '';
+  const when = WATCH.checked.slice(0, 10);
+  if (!WT) return PR.uni === 'SMU' ? '' : (WATCH.alive && WATCH.alive[PR.id] != null && !(WATCH.alive[PR.id] >= 200 && WATCH.alive[PR.id] < 400)) ? `<p class="hint warn">${esc(L(`The official page did not open in the weekly check (${when}); the link may have moved.`, `每周自动检查时（${when}）官网打不开，链接可能换了。`))}</p>` : '';
+  if (!WT.hash) return `<p class="hint">${esc(L(`The weekly check could not read the official page (${when}).`, `每周自动检查（${when}）没能读到官网内容。`))}</p>`;
+  const changed = WT.changed && WT.changed > '2026-12-31';
+  return `<p class="hint ${changed ? 'warn' : 'ok'}">${esc(changed ? L(`The official "How to Apply" text changed on ${WT.changed}: read the new text below and check the dates and documents.`, `官网"How to Apply"内容在 ${WT.changed} 有变化：请看下面的新原文，核对日期和材料。`) : L(`Checked automatically against the official page every week (last ${WT.seen}); no change since ${WT.first}.`, `每周自动和官网核对（上次 ${WT.seen}），自 ${WT.first} 起没有变化。`))}</p>
+    ${changed ? `<details class="box"><summary>${L('Official text now (English)', '官网现在的原文（英文）')}</summary><p class="small" style="white-space:pre-line">${esc(WT.text)}</p></details>` : ''}`;
+}
+
 // 4 · CV
-const CVDEF = () => ({name: '', email: '', phone: '', place: '', links: '', summary: '', edu: [{school: P.school || '', degree: P.major ? `Bachelor of Commerce (${P.major})` : '', dates: '', grade: gradeLine() ? gradeLine().txt + (gradeLine().band && gradeLine().au ? ` (${gradeLine().band[0]})` : '') : '', notes: ''}],
-  exp: [{role: P.job || '', org: '', place: '', dates: '', bullets: ''}], proj: [{name: '', dates: '', link: '', bullets: ''}],
-  skills: (P.skills || []).join(', '), langs: ['English', ...(P.langs || [])].join(', '), certs: ''});
+// one CV per programme (what to stress differs); contact details are shared
+const CONTACT = ['name', 'email', 'phone', 'place', 'links'];
+function ownProjects() { return PT.proj.slice(0, 2).map((k) => ({k, pj: PROJECTS[k]})); }
+function pkgDraft() {
+  const g = gradeLine(), cs = pickCourses();
+  const notes = cs.map((c) => `Course project – ${c.title}${c.mark != null ? ` (${c.mark}/100)` : ''}: ${courseKind(c).b[0]}`).join('\n');
+  return {summary: '', edu: [{school: P.school || '', degree: degreeName(), dates: '', grade: g ? g.txt : '', notes}],
+    exp: [{role: P.job || '', org: '', place: '', dates: workDates(), bullets: WORK_LINES[WORK_TYPE[PTK] || 'other'].map((x) => x[0]).join('\n')}],
+    proj: ownProjects().map(({pj}) => ({name: fill(pj.en, 'en'), dates: '', link: '', bullets: fill(pj.cv[0], 'en')})),
+    skills: (P.skills || []).join(', '), langs: ['English', ...(P.langs || [])].join(', '), certs: ''};
+}
+const curCV = () => ({...pkgDraft(), ...(CVS[PR.id] || {}), ...CVC});
 function secCV() {
+  CV = curCV();
   const workFirst = workAtIntake(targetIntake().d) >= 2;
-  const order = workFirst ? [L('Experience', '工作经历'), L('Projects', '项目'), L('Education', '教育'), L('Skills and certificates', '技能和证书')] : [L('Education', '教育'), L('Experience', '工作经历'), L('Projects', '项目'), L('Skills and certificates', '技能和证书')];
-  const g = gradeLine();
+  const order = workFirst ? [L('Experience', '工作经历'), L('Projects', '项目'), L('Education (with 2 course projects)', '教育（含 2 个课程项目）'), L('Skills and certificates', '技能和证书')] : [L('Education (with 2 course projects)', '教育（含 2 个课程项目）'), L('Experience', '工作经历'), L('Projects', '项目'), L('Skills and certificates', '技能和证书')];
+  const cs = pickCourses(), all = (P.courses || []).filter((c) => c.mark != null), selKeys = (P.courseSel || {})[PR.id] || [];
+  const courseBlock = !(P.courses || []).length
+    ? `<p class="hint warn">${L('Paste your courses into "Your situation" at the top: the two best course projects for this programme are picked from them.', '先在最上面「你的情况」里粘贴你的课程：会从里面挑出最适合这个项目的 2 个课程项目。')}</p>`
+    : cs.map((c) => { const k = courseKind(c); return `<div class="cp"><b>${esc(c.title)}${c.mark != null ? ` · ${c.mark}/100` : ''}</b>${c.code ? ` <span class="small mute">${esc(c.code)}</span>` : ''}<ul>${k.b.map((x) => `<li><code>${esc(x)}</code></li>`).join('')}</ul><p class="small">${esc(T2(k.pull))}</p></div>`; }).join('')
+      + `<details class="small"><summary>${L('Use other courses (tick 2)', '换别的课（勾 2 门）')}</summary><div class="csel">${all.slice().sort((a, b) => courseScore(b) - courseScore(a)).map((c) => `<label><input type="checkbox" data-csel="${esc(courseKey(c))}" ${selKeys.includes(courseKey(c)) || (!selKeys.length && cs.includes(c)) ? 'checked' : ''}> ${esc(c.title)} <b>${c.mark}</b></label>`).join('')}</div></details>`;
+  const work = WORK_LINES[WORK_TYPE[PTK] || 'other'];
   return `<p class="lead2">${L('An admissions CV is short and factual: what you did and what changed because of it.', '申请用的简历要短、要实：你做了什么、带来了什么变化。')}</p>
     <h3>${L('What this programme wants to see', '这个项目想看到什么')}</h3><ul>${(ZH() ? PT.showZh : PT.show).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <h3>${L('Order for you', '你的简历顺序')}</h3><p>${order.map(esc).join(' → ')}${workFirst ? L(' (work first, since you will have 2+ years by the intake).', '（到入学时你有 2 年以上工作，所以工作经历放前面）。') : ''}</p>
-    ${g && g.band && g.au ? `<p class="hint ok">${esc(L(`Write your grade as "${g.txt} (${g.band[0]})": the band reads better than the number alone.`, `成绩写成 "${g.txt} (${g.band[0]})"：写上等级比只写数字好看。`))}</p>` : ''}
-    <div class="tabs2" role="tablist"><button type="button" role="tab" data-cvtab="build" aria-selected="${ui.cvtab !== 'check'}">${L('Build your CV', '制作简历')}</button><button type="button" role="tab" data-cvtab="check" aria-selected="${ui.cvtab === 'check'}">${L('Check a CV', '检查简历')}</button></div>
+    <h3>${L('How the CV is built for this programme', '这个项目的简历怎么搭')}</h3>
+    <p>${order.map(esc).join(' → ')}${workFirst ? L(' (work first, since you will have 2+ years by the intake).', '（到入学时你有 2 年以上工作，所以工作经历放前面）。') : ''} ${L('No internship section is needed if you have none.', '没有相关实习就不用写实习一栏。')}</p>
+    <div class="pkg"><div><h4>${L('1. Two course projects from your transcript', '1. 从成绩单挑 2 个课程项目')}</h4>${courseBlock}</div>
+    <div><h4>${L('2. One work experience', '2. 一份工作经历')}</h4><p class="small">${esc(P.job || L('your job before the master\'s', '读研前的工作'))}${workDates() ? ` · ${esc(workDates())}` : ''}</p><ul>${work.map((x) => `<li><code>${esc(x[0])}</code><br><span class="small mute">${esc(x[1])}</span></li>`).join('')}</ul></div>
+    <div><h4>${L('3. One or two projects of your own', '3. 一到两个自己做的项目')}</h4><ul>${ownProjects().map(({pj}) => `<li><b>${esc(fill(L(pj.en, pj.zh)))}</b><br><code>${esc(fill(pj.cv[0], 'en'))}</code></li>`).join('')}</ul><p class="small"><a href="#s-proj">${L('How to do them: section 7', '怎么做：见第 7 部分')}</a></p></div></div>
+    <p class="hint warn">${L('Fill every [bracket] with what you really did. Anything on the CV can be checked in the interview or with your referees.', '每个[括号]都填你真实做过的内容。简历上的每一条，面试和推荐人都可能核实。')}</p>
+    ${(() => { const g = gradeLine(); return g && g.term ? `<p class="hint ok">${esc(L(`Write your grade exactly as your transcript does: "${g.txt}".`, `成绩按成绩单原样写："${g.txt}"。`))}</p>` : ''; })()}
+    <div class="tabs2" role="tablist"><button type="button" role="tab" data-cvtab="build" aria-selected="${ui.cvtab !== 'check'}">${L('Build the CV for this programme', '制作这个项目的简历')}</button><button type="button" role="tab" data-cvtab="check" aria-selected="${ui.cvtab === 'check'}">${L('Check a CV', '检查简历')}</button></div>
     <div id="cvpane">${ui.cvtab === 'check' ? cvCheckPane() : cvBuildPane()}</div>`;
 }
 function cvBuildPane() {
@@ -908,14 +1104,15 @@ function cvBuildPane() {
   const inp = (path, ph, val, wide) => `<label class="f ${wide ? 'w' : ''}"><span>${esc(ph)}</span><input type="text" data-cv="${path}" value="${esc(val)}"></label>`;
   const area = (path, ph, val) => `<label class="f w"><span>${esc(ph)}</span><textarea data-cv="${path}" rows="4">${esc(val)}</textarea></label>`;
   return `<div class="cvwrap"><div class="cvform">
-    <fieldset><legend>${L('Contact', '联系方式')}</legend>${inp('name', L('Full name', '姓名（英文）'), c.name)}${inp('email', 'Email', c.email)}${inp('phone', L('Phone', '电话'), c.phone)}${inp('place', L('City', '城市'), c.place)}${inp('links', L('LinkedIn / GitHub', 'LinkedIn / GitHub'), c.links, true)}</fieldset>
-    ${c.edu.map((e, i) => `<fieldset><legend>${L('Education', '教育')} ${i + 1}</legend>${inp(`edu.${i}.school`, L('University', '大学'), e.school, true)}${inp(`edu.${i}.degree`, L('Degree', '学位'), e.degree, true)}${inp(`edu.${i}.dates`, L('Dates', '时间'), e.dates)}${inp(`edu.${i}.grade`, L('Grade', '成绩'), e.grade)}${area(`edu.${i}.notes`, L('Highlights (one per line)', '亮点（每行一条）'), e.notes)}</fieldset>`).join('')}
+    <p class="small mute">${CVS[PR.id] ? L('Your edited CV for this programme.', '这是你为这个项目改过的简历。') : L('A draft built for this programme from your profile. It is saved once you edit it.', '按你的资料为这个项目生成的草稿，你一改就会保存。')}</p>
+    <fieldset><legend>${L('Contact (shared by all programmes)', '联系方式（所有项目共用）')}</legend>${inp('name', L('Full name', '姓名（英文）'), c.name)}${inp('email', 'Email', c.email)}${inp('phone', L('Phone', '电话'), c.phone)}${inp('place', L('City', '城市'), c.place)}${inp('links', L('LinkedIn / GitHub', 'LinkedIn / GitHub'), c.links, true)}</fieldset>
+    ${c.edu.map((e, i) => `<fieldset><legend>${L('Education', '教育')} ${i + 1}</legend>${inp(`edu.${i}.school`, L('University', '大学'), e.school, true)}${inp(`edu.${i}.degree`, L('Degree', '学位'), e.degree, true)}${inp(`edu.${i}.dates`, L('Dates', '时间'), e.dates)}${inp(`edu.${i}.grade`, L('Grade', '成绩'), e.grade)}${area(`edu.${i}.notes`, L('Course projects and highlights (one per line)', '课程项目和亮点（每行一条）'), e.notes)}</fieldset>`).join('')}
     ${c.exp.map((e, i) => `<fieldset><legend>${L('Experience', '工作经历')} ${i + 1}</legend>${inp(`exp.${i}.role`, L('Job title', '职位'), e.role)}${inp(`exp.${i}.org`, L('Company', '公司'), e.org)}${inp(`exp.${i}.place`, L('City', '城市'), e.place)}${inp(`exp.${i}.dates`, L('Dates', '时间'), e.dates)}${area(`exp.${i}.bullets`, L('What you did and achieved (one per line, start with a verb, add a number)', '做了什么、成果（每行一条，动词开头，带数字）'), e.bullets)}</fieldset>`).join('')}
     <button type="button" class="btn sm" data-cvadd="exp">${L('+ Add a job', '+ 加一份工作')}</button>
     ${c.proj.map((e, i) => `<fieldset><legend>${L('Project', '项目')} ${i + 1}</legend>${inp(`proj.${i}.name`, L('Project name', '项目名'), e.name, true)}${inp(`proj.${i}.dates`, L('Dates', '时间'), e.dates)}${inp(`proj.${i}.link`, L('Link', '链接'), e.link)}${area(`proj.${i}.bullets`, L('What you built and found (one per line)', '做了什么、发现什么（每行一条）'), e.bullets)}</fieldset>`).join('')}
     <button type="button" class="btn sm" data-cvadd="proj">${L('+ Add a project', '+ 加一个项目')}</button>
     <fieldset><legend>${L('Skills', '技能')}</legend>${inp('skills', L('Technical skills', '技术技能'), c.skills, true)}${inp('certs', L('Certificates', '证书'), c.certs, true)}${inp('langs', L('Languages', '语言'), c.langs, true)}</fieldset>
-    <div class="acts"><button type="button" class="btn pri" id="cvprint">${L('Save as PDF / print', '保存为 PDF / 打印')}</button><button type="button" class="btn" id="cvcheckme">${L('Check this CV', '检查这份简历')}</button><button type="button" class="btn" id="cvreset">${L('Start again', '清空重来')}</button></div>
+    <div class="acts"><button type="button" class="btn pri" id="cvprint">${L('Save as PDF / print', '保存为 PDF / 打印')}</button><button type="button" class="btn" id="cvcheckme">${L('Check this CV', '检查这份简历')}</button><button type="button" class="btn" id="cvgen">${ui.genArmed === PR.id ? L('Click again to replace this programme\'s CV with a new draft', '再点一次：用新草稿替换这个项目的简历') : L('Rebuild the draft for this programme', '重新生成这个项目的草稿')}</button></div>
     <p class="small mute">${L('Saved only in this browser. Write the CV in English.', '只保存在这个浏览器里。简历用英文写。')}</p></div>
     <div class="cvprev"><div id="cvsheet">${cvSheet()}</div></div></div>`;
 }
@@ -923,9 +1120,10 @@ const lines = (s) => String(s || '').split(/\n+/).map((x) => x.replace(/^[\s•\
 function cvSheet() {
   const c = CV, workFirst = workAtIntake(targetIntake().d) >= 2;
   const contact = [c.email, c.phone, c.place, c.links].filter(Boolean).map(esc).join(' · ');
-  const edu = c.edu.filter((e) => e.school || e.degree).map((e) => `<div class="cvi"><div class="cvl"><b>${esc(e.school)}</b><span>${esc(e.dates)}</span></div><div class="cvl"><i>${esc(e.degree)}</i><span>${esc(e.grade)}</span></div>${lines(e.notes).length ? `<ul>${lines(e.notes).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</div>`).join('');
-  const exp = c.exp.filter((e) => e.role || e.org).map((e) => `<div class="cvi"><div class="cvl"><b>${esc(e.role)}${e.org ? ', ' + esc(e.org) : ''}</b><span>${esc(e.dates)}</span></div>${e.place ? `<div class="cvl"><i>${esc(e.place)}</i></div>` : ''}${lines(e.bullets).length ? `<ul>${lines(e.bullets).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</div>`).join('');
-  const proj = c.proj.filter((e) => e.name).map((e) => `<div class="cvi"><div class="cvl"><b>${esc(e.name)}</b><span>${esc(e.dates)}</span></div>${e.link ? `<div class="cvl"><i>${esc(e.link)}</i></div>` : ''}${lines(e.bullets).length ? `<ul>${lines(e.bullets).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</div>`).join('');
+  const ul = (txt) => (lines(txt).length ? `<ul>${lines(txt).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : '');
+  const edu = c.edu.filter((e) => e.school || e.degree).map((e) => `<div class="cvi"><div class="cvl"><b>${esc(e.school)}</b><span>${esc(e.dates)}</span></div><div class="cvl"><i>${esc(e.degree)}</i><span>${esc(e.grade)}</span></div>${ul(e.notes)}</div>`).join('');
+  const exp = c.exp.filter((e) => e.role || e.org).map((e) => `<div class="cvi"><div class="cvl"><b>${esc(e.role)}${e.org ? ', ' + esc(e.org) : ''}</b><span>${esc(e.dates)}</span></div>${e.place ? `<div class="cvl"><i>${esc(e.place)}</i></div>` : ''}${ul(e.bullets)}</div>`).join('');
+  const proj = c.proj.filter((e) => e.name).map((e) => `<div class="cvi"><div class="cvl"><b>${esc(e.name)}</b><span>${esc(e.dates)}</span></div>${e.link ? `<div class="cvl"><i>${esc(e.link)}</i></div>` : ''}${ul(e.bullets)}</div>`).join('');
   const sk = [['Skills', c.skills], ['Certificates', c.certs], ['Languages', c.langs]].filter(([, v]) => v).map(([k, v]) => `<p><b>${k}:</b> ${esc(v)}</p>`).join('');
   const blocks = {edu: edu ? `<h4>Education</h4>${edu}` : '', exp: exp ? `<h4>Experience</h4>${exp}` : '', proj: proj ? `<h4>Projects</h4>${proj}` : '', sk: sk ? `<h4>Skills</h4>${sk}` : ''};
   const ord = workFirst ? ['exp', 'proj', 'edu', 'sk'] : ['edu', 'exp', 'proj', 'sk'];
@@ -960,7 +1158,7 @@ function cvReport(text) {
   const heads = Object.entries(CVW.heads).filter(([, re]) => ls.some((l) => re.test(l.replace(/[^A-Za-z\s-]/g, '').trim()))).map(([k]) => k);
   if (!heads.includes('edu')) out.push(['bad', L('No Education section found.', '没找到教育经历部分。')]);
   if (!heads.includes('exp')) out.push(['warn', L('No Experience section found.', '没找到工作经历部分。')]);
-  if (!heads.includes('proj') && ['itbiz', 'tech', 'quant', 'econ'].includes(PTK)) out.push(['warn', L('No Projects section: for this programme a project is often your best evidence (section 6).', '没有项目部分：这个项目最好的证据往往是项目经历（第 6 部分）。')]);
+  if (!heads.includes('proj') && ['itbiz', 'tech', 'quant', 'econ'].includes(PTK)) out.push(['warn', L('No Projects section: for this programme a project is often your best evidence (section 7).', '没有项目部分：这个项目最好的证据往往是项目经历（第 7 部分）。')]);
   if (!heads.includes('skill')) out.push(['warn', L('No Skills section found.', '没找到技能部分。')]);
   const bullets = ls.filter((l) => /^[•\-*·▪●◦]/.test(l)).map((l) => l.replace(/^[•\-*·▪●◦]\s*/, ''));
   const pool = bullets.length ? bullets : ls.filter((l) => l.split(/\s+/).length >= 6 && !/@/.test(l));
@@ -983,7 +1181,8 @@ function cvReport(text) {
   const kw = PT.kw.filter((k) => new RegExp('\\b' + k.replace(/[+]/g, '\\+') + '\\b', 'i').test(raw)), miss = PT.kw.filter((k) => !kw.includes(k));
   out.push(['info', L(`Words this programme looks for that appear: ${kw.join(', ') || 'none'}. Missing: ${miss.slice(0, 8).join(', ')}. Only add ones that are true for you.`, `出现了的关键词：${kw.join('、') || '没有'}。还没有：${miss.slice(0, 8).join('、')}。只加真实的。`)]);
   const g = gradeLine();
-  if (g && g.band && g.au && !new RegExp(g.band[0], 'i').test(raw)) out.push(['info', L(`Add the band next to your grade: "${g.txt} (${g.band[0]})".`, `成绩旁边写上等级："${g.txt} (${g.band[0]})"。`)]);
+  if (g && g.term && !new RegExp('\\b' + g.term + '\\b').test(raw)) out.push(['info', L(`Write your grade as your transcript does: "${g.txt}".`, `成绩按成绩单原样写："${g.txt}"。`)]);
+  if (/\bdistinction\b/i.test(raw) && g && g.term === 'CWA') out.push(['warn', L('Only write "Distinction" if your degree certificate says "with Distinction"; otherwise it reads as an honour you did not get.', '只有学位证上写了 "with Distinction" 才能写 Distinction，否则会被当成你没拿到的荣誉。')]);
   const cls = {bad: 'bad', warn: 'warn', info: 'info'};
   return `<div class="cvrep">${out.map(([k, m, ex]) => `<div class="cvm ${cls[k]}"><p>${esc(m)}</p>${ex ? `<ul class="rw">${ex.join('')}</ul>` : ''}</div>`).join('')}${good.length ? `<div class="cvm ok"><p>${good.map(esc).join(' ')}</p></div>` : ''}</div>`;
 }
@@ -993,35 +1192,35 @@ function rewrite(b) {
   const rest = b.replace(/^(responsible for|duties included?:?|helped( to)?|assisted( with| in)?|worked on|involved in|participated in|tasked with|in charge of|handled( various)?|did)\s*/i, '');
   return `<li><span class="mute">${esc(b)}</span><br>→ ${L('e.g. ', '比如：')}<b>${verb}</b> ${esc(rest)} <i>${L('+ how (tool, method) + result with a number', '＋怎么做（工具、方法）＋带数字的结果')}</i></li>`;
 }
-// 5 · essays and referees
-function secEssay() {
-  const ess = SD ? SD.essays : null, first = ess && ess[0];
-  const lim = first && first.w ? first.w : '500–600';
-  const prompts = ess ? `<ol class="prompts">${ess.map((e, i) => `<li>${tick('es-' + i, `<b>${esc(L(e.en, e.zh))}</b>${e.w ? ` <span class="small mute">(${esc(e.w)} ${L('words', '词')})</span>` : ''}${e.check ? ` <span class="small mute">${L('wording: check the form', '准确题目以申请表为准')}</span>` : ''}`)}</li>`).join('')}</ol>`
-    : SD ? `<p>${esc(T2(SD.noEssay))}</p>` : `<p>${L('Most programmes ask for a statement of purpose (often 500–800 words): why this field, what you have done, why this programme, your goals. Check the official page for the exact question and length.', '大多数项目要一篇目的陈述（常见 500–800 词）：为什么选这个领域、做过什么、为什么选这个项目、目标是什么。准确题目和字数以官网为准。')}</p>`;
-  const qs = [
-    ['moment', L('A moment at work or study that made you want this field (what happened, what you noticed)', '工作或学习中让你想读这个方向的一个时刻（发生了什么、你注意到什么）')],
-    ['done', L('2–3 things you have done that prove you are ready (with numbers)', '能证明你准备好了的 2–3 件事（带数字）')],
-    ['gap', L('What you cannot do yet that this programme teaches', '你现在还不会、这个项目能教你的东西')],
-    ['why', L('2 specific things about this programme (a track, a course, internships, outcomes)', '这个项目的 2 个具体吸引点（方向、课程、实习、就业）')],
-    ['goal', L('The job you want right after (role and type of company, in Singapore)', '毕业后想做的第一份工作（岗位和公司类型，在新加坡）')],
-    ['long', L('Where you want to be in 5–10 years', '5–10 年后想到哪一步')],
-    ['give', L('What you will bring to your classmates', '你能给同学带来什么')],
-  ];
+// 5 · personal statements
+const PS2_TOPICS = [['weak', ['Your biggest weakness and how you have worked on it', '你最大的弱点和你怎么改进'], ['Pick a real weakness that is not the core of the job, show what you did about it and the proof it improved.', '选一个真实但不是这份工作核心的弱点，讲你做了什么去改、改进的证据。']],
+  ['talent', ['Talents and abilities your grades do not show', '成绩体现不出来的才能和能力'], ['Pick one ability with one story from work, with a number; link it to what the programme needs.', '选一种能力，配一个工作中的故事，带数字；连到项目需要的能力。']],
+  ['ethic', ['The most ethically complex situation you have faced', '你遇到过最难的道德两难'], ['Choose a real dilemma, explain both sides fairly, what you did and what you learned.', '选真实的两难，公平地讲两边道理、你的做法和收获。']]];
+function ps2Default() { const v = parseFloat(P.score); return (isFinite(v) && v < 75) || (PTK === 'itbiz' && majorKind() === 'biz') ? 'talent' : 'weak'; }
+function secPS() {
+  const ess = SD ? SD.essays : null, lim = ess && ess[0] && ess[0].w ? ess[0].w : '500–600';
+  const E1 = ES[PR.id] || {}, E2 = ES2[PR.id] || {}, topic = E2.topic || ps2Default();
+  const prompts = ess ? `<ol class="prompts">${ess.map((e, i) => `<li>${tick('es-' + i, `<b>${esc(L(e.en, e.zh))}</b>${e.w ? ` <span class="small mute">(${esc(e.w)} ${L('words', '词')})</span>` : ''}`)}</li>`).join('')}</ol>${SD.essayNote ? `<p class="hint">${esc(T2(SD.essayNote))}</p>` : ess.some((e) => e.check) ? `<p class="hint">${L('Check the exact wording on the application form.', '准确题目以申请表为准。')}</p>` : ''}`
+    : SD ? `<p>${esc(T2(SD.noEssay))}</p>` : `<p>${L('Most programmes ask for one or two statements (often 500–800 words): why this field, what you have done, why this programme, your goals. Check the official page for the exact questions.', '大多数项目要一到两篇陈述（常见 500–800 词）：为什么选这个领域、做过什么、为什么选这个项目、目标是什么。准确题目以官网为准。')}</p>`;
+  const qs = [['moment', L('A moment at work or study that made you want this field', '工作或学习中让你想读这个方向的一个时刻')], ['done', L('2–3 things you have done that prove you are ready (with numbers)', '能证明你准备好了的 2–3 件事（带数字）')],
+    ['gap', L('What you cannot do yet that this programme teaches', '你现在还不会、这个项目能教你的东西')], ['why', L('2 specific things about this programme (a track, a course, internships)', '这个项目的 2 个具体吸引点（方向、课程、实习）')],
+    ['goal', L('The job you want right after (role and type of company, in Singapore)', '毕业后想做的第一份工作（岗位和公司类型，在新加坡）')], ['long', L('Where you want to be in 5–10 years', '5–10 年后想到哪一步')], ['give', L('What you will bring to your classmates', '你能给同学带来什么')]];
+  const q2 = [['sit', L('The situation (when, where, what was at stake)', '情境（什么时候、在哪、关系到什么）')], ['act', L('What you did, step by step', '你做了什么，一步步')], ['res', L('The result, with a number', '结果，带数字')], ['learn', L('What you learned / changed in yourself', '你学到什么、自己有什么改变')], ['link', L('How it connects to this programme and your goal', '这和这个项目、你的目标有什么关系')]];
   const sug = SD && SD.extra ? SD.extra.map(T2).filter((x) => /track|方向|internship|实习/i.test(x)).join(' ') : '';
   return `<h3>${L('What to write', '要写什么')}</h3>${prompts}
-    <h3>${L('Draft builder', '草稿工具')}</h3><p class="small">${L('Answer in short notes (English is best). The tool puts them into a 5-paragraph skeleton you then rewrite in your own words: admissions teams spot templates.', '用简短的要点回答（最好用英文）。工具会排成 5 段的骨架，你再用自己的话重写：招生官一眼能看出套模板。')}${sug ? ` <span class="mute">${L('Ideas for "why this programme": ', '「为什么选这个项目」可以参考：')}${esc(sug)}</span>` : ''}</p>
-    <div class="esq">${qs.map(([k, q]) => `<label class="f w"><span>${esc(q)}</span><textarea data-es="${k}" rows="2">${esc(ES[k] || '')}</textarea></label>`).join('')}</div>
+    <p class="hint ok">${L('For this programme, stress: ', '这个项目要突出：')}${esc(T2(PS_ANGLE[PTK] || PS_ANGLE.other))}</p>
+    <h3>${L('Statement 1: goals and why this programme', '第一篇：目标和为什么读')}</h3>
+    <p class="small">${L('Short notes are enough (English is best). They become a 5-paragraph skeleton you then rewrite in your own words.', '写简短要点就行（最好用英文），会排成 5 段骨架，你再用自己的话重写。')}${sug ? ` <span class="mute">${L('Ideas for "why this programme": ', '「为什么选这个项目」可以参考：')}${esc(sug)}</span>` : ''}</p>
+    <div class="esq">${qs.map(([k, q]) => `<label class="f w"><span>${esc(q)}</span><textarea data-es="${k}" rows="2">${esc(E1[k] || '')}</textarea></label>`).join('')}</div>
     <div id="esout">${essayDraft(lim)}</div>
-    ${ess && ess[1] ? `<h3>${L('The second essay', '第二篇怎么写')}</h3><p>${L('For "weakness" pick a real one (e.g. public speaking, over-checking details), show what you did about it, and give proof it improved. For "talents not in your grades", pick one skill with a story from work. For "ethics", choose a real dilemma, explain both sides and what you did.', '"弱点"题：选一个真实的（比如不擅长公开讲话、过度纠结细节），讲你做了什么去改，给出改进的证据。"成绩看不出的才能"：选一个技能，配一个工作中的故事。"道德两难"：选真实的两难，讲清两边的道理和你的做法。')}</p>` : ''}
-    <h3>${L('Referees', '推荐人')}</h3>
-    <ul><li>${esc(SD && SD.refNote ? T2(SD.refNote) : L('Best mix: your current supervisor (work) + a lecturer who gave you a good grade (study). Two from work is fine after 2+ years of work.', '最好的组合：现在的主管（工作）＋给过你好成绩的老师（学习）。工作 2 年以上，两位都来自工作也可以。'))}</li>
-    <li>${L('Ask 6–8 weeks before you submit. Use their work or university email address.', '提交前 6–8 周联系。用他们单位或学校的邮箱。')}</li>
-    <li>${L('Give each one a half-page "brag sheet": the programme, your goal, 3 things you did with them (with numbers), and the deadline.', '给每人半页"提示单"：申请的项目、你的目标、你和他们共事时做成的 3 件事（带数字）、截止日期。')}</li></ul>
-    ${tick('ref-ask', L('Referees asked and brag sheets sent', '已联系推荐人并发了提示单'))}`;
+    <h3>${L('Statement 2: pick one topic', '第二篇：选一个题目')}</h3>
+    <div class="topics">${PS2_TOPICS.map(([k, t, how]) => `<label class="topic ${topic === k ? 'on' : ''}"><input type="radio" name="ps2" value="${k}" ${topic === k ? 'checked' : ''}> <b>${esc(T2(t))}</b>${k === ps2Default() ? ` <span class="tag t-main">${L('suggested for you', '建议你选')}</span>` : ''}<br><span class="small">${esc(T2(how))}</span></label>`).join('')}</div>
+    ${topic === 'talent' && PTK === 'itbiz' ? `<p class="hint">${L('For you: one ability your grades do not show, e.g. fixing an operations problem at work with data, or teaching yourself Python, told as one story with numbers.', '给你的建议：选一种成绩看不出来的能力，比如在工作中用数据解决一个运营问题，或者自学 Python，用一个带数字的故事讲。')}</p>` : ''}
+    <div class="esq">${q2.map(([k, q]) => `<label class="f w"><span>${esc(q)}</span><textarea data-es2="${k}" rows="2">${esc(E2[k] || '')}</textarea></label>`).join('')}</div>
+    <div id="es2out">${essay2Draft(lim)}</div>`;
 }
 function essayDraft(lim) {
-  const v = (k) => String(ES[k] || '').trim().replace(/[.。!?]+$/, '');
+  const E1 = ES[PR.id] || {}, v = (k) => String(E1[k] || '').trim().replace(/[.。!?]+$/, '');
   if (!['moment', 'done', 'why', 'goal'].some((k) => v(k))) return `<p class="small mute">${L('Your draft appears here as you type.', '边填边在这里生成草稿。')}</p>`;
   const pr = PR.name.replace(/\s*\([^)]*\)\s*$/, '');
   const paras = [
@@ -1031,8 +1230,48 @@ function essayDraft(lim) {
     v('goal') ? `After graduating I want to work as ${v('goal')}${v('long') ? `. In five to ten years I aim to ${v('long').replace(/^(to |i want to |i aim to )/i, '')}` : ''}.` : '',
     v('give') ? `In class I will bring ${v('give')}.` : '',
   ].filter(Boolean);
-  const text = paras.join('\n\n'), wc = text.split(/\s+/).filter(Boolean).length;
-  return `<div class="draft"><p class="small mute">${L(`Skeleton: ${wc} words; target ${lim}. Expand each paragraph with detail and your own voice.`, `骨架：${wc} 词；目标 ${lim} 词。每段补充细节，用你自己的语气写。`)}</p>${paras.map((p) => `<p>${esc(p)}</p>`).join('')}<button type="button" class="btn sm" id="escopy">${L('Copy the draft', '复制草稿')}</button></div>`;
+  return draftBox(paras, lim, 'escopy');
+}
+function essay2Draft(lim) {
+  const E2 = ES2[PR.id] || {}, v = (k) => String(E2[k] || '').trim().replace(/[.。!?]+$/, ''), topic = E2.topic || ps2Default();
+  if (!['sit', 'act', 'res'].some((k) => v(k))) return `<p class="small mute">${L('Your draft appears here as you type.', '边填边在这里生成草稿。')}</p>`;
+  const open = {weak: 'My biggest weakness has been', talent: 'One ability my grades do not show is', ethic: 'The hardest ethical decision I have faced came'}[topic];
+  const paras = [v('sit') ? `${open} ${v('sit').replace(/^(my |one |the )/i, (m) => m.toLowerCase())}.` : '', v('act') ? `What I did: ${v('act')}.` : '', v('res') ? `The result: ${v('res')}.` : '', v('learn') ? `It taught me ${v('learn').replace(/^(that |me )/i, '')}.` : '', v('link') ? `This matters for the ${PR.name.replace(/\s*\([^)]*\)\s*$/, '')} because ${v('link')}.` : ''].filter(Boolean);
+  return draftBox(paras, lim, 'es2copy');
+}
+function draftBox(paras, lim, id) {
+  const wc = paras.join(' ').split(/\s+/).filter(Boolean).length;
+  return `<div class="draft"><p class="small mute">${L(`Skeleton: ${wc} words; target ${lim}. Expand each paragraph with detail and your own voice.`, `骨架：${wc} 词；目标 ${lim} 词。每段补充细节，用你自己的语气写。`)}</p>${paras.map((x) => `<p>${esc(x)}</p>`).join('')}<button type="button" class="btn sm" data-copydraft="${id}">${L('Copy the draft', '复制草稿')}</button></div>`;
+}
+
+// 6 · referees
+function bestLecturer() {
+  const picks = pickCourses().filter((c) => c.mark != null), all = (P.courses || []).filter((c) => c.mark != null);
+  const pool = picks.length ? picks : all;
+  const best = pool.slice().sort((a, b) => b.mark - a.mark)[0] || null, top = all.slice().sort((a, b) => b.mark - a.mark)[0] || null;
+  return {best, alt: top && best && top !== best ? top : null};
+}
+function refText(kind) {
+  const st = REF_STRESS[REF_TYPE[PTK] || 'other'][kind], t = targetIntake().d, win = windowFor(t), nm = CVC.name || '[Your name]';
+  const goal = (ES[PR.id] || {}).goal || '[the job you want after the programme]';
+  const ex = kind === 'work' ? ['[A problem you solved at work, with a number]', '[A time you handled pressure or a disruption well]', '[Your improvement project and its result]'] : ['[Your project in their course and the mark]', '[Something you did well in class or the group work]', '[Anything that shows you can handle a demanding master\'s]'];
+  return `Reference request – ${nm}\nProgramme: ${PR.name}, ${PR.uni} (intake ${MON[t.getMonth() + 1]} ${t.getFullYear()})\nThe online form will come by email after I submit, around ${MON[addM(win.open, 1).getMonth() + 1]} ${addM(win.open, 1).getFullYear()}.\nWhy I am applying: I want to work as ${goal}.\n\nWhat would help most in your reference:\n${st.map((x) => '• ' + x[0]).join('\n')}\n\nExamples you saw:\n${ex.map((x) => '• ' + x).join('\n')}\n\nMy CV is attached. Thank you very much.`;
+}
+function refEmail(kind) {
+  const t = targetIntake().d, nm = CVC.name || '[Your name]';
+  return `Subject: Reference request for my master's application\n\nDear [Mr/Ms/Dr Surname],\n\nI am applying for the ${PR.name} at ${PR.uni === 'SMU' ? 'Singapore Management University' : PR.uni} for the ${MON[t.getMonth() + 1]} ${t.getFullYear()} intake. ${kind === 'work' ? 'As my supervisor at [company], you know my work best' : 'I took your course [course name] in [year] and it shaped my interest in this field'}, and I would be grateful if you could be one of my two referees.\n\nThe school will email you a short online form after I submit my application. I have attached my CV and a one-page note on what I worked on with you, to save you time.\n\nThank you for considering it.\n\nBest regards,\n${nm}`;
+}
+function secRef() {
+  const st = REF_STRESS[REF_TYPE[PTK] || 'other'], {best, alt} = bestLecturer();
+  const card = (kind, who, why) => `<div class="refc"><h4>${esc(who)}</h4><p class="small">${esc(why)}</p><p><b>${L('Ask them to stress:', '请他们重点证明：')}</b></p><ul>${st[kind].map((x) => `<li>${esc(T2(x))}</li>`).join('')}</ul>
+    <details><summary>${L('One-page note to give them (English)', '给推荐人的提示单（英文）')}</summary><textarea readonly rows="12" id="rt-${kind}">${esc(refText(kind))}</textarea><button type="button" class="btn sm" data-copy="rt-${kind}">${L('Copy', '复制')}</button></details>
+    <details><summary>${L('Request email (English)', '请求邮件（英文）')}</summary><textarea readonly rows="12" id="re-${kind}">${esc(refEmail(kind))}</textarea><button type="button" class="btn sm" data-copy="re-${kind}">${L('Copy', '复制')}</button></details>
+    ${tick('ref-' + kind, L('Asked, and the note sent', '已联系，并发了提示单'))}</div>`;
+  const uniWho = best ? L(`The lecturer of ${best.title} (your mark: ${best.mark})`, `${best.title} 这门课的老师（你考了 ${best.mark} 分）`) : L('A lecturer whose course you did well in', '你考得好的那门课的老师');
+  const uniWhy = best ? L(`A course that matters for this programme and a good mark.${alt ? ` If you can't reach them, ${alt.title} (${alt.mark}) also works.` : ''}`, `这门课和这个项目相关，分数也好。${alt ? `联系不上的话，${alt.title}（${alt.mark} 分）的老师也可以。` : ''}`) : L('Paste your courses at the top to get a suggestion.', '在最上面粘贴课程，会给出建议。');
+  return `<p class="lead2">${PR.uni === 'SMU' ? L('SMU needs two different referees. You enter their names and emails in the application; the system then emails each of them a form.', 'SMU 要两位不同的推荐人。你在申请系统里填他们的名字和邮箱，系统会把表格发给他们。') : L('Most programmes ask for two referees; check the official page for how they submit.', '大多数项目要两位推荐人；怎么提交以官网为准。')}
+    ${L(' Ask 6–8 weeks before you submit, and use their work or university email.', '提交前 6–8 周联系，用他们单位或学校的邮箱。')}</p>
+    <div class="refs">${card('work', L(`Your supervisor${P.job ? ` (${P.job})` : ' at work'}`, `你的主管${P.job ? `（${P.job}）` : ''}`), L('Knows your work best and can speak about results, reliability and teamwork.', '最了解你的工作，能证明成果、可靠和团队合作。'))}${card('uni', uniWho, uniWhy)}</div>`;
 }
 
 // 6 · projects
@@ -1080,7 +1319,8 @@ function personalHints() {
   const h = [], mk = majorKind(), g = gradeLine();
   if (PTK === 'itbiz' && mk === 'biz') h.push(L(`Expect "Why move from ${P.major || 'business'} to IT?" Link your degree and your ${IND.en} job to one problem technology can fix, then the project you did about it.`, `一定会问"为什么从 ${P.major || '商科'} 转 IT？"把你的专业和${IND.zh}工作连到一个技术能解决的问题，再讲你为此做的项目。`));
   if (IND.k === 'aviation') h.push(L('Use airport stories: a delay or complaint you handled, a step you made faster, how you work under time pressure with many teams.', '用机场的故事：你处理过的延误或投诉、你让哪个环节变快了、你怎么在时间压力下和多个部门配合。'));
-  if (g && g.band && g.au) h.push(L(`If grades come up, say "${g.txt}, a ${g.band[0]} average", then point to your test score and projects.`, `被问成绩时说"${g.txt}，${g.band[0]} 等级"，再提你的考试分数和项目。`));
+  const cs = pickCourses().filter((c) => c.mark != null);
+  if (g && g.txt) h.push(L(`If grades come up, say "${g.txt}"${cs.length ? `, then point to ${cs.map((c) => `${c.title} (${c.mark})`).join(' and ')}` : ''} and your test score and projects.`, `被问成绩时说"${g.txt}"${cs.length ? `，再提 ${cs.map((c) => `${c.title}（${c.mark} 分）`).join(' 和 ')}` : ''}，以及你的考试分数和项目。`));
   if ((P.langs || []).length) h.push(L(`Mention your languages (${['English', ...P.langs].join(', ')}): useful for regional roles in Singapore.`, `提到你的语言（${['英语', ...P.langs.map((x) => ({Mandarin: '普通话', Cantonese: '粤语'})[x] || x)].join('、')}）：在新加坡做区域岗位很有用。`));
   if (P.rtw === 'ltvp') h.push(L('You can work in Singapore on a Letter of Consent: say so if asked about staying after graduation.', '你凭 LTVP 可以申请 LOC 在新加坡工作：被问到毕业后去留时可以说明。'));
   return h;
@@ -1112,13 +1352,19 @@ function secJobs() {
 }
 
 // ---------- page assembly ----------
-const ui = {cvtab: 'build', cvpaste: '', ivq: null, rec: false};
-const SECS = [['gap', ['Where you stand', '差距检查'], secGap], ['time', ['Timeline', '时间表'], secTime], ['docs', ['Documents', '材料清单'], secDocs], ['cv', ['CV', '简历'], secCV], ['essay', ['Essays and referees', '文书和推荐人'], secEssay],
+const ui = {cvtab: 'build', cvpaste: '', ivq: null, rec: false, genArmed: null, coursePaste: ''};
+const SECS = [['gap', ['Where you stand', '差距检查'], secGap], ['time', ['Timeline', '时间表'], secTime], ['docs', ['Documents', '材料清单'], secDocs], ['cv', ['CV', '简历'], secCV], ['ps', ['Personal statements', '个人陈述'], secPS], ['ref', ['Referees', '推荐人'], secRef],
   ['proj', ['Projects to build', '要打造的项目'], secProj], ['test', ['Admission test', '入学考试'], secTest], ['iv', ['Interview', '面试'], secIv], ['jobs', ['After you get in: internships and jobs', '录取后：找实习和工作'], secJobs]];
 function render() {
   PT = PTYPES[PTK = ptypeOf(PR)];
   SD = SMU[PR.id] || null;
+  WT = WATCH && WATCH.progs ? WATCH.progs[PR.id] || null : null;
+  if (SD && WT && WT.hash && WT.periods && WT.periods.length) {
+    const off = (m, intake) => (m >= intake ? -1 : 0);
+    SD = {...SD, win: WT.periods.map((p) => ({m: p.intake, o: [p.o[0], p.o[1], off(p.o[0], p.intake)], c: [p.c[0], p.c[1], off(p.c[0], p.intake)], rounds: (SMU[PR.id].win.find((w) => w.m === p.intake) || {}).rounds, src: 'watch'}))};
+  }
   IND = industryOf(P.job);
+  ui.genArmed = null;
   document.title = `${L('Application prep', '申请准备')}: ${PR.name}`;
   $('main').innerHTML = secHead() + secMe() + `<div id="prog"></div><nav class="toc" aria-label="${L('Sections', '目录')}">${SECS.map(([k, t], i) => `<a href="#s-${k}">${i + 1}. ${esc(L(t[0], t[1]))}</a>`).join('')}</nav>` +
     SECS.map(([k, t, f], i) => `<section class="sec" id="s-${k}"><h2><span class="num">${i + 1}</span>${esc(L(t[0], t[1]))}</h2><div id="b-${k}">${f()}</div></section>`).join('');
@@ -1136,14 +1382,26 @@ document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'progsel') { const id = t.value; PR = S.programmes.find((p) => p.id === id); history.replaceState(null, '', '?p=' + encodeURIComponent(id)); ui.ivq = null; render(); window.scrollTo(0, 0); return; }
   if (t.id === 'intake') { P.intake = t.value; saveProfile(); render(); return; }
+  if (t.name === 'ps2') { ES2[PR.id] = {...(ES2[PR.id] || {}), topic: t.value}; save(E2KEY, ES2); rerender('ps'); return; }
+  if (t.dataset.csel) {
+    const cur = ((P.courseSel || {})[PR.id] || pickCourses().map(courseKey)).filter((k) => k !== t.dataset.csel);
+    const next = t.checked ? [...cur, t.dataset.csel].slice(-2) : cur;
+    P.courseSel = {...(P.courseSel || {}), [PR.id]: next}; saveProfile(); ['cv', 'ref', 'iv'].forEach(rerender); return;
+  }
   if (t.dataset.tick) { TICKS[tickId(t.dataset.tick)] = t.checked; if (!t.checked) delete TICKS[tickId(t.dataset.tick)]; save(TKEY, TICKS); progress(); }
 });
-let jobTimer = null;
+let jobTimer = null, courseTimer = null;
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'job') { P.job = t.value; clearTimeout(jobTimer); jobTimer = setTimeout(() => { saveProfile(); const keep = document.activeElement && document.activeElement.id === 'job'; const pos = t.selectionStart; IND = industryOf(P.job); $('indhint').innerHTML = indHint(); ['gap', 'time', 'proj', 'iv'].forEach(rerender); if (keep) { $('job').focus(); try { $('job').setSelectionRange(pos, pos); } catch (err) { /* ignore */ } } }, 600); return; }
-  if (t.dataset.cv) { setByPath(CV, t.dataset.cv, t.value); save(CVKEY, CV); $('cvsheet').innerHTML = cvSheet(); return; }
-  if (t.dataset.es) { ES[t.dataset.es] = t.value; save(EKEY, ES); const lim = SD && SD.essays && SD.essays[0] && SD.essays[0].w ? SD.essays[0].w : '500–600'; $('esout').innerHTML = essayDraft(lim); return; }
+  if (t.dataset.cv) {
+    const path = t.dataset.cv;
+    if (CONTACT.includes(path)) { CVC[path] = t.value; save(CVCKEY, CVC); } else { if (!CVS[PR.id]) CVS[PR.id] = pkgDraft(); setByPath(CVS[PR.id], path, t.value); save(CVSKEY, CVS); }
+    CV = curCV(); $('cvsheet').innerHTML = cvSheet(); return;
+  }
+  if (t.dataset.es) { ES[PR.id] = {...(ES[PR.id] || {}), [t.dataset.es]: t.value}; save(EKEY, ES); $('esout').innerHTML = essayDraft(SD && SD.essays && SD.essays[0] && SD.essays[0].w ? SD.essays[0].w : '500–600'); return; }
+  if (t.dataset.es2) { ES2[PR.id] = {...(ES2[PR.id] || {}), [t.dataset.es2]: t.value}; save(E2KEY, ES2); $('es2out').innerHTML = essay2Draft(SD && SD.essays && SD.essays[0] && SD.essays[0].w ? SD.essays[0].w : '500–600'); return; }
+  if (t.id === 'courses') { ui.coursePaste = t.value; clearTimeout(courseTimer); courseTimer = setTimeout(() => { const cs = parseCourses(t.value); if (cs.length) { P.courses = cs; saveProfile(); } $('coursesum').innerHTML = courseSummary(); ['cv', 'ref', 'iv'].forEach(rerender); }, 700); return; }
   if (t.id === 'cvtext') ui.cvpaste = t.value;
 });
 let ivTimer = null, rec = null, chunks = [];
@@ -1153,12 +1411,13 @@ document.addEventListener('click', async (e) => {
   if (b.id === 'lang') { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (err) { /* private mode */ } applyLang(); render(); return; }
   if (b.id === 'setplan') { P.plan = PR.id; saveProfile(); render(); return; }
   if (b.dataset.cvtab) { ui.cvtab = b.dataset.cvtab; rerender('cv'); return; }
-  if (b.dataset.cvadd) { const k = b.dataset.cvadd; CV[k].push(k === 'exp' ? {role: '', org: '', place: '', dates: '', bullets: ''} : {name: '', dates: '', link: '', bullets: ''}); save(CVKEY, CV); rerender('cv'); return; }
+  if (b.dataset.cvadd) { const k = b.dataset.cvadd; if (!CVS[PR.id]) CVS[PR.id] = pkgDraft(); CVS[PR.id][k].push(k === 'exp' ? {role: '', org: '', place: '', dates: '', bullets: ''} : {name: '', dates: '', link: '', bullets: ''}); save(CVSKEY, CVS); rerender('cv'); return; }
   if (b.id === 'cvprint') { window.print(); return; }
-  if (b.id === 'cvreset') { CV = CVDEF(); save(CVKEY, CV); rerender('cv'); return; }
+  if (b.id === 'cvgen') { if (ui.genArmed !== PR.id && CVS[PR.id]) { ui.genArmed = PR.id; b.textContent = L('Click again to replace this programme\'s CV with a new draft', '再点一次：用新草稿替换这个项目的简历'); return; } delete CVS[PR.id]; save(CVSKEY, CVS); ui.genArmed = null; rerender('cv'); return; }
+  if (b.dataset.copy) { const el = $(b.dataset.copy); try { await navigator.clipboard.writeText(el.value); b.textContent = L('Copied', '已复制'); } catch (err) { el.select(); b.textContent = L('Selected: press Ctrl/Cmd+C', '已选中：按 Ctrl/Cmd+C 复制'); } return; }
+  if (b.dataset.copydraft) { const box = b.closest('.draft'); const txt = [...box.querySelectorAll('p:not(.small)')].map((x) => x.textContent).join('\n\n'); try { await navigator.clipboard.writeText(txt); b.textContent = L('Copied', '已复制'); } catch (err) { b.textContent = L('Select the text to copy', '请手动选中复制'); } return; }
   if (b.id === 'cvcheckme') { ui.cvtab = 'check'; ui.cvpaste = cvText(); rerender('cv'); return; }
   if (b.id === 'cvrun') { ui.cvpaste = $('cvtext').value; $('cvout').innerHTML = cvReport(ui.cvpaste); return; }
-  if (b.id === 'escopy') { const txt = [...document.querySelectorAll('#esout .draft > p:not(.small)')].map((p) => p.textContent).join('\n\n'); try { await navigator.clipboard.writeText(txt); b.textContent = L('Copied', '已复制'); } catch (err) { b.textContent = L('Select the text to copy', '请手动选中复制'); } return; }
   if (b.id === 'ivnext') { clearInterval(ivTimer); ui.ivq = Math.floor(Math.random() * ivPool().length); rerender('iv'); return; }
   if (b.id === 'ivstart') { clearInterval(ivTimer); let left = 120; const el = $('ivtimer'); ivTimer = setInterval(() => { left--; if (!el.isConnected) return clearInterval(ivTimer); el.textContent = `${Math.floor(Math.max(0, left) / 60)}:${String(Math.max(0, left) % 60).padStart(2, '0')}`; el.classList.toggle('low', left <= 15); if (left <= 0) clearInterval(ivTimer); }, 1000); return; }
   if (b.id === 'ivrec') {
@@ -1181,10 +1440,23 @@ async function boot() {
   CTX = load(CKEY, null);
   TICKS = load(TKEY, {}) || {};
   ES = load(EKEY, {}) || {};
+  ES2 = load(E2KEY, {}) || {};
+  CVS = load(CVSKEY, {}) || {};
+  CVC = load(CVCKEY, null) || {};
+  try { WATCH = await fetch('data/watch.json', {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)); } catch (e) { WATCH = null; }
   try { const r = await fetch('data/static.json'); S = await r.json(); } catch (e) { $('main').innerHTML = `<p>${L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。')}</p>`; return; }
   const q = new URLSearchParams(location.search).get('p');
   PR = S.programmes.find((p) => p.id === q) || S.programmes.find((p) => p.id === P.plan) || S.programmes.find((p) => p.id === 'smu-master-of-it-in-business-mitb') || S.programmes[0];
-  CV = load(CVKEY, null) || CVDEF();
+  // older versions kept one CV and one set of essay notes for every programme: move them to the chosen plan
+  const old = load(CVKEY, null), home = P.plan || PR.id;
+  if (old) {
+    CONTACT.forEach((k) => { if (old[k] && !CVC[k]) CVC[k] = old[k]; });
+    const {name, email, phone, place, links, ...body} = old;
+    const touched = body.summary || body.certs || (body.exp || []).some((e) => e.bullets || e.org) || (body.proj || []).some((e) => e.name || e.bullets) || (body.edu || []).some((e) => e.notes || e.dates);
+    if (touched && !CVS[home]) { CVS[home] = body; save(CVSKEY, CVS); }
+    save(CVCKEY, CVC); localStorage.removeItem(CVKEY);
+  }
+  if (ES.moment != null || ES.done != null || ES.goal != null) { const flat = {}; for (const k of ['moment', 'done', 'gap', 'why', 'goal', 'long', 'give']) if (k in ES) { flat[k] = ES[k]; delete ES[k]; } ES[home] = {...flat, ...(ES[home] || {})}; save(EKEY, ES); }
   render();
   if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
 }
