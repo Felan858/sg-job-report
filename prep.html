@@ -434,7 +434,7 @@ function ptypeOf(pr) {
 
 // industries read from the job you type, to fit project ideas to it (data sources are real and public)
 const INDUSTRIES = [
-  {k: 'aviation', re: /airport|airline|aviation|ground (staff|crew|handling)|check-?in|cabin|flight|机场|航空|地勤|空乘|值机/i, en: 'aviation', zh: '航空',
+  {k: 'aviation', re: /airport|airline|aviation|ground (staff|crew|handling)|check-?in|cabin|flight|passenger services?|baggage|ramp (agent|officer)|menzies|swissport|dnata|\bsats\b|机场|航空|地勤|空乘|值机|旅客服务/i, en: 'aviation', zh: '航空',
     data: [['Hong Kong airport flight information (DATA.GOV.HK, daily JSON API: schedule, status, gate, belt)', '香港机场航班资料（DATA.GOV.HK，每天更新的 JSON 接口：时刻、状态、登机口、行李转盘）', 'https://data.gov.hk/en-data/dataset/aahk-team1-flight-info'],
       ['Hong Kong Civil Aviation Department monthly traffic statistics', '香港民航处每月航空交通统计', 'https://www.cad.gov.hk/english/statistics.html']],
     q: ['Which flights at Hong Kong airport run late, at what times and why?', '香港机场哪些航班容易延误、在什么时段、为什么？'],
