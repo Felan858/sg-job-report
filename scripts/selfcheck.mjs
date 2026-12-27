@@ -1,0 +1,135 @@
+// Opens the finished site in a real browser with the day's data, before it goes live, and uses it the way a reader would:
+// loads the main page for a few made-up people, clicks every direction, opens the prep page and the mock test.
+//   broken  -> a script error, an empty page, "undefined" or "NaN" in the text, a click that changes nothing:
+//              the run stops and the version that is already online stays
+//   odd     -> something breaks one of the site's own rules (a sales job in the list, a suggested direction with the fewest
+//              openings...): written to the log as a warning
+// Usage: node scripts/selfcheck.mjs _site      (needs playwright-core and Chrome; CHROME=/path/to/chrome)
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {extname, join, normalize} from 'node:path';
+import {chromium} from 'playwright-core';
+import {salesTitle} from '../lib/sales.mjs';
+
+const ROOT = process.argv[2] || '_site';
+const MIME = {'.html': 'text/html; charset=utf-8', '.json': 'application/json', '.mjs': 'text/javascript', '.js': 'text/javascript'};
+const UNIS = ['NUS', 'NTU', 'SMU', 'SUTD', 'SIT', 'SUSS'];
+const MITB = 'smu-master-of-it-in-business-mitb';
+// made-up people, not real ones
+const BASE = {v: 3, birth: '2004-06', rtw: 'pass', edu: 'bachelor', school: '', major: 'Finance', score: '3.4/4.0', scale: 'auto', tier: 'auto', engmed: true, ielts: 7,
+  gmat: false, ownTest: true, exprel: 0, expother: 0, intern: 6, skills: ['Excel', 'Python'], langs: ['Mandarin'], kws: [], cats: [], unis: UNIS, cur: 'SGD', incCur: 'SGD',
+  wstart: '2027-01', wyears: 3, inc: 4000, spend: 1500, sav: 0, job: 'Operations', plan: MITB};
+const PEOPLE = [
+  {who: 'finance graduate, SMU MITB', lang: 'zh', w: 1280, show: true, p: {}},
+  {who: 'marketing graduate on a family pass, SMU MiM, phone', lang: 'zh', w: 390, p: {rtw: 'ltvp', major: 'Marketing', plan: 'smu-msc-in-management-mim'}},
+  {who: 'computing graduate, NUS Master of Computing', lang: 'en', w: 1280, tech: true, p: {major: 'Computer Science', plan: 'nus-master-of-computing-general-track', skills: ['Python', 'SQL']}},
+  {who: 'citizen, economics, no programme picked, phone', lang: 'en', w: 390, p: {rtw: 'citizen', major: 'Economics', plan: ''}},
+];
+const DEV = /\b(?:back[- ]?end|front[- ]?end|full[- ]?stack|devops|software (?:engineer|developer)|(?:ios|android|mobile|java|rust) (?:engineer|developer))\b/i;
+const DEV_NOT = /\b(?:data|analytics|ai|machine learning|ml|security|cyber\w*|quant\w*|test\w*|qa|support)\b/i;
+const LOCAL = /\b(?:singaporeans? only|sc\/?pr only|singapore citizens? only|locals? only)\b/i;
+const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object |\bInfinity\b|\bnull\b/;
+
+const broken = [], odd = [];
+const bad = (m) => { broken.push(m); console.log('BROKEN', m); };
+const warn = (m) => { odd.push(m); console.log('::warning::selfcheck: ' + m); };
+const flat = (s) => String(s || '').replace(/\s*\n+\s*/g, ' | ').trim();
+
+const server = http.createServer(async (q, s) => {
+  try {
+    const path = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^([/\\]|\.\.)+/, '') || 'index.html';
+    const body = await readFile(join(ROOT, path));
+    s.writeHead(200, {'content-type': MIME[extname(path)] || 'application/octet-stream'}); s.end(body);
+  } catch { s.writeHead(404); s.end(); }
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
+
+// what is on the page now
+const LOOK = () => {
+  const T = (q) => { const e = document.querySelector(q); return e && !e.hidden ? e.innerText : ''; };
+  const g = document.querySelector('#dirlist > details.dir');
+  const rows = g ? [...g.querySelectorAll('table tbody tr')].filter((r) => r.querySelector('.jt')).map((r) => ({t: r.querySelector('.jt').textContent, co: (r.querySelector('.small.mute') || {textContent: ''}).textContent, tag: (r.querySelector('.tag') || {textContent: ''}).textContent, site: !!r.querySelector('a[data-open]')})) : [];
+  return {head: T('#headline'), tiles: [...document.querySelectorAll('#tiles .tile')].map((x) => x.innerText), key: g ? g.dataset.key : '', sum: g ? g.querySelector('summary').innerText : '', rows,
+    skills: T('#skills-lead'), picks: [...document.querySelectorAll('#dirpick .dp')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
+    text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth, tk: (JSON.parse(localStorage.getItem('sg-report-ctx') || '{}') || {}).tk || null,
+    links: [...document.querySelectorAll('#dirlist a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https:\/\/|#)/.test(h)).slice(0, 5)};
+};
+const badText = (where, text) => { const m = BAD_TEXT.exec(text); if (m) bad(`${where}: "${flat(text.slice(Math.max(0, m.index - 60), m.index + 40))}"`); };
+
+async function person({who, lang, w, show, tech, p}) {
+  const ctx = await browser.newContext({viewport: {width: w, height: 900}, serviceWorkers: 'block'});
+  // only the site itself: the result depends on the day's data, and no other site is contacted
+  await ctx.route((u) => !u.href.startsWith(base), (r) => r.abort());
+  await ctx.addInitScript(([prof, l]) => { if (!localStorage.getItem('sg-report-profile')) { localStorage.setItem('sg-report-profile', prof); localStorage.setItem('sg-lang', l); } }, [JSON.stringify({...BASE, ...p}), lang]);
+  const page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  await page.goto(base + 'index.html');
+  await page.waitForFunction(() => document.querySelector('#dirlist > details.dir') && (document.getElementById('headline').innerText || '').length > 4, null, {timeout: 30000}).catch(() => bad(`${who}: the main page stays empty`));
+  await page.waitForTimeout(1500);
+  const a = await page.evaluate(LOOK);
+  badText(`${who}, main page`, a.text);
+  if (a.wide > 1) bad(`${who}: the main page is ${a.wide}px wider than the screen`);
+  if (a.links.length) bad(`${who}: links that are not https: ${a.links.join(' ')}`);
+  if (!a.tiles.length) bad(`${who}: no figures under the headline`);
+  console.log(`\n== ${who}: ${flat(a.head)}`);
+  a.picks.forEach((x) => console.log('   ' + (x.on ? '* ' : '  ') + flat(x.t)));
+
+  // every direction: the page has to follow the click
+  const dirs = a.picks.filter((x) => x.k), seen = [];
+  for (const d of dirs) {
+    await page.evaluate((k) => document.querySelector(`#dirpick [data-dir="${k}"]`).click(), d.k);
+    await page.waitForTimeout(500);
+    const b = await page.evaluate(LOOK), on = b.picks.find((x) => x.on);
+    if (!on || on.k !== d.k) bad(`${who}: clicking "${flat(d.t).slice(0, 40)}" does not select it`);
+    if (d.k !== 'all' && b.key !== d.k) bad(`${who}: after picking ${d.k} the job list still shows ${b.key || 'nothing'}`);
+    badText(`${who}, ${d.k}`, b.text);
+    if (b.wide > 1) bad(`${who}, ${d.k}: ${b.wide}px wider than the screen`);
+    const flagged = b.rows.filter((r) => salesTitle(r.t, r.co)); if (flagged.length) warn(`${who}, ${d.k}: sales jobs in the list: ${flagged.map((r) => r.t).slice(0, 3).join('; ')}`);
+    if (p.rtw !== 'citizen') { const loc = b.rows.filter((r) => LOCAL.test(r.t)); if (loc.length) warn(`${who}, ${d.k}: locals-only jobs in the list: ${loc.map((r) => r.t).slice(0, 3).join('; ')}`); }
+    if (!tech) { const dev = b.rows.filter((r) => DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${who}, ${d.k}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
+    seen.push(JSON.stringify([b.head, b.tiles, b.sum, b.rows.map((r) => r.t)]));
+    if (show) {
+      console.log(`   -- ${flat(b.head)}`); console.log('      ' + b.tiles.map(flat).join(' ; ')); console.log('      ' + flat(b.sum));
+      b.rows.filter((r) => r.site).slice(0, 16).forEach((r) => console.log(`      ${flat(r.tag)} · ${r.t} · ${flat(r.co)}`));
+      console.log('      market: ' + b.rows.filter((r) => !r.site).slice(0, 12).map((r) => r.t.slice(0, 60)).join(' ; '));
+    }
+  }
+  if (dirs.length > 1 && new Set(seen).size < dirs.length) bad(`${who}: ${dirs.length} directions but only ${new Set(seen).size} different pages`);
+  // first suggestion: the chance of staying comes first, so it can't be the direction with the fewest realistic openings
+  if (a.tk && p.plan !== '' && dirs.length === 5) {
+    const real = Object.fromEntries(Object.entries(a.tk).map(([k, v]) => ['t:' + k, v[3] || 0])), first = dirs[0].k, vals = Object.values(real);
+    console.log('   realistic openings', JSON.stringify(real));
+    if (Math.max(...vals) > 0 && real[first] === Math.min(...vals) && vals.filter((v) => v === real[first]).length < vals.length) warn(`${who}: the suggested direction ${first} has the fewest realistic openings`);
+  }
+
+  // prep page: the materials follow the direction
+  if ((p.plan === undefined ? BASE.plan : p.plan) === MITB) {
+    const docs = new Set();
+    for (const d of dirs) {
+      await page.goto(base + 'index.html?d=' + d.k); await page.waitForTimeout(1200);
+      await page.goto(base + 'prep.html'); await page.waitForTimeout(1200);
+      const t = await page.evaluate(() => ({on: (document.querySelector('.tkc.on') || {innerText: ''}).innerText, text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}));
+      if (!t.on) bad(`prep page: no direction selected after ${d.k}`);
+      badText(`prep page, ${d.k}`, t.text); if (t.wide > 1) bad(`prep page, ${d.k}: ${t.wide}px wider than the screen`);
+      docs.add(t.on.split('\n')[0]);
+    }
+    if (docs.size < dirs.length) bad(`prep page: ${docs.size} of ${dirs.length} directions follow the main page`);
+    await page.goto(base + 'test.html'); await page.waitForTimeout(800);
+    const t = await page.evaluate(() => ({n: document.querySelectorAll('button').length, text: document.body.innerText}));
+    if (!t.n || t.text.length < 300) bad('mock test: the page is empty'); badText('mock test', t.text);
+  }
+  if (errs.length) bad(`${who}: script errors: ${[...new Set(errs)].slice(0, 3).join(' / ')}`);
+  await ctx.close();
+}
+
+for (let go = 1; go <= 2; go++) {
+  broken.length = 0;
+  for (const x of PEOPLE) { try { await person(x); } catch (e) { bad(`${x.who}: ${String(e.message || e).split('\n')[0]}`); } }
+  if (!broken.length) break;
+  if (go === 1) console.log('\nsomething is broken; checking once more');
+}
+await browser.close(); server.close();
+console.log(`\nselfcheck: ${PEOPLE.length} people, ${broken.length} broken, ${odd.length} odd`);
+if (broken.length) { console.log('::error::the new version is not published; the one online stays. ' + broken.slice(0, 5).join(' ; ')); process.exit(1); }

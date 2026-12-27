@@ -121,6 +121,8 @@ Plain code on GitHub Actions and in the browser: no AI service, no cost.
 2. **From the days before**: the figures of each track (ads, company-site jobs, median pay, openings) are kept every day in `data/learn.json`; the page shows how they moved and averages the last week in the suggested order.
 3. **From you** (in the page): mark a job "Suits me" or "Not for me", or open its page, and the words of the title, the employer, the skills and the track get weights (smoothed naive Bayes). The list and the suggested order of the tracks follow. This stays in your browser.
 
+Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the finished site is opened in Chrome with the day's data as four made-up people, on a computer and a phone screen. Every direction is clicked, and the prep page and the mock test are opened. If a page stays empty, a script fails, a click changes nothing or a figure is missing, the run stops and the version already online stays. Jobs that break the site's own rules (sales, locals only, software jobs for someone without a programming background) or a suggested direction with the fewest openings are written to the run's log as warnings.
+
 It does not invent new functions by itself: those need a change in the code.
 
 
@@ -274,6 +276,8 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 1. **从当天的广告学**（`lib/learn.mjs`，由 `scripts/refresh.mjs` 运行）：每个 MITB 方向每天用当天全部广告从头训练一个小模型（逻辑回归）。训练时把职位名称藏起来，只看雇主勾的技能标签（政府网站），或从广告正文认出来的技能（公司官网，`lib/skills.mjs`）。模型学会这个方向的职位通常要什么，再去找名称上看不出来、但要求一样的职位。用之前先拿没见过的广告考试：指出来的广告里，已知属于这个方向的不到 70%，当天就不用。这样认出来的职位会标"按技能认出来的"。
 2. **从前几天学**：每个方向每天的数字（广告数、官网职位数、中位月薪、机会数）存在 `data/learn.json`，网页显示涨跌，推荐顺序用最近一周的平均。
 3. **从你学**（在网页里）：标"合适""不合适"，或者点开过哪些职位，名称里的词、公司、技能、方向都会得到权重（平滑的朴素贝叶斯），清单和方向的推荐顺序跟着变。这部分只存在你的浏览器里。
+
+每次更新上线前先自检（`scripts/selfcheck.mjs`）：用当天的数据在 Chrome 里打开做好的网站，假扮四个不同的人，电脑屏幕和手机屏幕都试；每个方向都点一遍，再打开申请准备页和模拟考。页面空白、程序出错、点了没变化、数字缺了，就停下来，线上继续用上一版。如果清单里混进了违反网站自己规则的职位（销售、只招本地人、没编程背景却出现写软件的职位），或者推荐的方向机会反而最少，会在运行记录里写成警告。
 
 新的功能它不会自己发明，要改代码。
 

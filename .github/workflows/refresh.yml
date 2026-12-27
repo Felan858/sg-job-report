@@ -78,6 +78,14 @@ jobs:
           cp data/*.json _site/data/
           cp lib/boards.mjs lib/sales.mjs lib/adtext.mjs lib/mcf.mjs lib/skills.mjs _site/lib/
 
+      - name: Check the site in a real browser before it goes live
+        # opens the pages with today's data as four made-up people and clicks every direction (scripts/selfcheck.mjs);
+        # if something is broken the run stops here and the version that is already online stays
+        timeout-minutes: 8
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts --silent playwright-core@1.63.0
+          node scripts/selfcheck.mjs _site
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
