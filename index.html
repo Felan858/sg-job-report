@@ -1705,6 +1705,8 @@ function siteK(j, sc) {
   return k === 'fit' && sc.ltvp && (fl & FL.LOCAL) && !(fl & FL.LTVPOK) ? 'stretch' : k;
 }
 const SITE_OK = ['fit', 'stretch', 'check'];
+// the least a title implies at these employers: "staff" is a senior grade, and a senior or lead post that gives no years is not a starter job
+const siteSen = (j) => Math.max(senFloor(j.title, j.fl || 0), !((j.fl || 0) & FL.FRESH) && !SEN_JR.test(j.title) && (/\bstaff\b/i.test(j.title) || (j.x == null && /\b(?:senior|snr|sr|lead)\b/i.test(j.title))) ? 4 : 0);
 function compute() {
   const p = P;
   const cit = isCit(p), ltvp = isLtvp(p);
@@ -1799,7 +1801,7 @@ function compute() {
     const tl = ' ' + String(j.title).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ', cs = j.cats || [];
     const trk = suit ? TRK.tracksOf(j.title, [...cs, ...(srcCats.get(j.co) || [])]) : [];
     const keys = targets.filter((tg) => tg.type === 'trk' ? trk.includes(tg.id) : tg.type === 'cat' ? cs.includes(tg.id) : tg.rx.every((rx) => rx.test(tl)) && (!tg.inF || cs.some((c) => tg.inF.includes(c)))).map((tg) => tg.key);
-    const row = {...j, keys, sen: j.level === 'entry_level' || j.level === 'internship' ? 0 : Math.max(senFloor(j.title, j.fl || 0), /\bstaff\b/i.test(j.title) ? 4 : 0), need: needOf(j.title)};
+    const row = {...j, keys, sen: j.level === 'entry_level' || j.level === 'internship' ? 0 : siteSen(j), need: needOf(j.title)};
     return {...row, k: {after: siteK(row, after.sc), now: siteK(row, now.sc)}};
   }).filter((j) => j.keys.length);
   const siteCount = (scen, key) => other.filter((j) => (!key || j.keys.includes(key)) && SITE_OK.includes(j.k[scen])).length;
@@ -1929,7 +1931,7 @@ function extLinks(d) {
   const q = ts[0], more = [[L('Google Jobs (gathers many sites)', 'Google 职位（汇总各网站）'), `https://www.google.com/search?q=${encodeURIComponent(q + ' jobs Singapore')}&ibp=htl;jobs`]];
   if ((d.tg.type === 'cat' && [1, 5, 22, 34].includes(d.tg.id)) || d.tg.id === 'fta' || (d.tg.type === 'kw' && FIN_RX.test(q))) more.push(['eFinancialCareers', `https://www.efinancialcareers.sg/jobs/${slugOf(q)}/in-singapore`]);
   if (R.cit) more.push(['MyCareersFuture', `https://www.mycareersfuture.gov.sg/search?search=${encodeURIComponent(q)}&sortBy=new_posting_date&page=0`]);
-  return `<h3 class="sub">${esc(L('Search the job sites (one click opens the results)', '去招聘网站搜（点开就是结果）'))}</h3><div class="find">${rows.map(([x, l]) => `<div class="fr"><b>${esc(x)}</b><span class="lk">${linkRow(l)}</span></div>`).join('')}<div class="fr"><b class="mute">${esc(L('Also', '还有'))}</b><span class="lk">${linkRow(more)}</span></div></div>${R.cit ? '' : `<p class="small mute">${esc(L('Some ads there are for locals too: skip the ones that say "Singaporeans only", "citizens/PR only" or "no sponsorship".', '这些网站上也有只招本地人的：看到 Singaporean only、SC/PR only、no sponsorship 就跳过。'))}</p>`}`;
+  return `<h3 class="sub">${esc(L('Search the job sites (one click opens the results)', '去招聘网站搜（点开就是结果）'))}</h3><div class="find">${rows.map(([x, l]) => `<div class="fr"><b>${esc(x)}</b><span class="lk">${linkRow(l)}</span></div>`).join('')}<div class="fr"><b class="mute">${esc(L('Also', '还有'))}</b><span class="lk">${linkRow(more)}</span></div></div>${R.cit ? '' : `<p class="small mute">${esc(L('Some ads there are for locals too: skip the ones that say "Singaporeans only", "citizens/PR only" or "no sponsorship". To have new ads emailed to you, turn on the job alert on the results page.', '这些网站上也有只招本地人的：看到 Singaporean only、SC/PR only、no sponsorship 就跳过。想让新职位自动发到邮箱，在结果页打开 Job alert（职位提醒）。'))}</p>`}`;
 }
 // large employers that take applications on their own sites only
 function bigLinks(d) {
