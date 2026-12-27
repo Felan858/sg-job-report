@@ -13,7 +13,7 @@ A standalone website: you enter your background, skills, languages, target roles
 The page starts from the master's programme and everything below follows the one you choose.
 
 1. **Summary**: the recommended (or chosen) programme, your admission chance, how many jobs you could apply for after it, your chance of staying in Singapore, when your money is enough, and one line comparing with applying now without a master's.
-2. **Master's programmes**: about 290 full-time programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, plus five optional ones at ESSEC, INSEAD and SP Jain (off unless ticked). Programmes you can realistically get into (Likely / Good chance) come first, ranked from the best chance of staying in Singapore down, including ones outside your bachelor's field (marked "Field switch"); reaches and programmes blocked by tests, work experience or background are folded at the end, ranked the same way. A programme that usually takes another background is one admission level harder. Press "Choose this programme" to make the rest of the page follow it. SMU's Master of IT in Business (MITB) also shows its five tracks side by side: what each one is about, how much programming it needs, SMU's employment rate and starting pay, today's jobs, and which one suits you.
+2. **Master's programmes**: about 290 full-time programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, plus five optional ones at ESSEC, INSEAD and SP Jain (off unless ticked). Programmes you can realistically get into (Likely / Good chance) come first, ranked from the best chance of staying in Singapore down, including ones outside your bachelor's field (marked "Field switch"); reaches and programmes blocked by tests, work experience or background are folded at the end, ranked the same way. A programme that usually takes another background is one admission level harder. Press "Choose this programme" to make the rest of the page follow it. SMU's Master of IT in Business (MITB) also shows its five tracks side by side: what each one is about, how much programming it needs, SMU's employment rate and starting pay, today's jobs, and which one is suggested for you.
    - **Pick a direction** at the top: one of MITB's five tracks, or one of another programme's directions. Official employment rate and pay (MITB), jobs you can apply to, median pay, realistic openings, the job list, skills, plan and pass figures all follow it. The choice is remembered, goes into the link you can copy, and is shared with the prep page. A bar with the directions stays on top while you scroll.
 3. **Jobs after the chosen programme**, by direction: MITB's five tracks, or the industries of other programmes, plus the job titles you typed. Open a direction and you see:
    - one-click searches on LinkedIn, JobStreet, Indeed and Glassdoor
@@ -76,6 +76,7 @@ The 15 SMU programmes have the detailed version (application windows, test rules
 | Master's programmes, MOM top-tier list, ICA list, categories | University sites, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py` |
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `index.html`) | Change when the policy changes |
 | Duplicate and long-reposted ads | Worked out from the same MyCareersFuture data (`lib/dedupe.mjs`) | Every scan; the page applies the same rules to postings from **Refresh data** |
+| Which skills go with each MITB track, ads recognised by their skills, daily figures per track | Trained from scratch on the day's ads (`lib/learn.mjs`, `lib/skills.mjs`) → `data/learn.json` | Every scan |
 | SMU application periods and requirements; whether other programme pages still open | The programmes' official pages (`scripts/watch.mjs`) → `data/watch.json` | Once a week, inside the same daily job |
 
 **Cleaning the job data.** Before anything is counted, the scan leaves out sales jobs (see above) and two kinds of noise:
@@ -110,7 +111,18 @@ Why the function: a static GitHub Pages site cannot read MyCareersFuture from th
 
 Every employer links to its reviews on Glassdoor, JobStreet and Indeed.
 
-**MITB's five tracks** (`lib/tracks.mjs`): jobs are sorted by title into data science, fintech, digital transformation, AI and cybersecurity. The suggestion looks at your bachelor's field, whether you know Python or SQL, your current work, the goals you pick on the prep page and SMU's published starting pay, and takes points off for programming still to be learned. Core courses come from SMU's programme page; employment rates and pay from SMU's MITB employment report (Class of 2024; its pay page is headed Class of 2023). The cybersecurity track started in 2026 and has no figures yet.
+**MITB's five tracks** (`lib/tracks.mjs`): jobs are sorted by title into data science, fintech, digital transformation, AI and cybersecurity, and the daily learning step adds jobs whose title doesn't show the track (below). The suggested order starts from the chance of staying in Singapore: twice as many openings you could really get today are worth one point (averaged over the last week); then come SMU's employment rate and pay, your bachelor's field, your work, the goals you picked and the jobs you marked, and each missing level of programming costs almost a point. Core courses come from SMU's programme page; employment rates and pay come from SMU's MITB employment report (Class of 2024; the pay page is headed Class of 2023). The skills section shows what each track's ads ask for, split into what you have, what the track's courses teach and what you have to learn yourself.
+
+### What the site learns by itself
+
+Plain code on GitHub Actions and in the browser: no AI service, no cost.
+
+1. **From the day's ads** (`lib/learn.mjs`, run by `scripts/refresh.mjs`). For each MITB track a small logistic-regression model is trained from scratch on all of the day's ads. The titles are hidden: the models see only the employer's skill tags (portal ads) or the skills found in the advert's text (company sites, `lib/skills.mjs`). They learn what the known jobs of a track ask for and then find jobs that ask for the same under a title that doesn't show it. Before a model is used it is tested on ads it has never seen; if fewer than 70% of the ads it points at are known jobs of the track, it is not used that day. The page marks these jobs "recognised by its skills".
+2. **From the days before**: the figures of each track (ads, company-site jobs, median pay, openings) are kept every day in `data/learn.json`; the page shows how they moved and averages the last week in the suggested order.
+3. **From you** (in the page): mark a job "Suits me" or "Not for me", or open its page, and the words of the title, the employer, the skills and the track get weights (smoothed naive Bayes). The list and the suggested order of the tracks follow. This stays in your browser.
+
+It does not invent new functions by itself: those need a change in the code.
+
 
 ## Setup (already done for this repository)
 
@@ -155,7 +167,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 页面从硕士项目开始，下面所有内容都跟着你选的项目走。
 
 1. **结论**：推荐（或你选）的项目、录取把握、读完后能投多少职位、留新加坡的机会、钱什么时候够，再加一行和"不读硕士、现在直接找"的对比。
-2. **硕士项目**：NUS、NTU、SMU、SUTD、SIT、SUSS 约 290 个全日制项目，另有 ESSEC、INSEAD、SP Jain 的 5 个项目可选（默认不选）。现实能录的（稳／有机会）排前面，按留新加坡的机会从高到低排，跟本科不对口的也一起排（标出"转专业"）；冲刺的、被考试、工作经验或专业背景卡住的折叠在最后，也按留新机会排。项目一般招别的专业背景的，录取把握降一档。点"选这个项目"，下面全部跟着它变。SMU 的商业信息技术硕士（MITB）还会把五个方向并排对比：学什么、编程多不多、SMU 官方就业率和起薪、今天的职位、哪个最适合你。
+2. **硕士项目**：NUS、NTU、SMU、SUTD、SIT、SUSS 约 290 个全日制项目，另有 ESSEC、INSEAD、SP Jain 的 5 个项目可选（默认不选）。现实能录的（稳／有机会）排前面，按留新加坡的机会从高到低排，跟本科不对口的也一起排（标出"转专业"）；冲刺的、被考试、工作经验或专业背景卡住的折叠在最后，也按留新机会排。项目一般招别的专业背景的，录取把握降一档。点"选这个项目"，下面全部跟着它变。SMU 的商业信息技术硕士（MITB）还会把五个方向并排对比：学什么、编程多不多、SMU 官方就业率和起薪、今天的职位、推荐哪个。
    - 最上面可以**选方向**：MITB 选五个方向之一，其他项目选它对口的方向。选了以后，官方就业率和起薪（MITB）、能投的职位、中位月薪、真实机会、职位清单、技能、在校计划、签证数字都跟着换。选择会记住，也会带进复制的链接，并且和申请准备页同步。往下滚动时，顶上一直有一条可以换方向的栏。
 3. **读完这个项目能做的工作**，按方向分：MITB 按它的五个方向，其他项目按对口的行业，再加上你填的岗位。点开一个方向，能看到：
    - LinkedIn、JobStreet、Indeed、Glassdoor 的一键搜索
@@ -218,6 +230,7 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 | 硕士项目、MOM 名校名单、ICA 院校名单、行业分类 | 各大学官网、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py` |
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `index.html`） | 政策变了再改 |
 | 重复广告和反复重发的广告 | 用同一份 MyCareersFuture 数据算出（`lib/dedupe.mjs`） | 每次扫描；网页对**刷新数据**拿到的新职位用同样的规则 |
+| 每个 MITB 方向的职位常要哪些技能、按技能认出来的广告、每个方向每天的数字 | 用当天的广告从头训练（`lib/learn.mjs`、`lib/skills.mjs`）→ `data/learn.json` | 每次扫描 |
 | SMU 申请期和材料要求；其他项目的官网是否还打得开 | 各项目官网（`scripts/watch.mjs`）→ `data/watch.json` | 每周一次，在同一个每日任务里 |
 
 **职位数据怎么去噪。** 统计之前，除了去掉销售岗（见上文），还去掉两类噪音：
@@ -252,7 +265,18 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 
 每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。
 
-**MITB 五个方向**（`lib/tracks.mjs`）：按职位名称把职位分到数据、金融科技、数字化转型、人工智能、网络安全。推荐哪个方向，看你的本科专业、会不会 Python 或 SQL、现在的工作、在申请准备页选的目标，以及 SMU 公布的起薪；编程差得多的扣分。核心课来自 SMU 官网，就业率和起薪来自 SMU 的 MITB 就业报告（2024 届，起薪那一页写的是 2023 届）。网络安全方向 2026 年才开，还没有数据。
+**MITB 五个方向**（`lib/tracks.mjs`）：按职位名称把职位分到数据、金融科技、数字化转型、人工智能、网络安全；名称上看不出方向的，由每天的学习步骤补上（见下）。推荐顺序先看留新加坡的机会：今天你真能拿到的职位多一倍，加一分（用最近一周的平均）；再看 SMU 官方的就业率和年薪、你的本科专业、现在的工作、你选的目标、你标的"合适／不合适"；编程差一级扣将近一分。核心课来自 SMU 官网，就业率和起薪来自 SMU 的 MITB 就业报告（2024 届；起薪那一页写的是 2023 届）。技能部分列出每个方向的广告要什么，分成你已经会的、课上会教的、要自己补的。
+
+### 网站自己会学什么
+
+都是 GitHub Actions 和浏览器里的普通代码，不用 AI 服务，不花钱。
+
+1. **从当天的广告学**（`lib/learn.mjs`，由 `scripts/refresh.mjs` 运行）：每个 MITB 方向每天用当天全部广告从头训练一个小模型（逻辑回归）。训练时把职位名称藏起来，只看雇主勾的技能标签（政府网站），或从广告正文认出来的技能（公司官网，`lib/skills.mjs`）。模型学会这个方向的职位通常要什么，再去找名称上看不出来、但要求一样的职位。用之前先拿没见过的广告考试：指出来的广告里，已知属于这个方向的不到 70%，当天就不用。这样认出来的职位会标"按技能认出来的"。
+2. **从前几天学**：每个方向每天的数字（广告数、官网职位数、中位月薪、机会数）存在 `data/learn.json`，网页显示涨跌，推荐顺序用最近一周的平均。
+3. **从你学**（在网页里）：标"合适""不合适"，或者点开过哪些职位，名称里的词、公司、技能、方向都会得到权重（平滑的朴素贝叶斯），清单和方向的推荐顺序跟着变。这部分只存在你的浏览器里。
+
+新的功能它不会自己发明，要改代码。
+
 
 ## 部署（这个仓库已经做好）
 
