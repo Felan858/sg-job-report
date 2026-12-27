@@ -170,6 +170,7 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
 #whatif{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:0 0 14px}
 #whatif div{border-left:3px solid var(--teal);padding:4px 10px;background:var(--panel)}
 .planrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+#palRow[hidden]{display:none}
 .planrow select,.planrow input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:4px 8px;font-size:15px;max-width:100%}
 #s-notes{padding:22px 0}
 #s-notes summary{cursor:pointer;font-weight:600}
@@ -349,6 +350,7 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
   <h2 id="money-h"></h2>
   <div class="planrow"><label id="feeRow" hidden><span data-i="feeOwn"></span> <input type="number" id="planfee" min="0" step="500" style="width:130px"></label></div>
   <p class="lead mute" id="money-lead"></p>
+  <div class="planrow" id="palRow" hidden><button class="btn pri" id="palSend" type="button"></button> <span class="small mute" id="palSay" role="status"></span></div>
   <div class="sum3" id="moneytiles"></div>
   <div id="whatif" class="small"></div>
   <svg id="fundchart" role="img"></svg>
@@ -2992,7 +2994,7 @@ function applyLang() {
 function render() {
   if (!S || !J) return;
   compute();
-  renderPick(); renderSummary(); renderProgs(); renderJobs(); renderSkills(); renderPlan(); renderVisa(); renderMoney(); renderNotes();
+  renderPick(); renderSummary(); renderProgs(); renderJobs(); renderSkills(); renderPlan(); renderVisa(); renderMoney(); palRow(); renderNotes();
 }
 
 // ---------- export ----------
@@ -3025,6 +3027,56 @@ function reportHtml() {
   const body = md.split('\n').map((l) => l.startsWith('# ') ? `<h1>${esc(l.slice(2))}</h1>` : l.startsWith('## ') ? `<h2>${esc(l.slice(3))}</h2>` : /^(- |\d+\. )/.test(l) ? `<p class="li">${esc(l)}</p>` : l ? `<p>${esc(l)}</p>` : '').join('\n');
   return `<!DOCTYPE html><html lang="${ZH() ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><title>${esc(t('title'))}</title><style>body{font:15px/1.6 system-ui,'PingFang SC','Noto Sans SC',sans-serif;max-width:860px;margin:32px auto;padding:0 16px;color:#1a1817}h1{font-size:26px}h2{font-size:19px;margin-top:26px;border-bottom:2px solid #1a1817}.li{margin:4px 0 4px 1em}</style></head><body>${body}</body></html>`;
 }
+
+// ---------- hand the money numbers to the owner's own companion page ----------
+// The button shows only in a browser where that page has introduced itself. Its address is checked against this
+// fingerprint, so the address itself is not written here. Nothing is sent without a click, and nothing is uploaded:
+// the numbers go from this tab to the other one, inside the browser.
+const PAL = {print: 'b41e85a6d82ed821be7c5182ea011aec998de40b8ad04a93cafcc5889c7e8522', key: 'sg-report-pal', origin: '', win: null, plan: null, timer: null, say: null, show: false};
+const palKnown = async (o) => { try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(o)); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('') === PAL.print; } catch (e) { return false; } };
+const palSay = (en, zh) => { PAL.say = [en, zh]; palRow(); };
+function palRow() {
+  const ok = PAL.origin && R && R.plan && R.plan.need != null && R.M.save > 0 && R.M.rt.sgd;
+  $('palRow').hidden = !ok;
+  if (!ok) return;
+  $('palSend').textContent = L('Send to BTC Compass', '送到 BTC 罗盘');
+  $('palSay').textContent = L(...(PAL.say || ['Passes on the income, spending and tuition above. It stays in this browser.', '把上面的收入、开销和学费送过去。只在这个浏览器里传，不上传。']));
+  if (PAL.show) { PAL.show = false; $('palRow').scrollIntoView({block: 'center'}); $('palSend').focus({preventScroll: true}); }
+}
+function palPlan() {
+  const {p, M, plan} = R, fx = (FX && FX.rates) ? FX : S.fx, cny = fx.rates.CNY / fx.rates[p.cur], mon = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  return {type: 'sg-report:plan', stamp: Date.now(), id: plan.prog.id, name: `${plan.prog.uni} ${plan.prog.code || plan.prog.name}`, fee: plan.fee, months: plan.months, by: mon(plan.planIntake),
+    live: p.sgliv || 0, part: p.ptime || 0, incCur: p.incCur, inc: p.inc || 0, spend: p.spend || 0, start: mon(M.start), sav: p.sav || 0, fam: p.fam || 0, oneoff: p.oneoff || 0, funds: M.fundsAt(plan.planIntake),
+    fx: {sgd: M.rt.sgd * cny, inc: M.rt.inc * cny, cur: cny, day: String(fx.asof || '').slice(0, 10), mySgd: !!p.fxSgd, myInc: p.incCur !== p.cur && !!p.fxInc}};
+}
+function palPost() { try { PAL.win.postMessage(PAL.plan, PAL.origin); } catch (e) { /* that tab is closed or still loading */ } }
+$('palSend').addEventListener('click', () => {
+  const known = PAL.win; let n = 0;
+  PAL.plan = palPlan(); PAL.win = window.open(PAL.origin + '/#fee', 'btc-compass'); // reuses the tab that opened this page, if it is still there
+  palSay('Sending…', '正在送…');
+  if (known && known === PAL.win) palPost(); // otherwise it says hello once it has loaded
+  clearInterval(PAL.timer);
+  PAL.timer = setInterval(() => {
+    if (++n % 3 === 0) palPost();
+    if (n === 12) palSay('No answer yet. If the Compass asks you to log in, do that and press the button again.', '还没有回音。罗盘要是让你登录，登录好再按一次。');
+    if (n > 60) clearInterval(PAL.timer);
+  }, 1000);
+});
+addEventListener('message', async (e) => {
+  const d = e.data;
+  if (!d || typeof d !== 'object' || !/^btc-compass:/.test(d.type || '') || !(e.origin === PAL.origin || await palKnown(e.origin))) return;
+  if (d.type === 'btc-compass:hello') {
+    if (!PAL.origin || !PAL.plan) PAL.show = true;
+    PAL.origin = e.origin; PAL.win = e.source;
+    try { localStorage.setItem(PAL.key, e.origin); } catch (x) { /* private mode */ }
+    if (PAL.plan) palPost(); else palRow();
+  } else if (d.type === 'btc-compass:got' && PAL.plan && d.stamp === PAL.plan.stamp) {
+    clearInterval(PAL.timer); PAL.plan = null;
+    if (d.ok) palSay('Sent. Go back to the Compass tab to see it.', '送到了，回罗盘那一页看。'); else palSay('The Compass could not use these numbers; it says why on its page.', '罗盘没有收，原因写在它那一页上。');
+  }
+});
+(async () => { let o = ''; try { o = localStorage.getItem(PAL.key) || ''; } catch (e) { /* private mode */ } if (o && await palKnown(o)) { PAL.origin = o; palRow(); } })();
+if (window.opener) try { window.opener.postMessage({type: 'sg-report:ready'}, '*'); } catch (e) { /* closed */ }
 
 // ---------- persistence and links ----------
 let saveTimer = null;
