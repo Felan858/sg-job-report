@@ -115,10 +115,14 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
     for (const d of dirs) {
       await page.goto(base + 'index.html?d=' + d.k); await page.waitForTimeout(1200);
       await page.goto(base + 'prep.html'); await page.waitForTimeout(1200);
-      const t = await page.evaluate(() => ({on: (document.querySelector('.tkc.on') || {innerText: ''}).innerText, text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}));
+      const t = await page.evaluate(() => ({on: ((document.querySelector('.tkc.on b') || {}).textContent || ''), now: (document.getElementById('plan-now') || {innerText: ''}).innerText, cv: document.querySelectorAll('.tcv li').length, plan: [...document.querySelectorAll('.pll [data-pl=open]')].map((x) => x.dataset.id).join(), text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}));
       if (!t.on) bad(`prep page: no direction selected after ${d.k}`);
       badText(`prep page, ${d.k}`, t.text); if (t.wide > 1) bad(`prep page, ${d.k}: ${t.wide}px wider than the screen`);
-      docs.add(t.on.split('\n')[0]);
+      if (!t.now || t.cv < 8) bad(`prep page, ${d.k}: the plan or the target CV is empty`);
+      docs.add(t.on + '|' + t.plan);
+      // finishing a task has to bring up the next one
+      const nx = await page.evaluate(() => { const h = () => document.getElementById('plan-now').innerText, a = h(); document.querySelector('[data-pl=done]').click(); const b = h(); document.querySelector('.pll .dn [data-pl=open]').click(); document.querySelector('[data-pl=undo]').click(); return [a, b, h()]; });
+      if (nx[0] === nx[1] || nx[0] !== nx[2]) bad(`prep page, ${d.k}: finishing a task does not move the plan on (${nx.join(' / ')})`);
     }
     if (docs.size < dirs.length) bad(`prep page: ${docs.size} of ${dirs.length} directions follow the main page`);
     await page.goto(base + 'test.html'); await page.waitForTimeout(800);

@@ -180,8 +180,9 @@ function trackPicker() {
       <span class="small mute">${esc(t.emp == null ? L('New in August 2026: no graduate figures yet', '2026 年 8 月新开，还没有毕业生数据') : L(`SMU: ${t.emp}% employed within 6 months, average starting pay S$${fmt(t.pay)} a year`, `SMU 官方：6 个月内就业率 ${t.emp}%，平均起薪 S$${fmt(t.pay)}/年`))}${n ? esc(L(` · today: ${fmt(n[0])} jobs on company sites open to you${n[3] != null ? `, about ${fmt(n[3])} realistic openings` : ''}`, ` · 今天公司官网你能投 ${fmt(n[0])} 个${n[3] != null ? `，真实机会约 ${fmt(n[3])} 个` : ''}`)) : ''}</span>
       ${why[0] ? `<span class="small mute">${esc(L('Why: ' + why[0], '理由：' + why[1]))}</span>` : ''}</button>`;
   }).join('');
-  return `<section class="box" id="trackbox"><h2 class="th2">${L('First, choose a track: everything below follows it', '先选方向：下面所有内容都会跟着变')}</h2><div class="tkcs">${cards}</div>
-    <p class="small mute">${L(`MITB has five tracks with the same entry requirements. You pick one when you enrol and may switch once, with approval. Figures: SMU's Class of 2024 report. `, `MITB 分五个方向，入学要求一样；入学时选定，之后最多换一次，要学校批准。数字来自 SMU 2024 届就业报告。`)}<a href="${TRK.TRACK_FACTS.report}" target="_blank" rel="noopener">${L('Report', '就业报告')}</a> · <a href="${TRK.TRACK_FACTS.page}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a></p></section>`;
+  const t0 = trackFor(), open = ui.trkOpen != null ? ui.trkOpen : !trackChosen();   // once a track is chosen the plan comes first
+  return `<details class="box" id="trackbox" ${open ? 'open' : ''}><summary>${trackChosen() ? `${L('Track: ', '方向：')}${esc(L(t0.en, t0.zh))} <span class="small mute">· ${L('click to compare or change', '点开比较或换一个')}</span>` : L('First, choose a track: everything below follows it', '先选方向：下面所有内容都会跟着变')}</summary><div class="tkcs">${cards}</div>
+    <p class="small mute">${L(`MITB has five tracks with the same entry requirements. You pick one when you enrol and may switch once, with approval. Figures: SMU's Class of 2024 report. `, `MITB 分五个方向，入学要求一样；入学时选定，之后最多换一次，要学校批准。数字来自 SMU 2024 届就业报告。`)}<a href="${TRK.TRACK_FACTS.report}" target="_blank" rel="noopener">${L('Report', '就业报告')}</a> · <a href="${TRK.TRACK_FACTS.page}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a></p></details>`;
 }
 
 // ---- job sites: one click opens the results ----

@@ -35,7 +35,7 @@ const Q = {
   fixRes: [['10', 'Cut it by 10%+', '减少了 10% 以上'], ['20', 'Cut it by 20%+', '减少了 20% 以上'], ['30', 'Cut it by 30%+', '减少了 30% 以上'], ['used', 'The team now uses it', '团队现在在用'], ['trial', 'Still being trialled', '还在试行']],
   cert: [['gda', 'Google Data Analytics', 'Google Data Analytics'], ['ibm', 'IBM Data Analyst', 'IBM Data Analyst'], ['pl300', 'Microsoft PL-300 (Power BI)', '微软 PL-300（Power BI）'], ['gpm', 'Google Project Management', 'Google 项目管理'], ['psm1', 'Professional Scrum Master I', 'PSM I（敏捷）'], ['mls', 'Machine Learning Specialization', 'Machine Learning Specialization'], ['secplus', 'CompTIA Security+', 'CompTIA Security+'], ['frm1', 'FRM Part I (passed)', 'FRM 一级（已通过）'], ['gcyber', 'Google Cybersecurity', 'Google Cybersecurity'],
     ['cfa1', 'CFA Level I (passed)', 'CFA 一级（已通过）'], ['cfa1c', 'CFA Level I (registered)', 'CFA 一级（已报名）'], ['lss', 'Lean Six Sigma Green Belt', '精益六西格玛绿带']],
-  tools: ['Excel', 'R', 'Python', 'SQL', 'Power BI', 'Tableau', 'VBA', 'Stata', 'Bloomberg'],
+  tools: ['Excel', 'R', 'Python', 'SQL', 'Power BI', 'Tableau', 'VBA', 'Stata', 'Bloomberg', 'Process mapping', 'Power Automate', 'Agile', 'Git', 'Linux'],
   langs: ['Mandarin', 'Cantonese', 'Malay', 'Tamil', 'Hindi', 'Indonesian', 'Japanese', 'Korean', 'Vietnamese', 'Thai'],
   goal: {
     itbiz: [['indus', 'Data or business analyst in my industry', '本行业的数据/业务分析'], ['finsvc', 'Data analyst in banking or fintech', '银行/金融科技的数据分析'], ['dt', 'Digital transformation or IT project manager', '数字化转型/IT 项目管理'], ['product', 'Product manager', '产品经理'], ['consult', 'Technology consulting', '科技咨询'], ['ai', 'AI or machine-learning engineer', 'AI/机器学习工程师'], ['cyber', 'Cybersecurity or technology risk analyst', '网络安全/技术风险分析']],

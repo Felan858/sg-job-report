@@ -196,7 +196,7 @@ function qChips() {
   out.push(qg(L('Projects you have finished', '做完了的项目'), chipRow('proj', projOptions().map((k) => [projId(k), fill(projOf(k).en, 'en'), fill(projOf(k).zh, 'zh')]), 'multi', arr('proj')), L('only finished ones; how to do them: section 7', '没做完先别勾；怎么做见第 7 部分')));
   if (projDone('data')) out.push(`<div class="qsub">${qg(L('What did it show? (optional, one line in English)', '发现了什么？（可选，用英文写一句）'), `<input class="qin" type="text" data-a="projFind" value="${esc(A.projFind || '')}" placeholder="${esc(av ? 'evening departures ran 18 minutes later than morning ones' : 'most late orders came from one supplier')}">`)}</div>`);
   out.push(qg(L('Certificates you have', '已经拿到的证书'), chipRow('cert', Q.cert, 'multi', arr('cert'))));
-  out.push(qg(L('Tools you can use', '会用的工具'), chipRow('tools', Q.tools.map((x) => [x, x, x]), 'multi', arr('tools'))));
+  out.push(qg(L('Tools you can use', '会用的工具'), chipRow('tools', Q.tools.map((x) => [x, x, SKILL_NAMES[x] || x]), 'multi', arr('tools'))));
   out.push(qg(L('Languages besides English', '除英语外会的语言'), chipRow('langs', Q.langs.map((x) => [x, x, LANG_ZH[x] || x]), 'multi', arr('langs'))));
   const gopts = (Q.goal[PTK] || Q.goal.other).map((o) => (o[0] === 'indus' && IND.k !== 'general' ? [o[0], `Data or business analyst in ${IND.en}`, `${IND.zh}行业的数据/业务分析`] : o));
   out.push(qg(L('The job you want after the programme', '读完想做什么'), chipRow('goal', gopts, 'two', goalKeys()), isMitb() && !rawGoals().length ? L('suggested from the track; click to change, up to 2', '按方向默认选的，可以改，最多 2 个') : L('up to 2; the first one you click is your main goal', '最多 2 个，先点的是主要目标')));
@@ -572,7 +572,7 @@ function secJobs() {
   const titles = tk ? tk.q : SEARCH_BY_TYPE[PTK] || [], zhU = (P.langs || []).some((x) => /mandarin|chinese|中文|普通话|cantonese|粤/i.test(x)) || has('langs', 'Mandarin');
   const rows = [...titles.map((x) => [x, x]), ...(zhU && titles.length ? [[L(`${titles[0]}, Mandarin needed`, `${titles[0]}（要会中文的）`), 'mandarin ' + titles[0]]] : []), ...(titles.length ? [[L(`${titles[0]} internship`, `${titles[0]} 实习`), titles[0] + ' intern']] : [])];
   const big = tk ? EMPL.employerLinks(tk.big, tk.kw, IND.k === 'aviation' ? 'aviation' : '') : [];
-  return `<h3>${tk ? L(`Jobs this track leads to: ${tk.en}`, `「${tk.zh}」方向能找的工作`) : L('Where to look', '去哪找')}</h3>
+  return `${internGuide()}<h3>${tk ? L(`Jobs this track leads to: ${tk.en}`, `「${tk.zh}」方向能找的工作`) : L('Where to look', '去哪找')}</h3>
     ${n ? `<p>${esc(L(`Today: ${fmt(n[0])} jobs on company sites that you could apply to, ${fmt(n[1])} similar ads on the market${n[2] ? `, median pay S$${fmt(n[2])} a month` : ''}.`, `今天：公司官网你能投 ${fmt(n[0])} 个，市场上同类广告 ${fmt(n[1])} 个${n[2] ? `，中位月薪 S$${fmt(n[2])}` : ''}。`))}</p>` : ''}
     ${rows.length ? `<p class="small mute">${L('One click opens today\'s results in Singapore:', '点开就是今天新加坡的搜索结果：')}</p><div class="find">${rows.map(([lb, q]) => `<div class="fr"><b>${esc(lb)}</b>${linkRow(siteLinks(q))}</div>`).join('')}</div>` : ''}
     ${big.length ? `<p class="small" style="margin-top:12px"><b>${L('Large employers that hire on their own sites', '自己官网招人的大公司')}</b></p>${linkRow(big.map(([, en, zh, u]) => [L(en, zh), u]))}` : ''}
@@ -586,7 +586,7 @@ function secJobs() {
 }
 
 // ---------- page assembly ----------
-const ui = {cvpaste: '', ivq: null, rec: false, coursePaste: '', askOpen: true};
+const ui = {trkOpen: null, plan: '', planAll: false, tcv: true, restore: null, cvpaste: '', ivq: null, rec: false, coursePaste: '', askOpen: true};
 const SECS = [['gap', ['Where you stand', '差距检查'], secGap], ['time', ['Timeline', '时间表'], secTime], ['docs', ['Documents', '材料清单'], secDocs], ['cv', ['CV', '简历'], secCV], ['ps', ['Personal statements', '个人陈述'], secPS], ['ref', ['Referees', '推荐人'], secRef],
   ['proj', ['Projects to build', '要打造的项目'], secProj], ['test', ['Admission test', '入学考试'], secTest], ['iv', ['Interview', '面试'], secIv], ['jobs', ['After you get in: internships, jobs and passes', '录取后：找实习、找工作、用哪种准证'], secJobs]];
 function render() {
@@ -599,7 +599,7 @@ function render() {
   }
   IND = industryOf(P.job);
   document.title = `${L('Application prep', '申请准备')}: ${PR.name}`;
-  $('main').innerHTML = secHead() + trackPicker() + secAsk() + `<div id="prog"></div><nav class="toc" aria-label="${L('Sections', '目录')}">${SECS.map(([k, t], i) => `<a href="#s-${k}">${i + 1}. ${esc(L(t[0], t[1]))}</a>`).join('')}</nav>` +
+  $('main').innerHTML = secHead() + trackPicker() + `<section class="box" id="s-plan">${secPlan()}</section><div id="b-tcv">${targetBox()}</div>` + secAsk() + `<div id="prog"></div><nav class="toc" aria-label="${L('Sections', '目录')}"><a href="#s-plan">${L('Plan', '准备计划')}</a>${SECS.map(([k, t], i) => `<a href="#s-${k}">${i + 1}. ${esc(L(t[0], t[1]))}</a>`).join('')}</nav>` +
     SECS.map(([k, t, f], i) => `<section class="sec" id="s-${k}"><h2><span class="num">${i + 1}</span>${esc(L(t[0], t[1]))}</h2><div id="b-${k}">${f()}</div></section>`).join('');
   progress();
 }
@@ -624,20 +624,23 @@ document.addEventListener('change', (e) => {
   if (t.dataset.tick) { TICKS[tickId(t.dataset.tick)] = t.checked; if (!t.checked) delete TICKS[tickId(t.dataset.tick)]; save(TKEY, TICKS); progress(); }
 });
 let jobTimer = null, courseTimer = null, outTimer = null;
-function refreshOut() { ['cv', 'ps', 'ref', 'iv'].forEach(rerender); }
+function refreshOut() { ['cv', 'ps', 'ref', 'iv'].forEach(rerender); $('b-tcv').innerHTML = targetBox(); }
+let numTimer = null;
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'job') { P.job = t.value; clearTimeout(jobTimer); jobTimer = setTimeout(() => { saveProfile(); const keep = document.activeElement && document.activeElement.id === 'job'; const pos = t.selectionStart; IND = industryOf(P.job); $('indhint').innerHTML = indHint(); $('qchips').innerHTML = qChips(); ['gap', 'time', 'proj'].forEach(rerender); refreshOut(); if (keep) { $('job').focus(); try { $('job').setSelectionRange(pos, pos); } catch (err) { /* ignore */ } } }, 600); return; }
+  if (t.dataset.pn) { planState().n[t.dataset.pn] = t.value; saveA(); clearTimeout(numTimer); numTimer = setTimeout(() => { if (planDone('dat3')) planSync(); refreshOut(); }, 450); return; }
   if (t.dataset.a) { A[t.dataset.a] = t.value; saveA(); clearTimeout(outTimer); outTimer = setTimeout(refreshOut, 450); return; }
   if (t.id === 'courses') { ui.coursePaste = t.value; clearTimeout(courseTimer); courseTimer = setTimeout(() => { const cs = parseCourses(t.value); if (cs.length) { P.courses = cs; saveProfile(); } $('coursesum').innerHTML = courseSummary(); refreshOut(); }, 700); return; }
   if (t.id === 'cvtext') ui.cvpaste = t.value;
 });
-document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'askbox') ui.askOpen = e.target.open; }, true);
+document.addEventListener('toggle', (e) => { const id = e.target && e.target.id; if (id === 'askbox') ui.askOpen = e.target.open; if (id === 'tcvbox') ui.tcv = e.target.open; if (id === 'planall') ui.planAll = e.target.open; if (id === 'trackbox') ui.trkOpen = e.target.open; }, true);
 let ivTimer = null, rec = null, chunks = [];
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.track) { const y = window.scrollY; qSet('track', b.dataset.track); saveA(); ui.ivq = null; history.replaceState(null, '', `?p=${encodeURIComponent(PR.id)}&t=${b.dataset.track}`); render(); window.scrollTo(0, y); const on = document.querySelector('.tkc.on'); if (on) on.focus({preventScroll: true}); return; }
+  if (b.dataset.pl) { planClick(b); return; }
+  if (b.dataset.track) { const y = window.scrollY; ui.trkOpen = true; ui.plan = ''; qSet('track', b.dataset.track); saveA(); ui.ivq = null; history.replaceState(null, '', `?p=${encodeURIComponent(PR.id)}&t=${b.dataset.track}`); render(); window.scrollTo(0, y); const on = document.querySelector('.tkc.on'); if (on) on.focus({preventScroll: true}); return; }
   if (b.id === 'lang') { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (err) { /* private mode */ } applyLang(); render(); return; }
   if (b.id === 'setplan') { P.plan = PR.id; saveProfile(); render(); return; }
   if (b.id === 'cvprint') { window.print(); return; }
@@ -704,9 +707,12 @@ async function boot() {
     save(CVCKEY, CVC); localStorage.removeItem(CVKEY);
   }
   ansInit();
+  planReadLink();
+  addEventListener('hashchange', () => { if (/^#b=/.test(location.hash)) location.reload(); });   // a progress link opened in the same tab
+  if (usp.get('own') === 'site') { planState().own = 'site'; saveA(); }
   // a link from the main page can carry the track to prepare for
   if (isMitb() && TRACK_PACK[normTrack(usp.get('t'))]) { qSet('track', normTrack(usp.get('t'))); saveA(); }
   render();
-  if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
+  if (location.hash) { const el = $(location.hash.slice(1)); if (el) el.scrollIntoView(); }
 }
 boot();

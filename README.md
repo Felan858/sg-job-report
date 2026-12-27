@@ -31,7 +31,15 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 
 ## Application prep (prep.html) and SMU test practice (test.html)
 
-Every programme card has a **How to apply** button (also "Application prep" at the top). It opens a step-by-step guide for that programme, built from your profile:
+Every programme card has a **How to apply** button (also "Application prep" at the top). It opens a step-by-step guide for that programme, built from your profile.
+
+**Your plan: one thing at a time** comes first. It splits the time until your application and first internship into about 40 to 50 small tasks and shows only the next one: what to do, where to learn it for free, what you end up with, and a question to test yourself. Press "Done, next one" and the next task appears. The order follows the MITB track (digital transformation, fintech, data science, AI or cybersecurity); other programmes get a general path plus their own projects. Tasks that need your job wait until it starts, and the application and internship steps appear when their time comes. Choose how many hours a week you have, and the page works out when you will be done.
+
+**Target CV for internships**: every line is tied to the tasks that make it true. Grey lines are not true yet and name what is missing; they turn black when it is done, and only black lines are copied. The numbers are the ones you measured yourself, and an online job simulation is called a simulation, not an internship.
+
+Progress stays in your browser. "Copy a link with your progress" moves it to another device; the link contains what you typed, so send it only to yourself. If you run your own copy of this site, open `prep.html?own=site` once to list it as your project. The tasks are plain text in `src/prep/plan.js`.
+
+The rest of the page:
 
 1. **Where you stand**: grades (the admission verdict from the main page), background, admission test, English, work experience by the intake and skills, each marked fine / to work on / a real problem. For MITB you first pick a track (one is suggested), and every section below follows it: what to learn, the order of projects, the CV, both statements, what referees should mention, interview questions and jobs.
 2. **Timeline**: the application window for your planned intake (the first intake after the work you plan, or one you pick) and dated steps back from it: projects, documents, referees, test practice, applying early, interview, offer, Student's Pass.
@@ -52,7 +60,7 @@ Every programme card has a **How to apply** button (also "Application prep" at t
 7. **Projects to build**: two or three projects matched to the programme type and to your industry (typed as your job), with steps, real public data sources, a CV line and how to talk about it.
 8. **Admission test**: SMU Admissions Test facts and tips, with links to the practice test.
 9. **Interview**: common and programme-specific questions with what they check and how to answer, hints from your profile, and a practice mode (random question, 2-minute timer, optional recording that stays on your device).
-10. **After you get in**: job titles with one-click searches, how to look for internships and jobs, and which pass to use for studying, interning and working (Student's Pass, an LTVP through a citizen or PR spouse, or an LTVP or Dependant's Pass through a spouse on a work pass or parents). It also says whether a family pass is still open at your age: through parents it generally stops at 21.
+10. **After you get in**: which kinds of internship to look for in your track, what their adverts ask for, when the application windows open for your intake and how to choose between two offers; job titles with one-click searches; and which pass to use for studying, interning and working (Student's Pass, an LTVP through a citizen or PR spouse, or an LTVP or Dependant's Pass through a spouse on a work pass or parents). It also says whether a family pass is still open at your age: through parents it generally stops at 21.
 
 The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026 and then weekly, see below). MITB has the most detail; other programmes get the CV, statements and referee advice by programme type (business IT, technology, management, finance, quantitative, economics, accounting, operations). All other universities get the general version, with dates moved from the programme listing. Your answers, ticks and courses are saved only in your browser. The materials are written by fixed rules in the page itself: nothing calls an AI service and nothing costs money.
 
@@ -121,7 +129,7 @@ Plain code on GitHub Actions and in the browser: no AI service, no cost.
 2. **From the days before**: the figures of each track (ads, company-site jobs, median pay, openings) are kept every day in `data/learn.json`; the page shows how they moved and averages the last week in the suggested order.
 3. **From you** (in the page): mark a job "Suits me" or "Not for me", or open its page, and the words of the title, the employer, the skills and the track get weights (smoothed naive Bayes). The list and the suggested order of the tracks follow. This stays in your browser.
 
-Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the finished site is opened in Chrome with the day's data as four made-up people, on a computer and a phone screen. Every direction is clicked, and the prep page and the mock test are opened. If a page stays empty, a script fails, a click changes nothing or a figure is missing, the run stops and the version already online stays. Jobs that break the site's own rules (sales, locals only, software jobs for someone without a programming background) or a suggested direction with the fewest openings are written to the run's log as warnings.
+Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the finished site is opened in Chrome with the day's data as seven made-up people, on a computer and a phone screen. Every direction is clicked, the prep page and the mock test are opened, and one task of the plan is marked done and undone. If a page stays empty, a script fails, a click changes nothing or a figure is missing, the run stops and the version already online stays. Jobs that break the site's own rules (sales, locals only, software jobs for someone without a programming background) or a suggested direction with the fewest openings are written to the run's log as warnings.
 
 It does not invent new functions by itself: those need a change in the code.
 
@@ -191,7 +199,15 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 ## 申请准备（prep.html）和 SMU 内测模拟（test.html）
 
-每个项目卡片上都有 **怎么申请** 按钮（页面顶部也有"申请准备"），打开后是这个项目的一步步攻略，按你的资料定制：
+每个项目卡片上都有 **怎么申请** 按钮（页面顶部也有"申请准备"），打开后是这个项目的一步步攻略，按你的资料定制。
+
+最上面是**准备计划：一次只做一件**。它把从现在到申请、到第一份实习的时间拆成 40–50 件小事，每次只显示下一件：做什么、去哪里免费学、做出什么、一道自测题。点"做完了，下一件"就换下一件。顺序跟着 MITB 的方向走（数字化转型、金融科技、数据科学、人工智能、网络安全），其他项目用通用版加上那个项目自己的作品。要上班才能做的，等你上班后才出现；申请和实习的步骤到时间自动出现。选一下每周有多少时间，网页会算出什么时候做完。
+
+**目标简历（找实习用）**：每一句都绑着让它成真的那几件事。灰色的还不是真的，后面写着差哪一件；做完就变黑，复制时只复制黑色的。数字是你自己量出来的；线上模拟项目就写"模拟项目"，不写成实习。
+
+进度只存在你的浏览器里。"复制带进度的链接"可以换到另一台设备；链接里有你填的内容，只发给自己。如果你自己搭了一份这个网站，打开一次 `prep.html?own=site`，它就会作为你的项目写进去。所有任务都是 `src/prep/plan.js` 里的文字，可以直接改。
+
+页面其余部分：
 
 1. **差距检查**：成绩（用主页算出的录取把握）、背景、入学考试、英语、入学时的工作年限和技能，逐项标出没问题、要补、还是真问题。MITB 先选方向（会推荐一个），下面每一部分都跟着方向变：先学什么、做什么项目、简历、两篇个人陈述、请推荐人写什么、面试题、找什么工作。
 2. **时间表**：你计划入学那一期的申请期（默认是你工作计划结束后的第一期，也可以自己选），并从它往前排好日期：做项目、准备材料、找推荐人、练内测、尽早递交、面试、录取、学生签证。
@@ -212,7 +228,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 7. **要打造的项目**：按项目类型和你的行业（填的工作）挑 2–3 个项目，给出步骤、真实的公开数据来源、简历写法和面试讲法。
 8. **入学考试**：SMU 内测的官方信息和技巧，链接到模拟考。
 9. **面试**：通用题和项目专属题，写明考察什么、怎么答，按你的资料给提示，还有练习模式（随机抽题、2 分钟计时、可选录音，录音只留在你的设备上）。
-10. **录取后**：岗位名称和一键搜索、怎么找实习和工作，以及读书、实习、工作分别用哪种准证（学生准证、配偶是公民或 PR 的 LTVP、配偶拿工作准证或跟着父母的 LTVP 或 DP），并按你的年龄说明家属准证还能不能拿（跟着父母的一般到 21 岁为止）。
+10. **录取后**：你这个方向该找哪几种实习、广告要什么、按你的入学时间几月份投、两个录用怎么选；岗位名称和一键搜索；以及读书、实习、工作分别用哪种准证（学生准证、配偶是公民或 PR 的 LTVP、配偶拿工作准证或跟着父母的 LTVP 或 DP），并按你的年龄说明家属准证还能不能拿（跟着父母的一般到 21 岁为止）。
 
 SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对，之后每周自动核对，见下文）。MITB 最细；其他项目的简历、个人陈述和推荐人建议按项目类型生成（商业 IT、技术、管理、金融、量化、经济、会计、运营）。其他大学是通用版，日期按项目列表推算。你的答案、打勾和课程只存在你的浏览器里。材料由网页里固定的规则写出来，不调用任何 AI 服务，也不花钱。
 
@@ -281,7 +297,7 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 2. **从前几天学**：每个方向每天的数字（广告数、官网职位数、中位月薪、机会数）存在 `data/learn.json`，网页显示涨跌，推荐顺序用最近一周的平均。
 3. **从你学**（在网页里）：标"合适""不合适"，或者点开过哪些职位，名称里的词、公司、技能、方向都会得到权重（平滑的朴素贝叶斯），清单和方向的推荐顺序跟着变。这部分只存在你的浏览器里。
 
-每次更新上线前先自检（`scripts/selfcheck.mjs`）：用当天的数据在 Chrome 里打开做好的网站，假扮四个不同的人，电脑屏幕和手机屏幕都试；每个方向都点一遍，再打开申请准备页和模拟考。页面空白、程序出错、点了没变化、数字缺了，就停下来，线上继续用上一版。如果清单里混进了违反网站自己规则的职位（销售、只招本地人、没编程背景却出现写软件的职位），或者推荐的方向机会反而最少，会在运行记录里写成警告。
+每次更新上线前先自检（`scripts/selfcheck.mjs`）：用当天的数据在 Chrome 里打开做好的网站，假扮七个不同的人，电脑屏幕和手机屏幕都试；每个方向都点一遍，再打开申请准备页和模拟考，把准备计划里的一件事标成做完再撤回。页面空白、程序出错、点了没变化、数字缺了，就停下来，线上继续用上一版。如果清单里混进了违反网站自己规则的职位（销售、只招本地人、没编程背景却出现写软件的职位），或者推荐的方向机会反而最少，会在运行记录里写成警告。
 
 新的功能它不会自己发明，要改代码。
 
