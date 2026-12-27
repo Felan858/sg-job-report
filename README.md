@@ -74,7 +74,7 @@ The 15 SMU programmes have the detailed version (application windows, test rules
 | Jobs on employers' own career sites, with years asked for, who may apply and languages | The employers' public job feeds (`lib/boards.mjs`, `lib/adtext.mjs`) → `data/other.json` | Same job, daily; **Refresh data** adds new titles |
 | Exchange rates (about 160 currencies) | open.er-api.com | Same job, daily |
 | Master's programmes, MOM top-tier list, ICA list, categories | University sites, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py` |
-| Work pass salaries | MOM rules from 1 Jan 2027 (in `index.html`) | Change when the policy changes |
+| Work pass salaries | MOM rules from 1 Jan 2027 (in `src/app.js`) | Change when the policy changes |
 | Duplicate and long-reposted ads | Worked out from the same MyCareersFuture data (`lib/dedupe.mjs`) | Every scan; the page applies the same rules to postings from **Refresh data** |
 | Which skills go with each MITB track, ads recognised by their skills, daily figures per track | Trained from scratch on the day's ads (`lib/learn.mjs`, `lib/skills.mjs`) → `data/learn.json` | Every scan |
 | SMU application periods and requirements; whether other programme pages still open | The programmes' official pages (`scripts/watch.mjs`) → `data/watch.json` | Once a week, inside the same daily job |
@@ -125,6 +125,10 @@ Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the fin
 
 It does not invent new functions by itself: those need a change in the code.
 
+
+## Changing the pages
+
+`index.html`, `prep.html` and `test.html` are built files. Edit `src/` and `lib/`, then run `python3 src/build.py`; a change made in the built pages is lost at the next build. Every run checks that the pages match their sources and warns in its log if they don't.
 
 ## Setup (already done for this repository)
 
@@ -230,7 +234,7 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 | 公司官网的职位，以及要求几年经验、谁能投、语言 | 各公司公开的招聘数据（`lib/boards.mjs`、`lib/adtext.mjs`）→ `data/other.json` | 同一个任务，每天；**刷新数据**会补上新职位 |
 | 汇率（约 160 种货币） | open.er-api.com | 同一个任务，每天 |
 | 硕士项目、MOM 名校名单、ICA 院校名单、行业分类 | 各大学官网、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py` |
-| 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `index.html`） | 政策变了再改 |
+| 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `src/app.js`） | 政策变了再改 |
 | 重复广告和反复重发的广告 | 用同一份 MyCareersFuture 数据算出（`lib/dedupe.mjs`） | 每次扫描；网页对**刷新数据**拿到的新职位用同样的规则 |
 | 每个 MITB 方向的职位常要哪些技能、按技能认出来的广告、每个方向每天的数字 | 用当天的广告从头训练（`lib/learn.mjs`、`lib/skills.mjs`）→ `data/learn.json` | 每次扫描 |
 | SMU 申请期和材料要求；其他项目的官网是否还打得开 | 各项目官网（`scripts/watch.mjs`）→ `data/watch.json` | 每周一次，在同一个每日任务里 |
@@ -281,6 +285,10 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 
 新的功能它不会自己发明，要改代码。
 
+
+## 改网页
+
+`index.html`、`prep.html`、`test.html` 是拼出来的成品。要改就改 `src/` 和 `lib/`，再运行 `python3 src/build.py`；直接改成品，下次一拼就没了。每次运行都会核对成品和源文件是否一致，不一致会在运行记录里提醒。
 
 ## 部署（这个仓库已经做好）
 

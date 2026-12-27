@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMU Admissions Test practice</title>
+<meta name="description" content="Timed practice for the SMU Admissions Test in the official format: numerical, verbal and inductive-logical reasoning, with newly written questions and explanations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff4f0,#271c18);--ink:light-dark(#1a1817,#f5ece7);--mute:light-dark(#62574f,#bcada6);--line:light-dark(#efc4b9,#43322c);--teal:light-dark(#0d7680,#5bbac2);--tealsoft:light-dark(#bfe0df,#1d4245);--claret:light-dark(#990f3d,#ee7aa0);--amber:light-dark(#8a5a00,#e3b45a);--field:light-dark(#fff,#1f1613);--gold:#c69200;--blue:#3567c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin','PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:800}
+h2{font-size:clamp(21px,2.6vw,26px);margin:18px 0 10px}h3{font-size:17px;margin:4px 0 4px}
+p{margin:0 0 10px}a{color:var(--teal)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.top{background:var(--ink);color:var(--bg)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+.top h1{font-size:clamp(20px,3vw,28px)}.top a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid currentColor;background:transparent;font-weight:600;text-decoration:none;color:inherit}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:default}
+.top .btn{color:var(--bg)}
+.lead{font-size:17px;max-width:72ch;margin-top:20px}
+.modes{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 14px;margin:12px 0;display:grid;gap:6px}
+.modes label{display:flex;gap:8px;align-items:center}.modes input{width:18px;height:18px;accent-color:var(--teal)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}.pc .btn{align-self:flex-start;margin-top:auto}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.runbar .btn.sm{min-height:32px;padding:0 10px;font-size:13px}.timer{font-size:22px}}
+.runbar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:3px solid var(--ink)}
+.timer{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.timer.low{color:var(--claret)}
+.case{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 0}
+@media(min-width:900px){.case{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.sheets{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.co{font-weight:800;margin:0 0 6px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--field);border-radius:6px;padding:5px 9px;font-size:13px;min-height:36px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table.ds{font-size:13px;background:var(--field)}table.ds td.n{white-space:nowrap}table.ds tr.b td{font-weight:700}
+.dnote{font-size:12px;color:var(--mute);margin:6px 0 0}.dtitle{font-weight:700;font-size:14px;margin:0 0 6px}
+.pie{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pie .pl{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}
+.lg{list-style:none;padding:0;margin:0;font-size:13px}.lg li{display:flex;gap:6px;align-items:center;margin:4px 0}.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lg.row{display:flex;flex-wrap:wrap;gap:4px 14px}
+svg.bars{width:100%;max-width:560px;height:auto;display:block}
+.bars .bl{font-size:12px;text-anchor:middle;fill:var(--ink);font-weight:600}.bars .bc{font-size:13px;text-anchor:middle;fill:var(--ink)}.bars .ax{stroke:var(--mute)}
+.vtext{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.6}
+.stmt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start}
+@media(min-width:900px){.stmt{position:sticky;top:76px}}
+@media(max-width:899px){.stmt{order:-1}}
+.lbl{font-size:12px;color:var(--mute);margin:0}.st{font-size:18px;font-weight:600;line-height:1.45}
+.ans{display:grid;gap:8px;margin:10px 0}
+.ans button{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--field);font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;justify-content:center}
+.ans button small{font-weight:500;color:var(--mute)}
+.ans button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.ans button.on small{color:inherit}
+.ans button.right{border-color:var(--teal);background:var(--teal);color:#fff}.ans button.wrong{border-color:var(--claret);background:var(--claret);color:#fff}
+.why{border-radius:8px;padding:10px 12px;font-size:14px}.why.ok{background:var(--tealsoft)}.why.bad{background:color-mix(in srgb,var(--claret) 16%,transparent)}
+.hint{font-size:13px;color:var(--mute)}
+.runnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 0 30px;border-top:1px solid var(--line)}
+.navgrid{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;flex:1}
+.navgrid button{width:34px;height:34px;border:1px solid var(--line);background:var(--field);border-radius:6px;font-size:13px;padding:0}
+.navgrid button.done{background:var(--tealsoft)}.navgrid button.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ind{padding:14px 0}
+.exrow{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center}
+.exrow.sm{justify-content:flex-start}
+.tb{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mk{width:16px;height:16px;border-radius:50%}.mk.gold{background:var(--gold)}.mk.blue{background:var(--blue)}.mk.off{visibility:hidden}
+.pick{width:30px;height:30px;border-radius:50%;border:3px solid;background:transparent;padding:0}
+.pick.gold{border-color:var(--gold)}.pick.blue{border-color:var(--blue)}
+.pick.gold.on{background:var(--gold)}.pick.blue.on{background:var(--blue)}
+.pick.right{box-shadow:0 0 0 4px var(--teal)}.pick.wrong{box-shadow:0 0 0 4px var(--claret)}
+.dm .gl line{stroke:var(--mute);stroke-width:1.1;opacity:.75}
+.dm .tx text{fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-weight:700;font-family:Arial,'Libre Franklin',sans-serif}
+.ind hr{border:0;border-top:3px solid var(--mute);margin:18px 0}
+.tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}.tag.g{background:var(--gold)}.tag.b{background:var(--blue)}
+.okc{color:var(--teal)}.badc{color:var(--claret)}
+.between{padding:40px 0;text-align:center}
+table.res td,table.res th{white-space:nowrap}
+.adv{margin:10px 0}.adv li{margin:6px 0}
+.rv{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:4px 14px;margin:10px 0}
+.rv summary{font-weight:700;padding:8px 0;cursor:pointer}
+.rvq{padding:8px 0;border-top:1px solid var(--line)}.rvq p{margin:2px 0}
+.rvq.ok{border-left:4px solid var(--teal);padding-left:10px}.rvq.bad{border-left:4px solid var(--claret);padding-left:10px}.rvq.skip{border-left:4px solid var(--line);padding-left:10px}
+footer{padding:26px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1 data-en="SMU Admissions Test practice" data-zh="SMU 内测模拟考"></h1><a class="small" href="prep.html" data-en="← Back to application prep" data-zh="← 回到申请准备"></a></div>
+  <div><button class="btn" id="lang" type="button" lang="zh">中文</button></div>
+</div></header>
+<main class="wrap">
+<section id="start">
+  <p class="lead" data-en="Three parts, in the format of SMU's official candidate guide: numerical (6 minutes, 18 statements), verbal (6 minutes, 18 statements) and inductive-logical (12 minutes, 12 questions). A right answer scores +1, a wrong one −0.5, a blank 0." data-zh="三部分，格式和 SMU 官方考生指南一样：数字推理（6 分钟 18 题）、文字推理（6 分钟 18 题）、图形规律（12 分钟 12 题）。答对 +1，答错 −0.5，不答 0 分。"></p>
+  <div class="modes" role="radiogroup">
+    <label><input type="radio" name="mode" value="exam" checked> <span data-en="Exam mode: official timing, answers at the end" data-zh="考试模式：按官方计时，最后看答案"></span></label>
+    <label><input type="radio" name="mode" value="practice"> <span data-en="Practice mode: no timer, check each answer as you go" data-zh="练习模式：不计时，每题都能看答案"></span></label>
+  </div>
+  <button id="full" class="btn pri" type="button" data-en="Start the full test (3 parts, 24 minutes)" data-zh="开始完整模拟（3 部分，共 24 分钟）"></button>
+  <div id="partcards" class="cards"></div>
+  <p class="small mute" data-en="Questions are newly written for this site in the official format and change every time (numerical and pattern questions are generated; the verbal part has 3 company cases). Have a calculator, pen and paper ready, as in the real test. Keyboard: T, F, C to answer; arrow keys to move." data-zh="题目是本站按官方格式新出的，每次都不一样（数字和图形题自动生成，文字部分有 3 套公司案例）。像真实考试一样准备好计算器、笔和草稿纸。键盘：T、F、C 作答，方向键翻题。"></p>
+  <h2 data-en="Your recent attempts" data-zh="最近的练习"></h2><div id="hist"></div>
+</section>
+<section id="run" hidden>
+  <div class="runbar"><div><b id="runtitle"></b><br><span id="runpart" class="small mute"></span></div><div id="timer" class="timer"></div><button id="quit" class="btn sm" type="button" data-en="End the test" data-zh="结束考试"></button></div>
+  <div id="runbody"></div>
+  <div class="runnav"><button id="prev" class="btn" type="button" data-en="Previous" data-zh="上一题"></button><div id="navgrid" class="navgrid"></div><button id="next" class="btn pri" type="button"></button></div>
+</section>
+<section id="results" hidden>
+  <h2 data-en="Your results" data-zh="成绩"></h2><div id="resbody"></div>
+  <p><button id="again" class="btn pri" type="button" data-en="Try again with new questions" data-zh="换一套新题再练"></button></p>
+</section>
+</main>
+<footer class="wrap" data-en="Practice only: not affiliated with SMU or Aon. Official guide: masters.smu.edu.sg (SMUAT Candidate Guide)." data-zh="仅供练习，与 SMU 和 Aon 无关。官方指南见 masters.smu.edu.sg（SMUAT Candidate Guide）。"></footer>

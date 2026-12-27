@@ -73,6 +73,7 @@ jobs:
 
       - name: Put the site together
         run: |
+          python3 src/build.py --check || echo "::warning::a built page was changed by hand: move the change into src/ or the next build drops it"
           mkdir -p _site/data _site/lib
           cp index.html prep.html test.html .nojekyll _site/
           cp data/*.json _site/data/
