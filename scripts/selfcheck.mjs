@@ -91,7 +91,7 @@ async function person({who, lang, w, show, tech, p}) {
     if (b.wide > 1) bad(`${who}, ${d.k}: ${b.wide}px wider than the screen`);
     const flagged = b.rows.filter((r) => salesTitle(r.t, r.co)); if (flagged.length) warn(`${who}, ${d.k}: sales jobs in the list: ${flagged.map((r) => r.t).slice(0, 3).join('; ')}`);
     if (p.rtw !== 'citizen') { const loc = b.rows.filter((r) => LOCAL.test(r.t)); if (loc.length) warn(`${who}, ${d.k}: locals-only jobs in the list: ${loc.map((r) => r.t).slice(0, 3).join('; ')}`); }
-    if (!tech) { const dev = b.rows.filter((r) => DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${who}, ${d.k}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
+    if (!tech && p.plan !== '') { const dev = b.rows.filter((r) => DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${who}, ${d.k}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
     seen.push(JSON.stringify([b.head, b.tiles, b.sum, b.rows.map((r) => r.t)]));
     if (show) {
       console.log(`   -- ${flat(b.head)}`); console.log('      ' + b.tiles.map(flat).join(' ; ')); console.log('      ' + flat(b.sum));

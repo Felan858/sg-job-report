@@ -413,6 +413,8 @@ def build():
             k += 1
         seen.add(pid)
         p['id'] = pid
+    import fixes   # corrections checked on the schools' own pages
+    fixes.apply(progs)
     return progs
 
 if __name__ == '__main__':
