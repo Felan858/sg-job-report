@@ -37,7 +37,7 @@ Every programme card has a **How to apply** button (also "Application prep" at t
 
 **Target CV for internships**: every line is tied to the tasks that make it true. Grey lines are not true yet and name what is missing; they turn black when it is done, and only black lines are copied. The numbers are the ones you measured yourself, and an online job simulation is called a simulation, not an internship.
 
-Progress stays in your browser. "Copy a link with your progress" moves it to another device; the link contains what you typed, so send it only to yourself. If you run your own copy of this site, open `prep.html?own=site` once to list it as your project. The tasks are plain text in `src/prep/plan.js`.
+Progress stays in your browser. "Copy a link with your progress" moves it to another device; the link contains what you typed, so send it only to yourself. If you run your own copy of this site, open `prep.html?own=site` once to list it as your project; `&log=<link to your sheet>` keeps a link to your work log on the plan (Claude, Google, Microsoft, Notion or iCloud links only). The tasks are plain text in `src/prep/plan.js`.
 
 The rest of the page:
 
@@ -205,7 +205,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 **目标简历（找实习用）**：每一句都绑着让它成真的那几件事。灰色的还不是真的，后面写着差哪一件；做完就变黑，复制时只复制黑色的。数字是你自己量出来的；线上模拟项目就写"模拟项目"，不写成实习。
 
-进度只存在你的浏览器里。"复制带进度的链接"可以换到另一台设备；链接里有你填的内容，只发给自己。如果你自己搭了一份这个网站，打开一次 `prep.html?own=site`，它就会作为你的项目写进去。所有任务都是 `src/prep/plan.js` 里的文字，可以直接改。
+进度只存在你的浏览器里。"复制带进度的链接"可以换到另一台设备；链接里有你填的内容，只发给自己。如果你自己搭了一份这个网站，打开一次 `prep.html?own=site`，它就会作为你的项目写进去；加上 `&log=<你的表格链接>`，计划里就会一直有打开上班记录表的链接（只认 Claude、Google、微软、Notion、iCloud 的链接）。所有任务都是 `src/prep/plan.js` 里的文字，可以直接改。
 
 页面其余部分：
 

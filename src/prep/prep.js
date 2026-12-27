@@ -709,7 +709,14 @@ async function boot() {
   ansInit();
   planReadLink();
   addEventListener('hashchange', () => { if (/^#b=/.test(location.hash)) location.reload(); });   // a progress link opened in the same tab
-  if (usp.get('own') === 'site') { planState().own = 'site'; saveA(); }
+  // set once by a link: "this site is my own project", and where the reader keeps the work log
+  if (usp.get('own') === 'site' || logUrl(usp.get('log'))) {
+    if (usp.get('own') === 'site') planState().own = 'site';
+    if (logUrl(usp.get('log'))) planState().n.logUrl = logUrl(usp.get('log'));
+    saveA();
+    const q = new URLSearchParams(location.search); q.delete('own'); q.delete('log');
+    history.replaceState(null, '', `${location.pathname}?${q}${location.hash}`);
+  }
   // a link from the main page can carry the track to prepare for
   if (isMitb() && TRACK_PACK[normTrack(usp.get('t'))]) { qSet('track', normTrack(usp.get('t'))); saveA(); }
   render();
