@@ -14,6 +14,7 @@ The page starts from the master's programme and everything below follows the one
 
 1. **Summary**: the recommended (or chosen) programme, your admission chance, how many jobs you could apply for after it, your chance of staying in Singapore, when your money is enough, and one line comparing with applying now without a master's.
 2. **Master's programmes**: about 290 full-time programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, plus five optional ones at ESSEC, INSEAD and SP Jain (off unless ticked). Programmes you can realistically get into (Likely / Good chance) come first, ranked from the best chance of staying in Singapore down, including ones outside your bachelor's field (marked "Field switch"); reaches and programmes blocked by tests, work experience or background are folded at the end, ranked the same way. A programme that usually takes another background is one admission level harder. Press "Choose this programme" to make the rest of the page follow it. SMU's Master of IT in Business (MITB) also shows its five tracks side by side: what each one is about, how much programming it needs, SMU's employment rate and starting pay, today's jobs, and which one suits you.
+   - **Pick a direction** at the top: one of MITB's five tracks, or one of another programme's directions. Official employment rate and pay (MITB), jobs you can apply to, median pay, realistic openings, the job list, skills, plan and pass figures all follow it. The choice is remembered, goes into the link you can copy, and is shared with the prep page. A bar with the directions stays on top while you scroll.
 3. **Jobs after the chosen programme**, by direction: MITB's five tracks, or the industries of other programmes, plus the job titles you typed. Open a direction and you see:
    - one-click searches on LinkedIn, JobStreet, Indeed and Glassdoor
    - open jobs on employers' own career sites, with the experience each advert asks for, whether it helps with a visa and whether Chinese is needed; adverts for citizens/PRs only or without visa sponsorship are left out if you need a pass
@@ -155,6 +156,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 1. **结论**：推荐（或你选）的项目、录取把握、读完后能投多少职位、留新加坡的机会、钱什么时候够，再加一行和"不读硕士、现在直接找"的对比。
 2. **硕士项目**：NUS、NTU、SMU、SUTD、SIT、SUSS 约 290 个全日制项目，另有 ESSEC、INSEAD、SP Jain 的 5 个项目可选（默认不选）。现实能录的（稳／有机会）排前面，按留新加坡的机会从高到低排，跟本科不对口的也一起排（标出"转专业"）；冲刺的、被考试、工作经验或专业背景卡住的折叠在最后，也按留新机会排。项目一般招别的专业背景的，录取把握降一档。点"选这个项目"，下面全部跟着它变。SMU 的商业信息技术硕士（MITB）还会把五个方向并排对比：学什么、编程多不多、SMU 官方就业率和起薪、今天的职位、哪个最适合你。
+   - 最上面可以**选方向**：MITB 选五个方向之一，其他项目选它对口的方向。选了以后，官方就业率和起薪（MITB）、能投的职位、中位月薪、真实机会、职位清单、技能、在校计划、签证数字都跟着换。选择会记住，也会带进复制的链接，并且和申请准备页同步。往下滚动时，顶上一直有一条可以换方向的栏。
 3. **读完这个项目能做的工作**，按方向分：MITB 按它的五个方向，其他项目按对口的行业，再加上你填的岗位。点开一个方向，能看到：
    - LinkedIn、JobStreet、Indeed、Glassdoor 的一键搜索
    - 公司官网正在招的职位，写明要几年经验、办不办准证、要不要会中文；需要准证的人看不到写明只招本地人或不办准证的
