@@ -101,7 +101,7 @@ Why the function: a static GitHub Pages site cannot read MyCareersFuture from th
 
 **Where to apply and where the numbers come from are kept apart.**
 
-- **Employers' own career sites** are the list to apply from for anyone who is not a citizen or PR. About 60 employers are read once a day from the job feeds their recruiting systems publish for this use (Greenhouse, Lever, Ashby, SmartRecruiters, Workable; list in `lib/boards.mjs`). `lib/adtext.mjs` reads each advert for the years of experience asked for, citizens/PRs only, no visa sponsorship, sponsorship offered and languages. Unclear wording can be missed, so read the advert before you apply.
+- **Employers' own career sites** are the list to apply from for anyone who is not a citizen or PR. About 60 employers are read once a day from the job feeds their recruiting systems publish for this use (Greenhouse, Lever, Ashby, SmartRecruiters, Workable; list in `lib/boards.mjs`). `lib/adtext.mjs` reads each advert for the years of experience asked for, citizens/PRs only, no visa sponsorship, sponsorship offered and languages. Adverts that have been up for over a year are listed last and not counted, because they often only collect CVs. Unclear wording can be missed, so read the advert before you apply.
 - **Large employers without a feed** (DBS, Standard Chartered, HSBC, TikTok, ByteDance, Shopee, Grab, the Big Four except KPMG, Accenture, Google, Microsoft, Amazon, Singapore Airlines, Changi Airport Group, SATS, ST Engineering, Singtel) are links to the search on their own sites (`lib/employers.mjs`).
 - **LinkedIn, JobStreet, Indeed and Glassdoor** offer no public job feed, their terms forbid automatic collection and they block programs, so the site opens their live results instead of copying them. Their jobs are not all on the government portal: of 120 data, risk, business analysis, AI and cybersecurity jobs checked on JobStreet on 26 December 2026, a little over four in ten had the same ad there.
 - **MyCareersFuture** (the government portal) is used for market figures and for ranking programmes. Only citizens and PRs can apply there. It still says a lot to a foreigner: an employer must advertise a job there for at least 14 days before applying for an Employment Pass or S Pass, also for foreign graduates of Singapore universities (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more).
@@ -242,7 +242,7 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 
 **去哪投，和数字从哪来，是分开的。**
 
-- **公司官网**：不是公民/PR 的人，从这份清单投。约 60 家公司，每天读一次它们招聘系统公开发布的职位数据（Greenhouse、Lever、Ashby、SmartRecruiters、Workable，名单在 `lib/boards.mjs`）。`lib/adtext.mjs` 会读每条广告的正文，认出要求几年经验、是不是只招公民/PR、不办准证、可以办准证、要什么语言。写得不清楚的可能认不出来，投之前自己看一眼广告。
+- **公司官网**：不是公民/PR 的人，从这份清单投。约 60 家公司，每天读一次它们招聘系统公开发布的职位数据（Greenhouse、Lever、Ashby、SmartRecruiters、Workable，名单在 `lib/boards.mjs`）。`lib/adtext.mjs` 会读每条广告的正文，认出要求几年经验、是不是只招公民/PR、不办准证、可以办准证、要什么语言。挂了一年多的广告排在最后、不算进数字，因为常常只是长期收简历。写得不清楚的可能认不出来，投之前自己看一眼广告。
 - **没有公开数据的大公司**（星展、渣打、汇丰、TikTok、字节跳动、Shopee、Grab、德勤、普华永道、安永、埃森哲、谷歌、微软、亚马逊、新加坡航空、樟宜机场集团、SATS、新科工程、新加坡电信）：给的是它们官网搜索的链接（`lib/employers.mjs`）。
 - **LinkedIn、JobStreet、Indeed、Glassdoor**：没有公开的职位数据接口，条款禁止程序抓取，也会拦截，所以网站直接打开它们的搜索结果，不复制内容。它们的职位不都在政府网站上：2026 年 12 月 26 日在 JobStreet 抽查 120 个数据、风控、商业分析、AI、网络安全职位，约四成多在政府网站上有同一条广告。
 - **MyCareersFuture**（政府网站）：只用来看行情和给硕士项目排序。只有公民和 PR 能在上面申请。但它对外国人仍有参考价值：公司给外国人办 EP 或 S Pass 之前，必须先在上面登满 14 天广告，招新加坡大学的外国毕业生也一样（10 人以下公司、月薪 22,500 新元以上等可豁免）。

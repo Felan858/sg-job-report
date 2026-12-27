@@ -24,7 +24,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .scroll{overflow-x:auto}html{scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:91px!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:84px;margin-inline-start:-91px;font-size:13px;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 .top{background:var(--ink);color:var(--bg)}
 .top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-top:18px;padding-bottom:16px}
 .top h1{font-size:clamp(24px,3.6vw,36px)}
@@ -1023,8 +1023,13 @@ function qualsOf(major, mc, prog) {
 const qualOk = (j, sc) => !j.need || !sc.quals || sc.quals.has(j.need);
 // recruitment agencies that post under their own name (newer data marks these when it is scraped)
 const AGENCY_NAME = /recruit|staffing|personnel|manpower|adecco|randstad|persol|kelly services|hays|michael page|robert walters|robert half|morgan mckinley|talent|search|placement|\bhr\b|employment|consultancy|gmp |gravitas|scientec|\beque\b|ambition|d ?l resources|\bstaff|outsourc|hudson|kerry consulting|charterhouse|cornerstone global|morgan philips|bgc group|beathchapman|quess|jac recruitment|pasona|primestaff|workforce|\bjobs?\b|jobster|wecruit|careers\b|flintex/i;
+// an "employer" with ads in a dozen or more unrelated industries is an agency or an outsourcing firm, not a place to name
+let WIDE = new Set();
 function decodeJobs() {
   const d = J;
+  const per = new Map();
+  for (const r of d.rows) { const o = per.get(r[2]) || {n: 0, c: new Set()}; o.n++; for (const c of r[8]) o.c.add(c); per.set(r[2], o); }
+  WIDE = new Set([...per].filter(([, o]) => o.n >= 20 && o.c.size >= 12).map(([i]) => d.cos[i] || ''));
   SKN = d.skills.map(skNorm);
   SKFREQ = new Array(d.skills.length).fill(0);
   JOBS = d.rows.map((r, i) => {
@@ -1195,12 +1200,24 @@ function kwTokens(q) {
   s = s.replace(/[\u4e00-\u9fff]+/g, ' ');
   return norm(s).split(' ').filter((w) => w && !['and', 'of', 'the', 'in', 'for', 'a', 'an', '&'].includes(w));
 }
+// a job title typed in English, in Chinese, when every word of it is in the word list
+function kwZh(toks) {
+  const out = [];
+  for (let i = 0; i < toks.length;) {
+    let hit = null;
+    for (let n = toks.length; n > i && !hit; n--) { const e = toks.slice(i, n).join(' '), z = KWZH.find(([zh, en]) => en === e && /[\u4e00-\u9fff]/.test(zh)); if (z) hit = [z[0], n]; }
+    if (!hit) return '';
+    out.push(hit[0]); i = hit[1];
+  }
+  return out.join('');
+}
 function targetsOf(p) {
   const out = [];
   for (const q of p.kws || []) {
     const toks = kwTokens(q);
     if (!toks.length) continue;
-    out.push({key: 'k:' + q.toLowerCase(), type: 'kw', label: q, toks, rx: toks.map((w) => new RegExp(' ' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))});
+    const zh = ZH() && !/[\u4e00-\u9fff]/.test(q) ? kwZh(toks) : '';
+    out.push({key: 'k:' + q.toLowerCase(), type: 'kw', label: zh ? `${zh}（${q}）` : q.replace(/^[a-z]/, (c) => c.toUpperCase()), toks, rx: toks.map((w) => new RegExp(' ' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))});
   }
   for (const id of p.cats || []) out.push({key: 'c:' + id, type: 'cat', id, label: catName(id)});
   return out;
@@ -1675,14 +1692,16 @@ function suitCtx(p) {
 }
 // A job on an employer's own career site for someone in that situation. The daily run reads the advert for the years asked
 // for and for "citizens/PRs only" or "no visa" (lib/adtext.mjs); jobs fetched since then have only a title.
-//   local: not open to you; bg: needs another degree; fit, stretch, check (no years stated); more: up to 3 years short; far
+//   local: not open to you; bg: needs another degree; fit, stretch, check (no years stated); more: up to 3 years short; far;
+//   old: up for over a year, so it may only be collecting CVs (shown last, not counted)
+const OLD_AD = 365 * 864e5;
 function siteK(j, sc) {
   const fl = j.fl || 0;
   if (!openW({flags: fl, gov: false}, sc)) return 'local';
   if (!qualOk(j, sc)) return 'bg';
   const ex = j.x == null ? (j.sen || null) : Math.max(j.x, j.sen);
-  if (ex == null) return 'check';
-  const k = ex <= sc.exp + 1e-9 ? 'fit' : ex - sc.exp <= 1 + 1e-9 ? 'stretch' : ex - sc.exp <= 3 + 1e-9 ? 'more' : 'far';
+  const k = ex == null ? 'check' : ex <= sc.exp + 1e-9 ? 'fit' : ex - sc.exp <= 1 + 1e-9 ? 'stretch' : ex - sc.exp <= 3 + 1e-9 ? 'more' : 'far';
+  if (k !== 'far' && j.posted && Date.now() - j.posted > OLD_AD) return 'old';
   return k === 'fit' && sc.ltvp && (fl & FL.LOCAL) && !(fl & FL.LTVPOK) ? 'stretch' : k;
 }
 const SITE_OK = ['fit', 'stretch', 'check'];
@@ -1765,7 +1784,7 @@ function compute() {
   const suitC = suitCtx(p), suit = plan && plan.prog.id === TRK.MITB ? TRK.rankTracks(suitC) : null;
   const targets = !F.length ? userTargets : [
     ...(suit ? suit.map((r) => { const tk = TRK.MITB_TRACKS.find((x) => x.k === r.k); return {key: 't:' + r.k, type: 'trk', id: r.k, label: L(tk.en, tk.zh), prog: true, tk, suit: r}; }) : []),
-    ...userTargets.filter((tg) => tg.type === 'kw' && !(suit && TRK.tracksOf(tg.toks.join(' '), [21, 5]).length)).map((tg) => ({...tg, inF: F})),
+    ...userTargets.filter((tg) => tg.type === 'kw' && !(suit && (TRK.tracksOf(tg.toks.join(' '), [21, 5]).length || tg.toks.every((w) => /^(?:data|analytics|analysis|analyst|digital|fintech|tech|it|ai|cyber)$/.test(w))))).map((tg) => ({...tg, inF: F})),
     ...(suit ? [] : F.map((id) => ({key: 'c:' + id, type: 'cat', id, label: catName(id), prog: true}))),
   ];
   const P0 = buildPool(targets);
@@ -1780,7 +1799,7 @@ function compute() {
     const tl = ' ' + String(j.title).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ', cs = j.cats || [];
     const trk = suit ? TRK.tracksOf(j.title, [...cs, ...(srcCats.get(j.co) || [])]) : [];
     const keys = targets.filter((tg) => tg.type === 'trk' ? trk.includes(tg.id) : tg.type === 'cat' ? cs.includes(tg.id) : tg.rx.every((rx) => rx.test(tl)) && (!tg.inF || cs.some((c) => tg.inF.includes(c)))).map((tg) => tg.key);
-    const row = {...j, keys, sen: j.level === 'entry_level' || j.level === 'internship' ? 0 : senFloor(j.title, j.fl || 0), need: needOf(j.title)};
+    const row = {...j, keys, sen: j.level === 'entry_level' || j.level === 'internship' ? 0 : Math.max(senFloor(j.title, j.fl || 0), /\bstaff\b/i.test(j.title) ? 4 : 0), need: needOf(j.title)};
     return {...row, k: {after: siteK(row, after.sc), now: siteK(row, now.sc)}};
   }).filter((j) => j.keys.length);
   const siteCount = (scen, key) => other.filter((j) => (!key || j.keys.includes(key)) && SITE_OK.includes(j.k[scen])).length;
@@ -1792,7 +1811,11 @@ function compute() {
     const mids = open.map((i) => JOBS[i].mid).sort((a, b) => a - b);
     const coCount = new Map();
     for (const i of open) { const r = after.res.get(i); if (!r || (r.k !== 'fit' && r.k !== 'stretch')) continue; const j = JOBS[i]; if (j.flags & (FL.AGENCY | FL.HIDDENCO)) continue; coCount.set(j.co, (coCount.get(j.co) || 0) + 1); }
-    const tops = [...coCount].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
+    if (!cit) {
+      coCount.clear();
+      for (const j of other) if (j.keys.includes(tg.key) && (SITE_OK.includes(j.k.after) || j.k.after === 'more')) coCount.set(j.co, (coCount.get(j.co) || 0) + (SITE_OK.includes(j.k.after) ? 1 : 0.2));
+    }
+    const tops = [...coCount].filter(([c, k]) => !cit || (k > 1 && !WIDE.has(c))).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
     const n = now.by.get(tg.key), a = after.by.get(tg.key);
     const oth = {after: siteCount('after', tg.key), now: siteCount('now', tg.key)};
     return {tg, idx, open, n, a, tops, oth, med: mids.length ? mids[Math.floor(mids.length / 2)] : null,
@@ -1931,7 +1954,7 @@ function reviewLinks(co) {
 // ---------- render: jobs after the chosen programme (directions open into their job lists) ----------
 const SRC_NAME = {gh: 'Greenhouse', lv: 'Lever', ash: 'Ashby', sr: 'SmartRecruiters', adzuna: 'Adzuna'};
 const agoDay = (d) => { const n = Math.round((TODAY - fromDay(d)) / 864e5); return n <= 0 ? L('today', '今天') : L(n + 'd ago', n + ' 天前'); };
-const agoMs = (ms) => { if (!ms) return '—'; const n = Math.round((Date.now() - ms) / 864e5); return n <= 0 ? L('today', '今天') : L(n + 'd ago', n + ' 天前'); };
+const agoMs = (ms) => { if (!ms) return '—'; const n = Math.round((Date.now() - ms) / 864e5); if (n > 365) return L(`over ${Math.floor(n / 365)} yr ago`, `${Math.floor(n / 365)} 年多前`); return n <= 0 ? L('today', '今天') : L(n + 'd ago', n + ' 天前'); };
 const KIND = {fit: ['t-ok', 'Strong match', '稳投'], stretch: ['t-amb', 'Worth a try', '可以试'], check: ['t-mute', 'Experience not stated', '没写经验']};
 function jobRows(d, sc) {
   const sort = $('jobsort').value || 'match';
@@ -1941,14 +1964,15 @@ function jobRows(d, sc) {
   return rows;
 }
 // jobs on employers' own career sites
-const SITE_KIND = {fit: ['t-ok', 'Strong match', '稳投'], stretch: ['t-amb', 'Worth a try', '可以试'], check: ['t-mute', 'Years not stated', '没写要几年经验'], more: ['t-mute', '1–3 more years needed', '还差 1–3 年经验']};
+const SITE_KIND = {fit: ['t-ok', 'You meet the years asked', '经验够'], stretch: ['t-amb', 'One year short, try', '差一年内，可以试'], old: ['t-mute', 'Up for over a year', '挂了一年多'], check: ['t-mute', 'Years not stated', '没写要几年经验'], more: ['t-mute', '1–3 more years needed', '还差 1–3 年经验']};
 function siteJobs(d, scen) {
-  const all = (R.other || []).filter((j) => j.keys.includes(d.tg.key)), kr = {fit: 0, stretch: 1, check: 2, more: 3};
+  const all = (R.other || []).filter((j) => j.keys.includes(d.tg.key)), kr = {fit: 0, stretch: 1, check: 2, more: 3, old: 4};
   const zhU = (l) => (l === 'zh' || l === 'yue') && R.u.langs.has(l);
   const rows = all.filter((j) => kr[j.k[scen]] != null).sort((x, y) => (kr[x.k[scen]] - kr[y.k[scen]]) || (R.cit ? 0 : ((x.fl || 0) & FL.LOCALISH) - ((y.fl || 0) & FL.LOCALISH)) || ((y.lg || []).some(zhU) - (x.lg || []).some(zhU)) || ((y.posted || 0) - (x.posted || 0)));
   const n = (k) => all.filter((j) => j.k[scen] === k).length, okN = rows.filter((j) => SITE_OK.includes(j.k[scen])).length, show = ui.siteN.get(d.tg.key) || 12, shown = rows.slice(0, show);
   const left = [n('local') ? L(`${fmt(n('local'))} for citizens/PRs only or without visa sponsorship`, `${fmt(n('local'))} 个写明只招本地人或不办准证`) : '', n('far') ? L(`${fmt(n('far'))} asking for more experience`, `${fmt(n('far'))} 个要更多年经验`) : '', n('bg') ? L(`${fmt(n('bg'))} needing another degree`, `${fmt(n('bg'))} 个要别的专业`) : ''].filter(Boolean);
-  const leftTxt = left.length ? `<p class="small mute">${esc(L(`Left out: ${left.join('; ')}.`, `没列出来的：${left.join('；')}。`))}</p>` : '';
+  const leftTxt = (left.length ? `<p class="small mute">${esc(L(`Left out: ${left.join('; ')}.`, `没列出来的：${left.join('；')}。`))}</p>` : '')
+    + (n('old') ? `<p class="small mute">${esc(L(`${fmt(n('old'))} have been up for over a year: they are at the end and not counted, because such adverts often only collect CVs.`, `有 ${fmt(n('old'))} 个挂了一年多，排在最后、不算进数字：这种广告常常只是长期收简历。`))}</p>` : '');
   const head = `<h3 class="sub">${esc(L(`On employers' own career sites now: ${fmt(okN)} you could apply to`, `公司官网正在招的：你能投 ${fmt(okN)} 个`))}</h3>`;
   if (!rows.length) return head + `<p class="small mute">${esc(L('None today at the employers this page can read. Use the searches above and below.', '这个页面能自动读到的公司今天没有合适的，用上面和下面的搜索。'))}</p>` + leftTxt;
   return head + `<div class="scroll"><table class="stack"><thead><tr><th>${L('Job', '职位')}</th><th class="n">${L('Experience asked', '要求经验')}</th><th>${L('Posted', '发布')}</th><th>${L('Apply', '投递')}</th></tr></thead><tbody>` + shown.map((j) => {
@@ -2023,7 +2047,7 @@ function renderJobs() {
       L('On company sites, open to you ', '公司官网你能投 ') + `<strong>${fmt(oth)}</strong>`,
       L('Similar ads on the market ', '市场上同类广告 ') + `<strong>${fmt(d.idx.length)}</strong>`,
       d.med ? L('Median pay ', '中位月薪 ') + `<strong>S$${fmt(d.med)}</strong>` : '',
-      d.tops.length ? L('Often hiring: ', '常招的公司：') + esc(d.tops.map(coShow).join(ZH() ? '、' : ', ')) : '',
+      d.tops.length ? L('Hiring now: ', '正在招的有：') + esc(d.tops.join(ZH() ? '、' : ', ')) : '',
     ] : [
       L('Strong ', '稳投 ') + `<strong>${fmt(c.fit)}</strong> · ${L('try ', '可以试 ')}<strong>${fmt(c.stretch)}</strong>${c.check ? ` · ${L('not stated ', '没写经验 ')}${fmt(c.check)}` : ''}`,
       d.med ? L('Median pay ', '中位月薪 ') + `<strong>S$${fmt(d.med)}</strong>` : '',
