@@ -21,6 +21,8 @@ const BASE = {v: 3, birth: '2004-06', rtw: 'pass', edu: 'bachelor', school: '', 
   wstart: '2027-01', wyears: 3, inc: 4000, spend: 1500, sav: 0, job: 'Operations', plan: MITB};
 const PEOPLE = [
   {who: 'finance graduate, SMU MITB', lang: 'zh', w: 1280, show: true, p: {}},
+  {who: 'finance graduate, SMU MITB, permanent jobs only, phone', lang: 'zh', w: 390, quick: true, p: {perm: true}},
+  {who: 'the same, wants data analysis', lang: 'zh', w: 390, quick: true, p: {perm: true}, ans: {goalBy: {itbiz: ['finsvc', 'indus']}}},
   {who: 'marketing graduate on a family pass, SMU MiM, phone', lang: 'zh', w: 390, p: {rtw: 'ltvp', major: 'Marketing', plan: 'smu-msc-in-management-mim'}},
   {who: 'finance graduate, no programme picked', lang: 'zh', w: 1280, p: {plan: ''}},
   {who: 'computing graduate, NUS Master of Computing', lang: 'en', w: 1280, tech: true, p: {major: 'Computer Science', plan: 'nus-master-of-computing-general-track', skills: ['Python', 'SQL']}},
@@ -59,11 +61,11 @@ const LOOK = () => {
 };
 const badText = (where, text) => { const m = BAD_TEXT.exec(text); if (m) bad(`${where}: "${flat(text.slice(Math.max(0, m.index - 60), m.index + 40))}"`); };
 
-async function person({who, lang, w, show, tech, p}) {
+async function person({who, lang, w, show, tech, quick, p, ans}) {
   const ctx = await browser.newContext({viewport: {width: w, height: 900}, serviceWorkers: 'block'});
   // only the site itself: the result depends on the day's data, and no other site is contacted
   await ctx.route((u) => !u.href.startsWith(base), (r) => r.abort());
-  await ctx.addInitScript(([prof, l]) => { if (!localStorage.getItem('sg-report-profile')) { localStorage.setItem('sg-report-profile', prof); localStorage.setItem('sg-lang', l); } }, [JSON.stringify({...BASE, ...p}), lang]);
+  await ctx.addInitScript(([prof, l, an]) => { if (!localStorage.getItem('sg-report-profile')) { localStorage.setItem('sg-report-profile', prof); localStorage.setItem('sg-lang', l); if (an) localStorage.setItem('sg-answers', an); } }, [JSON.stringify({...BASE, ...p}), lang, ans ? JSON.stringify(ans) : '']);
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await page.goto(base + 'index.html');
@@ -108,7 +110,7 @@ async function person({who, lang, w, show, tech, p}) {
   }
 
   // prep page: the materials follow the direction
-  if ((p.plan === undefined ? BASE.plan : p.plan) === MITB) {
+  if (!quick && (p.plan === undefined ? BASE.plan : p.plan) === MITB) {
     const docs = new Set();
     for (const d of dirs) {
       await page.goto(base + 'index.html?d=' + d.k); await page.waitForTimeout(1200);

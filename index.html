@@ -1878,7 +1878,7 @@ const relLabel = (r) => r >= 1.2 ? ['t-main', L('Strong fit', '很对口')] : r 
 // Graduate Employment Survey 2025 (MOE, March 2026). The salary is the school part of the chance of staying in Singapore.
 const GES = {NUS: {pay: 4746, emp: 89.8}, NTU: {pay: 4550}, SMU: {pay: 4747, emp: 91.4}, SUTD: {pay: 4900}, SIT: {pay: 4230}, SUSS: {pay: 4224, emp: 89.3}};
 const GES_SRC = 'https://www.moe.gov.sg/api/media/b26f8eed-8a89-47e3-b82f-c2c239786342/Joint-Web-Publication-GES-2025.pdf';
-const progClasses = (pr) => pr._cls || (pr._cls = majorClasses(pr.name + ' ' + (pr.fac || '')));
+const progClasses = (pr) => pr._cls || (pr._cls = majorClasses(pr.name + ' ' + String(pr.fac || '').replace(/\b(?:arts|humanities)\b.*\bsocial sciences?\b/i, 'arts')));
 // the MyCareersFuture industries a bachelor's field usually leads to, to compare with each programme's industries
 const MAJOR_CATS = [
   [/actuar|精算/, [22, 34, 5]], [/financ|banking|金融|银行|投资|证券/, [5, 34, 22]], [/account|audit|会计|审计|财务|税/, [1, 5]], [/insurance|保险/, [22, 5]],
