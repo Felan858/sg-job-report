@@ -13,7 +13,7 @@ import {salesOut} from '../lib/sales.mjs';
 import {dupesOut} from '../lib/dedupe.mjs';
 import {tracksOf} from '../lib/tracks.mjs';
 import {VKEY, skillsIn} from '../lib/skills.mjs';
-import {TRACKS, guess, learn, topSkills} from '../lib/learn.mjs';
+import {TRACKS, learn} from '../lib/learn.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -130,28 +130,31 @@ console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skil
 
 function learnToday(market, sites, prev) {
   const tagSkills = new Map(), ofTag = (t) => { let v = tagSkills.get(t); if (!v) tagSkills.set(t, v = skillsIn(t)); return v; };
+  const plain = (t) => String(t).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9+#.]+/g, ' ').trim();
   const srcCats = new Map(((sites && sites.sources) || []).map((x) => [x.name, x.cats || []])), site = ((sites && sites.jobs) || []).filter((j) => j.sk);
   const rows = [
-    ...[...market.values()].map((r) => ({id: r.uuid, r, title: r.title, v: [...new Set(r.skills.flatMap(ofTag))], y: tracksOf(r.title, r.cats), s: 'm'})),
+    ...[...market.values()].map((r) => ({id: r.uuid, r, title: r.title, v: [...new Set(r.skills.flatMap(ofTag))], tags: [...r.skills.map(plain), ...r.cats.map((c) => 'industry ' + c)], y: tracksOf(r.title, r.cats), s: 'm'})),
     ...site.map((j) => ({id: j.id, j, title: j.title, v: j.sk, y: tracksOf(j.title, [...(j.cats || []), ...(srcCats.get(j.co) || [])]), s: 'c'})),
   ];
-  const model = learn(rows), extra = {}, found = Object.fromEntries(TRACKS.map((k) => [k, {m: [], c: []}]));
-  for (const x of rows) {
-    x.g = guess(model, x);
-    if (x.s === 'c') { if (x.g.length) x.j.tk = x.g; else delete x.j.tk; } else if (x.g.length) extra[x.id] = x.g;
-    for (const k of x.g) found[k][x.s].push(x.title);
-  }
+  const got = learn(rows), extra = {}, checks = {}, tops = {};
+  for (const x of rows) { x.g = []; if (x.j) delete x.j.tk; }
+  for (const k of TRACKS) for (const s of ['m', 'c']) for (const i of got[k][s].add) rows[i].g.push(k);
+  for (const x of rows) if (x.g.length) { if (x.s === 'c') x.j.tk = x.g; else extra[x.id] = x.g; }
   // figures of the day for each track: ads, company-site jobs, median pay, and openings for a new graduate who needs a pass
-  const day = {d: today}, t = dayNum(today);
+  const day = {d: today}, t = dayNum(today), share = (list) => { const n = new Array(VKEY.length).fill(0); for (const x of list) for (const f of x.v) n[f]++; return n.map((c) => c / Math.max(1, list.length)); };
+  const allM = share(rows.filter((x) => x.s === 'm')), allC = share(rows.filter((x) => x.s === 'c'));
   for (const k of TRACKS) {
-    const m = rows.filter((x) => x.s === 'm' && (x.y.includes(k) || x.g.includes(k))).map((x) => x.r), mids = m.map((r) => (r.mn + r.mx) / 2).sort((a, b) => a - b);
+    const mine = rows.filter((x) => x.y.includes(k) || x.g.includes(k)), m = mine.filter((x) => x.s === 'm').map((x) => x.r), mids = m.map((r) => (r.mn + r.mx) / 2).sort((a, b) => a - b);
     let g = 0;
     for (const r of m) if (!(r.flags & (F.LOCAL | F.NOSPONSOR)) && (r.mn + r.mx) / 2 >= 4000 && (r.exp == null || r.exp <= 1)) g += (r.flags & F.LOCALISH ? 0.5 : 1) / (1 + (r.apps || 0) / Math.max(7, t - r.posted));
-    day[k] = [m.length, rows.filter((x) => x.s === 'c' && (x.y.includes(k) || x.g.includes(k))).length, Math.round(mids[mids.length >> 1] || 0), Math.round(g * 10) / 10];
-    const q = model[k];
-    console.log(`learned ${k}: cut-offs ${JSON.stringify(q.cut)}, check ${JSON.stringify(q.test)}; skills ${topSkills(q).map(([i, w]) => VKEY[i] + ' ' + w).join(', ')}; new on the portal ${found[k].m.length}, on company sites ${found[k].c.length}; day ${JSON.stringify(day[k])}`);
-    if (process.env.SHOW_LEARNED) for (const s of ['m', 'c']) console.log(`  ${k} ${s}: ${found[k][s].slice(0, 60).map((x) => x.slice(0, 64)).join(' | ')}`);
+    day[k] = [m.length, mine.filter((x) => x.s === 'c').length, Math.round(mids[mids.length >> 1] || 0), Math.round(g * 10) / 10];
+    // the skills that set the track apart: how often its ads ask for them, against all ads (portal and company sites averaged)
+    const sm = share(mine.filter((x) => x.s === 'm')), sc = share(mine.filter((x) => x.s === 'c'));
+    tops[k] = VKEY.map((key, i) => [key, (sm[i] + sc[i]) / 2, (allM[i] + allC[i]) / 2]).filter(([, a, b]) => a >= 0.06 && a >= 1.5 * b).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2])).slice(0, 14).map(([key, a, b]) => [key, Math.round(a * 100), Math.round(b * 100)]);
+    checks[k] = {m: {...got[k].m, add: got[k].m.add.length}, c: {...got[k].c, add: got[k].c.add.length}};
+    console.log(`learned ${k}: portal ${JSON.stringify(checks[k].m)}, company sites ${JSON.stringify(checks[k].c)}; day ${JSON.stringify(day[k])}; skills ${tops[k].map((x) => x.join(' ')).join(', ')}`);
+    if (process.env.SHOW_LEARNED) for (const s of ['m', 'c']) console.log(`  ${k} ${s}: ${got[k][s].add.slice(0, 60).map((i) => rows[i].title.slice(0, 64)).join(' | ')}`);
   }
   const hist = [...((prev && prev.hist) || []).filter((x) => x.d !== today), day].slice(-200);
-  return {v: 1, date: today, voc: VKEY, model, extra, found: Object.fromEntries(TRACKS.map((k) => [k, [found[k].m.length, found[k].c.length]])), hist};
+  return {v: 2, date: today, checks, extra, tops, hist};
 }
