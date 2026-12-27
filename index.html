@@ -1945,7 +1945,7 @@ const SITE_KIND = {fit: ['t-ok', 'Strong match', '稳投'], stretch: ['t-amb', '
 function siteJobs(d, scen) {
   const all = (R.other || []).filter((j) => j.keys.includes(d.tg.key)), kr = {fit: 0, stretch: 1, check: 2, more: 3};
   const zhU = (l) => (l === 'zh' || l === 'yue') && R.u.langs.has(l);
-  const rows = all.filter((j) => kr[j.k[scen]] != null).sort((x, y) => (kr[x.k[scen]] - kr[y.k[scen]]) || ((y.lg || []).some(zhU) - (x.lg || []).some(zhU)) || ((y.posted || 0) - (x.posted || 0)));
+  const rows = all.filter((j) => kr[j.k[scen]] != null).sort((x, y) => (kr[x.k[scen]] - kr[y.k[scen]]) || (R.cit ? 0 : ((x.fl || 0) & FL.LOCALISH) - ((y.fl || 0) & FL.LOCALISH)) || ((y.lg || []).some(zhU) - (x.lg || []).some(zhU)) || ((y.posted || 0) - (x.posted || 0)));
   const n = (k) => all.filter((j) => j.k[scen] === k).length, okN = rows.filter((j) => SITE_OK.includes(j.k[scen])).length, show = ui.siteN.get(d.tg.key) || 12, shown = rows.slice(0, show);
   const left = [n('local') ? L(`${fmt(n('local'))} for citizens/PRs only or without visa sponsorship`, `${fmt(n('local'))} 个写明只招本地人或不办准证`) : '', n('far') ? L(`${fmt(n('far'))} asking for more experience`, `${fmt(n('far'))} 个要更多年经验`) : '', n('bg') ? L(`${fmt(n('bg'))} needing another degree`, `${fmt(n('bg'))} 个要别的专业`) : ''].filter(Boolean);
   const leftTxt = left.length ? `<p class="small mute">${esc(L(`Left out: ${left.join('; ')}.`, `没列出来的：${left.join('；')}。`))}</p>` : '';
@@ -1957,7 +1957,7 @@ function siteJobs(d, scen) {
     if ((fl & FL.LTVPOK) && R.ltvp) tags.push(`<span class="tag t-ok">${L('takes LTVP', '接受 LTVP')}</span>`);
     if ((j.lg || []).some(zhU)) tags.push(`<span class="tag t-main">${L('Chinese needed: you have it', '要会中文，你有优势')}</span>`);
     else if ((j.lg || []).some((l) => !R.u.langs.has(l))) tags.push(`<span class="need">${esc((j.lg || []).filter((l) => !R.u.langs.has(l)).map((l) => L('needs ', '要') + langName(l)).join(', '))}</span>`);
-    if (fl & FL.LOCALISH) tags.push(`<span class="small mute">${L('mentions SC/PR', '提到公民/PR')}</span>`);
+    if ((fl & FL.LOCALISH) && !R.cit) tags.push(`<span class="tag t-amb">${L('prefers people who can already work in Singapore', '优先要已有工作资格的人')}</span>`);
     return `<tr><td><span class="tag ${k[0]}">${esc(L(k[1], k[2]))}</span> <span class="jt">${esc(j.title)}</span><br><span class="small mute">${esc(j.co)}${j.mn ? ` · S$${fmt(j.mn)}${j.mx ? '–' + fmt(j.mx) : '+'}` : ''}</span>${tags.length ? '<br>' + tags.join(' ') : ''}<br>${reviewLinks(j.co)}</td><td class="n">${ex == null ? '—' : ex === 0 ? L('none / fresh graduates', '不要求') : L(`${ex}+ yr`, `${ex} 年以上`)}</td><td class="small">${esc(agoMs(j.posted))}</td><td><a href="${esc(j.url)}" target="_blank" rel="noopener">${L('Apply', '去官网投')}</a></td></tr>`;
   }).join('') + `</tbody></table></div>` + (rows.length > shown.length ? `<button class="more" type="button" data-moresite="${esc(d.tg.key)}">${esc(L(`Show more (${fmt(rows.length - shown.length)} left)`, `再显示一些（还有 ${fmt(rows.length - shown.length)} 个）`))}</button>` : '') + leftTxt;
 }
@@ -2223,7 +2223,7 @@ function trackCards() {
   let mine = '';
   try { mine = (((JSON.parse(localStorage.getItem('sg-answers') || '{}') || {}).trackBy || {})[TRK.MITB]) || ''; if (mine === 'cyber') mine = 'cyb'; } catch (e) { mine = ''; }
   const f = TRK.TRACK_FACTS, tag = (at, r) => (at === 0 ? ['t-main', L('Best fit for you', '最适合你')] : at === 1 && r.gap < 2 ? ['t-ok', L('Second choice', '第二选择')] : r.gap ? ['t-amb', L('More programming needed', '要先补编程')] : ['t-mute', L('Also possible', '也可以选')]);
-  const rows = R.suit.map((r, at) => {
+  const emp = R.plan.prog.emp, rows = R.suit.map((r, at) => {
     const tk = TRK.MITB_TRACKS.find((x) => x.k === r.k), d = R.dirs.find((x) => x.tg.key === 't:' + r.k), tg = tag(at, r), why = TRK.trackWhy(r, R.suitC);
     const off = tk.emp == null ? L('SMU: started in August 2026, no graduate figures yet', 'SMU 官方：2026 年 8 月才开，还没有毕业生数据') : L(`SMU: ${tk.emp}% employed within 6 months, average starting pay S$${fmt(tk.pay)} a year`, `SMU 官方：6 个月内就业率 ${tk.emp}%，平均起薪 S$${fmt(tk.pay)}/年（每月约 S$${fmt(tk.pay / 12)}）`);
     const now = d ? L(`Today: ${fmt(d.oth.after)} jobs on company sites open to you, ${fmt(d.idx.length)} similar ads on the market${d.med ? `, median pay S$${fmt(d.med)} a month` : ''}`, `今天：公司官网你能投 ${fmt(d.oth.after)} 个，市场上同类广告 ${fmt(d.idx.length)} 个${d.med ? `，中位月薪 S$${fmt(d.med)}` : ''}`) : '';
@@ -2232,8 +2232,8 @@ function trackCards() {
       <div class="small">${esc(off)}</div>${now ? `<div class="small">${esc(now)}</div>` : ''}${why[0] ? `<div class="small mute">${esc(L('Why: ' + why[0] + '.', '理由：' + why[1] + '。'))}</div>` : ''}
       <div class="tb"><button type="button" class="pick" data-gotrk="t:${r.k}">${L('See its jobs', '看这个方向的职位')}</button> <a class="prepgo" href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${r.k}">${L('Prepare for this track →', '按这个方向准备材料 →')}</a></div></div>`;
   }).join('');
-  return `<div class="trks"><h4>${L('MITB has five tracks: compare them', 'MITB 分五个方向，对比一下')}</h4>${rows}<p class="small mute">${L(`The entry requirements are the same for all five. You pick one when you enrol and may switch once, with approval. Figures: SMU's report on the Class of 2024 (its pay page is headed Class of 2023); 75% of those jobs are in Singapore, and that class had 5.1 years of work experience on average, so expect less at first. The 80% above is the whole programme's Class of 2025, a different year. <a href="${f.report}" target="_blank" rel="noopener">Report</a> · <a href="${f.page}" target="_blank" rel="noopener">Programme page</a>`,
-    `五个方向的入学要求一样。入学时选定，之后最多换一次，要学校批准。就业率和起薪来自 SMU 2024 届就业报告（起薪那一页写的是 2023 届），其中 75% 的工作在新加坡；那一届平均有 5.1 年工作经验，你刚毕业时一般会低一些。上面的 80% 是整个项目 2025 届的就业率，和这里不是同一届。<a href="${f.report}" target="_blank" rel="noopener">就业报告</a> · <a href="${f.page}" target="_blank" rel="noopener">项目官网</a>`)}</p></div>`;
+  return `<div class="trks"><h4>${L('MITB has five tracks: compare them', 'MITB 分五个方向，对比一下')}</h4>${rows}<p class="small mute">${L(`The entry requirements are the same for all five. You pick one when you enrol and may switch once, with approval. Figures: SMU's report on the Class of 2024 (its pay page is headed Class of 2023); 75% of those jobs are in Singapore, and that class had 5.1 years of work experience on average, so expect less at first.${emp != null ? ` The ${emp}% above is the whole programme's Class of 2025, a different year.` : ''} <a href="${f.report}" target="_blank" rel="noopener">Report</a> · <a href="${f.page}" target="_blank" rel="noopener">Programme page</a>`,
+    `五个方向的入学要求一样。入学时选定，之后最多换一次，要学校批准。就业率和起薪来自 SMU 2024 届就业报告（起薪那一页写的是 2023 届），其中 75% 的工作在新加坡；那一届平均有 5.1 年工作经验，你刚毕业时一般会低一些。${emp != null ? `上面的 ${emp}% 是整个项目 2025 届的就业率，和这里不是同一届。` : ''}<a href="${f.report}" target="_blank" rel="noopener">就业报告</a> · <a href="${f.page}" target="_blank" rel="noopener">项目官网</a>`)}</p></div>`;
 }
 function progCard(x, i) {
   const {p, plan, auto} = R;
