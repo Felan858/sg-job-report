@@ -22,6 +22,7 @@ const BASE = {v: 3, birth: '2004-06', rtw: 'pass', edu: 'bachelor', school: '', 
 const PEOPLE = [
   {who: 'finance graduate, SMU MITB', lang: 'zh', w: 1280, show: true, p: {}},
   {who: 'marketing graduate on a family pass, SMU MiM, phone', lang: 'zh', w: 390, p: {rtw: 'ltvp', major: 'Marketing', plan: 'smu-msc-in-management-mim'}},
+  {who: 'finance graduate, no programme picked', lang: 'zh', w: 1280, p: {plan: ''}},
   {who: 'computing graduate, NUS Master of Computing', lang: 'en', w: 1280, tech: true, p: {major: 'Computer Science', plan: 'nus-master-of-computing-general-track', skills: ['Python', 'SQL']}},
   {who: 'citizen, economics, no programme picked, phone', lang: 'en', w: 390, p: {rtw: 'citizen', major: 'Economics', plan: ''}},
 ];
@@ -52,7 +53,7 @@ const LOOK = () => {
   const g = document.querySelector('#dirlist > details.dir');
   const rows = g ? [...g.querySelectorAll('table tbody tr')].filter((r) => r.querySelector('.jt')).map((r) => ({t: r.querySelector('.jt').textContent, co: (r.querySelector('.small.mute') || {textContent: ''}).textContent, tag: (r.querySelector('.tag') || {textContent: ''}).textContent, site: !!r.querySelector('a[data-open]')})) : [];
   return {head: T('#headline'), tiles: [...document.querySelectorAll('#tiles .tile')].map((x) => x.innerText), key: g ? g.dataset.key : '', sum: g ? g.querySelector('summary').innerText : '', rows,
-    skills: T('#skills-lead'), picks: [...document.querySelectorAll('#dirpick .dp')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
+    skills: T('#skills-lead'), progs: [...document.querySelectorAll('#proglist .prog')].slice(0, 10).map((x) => [x.querySelector('.hd'), ...x.querySelectorAll('.small')].slice(0, 3).map((e) => (e ? e.innerText : '')).join(' | ')), picks: [...document.querySelectorAll('#dirpick .dp')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
     text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth, tk: (JSON.parse(localStorage.getItem('sg-report-ctx') || '{}') || {}).tk || null,
     links: [...document.querySelectorAll('#dirlist a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https:\/\/|#)/.test(h)).slice(0, 5)};
 };
@@ -75,6 +76,8 @@ async function person({who, lang, w, show, tech, p}) {
   if (!a.tiles.length) bad(`${who}: no figures under the headline`);
   console.log(`\n== ${who}: ${flat(a.head)}`);
   a.picks.forEach((x) => console.log('   ' + (x.on ? '* ' : '  ') + flat(x.t)));
+
+  if (p.plan === '') a.progs.forEach((x, i) => console.log(`   #${i + 1} ${flat(x).slice(0, 230)}`));
 
   // every direction: the page has to follow the click
   const dirs = a.picks.filter((x) => x.k), seen = [];
