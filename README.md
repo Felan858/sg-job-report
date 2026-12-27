@@ -51,7 +51,7 @@ Every programme card has a **How to apply** button (also "Application prep" at t
 7. **Projects to build**: two or three projects matched to the programme type and to your industry (typed as your job), with steps, real public data sources, a CV line and how to talk about it.
 8. **Admission test**: SMU Admissions Test facts and tips, with links to the practice test.
 9. **Interview**: common and programme-specific questions with what they check and how to answer, hints from your profile, and a practice mode (random question, 2-minute timer, optional recording that stays on your device).
-10. **After you get in**: job titles with one-click searches, how to look for internships and jobs, and which pass to use for studying, interning and working (Student's Pass, an LTVP through a citizen or PR spouse, or an LTVP or Dependant's Pass through other family).
+10. **After you get in**: job titles with one-click searches, how to look for internships and jobs, and which pass to use for studying, interning and working (Student's Pass, an LTVP through a citizen or PR spouse, or an LTVP or Dependant's Pass through a spouse on a work pass or parents). It also says whether a family pass is still open at your age: through parents it generally stops at 21.
 
 The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026 and then weekly, see below). MITB has the most detail; other programmes get the CV, statements and referee advice by programme type (business IT, technology, management, finance, quantitative, economics, accounting, operations). All other universities get the general version, with dates moved from the programme listing. Your answers, ticks and courses are saved only in your browser. The materials are written by fixed rules in the page itself: nothing calls an AI service and nothing costs money.
 
@@ -192,7 +192,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 7. **要打造的项目**：按项目类型和你的行业（填的工作）挑 2–3 个项目，给出步骤、真实的公开数据来源、简历写法和面试讲法。
 8. **入学考试**：SMU 内测的官方信息和技巧，链接到模拟考。
 9. **面试**：通用题和项目专属题，写明考察什么、怎么答，按你的资料给提示，还有练习模式（随机抽题、2 分钟计时、可选录音，录音只留在你的设备上）。
-10. **录取后**：岗位名称和一键搜索、怎么找实习和工作，以及读书、实习、工作分别用哪种准证（学生准证、配偶是公民或 PR 的 LTVP、跟着其他家人的 LTVP 或 DP）。
+10. **录取后**：岗位名称和一键搜索、怎么找实习和工作，以及读书、实习、工作分别用哪种准证（学生准证、配偶是公民或 PR 的 LTVP、配偶拿工作准证或跟着父母的 LTVP 或 DP），并按你的年龄说明家属准证还能不能拿（跟着父母的一般到 21 岁为止）。
 
 SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对，之后每周自动核对，见下文）。MITB 最细；其他项目的简历、个人陈述和推荐人建议按项目类型生成（商业 IT、技术、管理、金融、量化、经济、会计、运营）。其他大学是通用版，日期按项目列表推算。你的答案、打勾和课程只存在你的浏览器里。材料由网页里固定的规则写出来，不调用任何 AI 服务，也不花钱。
 

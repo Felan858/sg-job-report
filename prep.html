@@ -2328,7 +2328,8 @@ function secIv() {
 }
 
 // 10 · internships, jobs and passes
-const SRC_PASS = {ica: 'https://www.ica.gov.sg/reside/STP', momStu: 'https://www.mom.gov.sg/passes-and-permits/work-pass-exemption-for-foreign-students', momLtvp: 'https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', ihl: 'https://www.ica.gov.sg/visitor/studentpass/ihl'};
+const SRC_PASS = {ica: 'https://www.ica.gov.sg/reside/STP', momStu: 'https://www.mom.gov.sg/passes-and-permits/work-pass-exemption-for-foreign-students', momLtvp: 'https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', ihl: 'https://www.ica.gov.sg/visitor/studentpass/ihl',
+  icaLtvp: 'https://www.ica.gov.sg/reside/LTVP/apply', momFam: 'https://www.mom.gov.sg/passes-and-permits/employment-pass/passes-for-family'};
 function passGuide() {
   if (P.rtw === 'citizen') return `<p>${L('As a citizen or PR you can study, intern and work without any pass.', '你是公民或 PR，读书、实习、工作都不用准证。')}</p>`;
   const a = (u, tx) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tx)}</a>`;
@@ -2339,10 +2340,16 @@ function passGuide() {
     [L('After graduating', '毕业以后'), L('Up to one year on a job-search LTVP (no work on it), then the employer applies for an EP or S Pass.', '可以申请最长一年找工作的 LTVP（不能用它上班），找到工作由公司办 EP 或 S Pass。'), L('You stay on your LTVP and work with the LOC: no salary minimum, quota or levy.', '继续用 LTVP，凭 LOC 上班：没有工资门槛，公司不占名额、不交外劳税。'), L('The employer applies for an EP or S Pass, like for other foreigners.', '和其他外国人一样，由公司办 EP 或 S Pass。')],
   ];
   const mine = P.rtw === 'ltvp' ? 2 : 0;
-  return `<div class="scroll"><table class="ptab"><thead><tr><th></th><th>${L('Student\'s Pass', '学生准证')}</th><th>${L('LTVP: spouse is a citizen or PR', 'LTVP：配偶是公民或 PR')}</th><th>${L('LTVP or Dependant\'s Pass through other family', 'LTVP 或 DP：跟着其他家人')}</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td${i === mine ? ' class="me"' : ''}>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>
+  // through parents, both ICA (LTVP) and MOM (Dependant's Pass) stop at 21; a spouse's route has no age limit
+  const b = /^(\d{4})-(\d{2})/.exec(P.birth || ''), d0 = targetIntake().d, age = b && d0 ? Math.floor((d0.getFullYear() * 12 + d0.getMonth() - (+b[1] * 12 + +b[2] - 1)) / 12) : null;
+  const fam = P.rtw === 'ltvp' ? '' : age != null && age >= 21
+    ? L(`<b>Is a family pass open to you?</b> Through parents, an LTVP or Dependant's Pass is generally only for unmarried children under 21. You will be ${age} when the programme starts, so what is left is a spouse: one who is a citizen or PR, or one who holds an EP or S Pass. With neither, take the Student's Pass.`,
+      `<b>先看家属准证你能不能拿：</b>跟着父母的 LTVP 或 DP，一般只给未满 21 岁、未婚的子女。你入学时 ${age} 岁，所以只剩配偶这条路：配偶是公民或 PR，或者配偶拿 EP 或 S Pass。两种都不是，就办学生准证。`)
+    : L("<b>Is a family pass open to you?</b> Through parents, an LTVP or Dependant's Pass is generally only for unmarried children under 21.", '<b>先看家属准证你能不能拿：</b>跟着父母的 LTVP 或 DP，一般只给未满 21 岁、未婚的子女。');
+  return `${fam ? `<p>${fam}</p>` : ''}<div class="scroll"><table class="ptab"><thead><tr><th></th><th>${L('Student\'s Pass', '学生准证')}</th><th>${L('LTVP: spouse is a citizen or PR', 'LTVP：配偶是公民或 PR')}</th><th>${L('LTVP or Dependant\'s Pass: spouse on a work pass, or parents (under 21 only)', 'LTVP 或 DP：配偶拿工作准证，或跟着父母（未满 21 岁）')}</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td${i === mine ? ' class="me"' : ''}>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="hint ok">${L('<b>Which to choose.</b> LTVP because your spouse is a citizen or PR: keep it and get the Pre-approved LOC before term starts; it is the easiest pass for interning and working. LTVP or DP through parents or a spouse on a work pass: take the Student\'s Pass for a full-time master\'s, or you will not be able to intern.', '<b>怎么选：</b>LTVP 是因为配偶是公民或 PR 的，留着它，开学前把 PLOC 办好，实习和上班都最省事。LTVP 或 DP 是跟着父母、或跟着拿工作准证的配偶的，读全日制就换学生准证，不然没法实习。')}</p>
     <p class="hint">${L('You would normally hold one pass at a time, so changing to a Student\'s Pass can mean giving up the LTVP. Ask ICA and the university\'s admissions office about your own case before you decide.', '一般同一时间只能拿一种准证，换成学生准证可能要放弃 LTVP。决定前把你的具体情况问清楚 ICA 和学校招生处。')}</p>
-    <p class="small mute">${L('Sources', '来源')}: ${a(SRC_PASS.ica, L('ICA, Student\'s Pass', 'ICA 学生准证'))} · ${a(SRC_PASS.momStu, L('MOM, foreign students working', 'MOM 外国学生工作规定'))} · ${a(SRC_PASS.momLtvp, L('MOM, LTVP holders working', 'MOM：LTVP 持有人工作'))} · ${a(SRC_PASS.ihl, L('ICA, job-search LTVP after graduating', 'ICA 毕业后找工作的 LTVP'))}</p>`;
+    <p class="small mute">${L('Sources', '来源')}: ${a(SRC_PASS.ica, L('ICA, Student\'s Pass', 'ICA 学生准证'))} · ${a(SRC_PASS.momStu, L('MOM, foreign students working', 'MOM 外国学生工作规定'))} · ${a(SRC_PASS.momLtvp, L('MOM, LTVP holders working', 'MOM：LTVP 持有人工作'))} · ${a(SRC_PASS.ihl, L('ICA, job-search LTVP after graduating', 'ICA 毕业后找工作的 LTVP'))} · ${a(SRC_PASS.icaLtvp, L('ICA, who can get an LTVP', 'ICA：谁能申请 LTVP'))} · ${a(SRC_PASS.momFam, L('MOM, passes for family', 'MOM：家属准证'))}</p>`;
 }
 function secJobs() {
   const smuIntern = SD && SD.extra ? SD.extra.map(T2).filter((x) => /intern|实习/i.test(x)) : [], tk = trackFor(), n = tk && CTX && CTX.tk ? CTX.tk[tk.k] : null;
