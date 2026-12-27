@@ -11,6 +11,9 @@ import {F, scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
 import {salesOut} from '../lib/sales.mjs';
 import {dupesOut} from '../lib/dedupe.mjs';
+import {tracksOf} from '../lib/tracks.mjs';
+import {VKEY, skillsIn} from '../lib/skills.mjs';
+import {TRACKS, guess, learn, topSkills} from '../lib/learn.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -51,7 +54,7 @@ async function refreshFx(prev) {
 }
 
 const today = sgDate();
-const [prevJobs, prevMarket, prevFx, prevOther] = await Promise.all([readPrevious('jobs.json'), readPrevious('market.json'), readPrevious('fx.json'), readPrevious('other.json')]);
+const [prevJobs, prevMarket, prevFx, prevOther, prevLearn] = await Promise.all(['jobs.json', 'market.json', 'fx.json', 'other.json', 'learn.json'].map(readPrevious));
 
 // employers' own career sites (public job-board feeds) and, when a key is set, Adzuna -> data/other.json
 async function refreshOther(prev) {
@@ -59,7 +62,7 @@ async function refreshOther(prev) {
     const b = await fetchBoards({text: true});
     // an advert that could not be read this time keeps what was read from it before
     const seen = new Map(((prev && prev.jobs) || []).filter((j) => 'fl' in j).map((j) => [j.id, j]));
-    for (const j of b.jobs) if (!('fl' in j) && seen.has(j.id)) { const o = seen.get(j.id); j.x = o.x; j.fl = o.fl; j.lg = o.lg; }
+    for (const j of b.jobs) if (!('fl' in j) && seen.has(j.id)) { const o = seen.get(j.id); j.x = o.x; j.fl = o.fl; j.lg = o.lg; j.sk = o.sk; }
     const read = b.jobs.filter((j) => 'fl' in j), n = (bit) => read.filter((j) => j.fl & bit).length;
     console.log(`career-site adverts read: ${read.length} of ${b.jobs.length}; years given ${read.filter((j) => j.x != null).length}, citizens/PRs only ${n(F.LOCAL)}, no sponsorship ${n(F.NOSPONSOR)}, sponsorship offered ${n(F.PASSOK)}`);
     const az = await fetchAdzuna(process.env.ADZUNA_APP_ID, process.env.ADZUNA_APP_KEY).catch(() => null);
@@ -99,6 +102,7 @@ try {
   write('fx.json', (await refreshFx(prevFx)) || prevFx || {});
   const other = await otherP;
   if (other) write('other.json', other);
+  if (prevLearn) write('learn.json', prevLearn);
   console.log('kept the previous data');
   process.exit(0);
 }
@@ -117,6 +121,37 @@ write('market.json', {date: today, updated: info.updated, cats: marketStats(clea
 const fx = await refreshFx(prevFx);
 if (fx) write('fx.json', fx);
 const other = await otherP;
+// learn which skills go with each MITB track from today's adverts (lib/learn.mjs), then find the jobs whose title does not
+// show their track; one line a day of figures for each track shows how it moves
+try { write('learn.json', learnToday(clean, other, prevLearn)); } catch (e) { console.log('learning step failed, keeping the previous one:', e.message); if (prevLearn) write('learn.json', prevLearn); }
 if (other) write('other.json', other);
 const size = fs.statSync(path.join(dataDir, 'jobs.json')).size;
 console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skills.length} skill tags, ${packed.cos.length} employers, ${(size / 1e6).toFixed(1)} MB`);
+
+function learnToday(market, sites, prev) {
+  const tagSkills = new Map(), ofTag = (t) => { let v = tagSkills.get(t); if (!v) tagSkills.set(t, v = skillsIn(t)); return v; };
+  const srcCats = new Map(((sites && sites.sources) || []).map((x) => [x.name, x.cats || []])), site = ((sites && sites.jobs) || []).filter((j) => j.sk);
+  const rows = [
+    ...[...market.values()].map((r) => ({id: r.uuid, r, title: r.title, v: [...new Set(r.skills.flatMap(ofTag))], y: tracksOf(r.title, r.cats), s: 'm'})),
+    ...site.map((j) => ({id: j.id, j, title: j.title, v: j.sk, y: tracksOf(j.title, [...(j.cats || []), ...(srcCats.get(j.co) || [])]), s: 'c'})),
+  ];
+  const model = learn(rows), extra = {}, found = Object.fromEntries(TRACKS.map((k) => [k, {m: [], c: []}]));
+  for (const x of rows) {
+    x.g = guess(model, x);
+    if (x.s === 'c') { if (x.g.length) x.j.tk = x.g; else delete x.j.tk; } else if (x.g.length) extra[x.id] = x.g;
+    for (const k of x.g) found[k][x.s].push(x.title);
+  }
+  // figures of the day for each track: ads, company-site jobs, median pay, and openings for a new graduate who needs a pass
+  const day = {d: today}, t = dayNum(today);
+  for (const k of TRACKS) {
+    const m = rows.filter((x) => x.s === 'm' && (x.y.includes(k) || x.g.includes(k))).map((x) => x.r), mids = m.map((r) => (r.mn + r.mx) / 2).sort((a, b) => a - b);
+    let g = 0;
+    for (const r of m) if (!(r.flags & (F.LOCAL | F.NOSPONSOR)) && (r.mn + r.mx) / 2 >= 4000 && (r.exp == null || r.exp <= 1)) g += (r.flags & F.LOCALISH ? 0.5 : 1) / (1 + (r.apps || 0) / Math.max(7, t - r.posted));
+    day[k] = [m.length, rows.filter((x) => x.s === 'c' && (x.y.includes(k) || x.g.includes(k))).length, Math.round(mids[mids.length >> 1] || 0), Math.round(g * 10) / 10];
+    const q = model[k];
+    console.log(`learned ${k}: cut-offs ${JSON.stringify(q.cut)}, check ${JSON.stringify(q.test)}; skills ${topSkills(q).map(([i, w]) => VKEY[i] + ' ' + w).join(', ')}; new on the portal ${found[k].m.length}, on company sites ${found[k].c.length}; day ${JSON.stringify(day[k])}`);
+    if (process.env.SHOW_LEARNED) for (const s of ['m', 'c']) console.log(`  ${k} ${s}: ${found[k][s].slice(0, 60).map((x) => x.slice(0, 64)).join(' | ')}`);
+  }
+  const hist = [...((prev && prev.hist) || []).filter((x) => x.d !== today), day].slice(-200);
+  return {v: 1, date: today, voc: VKEY, model, extra, found: Object.fromEntries(TRACKS.map((k) => [k, [found[k].m.length, found[k].c.length]])), hist};
+}

@@ -48,6 +48,7 @@ jobs:
           FULL: ${{ inputs.full && '1' || '0' }}
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          SHOW_LEARNED: '1'
 
       - name: Check official programme pages (weekly)
         # SMU "How to Apply" text, application periods and test rules; whether other programme pages still open (scripts/watch.mjs)
@@ -75,7 +76,7 @@ jobs:
           mkdir -p _site/data _site/lib
           cp index.html prep.html test.html .nojekyll _site/
           cp data/*.json _site/data/
-          cp lib/boards.mjs lib/sales.mjs lib/adtext.mjs lib/mcf.mjs _site/lib/
+          cp lib/boards.mjs lib/sales.mjs lib/adtext.mjs lib/mcf.mjs lib/skills.mjs _site/lib/
 
       - uses: actions/upload-pages-artifact@v3
         with:
