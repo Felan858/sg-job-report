@@ -224,10 +224,12 @@ const BY_MAJOR = {biz: {fta: 0.6, dt: 0.5, dsa: 0.4}, cs: {ai: 0.6, cyb: 0.5, ds
 const BY_WORK = {aviation: {dt: 0.4, dsa: 0.3}, banking: {fta: 0.6, dsa: 0.2}, tech: {ai: 0.2, cyb: 0.2, dsa: 0.2}};
 // what someone may want to do after MITB (asked on both pages); BY_GOAL says which tracks lead there
 const GOALS = [['indus', 'Data analyst in my own industry', '本行业的数据分析'], ['finsvc', 'Data analyst in banking or fintech', '银行/金融科技的数据分析'], ['dt', 'Digital transformation or IT projects', '数字化转型/IT 项目'], ['product', 'Product manager', '产品经理'], ['consult', 'Technology consulting', '科技咨询'], ['ai', 'AI or machine learning', 'AI/机器学习'], ['cyber', 'Cybersecurity', '网络安全']];
+// typed skills that mean someone can already program a little
+const CODES = /^(?:python|r|r (?:language|programming|studio)|rstudio|sql|mysql|sas|stata|matlab|vba|java|javascript|typescript|c\+\+|c#|c|go|golang|scala|julia)$/i;
 const BY_GOAL = {indus: ['dsa'], finsvc: ['fta', 'dsa'], dt: ['dt'], product: ['dt'], consult: ['dt'], ai: ['ai'], cyber: ['cyb']};
 function rankTracks({mk = 'other', tools = [], goals = [], ind = '', market = null, taste = null} = {}) {
   const base = {cs: 3, eng: 2, math: 2}[mk] || 1;
-  const have = Math.min(3, base + (base < 3 && tools.some((t) => t === 'Python' || t === 'SQL') ? 1 : 0));
+  const have = Math.min(3, base + (base < 3 && tools.some((t) => CODES.test(String(t).trim())) ? 1 : 0));
   // without a goal or market figures (the prep page opened on its own) data analysis in one's own industry is assumed
   const gs = goals.length || market ? goals : ['indus'], w = goals.length ? [1.2, 0.6] : [0.5];
   const amount = (k) => { const m = market && market[k]; return m ? (m.real || 0) + 0.5 * (m.site || 0) : 0; };
