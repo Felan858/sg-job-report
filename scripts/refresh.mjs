@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum} from '../lib/mcf.mjs';
+import {F, scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum} from '../lib/mcf.mjs';
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
 import {salesOut} from '../lib/sales.mjs';
 import {dupesOut} from '../lib/dedupe.mjs';
@@ -56,7 +56,12 @@ const [prevJobs, prevMarket, prevFx, prevOther] = await Promise.all([readPreviou
 // employers' own career sites (public job-board feeds) and, when a key is set, Adzuna -> data/other.json
 async function refreshOther(prev) {
   try {
-    const b = await fetchBoards();
+    const b = await fetchBoards({text: true});
+    // an advert that could not be read this time keeps what was read from it before
+    const seen = new Map(((prev && prev.jobs) || []).filter((j) => 'fl' in j).map((j) => [j.id, j]));
+    for (const j of b.jobs) if (!('fl' in j) && seen.has(j.id)) { const o = seen.get(j.id); j.x = o.x; j.fl = o.fl; j.lg = o.lg; }
+    const read = b.jobs.filter((j) => 'fl' in j), n = (bit) => read.filter((j) => j.fl & bit).length;
+    console.log(`career-site adverts read: ${read.length} of ${b.jobs.length}; years given ${read.filter((j) => j.x != null).length}, citizens/PRs only ${n(F.LOCAL)}, no sponsorship ${n(F.NOSPONSOR)}, sponsorship offered ${n(F.PASSOK)}`);
     const az = await fetchAdzuna(process.env.ADZUNA_APP_ID, process.env.ADZUNA_APP_KEY).catch(() => null);
     const jobs = [...b.jobs, ...(az || [])];
     if (jobs.length < 50 && prev && prev.jobs && prev.jobs.length > 200) { console.log('other sources: too few answered, keeping the previous list'); return prev; }
@@ -69,7 +74,7 @@ async function refreshOther(prev) {
 }
 const otherP = refreshOther(prevOther);
 const lastFull = prevJobs && prevJobs.full ? new Date(prevJobs.full) : null;
-const wantFull = process.env.FULL === '1' || !prevJobs || prevJobs.v !== 4 || !lastFull || (Date.now() - lastFull) / 3600e3 > FULL_EVERY_HOURS;
+const wantFull = process.env.FULL === '1' || !prevJobs || prevJobs.v !== 5 || !lastFull || (Date.now() - lastFull) / 3600e3 > FULL_EVERY_HOURS;
 
 let last = '';
 const onStep = (s) => { if (s !== last) { last = s; console.log(s); } };

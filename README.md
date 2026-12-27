@@ -2,10 +2,10 @@
 
 **English** · [中文](#中文说明)
 
-A standalone website: you enter your background, skills, languages, target roles and money, and the page matches you against live jobs on MyCareersFuture, Singapore's work pass rules and full-time master's programmes at the six public universities. It shows the page in English or Chinese (button at the top right).
+A standalone website: you enter your background, skills, languages, target roles and money, and the page matches you against live jobs in Singapore, its work pass rules and full-time master's programmes at the six public universities. It shows the page in English or Chinese (button at the top right).
 
 - Site: `https://felan858.github.io/sg-job-report/`, published by GitHub Pages
-- Job data: a GitHub Actions job re-reads MyCareersFuture once a day and publishes the site with the new data; it can also be run on demand from the page (see below).
+- Job data: a GitHub Actions job re-reads employers' career sites and MyCareersFuture once a day and publishes the site with the new data; it can also be run on demand from the page (see below).
 - It does not use Claude and costs no Claude usage. To add features later, ask Claude to change this repository.
 
 ## What the report covers
@@ -13,8 +13,14 @@ A standalone website: you enter your background, skills, languages, target roles
 The page starts from the master's programme and everything below follows the one you choose.
 
 1. **Summary**: the recommended (or chosen) programme, your admission chance, how many jobs you could apply for after it, your chance of staying in Singapore, when your money is enough, and one line comparing with applying now without a master's.
-2. **Master's programmes**: about 290 full-time programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, plus five optional ones at ESSEC, INSEAD and SP Jain (off unless ticked). Programmes you can realistically get into (Likely / Good chance) come first, ranked from the best chance of staying in Singapore down, including ones outside your bachelor's field (marked "Field switch"); reaches and programmes blocked by tests, work experience or background are folded at the end, ranked the same way. A programme that usually takes another background is one admission level harder. Press "Choose this programme" to make the rest of the page follow it.
-3. **Jobs after the chosen programme**: its industries (plus the job titles you typed, inside those industries) as directions with counts, pay, the share not open to you and the agency share and common employers; open a direction for its job list and the matching jobs on employers' own career sites. A switch shows the same lists for applying now.
+2. **Master's programmes**: about 290 full-time programmes at NUS, NTU, SMU, SUTD, SIT and SUSS, plus five optional ones at ESSEC, INSEAD and SP Jain (off unless ticked). Programmes you can realistically get into (Likely / Good chance) come first, ranked from the best chance of staying in Singapore down, including ones outside your bachelor's field (marked "Field switch"); reaches and programmes blocked by tests, work experience or background are folded at the end, ranked the same way. A programme that usually takes another background is one admission level harder. Press "Choose this programme" to make the rest of the page follow it. SMU's Master of IT in Business (MITB) also shows its five tracks side by side: what each one is about, how much programming it needs, SMU's employment rate and starting pay, today's jobs, and which one suits you.
+3. **Jobs after the chosen programme**, by direction: MITB's five tracks, or the industries of other programmes, plus the job titles you typed. Open a direction and you see:
+   - one-click searches on LinkedIn, JobStreet, Indeed and Glassdoor
+   - open jobs on employers' own career sites, with the experience each advert asks for, whether it helps with a visa and whether Chinese is needed; adverts for citizens/PRs only or without visa sponsorship are left out if you need a pass
+   - large employers that hire on their own sites, such as DBS, Shopee, Singapore Airlines and Changi Airport Group (links to their search)
+   - market figures from the government portal MyCareersFuture: how many similar ads there are, what they pay and who is hiring
+
+   Only citizens and PRs can apply on MyCareersFuture. If you choose that status, its ads become the main list. A switch shows the same lists for applying now.
 4. **What employers ask for**: skill tags, certificates and languages in those jobs, marked as yours or to learn, and what to learn first.
 5. **What to do while studying**: before term, the first month, internships (common job titles with search links), applying for full-time roles and graduating, dated by the programme's intake and length.
 6. **Work pass**: S Pass and EP salaries for your age now and at graduation, COMPASS degree points and the one-year job-search pass (LTVP). If you hold an LTVP/LTVP+ as the spouse of a citizen or PR (choose it under "Right to work"), the page uses the Letter of Consent instead: no salary minimum; public bodies stay closed, ads for citizens/PRs only that don't mention LTVP count half (some of those employers take LOC holders, some don't) and ads that prefer citizens/PRs three quarters. By default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. MOM's published EP minimum (S$6,000 from January 2027) is shown in the notes.
@@ -26,7 +32,7 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 
 Every programme card has a **How to apply** button (also "Application prep" at the top). It opens a step-by-step guide for that programme, built from your profile:
 
-1. **Where you stand**: grades (the admission verdict from the main page), background, admission test, English, work experience by the intake and skills, each marked fine / to work on / a real problem.
+1. **Where you stand**: grades (the admission verdict from the main page), background, admission test, English, work experience by the intake and skills, each marked fine / to work on / a real problem. For MITB you first pick a track (one is suggested), and every section below follows it: what to learn, the order of projects, the CV, both statements, what referees should mention, interview questions and jobs.
 2. **Timeline**: the application window for your planned intake (the first intake after the work you plan, or one you pick) and dated steps back from it: projects, documents, referees, test practice, applying early, interview, offer, Student's Pass.
 3. **Documents**: a checklist with what each item needs. For MITB it follows the list SMU admissions confirmed in December 2026: CV, degree certificate and transcripts, passport, two personal statements, two different referees, proof that your degree was taught in English, and GMAT/GRE or the SMU Admissions Test. Whether the English test is waived is decided by the programme office after you submit.
 4. **CV**: written for you from a few questions at the top of the page, mostly one click each:
@@ -45,7 +51,7 @@ Every programme card has a **How to apply** button (also "Application prep" at t
 7. **Projects to build**: two or three projects matched to the programme type and to your industry (typed as your job), with steps, real public data sources, a CV line and how to talk about it.
 8. **Admission test**: SMU Admissions Test facts and tips, with links to the practice test.
 9. **Interview**: common and programme-specific questions with what they check and how to answer, hints from your profile, and a practice mode (random question, 2-minute timer, optional recording that stays on your device).
-10. **After you get in**: internship and job search basics, and a link back to the jobs this programme leads to.
+10. **After you get in**: job titles with one-click searches, how to look for internships and jobs, and which pass to use for studying, interning and working (Student's Pass, an LTVP through a citizen or PR spouse, or an LTVP or Dependant's Pass through other family).
 
 The 15 SMU programmes have the detailed version (application windows, test rules, documents, essays and interview from SMU's official pages, checked December 2026 and then weekly, see below). MITB has the most detail; other programmes get the CV, statements and referee advice by programme type (business IT, technology, management, finance, quantitative, economics, accounting, operations). All other universities get the general version, with dates moved from the programme listing. Your answers, ticks and courses are saved only in your browser. The materials are written by fixed rules in the page itself: nothing calls an AI service and nothing costs money.
 
@@ -64,6 +70,7 @@ The 15 SMU programmes have the detailed version (application windows, test rules
 | Data | Source | How it updates |
 |---|---|---|
 | Jobs, skills, "Singaporeans only", languages, certificates | MyCareersFuture public API (`lib/mcf.mjs`, `scripts/refresh.mjs`) | GitHub Actions once a day, and on demand from the page (`.github/workflows/refresh.yml`) |
+| Jobs on employers' own career sites, with years asked for, who may apply and languages | The employers' public job feeds (`lib/boards.mjs`, `lib/adtext.mjs`) → `data/other.json` | Same job, daily; **Refresh data** adds new titles |
 | Exchange rates (about 160 currencies) | open.er-api.com | Same job, daily |
 | Master's programmes, MOM top-tier list, ICA list, categories | University sites, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py` |
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `index.html`) | Change when the policy changes |
@@ -92,7 +99,17 @@ Why the function: a static GitHub Pages site cannot read MyCareersFuture from th
 
 ## Other job sites
 
-Job counts come only from MyCareersFuture. MOM requires employers to advertise a job there for at least 14 days before applying for an Employment Pass or S Pass (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more), so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor offer no public job feed, their terms forbid automatic collection and they block server traffic, so the site does not scrape them. The report adds jobs from about 50 employers' own career sites, read from the public job-board feeds their recruiting systems publish (Greenhouse, Lever, Ashby, SmartRecruiters; list in `lib/boards.mjs`), and, once a free key is set, Adzuna (a job search engine with an official API): add `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` as GitHub Actions secrets and as Vercel environment variables. Every direction in the report also links to the same search on LinkedIn, JobStreet, Indeed, Glassdoor, eFinancialCareers (finance directions), Google's job search (which gathers many sites) and the full MyCareersFuture search, and every employer links to its reviews on Glassdoor, JobStreet and Indeed.
+**Where to apply and where the numbers come from are kept apart.**
+
+- **Employers' own career sites** are the list to apply from for anyone who is not a citizen or PR. About 60 employers are read once a day from the job feeds their recruiting systems publish for this use (Greenhouse, Lever, Ashby, SmartRecruiters, Workable; list in `lib/boards.mjs`). `lib/adtext.mjs` reads each advert for the years of experience asked for, citizens/PRs only, no visa sponsorship, sponsorship offered and languages. Unclear wording can be missed, so read the advert before you apply.
+- **Large employers without a feed** (DBS, Standard Chartered, HSBC, TikTok, ByteDance, Shopee, Grab, the Big Four except KPMG, Accenture, Google, Microsoft, Amazon, Singapore Airlines, Changi Airport Group, SATS, ST Engineering, Singtel) are links to the search on their own sites (`lib/employers.mjs`).
+- **LinkedIn, JobStreet, Indeed and Glassdoor** offer no public job feed, their terms forbid automatic collection and they block programs, so the site opens their live results instead of copying them. Their jobs are not all on the government portal: of 120 data, risk, business analysis, AI and cybersecurity jobs checked on JobStreet on 26 December 2026, a little over four in ten had the same ad there.
+- **MyCareersFuture** (the government portal) is used for market figures and for ranking programmes. Only citizens and PRs can apply there. It still says a lot to a foreigner: an employer must advertise a job there for at least 14 days before applying for an Employment Pass or S Pass, also for foreign graduates of Singapore universities (exemptions include firms with fewer than 10 employees and pay of S$22,500 a month or more).
+- **Adzuna** (a job search engine with an official API) can be added with a free key: set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` as GitHub Actions secrets and as Vercel environment variables.
+
+Every employer links to its reviews on Glassdoor, JobStreet and Indeed.
+
+**MITB's five tracks** (`lib/tracks.mjs`): jobs are sorted by title into data science, fintech, digital transformation, AI and cybersecurity. The suggestion looks at your bachelor's field, whether you know Python or SQL, your current work, the goals you pick on the prep page and SMU's published starting pay, and takes points off for programming still to be learned. Core courses come from SMU's programme page; employment rates and pay from SMU's MITB employment report (Class of 2024; its pay page is headed Class of 2023). The cybersecurity track started in 2026 and has no figures yet.
 
 ## Setup (already done for this repository)
 
@@ -126,10 +143,10 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 [English](#singapore-job-and-masters-planner) · **中文**
 
-一个独立的网站：填写你的背景、技能、语言、想做的岗位和资金情况，网页会对照 MyCareersFuture 上的在招职位、新加坡工作准证规则，以及六所公立大学的全日制硕士项目，现场算出你的个人报告。页面可以切换英文和中文（右上角按钮）。
+一个独立的网站：填写你的背景、技能、语言、想做的岗位和资金情况，网页会对照新加坡的在招职位、工作准证规则，以及六所公立大学的全日制硕士项目，现场算出你的个人报告。页面可以切换英文和中文（右上角按钮）。
 
 - 网址：`https://felan858.github.io/sg-job-report/`，GitHub Pages 托管
-- 职位数据：GitHub Actions 每天完整读取一次 MyCareersFuture，再把带新数据的网站发布出去；也可以从网页上随时启动（见下文）。
+- 职位数据：GitHub Actions 每天读取一次各公司官网的招聘和 MyCareersFuture，再把带新数据的网站发布出去；也可以从网页上随时启动（见下文）。
 - 不依赖 Claude，也不消耗 Claude 的额度。以后想加功能，让 Claude 改这个仓库就行。
 
 ## 报告里有什么
@@ -137,8 +154,14 @@ python3 -m http.server 8000       # then open http://localhost:8000
 页面从硕士项目开始，下面所有内容都跟着你选的项目走。
 
 1. **结论**：推荐（或你选）的项目、录取把握、读完后能投多少职位、留新加坡的机会、钱什么时候够，再加一行和"不读硕士、现在直接找"的对比。
-2. **硕士项目**：NUS、NTU、SMU、SUTD、SIT、SUSS 约 290 个全日制项目，另有 ESSEC、INSEAD、SP Jain 的 5 个项目可选（默认不选）。现实能录的（稳／有机会）排前面，按留新加坡的机会从高到低排，跟本科不对口的也一起排（标出"转专业"）；冲刺的、被考试、工作经验或专业背景卡住的折叠在最后，也按留新机会排。项目一般招别的专业背景的，录取把握降一档。点"选这个项目"，下面全部跟着它变。
-3. **读完这个项目能做的工作**：项目对口的行业（加上你填的、这些行业里的岗位）作为方向，显示职位数、月薪、不对你开放和中介代招的比例、常招的公司；点开一个方向看职位清单和公司官网上的对应职位。可以切换成"不读、现在直接找"看同样的清单。
+2. **硕士项目**：NUS、NTU、SMU、SUTD、SIT、SUSS 约 290 个全日制项目，另有 ESSEC、INSEAD、SP Jain 的 5 个项目可选（默认不选）。现实能录的（稳／有机会）排前面，按留新加坡的机会从高到低排，跟本科不对口的也一起排（标出"转专业"）；冲刺的、被考试、工作经验或专业背景卡住的折叠在最后，也按留新机会排。项目一般招别的专业背景的，录取把握降一档。点"选这个项目"，下面全部跟着它变。SMU 的商业信息技术硕士（MITB）还会把五个方向并排对比：学什么、编程多不多、SMU 官方就业率和起薪、今天的职位、哪个最适合你。
+3. **读完这个项目能做的工作**，按方向分：MITB 按它的五个方向，其他项目按对口的行业，再加上你填的岗位。点开一个方向，能看到：
+   - LinkedIn、JobStreet、Indeed、Glassdoor 的一键搜索
+   - 公司官网正在招的职位，写明要几年经验、办不办准证、要不要会中文；需要准证的人看不到写明只招本地人或不办准证的
+   - 在自己官网招人的大公司（星展、Shopee、新加坡航空、樟宜机场集团等），直接链接到它们的搜索结果
+   - 行情参考：政府网站 MyCareersFuture 上同类广告有多少、工资多少、哪些公司在招
+
+   MyCareersFuture 只有公民和 PR 能申请。选了公民/PR 身份，它的广告就变成主要清单。可以切换成"不读、现在直接找"看同样的清单。
 4. **要掌握什么**：这些职位要求的技能标签、证书和语言，标出已具备和要补的，并列出最该先补的几项。
 5. **在校期间怎么做**：开学前、开学第一个月、找实习（常见职位名称和搜索链接）、投全职、毕业，按项目的入学时间和时长排好日期。
 6. **签证可行性**：你现在和毕业时年龄对应的 S Pass、EP 门槛，COMPASS 学历分，以及毕业后一年的找工作准证（LTVP）。如果你持 LTVP/LTVP+、配偶是公民或 PR（在"在新加坡的工作身份"里选），网站按 LOC（同意书）算：没有工资门槛；政府机构不算，写"只招公民/PR"、没提 LTVP 的算半个（有的公司收 LOC，有的不收），"公民/PR 优先"的算 3/4 个。网站默认按在新加坡工作过的人的经验：六所公立大学毕业一年内找到月薪 S$4,000 以上的工作，一般能办 EP。MOM 官网写的 EP 最低月薪（2027 年 1 月起 S$6,000）放在数据来源里。
@@ -150,7 +173,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 每个项目卡片上都有 **怎么申请** 按钮（页面顶部也有"申请准备"），打开后是这个项目的一步步攻略，按你的资料定制：
 
-1. **差距检查**：成绩（用主页算出的录取把握）、背景、入学考试、英语、入学时的工作年限和技能，逐项标出没问题、要补、还是真问题。
+1. **差距检查**：成绩（用主页算出的录取把握）、背景、入学考试、英语、入学时的工作年限和技能，逐项标出没问题、要补、还是真问题。MITB 先选方向（会推荐一个），下面每一部分都跟着方向变：先学什么、做什么项目、简历、两篇个人陈述、请推荐人写什么、面试题、找什么工作。
 2. **时间表**：你计划入学那一期的申请期（默认是你工作计划结束后的第一期，也可以自己选），并从它往前排好日期：做项目、准备材料、找推荐人、练内测、尽早递交、面试、录取、学生签证。
 3. **材料清单**：每样材料要什么，可以打勾。MITB 按 SMU 招生处 2026 年 12 月确认的清单：简历、学位证和成绩单、护照、两篇个人陈述、两位不同的推荐人、本科全英文授课证明、GMAT/GRE 或 SMU 内测成绩。能不能免英语考试，由项目老师在你提交申请后评估。
 4. **简历**：回答页面最上面的几个问题（大多点一下就行），自动写好：
@@ -169,7 +192,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 7. **要打造的项目**：按项目类型和你的行业（填的工作）挑 2–3 个项目，给出步骤、真实的公开数据来源、简历写法和面试讲法。
 8. **入学考试**：SMU 内测的官方信息和技巧，链接到模拟考。
 9. **面试**：通用题和项目专属题，写明考察什么、怎么答，按你的资料给提示，还有练习模式（随机抽题、2 分钟计时、可选录音，录音只留在你的设备上）。
-10. **录取后**：找实习和工作的基本做法，并链接回这个项目对应的职位。
+10. **录取后**：岗位名称和一键搜索、怎么找实习和工作，以及读书、实习、工作分别用哪种准证（学生准证、配偶是公民或 PR 的 LTVP、跟着其他家人的 LTVP 或 DP）。
 
 SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和面试都来自 SMU 官网，2026 年 12 月核对，之后每周自动核对，见下文）。MITB 最细；其他项目的简历、个人陈述和推荐人建议按项目类型生成（商业 IT、技术、管理、金融、量化、经济、会计、运营）。其他大学是通用版，日期按项目列表推算。你的答案、打勾和课程只存在你的浏览器里。材料由网页里固定的规则写出来，不调用任何 AI 服务，也不花钱。
 
@@ -188,6 +211,7 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 | 内容 | 来源 | 更新方式 |
 |---|---|---|
 | 职位、技能、只招本地人、语言、证书 | MyCareersFuture 公开接口（`lib/mcf.mjs`、`scripts/refresh.mjs`） | GitHub Actions 每天一次，也可以从网页上随时启动（`.github/workflows/refresh.yml`） |
+| 公司官网的职位，以及要求几年经验、谁能投、语言 | 各公司公开的招聘数据（`lib/boards.mjs`、`lib/adtext.mjs`）→ `data/other.json` | 同一个任务，每天；**刷新数据**会补上新职位 |
 | 汇率（约 160 种货币） | open.er-api.com | 同一个任务，每天 |
 | 硕士项目、MOM 名校名单、ICA 院校名单、行业分类 | 各大学官网、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py` |
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `index.html`） | 政策变了再改 |
@@ -216,7 +240,17 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 
 ## 其他招聘平台
 
-职位数只来自 MyCareersFuture。MOM 规定雇主申请 EP 或 S Pass 前，必须先在上面登广告满 14 天（10 人以下公司、月薪 22,500 新元以上等可豁免），所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款禁止自动抓取，也会拦截服务器访问，所以网站不去抓它们。报告另外收录约 50 家公司官网的职位，读的是它们招聘系统公开发布的职位数据（Greenhouse、Lever、Ashby、SmartRecruiters，名单在 `lib/boards.mjs`）；有了免费密钥后还会加上 Adzuna（有官方接口的招聘搜索网站）：把 `ADZUNA_APP_ID` 和 `ADZUNA_APP_KEY` 加到 GitHub Actions 的 secrets 和 Vercel 的环境变量里。报告里每个方向下面也都有链接，直接打开 LinkedIn、JobStreet、Indeed、Glassdoor、eFinancialCareers（金融方向）、Google 职位搜索（汇总各网站）和 MyCareersFuture 全部级别的同一搜索；每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。
+**去哪投，和数字从哪来，是分开的。**
+
+- **公司官网**：不是公民/PR 的人，从这份清单投。约 60 家公司，每天读一次它们招聘系统公开发布的职位数据（Greenhouse、Lever、Ashby、SmartRecruiters、Workable，名单在 `lib/boards.mjs`）。`lib/adtext.mjs` 会读每条广告的正文，认出要求几年经验、是不是只招公民/PR、不办准证、可以办准证、要什么语言。写得不清楚的可能认不出来，投之前自己看一眼广告。
+- **没有公开数据的大公司**（星展、渣打、汇丰、TikTok、字节跳动、Shopee、Grab、德勤、普华永道、安永、埃森哲、谷歌、微软、亚马逊、新加坡航空、樟宜机场集团、SATS、新科工程、新加坡电信）：给的是它们官网搜索的链接（`lib/employers.mjs`）。
+- **LinkedIn、JobStreet、Indeed、Glassdoor**：没有公开的职位数据接口，条款禁止程序抓取，也会拦截，所以网站直接打开它们的搜索结果，不复制内容。它们的职位不都在政府网站上：2026 年 12 月 26 日在 JobStreet 抽查 120 个数据、风控、商业分析、AI、网络安全职位，约四成多在政府网站上有同一条广告。
+- **MyCareersFuture**（政府网站）：只用来看行情和给硕士项目排序。只有公民和 PR 能在上面申请。但它对外国人仍有参考价值：公司给外国人办 EP 或 S Pass 之前，必须先在上面登满 14 天广告，招新加坡大学的外国毕业生也一样（10 人以下公司、月薪 22,500 新元以上等可豁免）。
+- **Adzuna**（有官方接口的招聘搜索网站）：有免费密钥就能加上，把 `ADZUNA_APP_ID` 和 `ADZUNA_APP_KEY` 加到 GitHub Actions 的 secrets 和 Vercel 的环境变量里。
+
+每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。
+
+**MITB 五个方向**（`lib/tracks.mjs`）：按职位名称把职位分到数据、金融科技、数字化转型、人工智能、网络安全。推荐哪个方向，看你的本科专业、会不会 Python 或 SQL、现在的工作、在申请准备页选的目标，以及 SMU 公布的起薪；编程差得多的扣分。核心课来自 SMU 官网，就业率和起薪来自 SMU 的 MITB 就业报告（2024 届，起薪那一页写的是 2023 届）。网络安全方向 2026 年才开，还没有数据。
 
 ## 部署（这个仓库已经做好）
 
