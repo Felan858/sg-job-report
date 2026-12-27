@@ -1906,7 +1906,7 @@ function extLinks(d) {
   const q = ts[0], more = [[L('Google Jobs (gathers many sites)', 'Google 职位（汇总各网站）'), `https://www.google.com/search?q=${encodeURIComponent(q + ' jobs Singapore')}&ibp=htl;jobs`]];
   if ((d.tg.type === 'cat' && [1, 5, 22, 34].includes(d.tg.id)) || d.tg.id === 'fta' || (d.tg.type === 'kw' && FIN_RX.test(q))) more.push(['eFinancialCareers', `https://www.efinancialcareers.sg/jobs/${slugOf(q)}/in-singapore`]);
   if (R.cit) more.push(['MyCareersFuture', `https://www.mycareersfuture.gov.sg/search?search=${encodeURIComponent(q)}&sortBy=new_posting_date&page=0`]);
-  return `<h3 class="sub">${esc(L('Search the job sites (one click opens the results)', '去招聘网站搜（点开就是结果）'))}</h3><div class="find">${rows.map(([x, l]) => `<div class="fr"><b>${esc(x)}</b><span class="lk">${linkRow(l)}</span></div>`).join('')}<div class="fr"><b class="mute">${esc(L('Also', '还有'))}</b><span class="lk">${linkRow(more)}</span></div></div>`;
+  return `<h3 class="sub">${esc(L('Search the job sites (one click opens the results)', '去招聘网站搜（点开就是结果）'))}</h3><div class="find">${rows.map(([x, l]) => `<div class="fr"><b>${esc(x)}</b><span class="lk">${linkRow(l)}</span></div>`).join('')}<div class="fr"><b class="mute">${esc(L('Also', '还有'))}</b><span class="lk">${linkRow(more)}</span></div></div>${R.cit ? '' : `<p class="small mute">${esc(L('Some ads there are for locals too: skip the ones that say "Singaporeans only", "citizens/PR only" or "no sponsorship".', '这些网站上也有只招本地人的：看到 Singaporean only、SC/PR only、no sponsorship 就跳过。'))}</p>`}`;
 }
 // large employers that take applications on their own sites only
 function bigLinks(d) {
@@ -1968,11 +1968,13 @@ function elsewhere(j) {
   return l.length ? `<span class="lk sm">${linkRow([l[0], l[1], ['Google', `https://www.google.com/search?q=${encodeURIComponent(q + ' Singapore careers')}`]])}</span>` : '';
 }
 // the government portal's ads: the list to apply from for citizens and PRs, market figures for everyone else
+// for people who can't apply there, the marks say how well an ad fits, not whether to apply
+const KIND_MK = {fit: ['t-ok', 'Fits you', '对得上'], stretch: ['t-amb', 'Nearly fits', '差一点'], check: ['t-mute', 'Experience not stated', '没写经验']};
 function marketTable(d, sc) {
   const rows = jobRows(d, sc), n = ui.dirN.get(d.tg.key) || 20, shown = rows.slice(0, n);
   return `<div class="scroll"><table class="stack"><thead><tr><th>${L('Job', '职位')}</th><th class="n">${L('Pay (S$/month)', '月薪（新元）')}</th><th class="n">${L('Experience', '经验')}</th><th>${L('Your skills / needs', '你会的／要求')}</th><th>${L('Posted', '发布')}</th><th>${R.cit ? L('Link', '链接') : L('Find it elsewhere', '去别处找它投')}</th></tr></thead><tbody>` +
     (shown.length ? shown.map(([i, r]) => {
-      const j = JOBS[i], tags = [], k = KIND[r.k];
+      const j = JOBS[i], tags = [], k = (R.cit ? KIND : KIND_MK)[r.k];
       if (j.flags & FL.AGENCY) tags.push(L('via agency', '中介代招'));
       if (j.flags & FL.CONTRACT) tags.push(L('contract', '合同工'));
       if (j.flags & FL.PASSOK) tags.push(L('passes welcome', '写明欢迎外国人'));
@@ -2129,7 +2131,8 @@ function renderPlan() {
       esc(L(`Sign up on the university's careers portal, go to career fairs and company talks. Employers with the most jobs you could apply for after this programme: ${topEmp.join(', ') || '—'}.`,
         `在学校就业中心的求职系统注册，去招聘会和企业讲座。读完这个项目后你能投的职位最多的公司：${topEmp.join('、') || '—'}。`)), false),
     li(L(`${ym(addM(intake, 1))} – ${ym(addM(intake, 3))}`, `${ym(addM(intake, 1))} – ${ym(addM(intake, 3))}`), L('Apply for internships', '投实习'),
-      esc(months <= 12 ? L('A one-year programme has no long summer break, so apply from the start: part-time internships during term (up to 16 hours a week on a Student Pass) or full-time in vacations. Internships that turn into offers are the most common way in.', '一年制项目没有长暑假，开学就要投：学期中兼职实习（学生准证每周最多 16 小时），假期全职实习。实习转正是最常见的留下来的路。')
+      esc(R.suit ? L("Full-time MITB students can do an internship of about 6 months that counts towards the degree, and the programme has staff who link students with companies. Start applying in the first month. Outside it, a Student's Pass allows up to 16 hours of work a week in term. Internships that turn into offers are the most common way in.", '全日制 MITB 可以做约 6 个月、计入学分的实习，项目有专人对接企业，开学第一个月就开始投。实习以外，拿学生准证学期中每周最多打工 16 小时。实习转正是最常见的留下来的路。')
+        : months <= 12 ? L('A one-year programme has no long summer break, so apply from the start: part-time internships during term (up to 16 hours a week on a Student Pass) or full-time in vacations. Internships that turn into offers are the most common way in.', '一年制项目没有长暑假，开学就要投：学期中兼职实习（学生准证每周最多 16 小时），假期全职实习。实习转正是最常见的留下来的路。')
         : L('Longer programmes have an internship term or a long break: apply 4–6 months ahead. Up to 16 hours a week of work in term on a Student Pass, full-time in vacations. Internships that turn into offers are the most common way in.', '时间长的项目中间有实习学期或长假，提前 4–6 个月投。学期中每周最多打工 16 小时，假期可全职。实习转正是最常见的留下来的路。')) + passNote + dirLines, true),
     li(L(`From ${ym(addM(grad, -9))}`, `${ym(addM(grad, -9))}起`), L('Apply for full-time jobs', '投毕业后的全职'),
       esc(L(`Big employers open graduate and management-associate programmes 6–12 months before the start date. Apply in your main directions (${top.map((d) => d.tg.label).join(', ') || '—'}) using the job lists above, and ask your internship employer about a return offer.`,
@@ -2229,8 +2232,8 @@ function trackCards() {
       <div class="small">${esc(off)}</div>${now ? `<div class="small">${esc(now)}</div>` : ''}${why[0] ? `<div class="small mute">${esc(L('Why: ' + why[0] + '.', '理由：' + why[1] + '。'))}</div>` : ''}
       <div class="tb"><button type="button" class="pick" data-gotrk="t:${r.k}">${L('See its jobs', '看这个方向的职位')}</button> <a class="prepgo" href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${r.k}">${L('Prepare for this track →', '按这个方向准备材料 →')}</a></div></div>`;
   }).join('');
-  return `<div class="trks"><h4>${L('MITB has five tracks: compare them', 'MITB 分五个方向，对比一下')}</h4>${rows}<p class="small mute">${L(`The entry requirements are the same for all five. You pick one when you enrol and may switch once, with approval. Figures: SMU's report on the Class of 2024 (its pay page is headed Class of 2023); 75% of those jobs are in Singapore, and that class had 5.1 years of work experience on average, so expect less at first. <a href="${f.report}" target="_blank" rel="noopener">Report</a> · <a href="${f.page}" target="_blank" rel="noopener">Programme page</a>`,
-    `五个方向的入学要求一样。入学时选定，之后最多换一次，要学校批准。就业率和起薪来自 SMU 2024 届就业报告（起薪那一页写的是 2023 届），其中 75% 的工作在新加坡；那一届平均有 5.1 年工作经验，你刚毕业时一般会低一些。<a href="${f.report}" target="_blank" rel="noopener">就业报告</a> · <a href="${f.page}" target="_blank" rel="noopener">项目官网</a>`)}</p></div>`;
+  return `<div class="trks"><h4>${L('MITB has five tracks: compare them', 'MITB 分五个方向，对比一下')}</h4>${rows}<p class="small mute">${L(`The entry requirements are the same for all five. You pick one when you enrol and may switch once, with approval. Figures: SMU's report on the Class of 2024 (its pay page is headed Class of 2023); 75% of those jobs are in Singapore, and that class had 5.1 years of work experience on average, so expect less at first. The 80% above is the whole programme's Class of 2025, a different year. <a href="${f.report}" target="_blank" rel="noopener">Report</a> · <a href="${f.page}" target="_blank" rel="noopener">Programme page</a>`,
+    `五个方向的入学要求一样。入学时选定，之后最多换一次，要学校批准。就业率和起薪来自 SMU 2024 届就业报告（起薪那一页写的是 2023 届），其中 75% 的工作在新加坡；那一届平均有 5.1 年工作经验，你刚毕业时一般会低一些。上面的 80% 是整个项目 2025 届的就业率，和这里不是同一届。<a href="${f.report}" target="_blank" rel="noopener">就业报告</a> · <a href="${f.page}" target="_blank" rel="noopener">项目官网</a>`)}</p></div>`;
 }
 function progCard(x, i) {
   const {p, plan, auto} = R;
@@ -2244,7 +2247,7 @@ function progCard(x, i) {
     pr.months ? L('Length ', '时长 ') + `<strong>${pr.months} ${L('months', '个月')}</strong>` : '',
     pr.intake ? L('Intake ', '入学 ') + `<strong>${esc(ZH() ? String(pr.intake).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, (m0, m1) => `${MONTH_IX[m1.toLowerCase()] + 1} 月`) : pr.intake)}</strong>` : '',
     pr.apply || pr.applyWin ? L('Applications ', '申请 ') + `<strong>${esc(applyLine(pr))}</strong>` : '',
-    pr.emp != null ? L('SMU: employed ', 'SMU 官方：就业率 ') + `<strong>${pr.emp}%</strong> · ${L('working in Singapore ', '在新加坡工作 ')}<strong>${pr.sg_share}%</strong>` : '',
+    pr.emp != null ? L('SMU, Class of 2025: employed ', 'SMU 官方，2025 届：就业率 ') + `<strong>${pr.emp}%</strong> · ${L('working in Singapore ', '在新加坡工作 ')}<strong>${pr.sg_share}%</strong>` : '',
     L('Earliest affordable start ', '钱够的最早入学 ') + `<strong>${x.need == null ? '—' : x.earliest ? esc(ym(x.earliest)) : L('not within 15 years', '15 年内不够')}</strong>`,
   ].filter(Boolean).map((t0) => `<span>${t0}</span>`).join('');
   const ges = GES[pr.uni];
