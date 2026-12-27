@@ -215,8 +215,9 @@ const MITB_TRACKS = [
 // ---- which track suits someone ----
 // The site's rule is "first the chance of staying in Singapore". So the order starts from today's openings that someone in
 // this situation could really get (market: {k: {real, site}}, worked out by the main page every time the data changes):
-// twice as many are worth one point. Then come SMU's reported outcomes, how the track fits the bachelor's field, the work
-// and the job they want, and what they marked on the job list (taste, from -1 to 1), minus the programming still to learn.
+// twice as many are worth a point and a half, and each level of programming still to learn leaves less than half of them
+// within reach. Then come how the track fits the bachelor's field, the work and the job they want, what they marked on the
+// job list (taste, from -1 to 1) and, as a smaller part, SMU's reported outcomes.
 // mk: biz, cs, eng, math or other. ind: aviation, banking, tech or ''. goals: answers from the prep page.
 const BY_MAJOR = {biz: {fta: 0.6, dt: 0.5, dsa: 0.4}, cs: {ai: 0.6, cyb: 0.5, dsa: 0.5}, eng: {dsa: 0.5, ai: 0.4, dt: 0.3, cyb: 0.3}, math: {dsa: 0.6, ai: 0.5, fta: 0.4}, other: {dt: 0.4, dsa: 0.3}};
 const BY_WORK = {aviation: {dt: 0.4, dsa: 0.3}, banking: {fta: 0.6, dsa: 0.2}, tech: {ai: 0.2, cyb: 0.2, dsa: 0.2}};
@@ -233,7 +234,7 @@ function rankTracks({mk = 'other', tools = [], goals = [], ind = '', market = nu
   return MITB_TRACKS.map((t) => {
     const gap = Math.max(0, t.code - have);
     const byMajor = (BY_MAJOR[mk] || BY_MAJOR.other)[t.k] || 0, byWork = (BY_WORK[ind] || {})[t.k] || 0, liked = (taste && taste[t.k]) || 0;
-    let score = (market ? Math.log2(1 + amount(t.k)) : 0) + byMajor + (BY_WORK[ind] ? byWork : {dt: 0.2, dsa: 0.2}[t.k] || 0) - 0.9 * gap + liked
+    let score = (market ? 1.5 * Math.log2(1 + amount(t.k) * 0.45 ** gap) : -0.6 * gap) + byMajor + (BY_WORK[ind] ? byWork : {dt: 0.2, dsa: 0.2}[t.k] || 0) - 0.3 * gap + liked
       + (t.emp == null ? -0.2 : (t.emp - 90) / 40) + (t.pay ? (t.pay - 76000) / 100000 : 0), goal = false;
     gs.slice(0, 2).forEach((g, i) => { const ts = BY_GOAL[g] || []; if (ts.includes(t.k)) { score += (w[i] || 0) * (ts[0] === t.k ? 1 : 0.6); if (goals.length) goal = true; } });
     return {k: t.k, gap, score: Math.round(score * 100) / 100, goal, major: byMajor >= 0.5, work: byWork >= 0.3, liked: liked >= 0.25, place: market ? byReal.indexOf(t.k) + 1 : null};

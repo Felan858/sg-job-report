@@ -111,7 +111,7 @@ Why the function: a static GitHub Pages site cannot read MyCareersFuture from th
 
 Every employer links to its reviews on Glassdoor, JobStreet and Indeed.
 
-**MITB's five tracks** (`lib/tracks.mjs`): jobs are sorted by title into data science, fintech, digital transformation, AI and cybersecurity, and the daily learning step adds jobs whose title doesn't show the track (below). The suggested order starts from the chance of staying in Singapore: twice as many openings you could really get today are worth one point (averaged over the last week); then come SMU's employment rate and pay, your bachelor's field, your work, the goals you picked and the jobs you marked, and each missing level of programming costs almost a point. Core courses come from SMU's programme page; employment rates and pay come from SMU's MITB employment report (Class of 2024; the pay page is headed Class of 2023). The skills section shows what each track's ads ask for, split into what you have, what the track's courses teach and what you have to learn yourself.
+**MITB's five tracks** (`lib/tracks.mjs`): jobs are sorted by title into data science, fintech, digital transformation, AI and cybersecurity, and the daily learning step adds jobs whose title doesn't show the track (below). The suggested order starts from the chance of staying in Singapore: twice as many openings you could really get today are worth a point and a half (averaged over the last week), and each missing level of programming leaves less than half of them; then come your bachelor's field, your work, the goals you picked, the jobs you marked and, as a smaller part, SMU's employment rate and pay. Core courses come from SMU's programme page; employment rates and pay come from SMU's MITB employment report (Class of 2024; the pay page is headed Class of 2023). The skills section shows what each track's ads ask for, split into what you have, what the track's courses teach and what you have to learn yourself.
 
 ### What the site learns by itself
 
@@ -265,7 +265,7 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 
 每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。
 
-**MITB 五个方向**（`lib/tracks.mjs`）：按职位名称把职位分到数据、金融科技、数字化转型、人工智能、网络安全；名称上看不出方向的，由每天的学习步骤补上（见下）。推荐顺序先看留新加坡的机会：今天你真能拿到的职位多一倍，加一分（用最近一周的平均）；再看 SMU 官方的就业率和年薪、你的本科专业、现在的工作、你选的目标、你标的"合适／不合适"；编程差一级扣将近一分。核心课来自 SMU 官网，就业率和起薪来自 SMU 的 MITB 就业报告（2024 届；起薪那一页写的是 2023 届）。技能部分列出每个方向的广告要什么，分成你已经会的、课上会教的、要自己补的。
+**MITB 五个方向**（`lib/tracks.mjs`）：按职位名称把职位分到数据、金融科技、数字化转型、人工智能、网络安全；名称上看不出方向的，由每天的学习步骤补上（见下）。推荐顺序先看留新加坡的机会：今天你真能拿到的职位多一倍，加一分半（用最近一周的平均），编程差一级，机会只按不到一半算；再看你的本科专业、现在的工作、你选的目标、你标的"合适／不合适"，最后是 SMU 官方的就业率和年薪。核心课来自 SMU 官网，就业率和起薪来自 SMU 的 MITB 就业报告（2024 届；起薪那一页写的是 2023 届）。技能部分列出每个方向的广告要什么，分成你已经会的、课上会教的、要自己补的。
 
 ### 网站自己会学什么
 
