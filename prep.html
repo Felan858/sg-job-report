@@ -2266,6 +2266,13 @@ function cvOne(s) {
     A[k] = en || v;
     return /[\u3400-\u9fff]/.test(A[k]) ? say('Put in, but the CV is in English: please type it in English.', `${FNAME[k][1]}填好了，不过简历是英文的，请再用英文写一次。`) : say(`Your ${FNAME[k][0]} is in.`, `${FNAME[k][1]}填好了：${A[k]}`);
   }
+  // "Card Fraud Analysis 的时间 08/2027"
+  const when = '((?:\\d{1,2}\\/)?\\d{4}(?:\\s*[-–—~至到]\\s*(?:(?:\\d{1,2}\\/)?\\d{4}|present|至今))?)$';
+  m = new RegExp('^把?\\s*["“「]?(.+?)["”」]?\\s*的?(?:时间|日期)\\s*(?:改成|改为|换成|是|为|写|[:：])?\\s*' + when, 'i').exec(q) || new RegExp('^(?:change )?(?:the )?dates? of (.+?)(?: to|:)\\s*' + when, 'i').exec(q);
+  if (m) {
+    const x = cvShown().find((y) => y.ent && y.head && y.head.toLowerCase().includes(m[1].trim().toLowerCase()));
+    if (x) { setPart(x, 'dates', m[2].replace(/\s*[-—~至到]\s*/, '–').replace('至今', 'Present')); return say('Dates changed.', '时间改好了。'); }
+  }
   // "把 A 改成 B"
   m = /^把?\s*["“「']?(.+?)["”」']?\s*(?:改成|改为|换成|换为|变成)\s*["“「']?(.+?)["”」']?$/.exec(q) || /^(?:change|replace)\s+["“']?(.+?)["”']?\s+(?:to|with|by|into)\s+["“']?(.+?)["”']?$/i.exec(q);
   if (m) {
@@ -2343,17 +2350,23 @@ function cvAsk(text) {
   const t = String(text || '').trim();
   if (!t) return;
   if (/\n/.test(t)) { const s = snap(), r = cvRead(t); if (r) { ui.hist.push(s); ui.can = true; ui.reply = r; saveA(); return; } }
-  const cs = /\n/.test(t) ? parseCourses(t) : [];
-  if (cs.length >= 3) { P.courses = cs; P.courseSel = {}; saveProfile(); ui.reply = L(`Transcript read: ${cs.length} courses. The ones that fit best are on the CV.`, `成绩单读好了：${cs.length} 门课，最合适的已经写进简历。`); return; }
+  // a transcript has course codes, or is mostly lines with a course and a mark; a list of requests is neither
+  const cs = /\n/.test(t) ? parseCourses(t) : [], rows = t.split(/\n+/).map((x) => x.trim()).filter(Boolean), asks = rows.some((x) => EDVERB.test(x) || FIELDS.some(([, re]) => re.test(x)));
+  if (cs.length >= 3 && (cs.filter((x) => x.code).length >= 3 || (!asks && cs.length >= rows.length / 2))) { P.courses = cs; P.courseSel = {}; saveProfile(); ui.reply = L(`Transcript read: ${cs.length} courses. The ones that fit best are on the CV.`, `成绩单读好了：${cs.length} 门课，最合适的已经写进简历。`); return; }
   ui.can = false;
   if (/^(?:撤销|撤回|undo)/i.test(t)) { ui.reply = cvUndo() ? L('Undone.', '已撤销。') : L('Nothing to undo.', '没有可以撤销的。'); return; }
   const hit = (isQ(t) || !EDVERB.test(t)) && FAQ.find(([re]) => re.test(t));
   if (isQ(t) && hit) { ui.reply = L(...hit[1]); return; }
   keep();
   const said = [];
-  for (const part of (/^(?:我的)?(?:兴趣|爱好|(?:my )?interests?)/i.test(t) ? [t] : t.split(/[，；;。\n]+|,(?!\d)|(?<!\d),|然后|并且|同时/)).map((x) => x.trim()).filter(Boolean)) { const r = cvOne(part); if (r) said.push(r); }
+  // one request on each line, or several in one sentence
+  const lines = t.split(/\n+/).map((x) => x.trim()).filter(Boolean), whole = lines.length > 1 || /^(?:我的)?(?:兴趣|爱好|(?:my )?interests?)/i.test(t);
+  for (const l of lines) {
+    const r0 = whole ? cvOne(l) : ''; if (r0) { said.push(r0); continue; }
+    for (const part of l.split(/[，；;。]+|,(?!\d)|(?<!\d),|然后|并且|同时/).map((x) => x.trim()).filter(Boolean)) { const r = cvOne(part); if (r) said.push(r); }
+  }
   if (said.length) ui.can = true; else ui.hist.pop();
-  ui.reply = said.length ? said.join(L(' ', '')) : hit ? L(...hit[1]) : L('I did not get that. Try: "more about payments", "shorter", "add an internship", "remove the website", "change 150 to 180". Or click any word on the CV and type.', '这句我没看懂。可以这样说："突出支付""更短""加一段实习""去掉网站那句""把 150 改成 180"。也可以直接点简历上的字改。');
+  ui.reply = said.length > 4 ? L(`Done: ${said.length} changes.`, `都改好了，一共 ${said.length} 处。`) : said.length ? said.join(L(' ', '')) : hit ? L(...hit[1]) : L('I did not get that. Try: "more about payments", "shorter", "add an internship", "remove the website", "change 150 to 180". Or click any word on the CV and type.', '这句我没看懂。可以这样说："突出支付""更短""加一段实习""去掉网站那句""把 150 改成 180"。也可以直接点简历上的字改。');
   saveA();
 }
 
