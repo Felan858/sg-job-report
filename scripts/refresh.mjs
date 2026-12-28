@@ -59,17 +59,17 @@ const [prevJobs, prevMarket, prevFx, prevOther, prevLearn, prevInterns] = await 
 // internships on the same career sites (no extra requests) -> data/interns.json: which are open for each MITB track, what they
 // ask for, and in which month they were posted, so the page learns over the year when each track's internships come out
 let boardInterns = null;
-// internships have looser titles than jobs ("Compliance Intern", "Operations Intern" at a payments firm)
-function internTracks(title, cats) {
-  const k = new Set(tracksOf(title, cats)), finance = cats.includes(5);
-  if (/complian|financial crime|\bkyc\b|\baml\b|payment|\brisk\b|fraud|treasury|settlement|reconcil|digital asset/i.test(title) || (finance && /operations|product|strategy|partnership/i.test(title))) k.add('fta');
-  if (/product (?!design)|operations|project|process|transformation|business analy|strategy|programme|program\b/i.test(title)) k.add('dt');
+// internships have looser titles than jobs ("Compliance Intern", "Operations Intern" at a payments firm); fin: the employer is in finance
+function internTracks(title, cats, fin) {
+  const k = new Set(tracksOf(title, cats)), finance = fin || cats.includes(5);
+  if (/complian|financial crime|\bkyc\b|\baml\b|payment|\brisk\b|fraud|treasury|settlement|reconcil|digital (?:asset|bank)|fintech/i.test(title) || (finance && /operations|product (?!design)|strategy|partnership|\bfinancial\b|investment|data analy|analytics/i.test(title))) k.add('fta');
+  if (/product (?!design)|operations|project|process|transformation|business analy|strategy|programme|program\b|digital (?!marketing|design|asset)/i.test(title)) k.add('dt');
   if (/\bdata\b|analytics|business intelligence/i.test(title)) k.add('dsa');
   return [...k];
 }
 function internsToday(list, prev) {
   const seen = new Set((prev && prev.seen) || []), months = structuredClone((prev && prev.months) || {});
-  const rows = list.map((j) => ({t: j.title, co: j.co, u: j.url, p: j.posted ? sgDate(new Date(j.posted)) : '', k: internTracks(j.title.replace(/\b(?:intern(?:ship)?s?|industrial (?:placement|attachment))\b/gi, ' '), j.cats), sk: (j.sk || []).map((i) => VKEY[i]), fl: j.fl || 0, id: j.id}));
+  const rows = list.map((j) => ({t: j.title, co: j.co, u: j.url, p: j.posted ? sgDate(new Date(j.posted)) : '', k: internTracks(j.title.replace(/\b(?:intern(?:ship)?s?|industrial (?:placement|attachment))\b/gi, ' '), j.cats, j.fin), sk: (j.sk || []).map((i) => VKEY[i]), fl: j.fl || 0, id: j.id}));
   for (const r of rows) if (!seen.has(r.id)) { seen.add(r.id); const m = (r.p || today).slice(0, 7); months[m] = months[m] || {n: 0}; months[m].n++; for (const k of r.k) months[m][k] = (months[m][k] || 0) + 1; }
   const n = Object.fromEntries(TRACKS.map((k) => [k, rows.filter((r) => r.k.includes(k)).length]));
   console.log(`internships on career sites: ${rows.length}, by track ${JSON.stringify(n)}`);

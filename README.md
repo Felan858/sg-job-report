@@ -89,7 +89,7 @@ The 15 SMU programmes have the detailed version (application windows, test rules
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `src/app.js`) | Change when the policy changes |
 | Duplicate and long-reposted ads | Worked out from the same MyCareersFuture data (`lib/dedupe.mjs`) | Every scan; the page applies the same rules to postings from **Refresh data** |
 | Which skills go with each MITB track, ads recognised by their skills, daily figures per track, what starters' ads ask for (orders the plan) | Trained from scratch on the day's ads (`lib/learn.mjs`, `lib/skills.mjs`) → `data/learn.json` | Every scan; the shares move slowly, a fifth of each new day |
-| Internships open on company sites, and the months they were posted in | The same public job feeds as above (`lib/boards.mjs`) → `data/interns.json` | Every scan |
+| Internships open on company sites (doctorate-only ones left out, quantitative and engineering ones folded away for those who didn't study that), and the months they were posted in | The same public job feeds as above (`lib/boards.mjs`) → `data/interns.json` | Every scan |
 | Real MITB admissions, internship adverts read one by one, students' stories | 指南者留学, company and SMU pages (`src/prep/cases.js`) | By hand, last on 27 December 2026 |
 | SMU application periods and requirements; whether other programme pages still open | The programmes' official pages (`scripts/watch.mjs`) → `data/watch.json` | Once a week, inside the same daily job |
 
@@ -263,7 +263,7 @@ SMU 的 15 个项目是详细版（申请期、考试规定、材料、文书和
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `src/app.js`） | 政策变了再改 |
 | 重复广告和反复重发的广告 | 用同一份 MyCareersFuture 数据算出（`lib/dedupe.mjs`） | 每次扫描；网页对**刷新数据**拿到的新职位用同样的规则 |
 | 每个 MITB 方向的职位常要哪些技能、按技能认出来的广告、每个方向每天的数字、新手职位要什么（决定计划的先后） | 用当天的广告从头训练（`lib/learn.mjs`、`lib/skills.mjs`）→ `data/learn.json` | 每次扫描；比例变得慢，每天只算进五分之一 |
-| 公司官网上开着的实习，以及它们在几月份贴出来 | 和上面同样的公开职位接口（`lib/boards.mjs`）→ `data/interns.json` | 每次扫描 |
+| 公司官网上开着的实习（只收博士的去掉，量化和工程类对没学过的人收起来），以及它们在几月份贴出来 | 和上面同样的公开职位接口（`lib/boards.mjs`）→ `data/interns.json` | 每次扫描 |
 | 真实的 MITB 录取、逐条看过的实习广告、同学的经历 | 指南者留学、公司和 SMU 的网页（`src/prep/cases.js`） | 手动，上次是 2026 年 12 月 27 日 |
 | SMU 申请期和材料要求；其他项目的官网是否还打得开 | 各项目官网（`scripts/watch.mjs`）→ `data/watch.json` | 每周一次，在同一个每日任务里 |
 
