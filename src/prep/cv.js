@@ -96,11 +96,13 @@ function cvLines() {
         : ['Accuracy & Service', `${v('Handle', 'Handled')} about [40] customer requests a shift, ${v('check', 'checked')} each one against the rules and ${v('pass', 'passed')} doubtful cases to a supervisor`, ['log'], 0],
       e2: av ? ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [300] delay, baggage and document cases a year with airline, immigration and ramp teams, and ${v('explain', 'explained')} each decision to passengers${inL}`, ['log'], 0]
         : ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [200] cases a year together with other teams, and ${v('explain', 'explained')} each decision to customers${inL}`, ['log'], 0],
+      ...(av ? {e6: ['Boarding & Enquiries', `${v('Run', 'Ran')} boarding at the gate for about [10] flights a week, from the first call to the final count, and ${v('answer', 'answered')} passengers' questions at the enquiry counter${inL}`, ['log'], 2]} : {}),
       e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', 'excel'], 1],
       e3: ['Process Improvement', `Timed ${av ? 'check-in' : 'a daily process'} step by step, found the slowest step and proposed a fix that the team tried, saving [2] minutes ${av ? 'per passenger' : 'each time'} without dropping a single check`, ['fix'], 0],
       e4: ['Training', `Wrote a one-page guide to the ${av ? 'check' : 'task'} that newcomers get wrong most often and trained [3] new colleagues with it`, ['train'], 1],
     };
-    for (const k of F && F.e.length ? F.e : kind === 'dt' ? ['e3', 'e5', 'e2', 'e4', 'e1'] : kind === 'dsa' || kind === 'ai' ? ['e5', 'e3', 'e1', 'e2', 'e4'] : ['e1', 'e2', 'e5', 'e3', 'e4']) add(k, 'exp', 'job', e[k][0], e[k][1], ['start', ...e[k][2]], e[k][3]);
+    const order1 = F && F.e.length ? F.e : kind === 'dt' ? ['e3', 'e5', 'e2', 'e4', 'e1'] : kind === 'dsa' || kind === 'ai' ? ['e5', 'e3', 'e1', 'e2', 'e4'] : ['e1', 'e2', 'e5', 'e3', 'e4'];
+    for (const k of order1.flatMap((x) => (x === 'e2' && e.e6 ? ['e2', 'e6'] : [x]))) add(k, 'exp', 'job', e[k][0], e[k][1], ['start', ...e[k][2]], e[k][3]);
   }
 
   // internships come after enrolment; until then there are employers' online simulations, named as such
@@ -286,15 +288,15 @@ function cvOne(s) {
     return say(`"${from.trim()}" is not on the CV. Copy the exact words from it, or click them and type.`, `简历里没找到"${from.trim()}"。照简历上的英文原词写，或者直接点那个词改。`);
   }
   // a number on its own: "每班 180 个旅客", "trained 5 colleagues"
-  m = /(\d[\d,.]*)\s*(?:个|位|名|件|宗|new\s+)?\s*(旅客|乘客|客人|客户|个案|案件|分钟|新人|同事|passengers?|customers?|cases?|minutes?|colleagues?)/i.exec(q) || (/(旅客|乘客|客人|客户|个案|案件|分钟|新人|同事)\D{0,6}(\d[\d,.]*)/.exec(q) || []).reverse().slice(0, 2).reduce((a, x, i) => (a[i + 1] = x, a), [null]);
-  if (m && m[1] && m[2] && !/[加删去]/.test(q)) { const id = /旅客|乘客|客人|客户|passenger|customer/i.test(m[2]) ? 'e1' : /案|case/i.test(m[2]) ? 'e2' : /分钟|minute/i.test(m[2]) ? 'e3' : 'e4'; if (setNum(id, m[1])) return say(`Number changed to ${m[1]}.`, `数字改成 ${m[1]} 了。`); }
+  m = /(\d[\d,.]*)\s*(?:个|位|名|件|宗|班|趟|new\s+)?\s*(旅客|乘客|客人|客户|个案|案件|分钟|新人|同事|航班|passengers?|customers?|cases?|minutes?|colleagues?|flights?)/i.exec(q) || (/(旅客|乘客|客人|客户|个案|案件|分钟|新人|同事|航班)\D{0,6}(\d[\d,.]*)/.exec(q) || []).reverse().slice(0, 2).reduce((a, x, i) => (a[i + 1] = x, a), [null]);
+  if (m && m[1] && m[2] && !/[加删去]/.test(q)) { const id = /旅客|乘客|客人|客户|passenger|customer/i.test(m[2]) ? 'e1' : /案|case/i.test(m[2]) ? 'e2' : /分钟|minute/i.test(m[2]) ? 'e3' : /航班|flight/i.test(m[2]) ? 'e6' : 'e4'; if (setNum(id, m[1])) return say(`Number changed to ${m[1]}.`, `数字改成 ${m[1]} 了。`); }
   // taking something out
   if (/去掉|删掉|删除|删了|不要|移除|拿掉|remove|delete|take out|drop\b|without/i.test(q)) {
     const what = q.replace(/把|请|去掉|删掉|删除|删了|不要|移除|拿掉|remove|delete|take out|drop|without|the\b|那?一?[句段条个](?:话)?/gi, ' ').trim(), xs = cvShown(), ps = xs.filter((x) => x.sec === 'proj' && x.ent);
     if (/成绩|分数|绩点|grade|cwa|gpa|mark/i.test(q)) { c.nograde = true; return say('Grade and marks taken out.', '成绩和分数去掉了。'); }
     const nth = /第\s*([一二三四五六\d])\s*个?\s*(?:个人|课程)?项目/.exec(q) || /(first|second|third) project/i.exec(q), last = /最后一/.test(q) || /last/i.test(q);
     const map = [[/网站|website/i, ['pw']], [/欺诈|fraud/i, ['pf']], [/kyc|客户审查|反洗钱|due/i, ['pk']], [/对账|reconcil/i, ['pr']], [/看板|航班|dashboard/i, ['pd']], [/模拟|simulation|forage/i, ['s1', 's2']], [/志愿|义工|课外|活动|volunteer|extracurricular|activit/i, ['x1']], [/估值|投资案例|valuation|investment case/i, ['ci']], [/投资组合|portfolio/i, ['cq']], [/营销|marketing/i, ['cm']], [/课程项目|课程作业|大作业|course project/i, ['ci', 'cq', 'cm']],
-      [/语言|language/i, ['lang']], [/兴趣|爱好|interest/i, []], [/主修课|课程|coursework|course/i, ['c2']], [/带新人|培训|指南|train|guide/i, ['e4']], [/记录|报表|record|report/i, ['e5']], [/计时|流程|timed|process/i, ['e3']]];
+      [/语言|language/i, ['lang']], [/兴趣|爱好|interest/i, []], [/主修课|课程|coursework|course/i, ['c2']], [/带新人|培训|指南|train|guide/i, ['e4']], [/记录|报表|record|report/i, ['e5']], [/计时|流程|timed|process/i, ['e3']], [/登机|问询|gate|boarding|enquir/i, ['e6']]];
     let ids = [];
     if (nth) { const i = nth[1] in ZHN ? ZHN[nth[1]] : {first: 1, second: 2, third: 3}[String(nth[1]).toLowerCase()] || +nth[1]; if (ps[i - 1]) ids = [ps[i - 1].id]; }
     else if (last && ps.length) ids = [(/项目|project/i.test(q) ? ps : xs.filter((x) => x.of)).at(-1).id];

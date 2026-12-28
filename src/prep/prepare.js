@@ -16,7 +16,7 @@ const PGROUPS = {
   gen: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['data', [...CHART, ...DATA]], ['track'], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
 };
 const pname = (k) => (k === 'act' && !['fta', 'cyb'].includes(planKind()) ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
-function prepS() { const p = A.prep = obj(A.prep); p.done = obj(p.done); return p; }
+function prepS() { const p = A.prep = obj(A.prep); p.done = obj(p.done); p.did = obj(p.did); return p; }   // done: whole items; did: single tasks; pace: hours a week
 function prepList() {
   const kind = planKind(), by = new Map(planTasks().map((t) => [t.id, t])), work = hasWork(), fact = pickCourses().find((x) => factOf(x) && factOf(x).line) || pickCourses()[0];
   const ids = (k, xs) => (k === 'explain' ? [...(fact ? [uniId(fact)] : []), ...(planState().own === 'site' ? ['case1', 'case4', 'case8'] : [])] : k === 'track' && !xs ? [...by.keys()].filter((x) => x.startsWith('pj:')).slice(0, 1) : xs || []);
@@ -24,20 +24,41 @@ function prepList() {
   return PGROUPS[kind].filter(([k]) => work || !['log', 'fix', 'train'].includes(k)).map(([k, xs]) => { const ts = ids(k, xs).map(task).filter(Boolean); return {k, ts, h: ts.reduce((a, t) => a + t.h, 0)}; }).filter((g) => g.ts.length);
 }
 const prepHave = () => new Set(prepList().map((g) => g.k));
-/** When each one can start and when it would be done at two to three hours a week, one after the other */
+// how much time there is
+const PACES = [[2.5, 'Two or three hours a week', '每周两三个小时'], [7, 'An hour a day', '每天一小时'], [17, 'Two or three hours a day', '每天两三个小时']];
+const paceH = () => (PACES.some(([h]) => h === prepS().pace) ? prepS().pace : PACES[0][0]);
+const leftH = (g) => g.ts.reduce((a, t) => a + (prepS().did[t.id] ? 0 : t.h), 0);
+/** When each one can start and when it would be done at the reader's pace, one after the other */
 function prepTimes(list) {
   const done = prepS().done; let free = +NOW;
-  return list.map((g) => { const ds = g.ts.map(taskFrom).filter(Boolean), from = ds.length ? new Date(Math.min(...ds.map(Number))) : null, at = Math.max(+NOW, from ? +from : 0); if (done[g.k]) return {...g, done: done[g.k]}; if (from && from > NOW) return {...g, from}; const end = Math.max(free, at) + g.h / 2.5 * 7 * 864e5; free = end; return {...g, end: new Date(end)}; });
+  return list.map((g) => { const ds = g.ts.map(taskFrom).filter(Boolean), from = ds.length ? new Date(Math.min(...ds.map(Number))) : null, at = Math.max(+NOW, from ? +from : 0); if (done[g.k]) return {...g, done: done[g.k]}; if (from && from > NOW) return {...g, from}; const end = Math.max(free, at) + leftH(g) / paceH() * 7 * 864e5; free = end; return {...g, end: new Date(end)}; });
 }
 const hrs = (h) => L(`about ${Math.round(h)} hours`, `约 ${Math.round(h)} 小时`);
+/** The tasks of the next weeks at that pace, in order. One that needs the job or the course to have started waits for it */
+function prepWeeks(n = 4) {
+  const p = prepS(), day = (i) => new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + i);
+  const todo = prepList().filter((g) => !p.done[g.k]).flatMap((g) => g.ts.filter((t) => !p.did[t.id]).map((t) => ({t, left: t.h, from: taskFrom(t)})));
+  return Array.from({length: n}, (_, i) => {
+    const from = day(i * 7), to = day(i * 7 + 6), row = []; let h = paceH();
+    for (const x of todo) { if (h < 0.5) break; if (x.left < 0.25 || (x.from && x.from > to)) continue; const u = Math.min(h, x.left); row.push({t: x.t, h: u, again: x.left < x.t.h}); x.left -= u; h -= u; }
+    return {from, to, row};
+  }).filter((w) => w.row.length);
+}
+function prepPace() {
+  const v = paceH(), weeks = prepWeeks(), md = (d) => (ZH() ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${MON[d.getMonth() + 1]}`), hr = (h) => { const r = Math.max(0.5, Math.round(h * 2) / 2); return L(`${r} h`, `${r} 小时`); };
+  return `<div class="qrow"><span class="small mute">${L('Time', '时间')}</span><div class="qcs">${PACES.map(([h, en, zh]) => `<button type="button" class="qc${h === v ? ' on' : ''}" data-cv="pace" data-v="${h}" aria-pressed="${h === v}">${L(en, zh)}</button>`).join('')}</div></div>
+    ${weeks.length ? `<h3>${L('The next four weeks', '接下来四周做什么')}</h3><ol class="wk">${weeks.map((w) => `<li><b>${md(w.from)}–${md(w.to)}</b><ul>${w.row.map((x) => `<li>${esc(PL(x.t.t))} <span class="small mute">${hr(x.h)}${x.again ? L(', continued', '，接着做') : ''}</span></li>`).join('')}</ul></li>`).join('')}</ol><h3>${L('Everything, one by one', '全部，一件一件来')}</h3>` : ''}`;
+}
 function secPrep() {
   const list = prepTimes(prepList()), lines = cvLines(), url = logUrl(planState().n.logUrl);
   const task = (t) => `<div class="tkx"><h4>${esc(PL(t.t))} <span class="small mute">${esc(t.per ? PL(t.per) : hrs(t.h))}</span></h4><ol>${t.s.map((x) => `<li>${esc(PL(x))}</li>`).join('')}</ol>
     ${t.copy === 'log' ? `<div class="acts"><button type="button" class="btn sm" data-cv="logcols">${L('Copy the columns', '复制这几列')}</button>${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L('Open my log', '打开我的记录表')}</a>` : ''}</div>` : ''}
     ${(t.r || []).length ? `<p class="small"><b>${L('Go to: ', '去这里：')}</b>${t.r.map(([en, zh, u]) => `<a href="${esc(Array.isArray(u) ? u[ZH() ? 1 : 0] : u)}" target="_blank" rel="noopener">${esc(L(en, zh))}</a>`).join(' · ')}</p>` : ''}
     <p class="small"><b>${L('Done when you have: ', '做完手上有：')}</b>${esc(PL(t.o))}</p>
+    <label class="tk small"><input type="checkbox" data-did="${esc(t.id)}" ${prepS().did[t.id] ? 'checked' : ''}><span>${L('Done', '这件做完了')}</span></label>
     ${(t.q || []).map((x) => `<details class="small"><summary>${L('They will ask: ', '面试会问：')}${esc(PL([x[0], x[1]]))}</summary><p>${esc(PL([x[2], x[3]]))}</p></details>`).join('')}</div>`;
-  return `<p>${L('Each one makes a purple part of the CV true. From top to bottom, two to three hours a week.', '每做完一件，简历上就有一处从紫色变黑。从上往下做，每周两三个小时。')}</p>
+  return `<p>${L('Each one makes a purple part of the CV true. From top to bottom. Say how much time you have and the dates follow.', '每做完一件，简历上就有一处从紫色变黑。从上往下做。点一下你有多少时间，日期就跟着变。')}</p>
+    ${prepPace()}
     <ol class="steps2">${list.map((g) => { const ls = lines.filter((x) => x.todo.includes(g.k) && (x.ent || !x.of || !['sim', 'proj', 'act'].includes(x.sec))).slice(0, 3); return `<li class="${g.done ? 'dn' : ''}"><details ${ui.open === g.k ? 'open' : ''} data-group="${g.k}"><summary><b>${esc(L(...pname(g.k)))}</b> <span class="small mute">${g.done ? L('ready', '准备好了') : `${hrs(g.h)} · ${g.from ? L(`from ${ym(g.from)}`, `${ym(g.from)}开始`) : L(`done by ${ym(g.end)}`, `${ym(g.end)}能做完`)}`}</span></summary>
       ${ls.length ? `<p class="small"><b>${L('Makes this true: ', '对应简历上的：')}</b><span class="pp">${ls.map((x) => esc(x.lead || x.head || x.text)).join(L('; ', '；'))}</span></p>` : ''}
       ${g.ts.map(task).join('')}<div class="acts"><button type="button" class="btn ${g.done ? '' : 'pri'}" data-cv="ready" data-k="${g.k}">${g.done ? L('Not ready after all', '其实还没好') : L('Ready: turn it black', '准备好了，变黑')}</button></div></details></li>`; }).join('')}</ol>`;

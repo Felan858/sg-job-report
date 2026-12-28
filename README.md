@@ -38,7 +38,7 @@ Every programme card has a **CV and how to apply** button (also "My CV and prep"
    - Click any word to change it, press Enter for a new line, press × to remove one. When the page is full, the least important lines give way, so it stays one page.
    - Save it as a PDF or a Word file.
 2. **What should change?** Say it in your own words ("more about payments", "shorter", "for internships", "add a project", "change 150 to 180") or press a button. Every change can be undone. Paste a transcript or an old CV and your name, contact, dates and courses are filled in. Requests are read by fixed rules; when one is not understood, the page says so.
-3. **What to prepare, and how**: one item for each purple part, with the steps, where to learn it for free, what you end up with, an interview question, and the month it can be done at two to three hours a week. "Ready" turns those lines black.
+3. **What to prepare, and how**: one item for each purple part, with the steps, where to learn it for free, what you end up with, an interview question, and the month it can be done. Say how much time you have (from two hours a week to three hours a day) and the dates and the plan for the next four weeks follow; tick single tasks as you go. "Ready" turns those lines black.
 4. **Application documents**: the checklist (for MITB, the list SMU admissions sent in December 2026), with drafts of both personal statements and two reference letters. They are written from the CV: a line you take off the CV is not in them, and a real number you type on the CV is.
 5. **After you get in**: when to apply for internships and which kinds, what is open today on company sites, what real adverts ask for, how to get from an internship to a job, and which pass to use.
 6. **One year or one and a half?** (MITB): both study plans side by side, how to intern at two companies, what a Student's Pass allows, and an email to SMU with the open questions.
@@ -193,7 +193,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
    - 点哪个字都能改，按回车加一条，点 × 删一条。放不下时，次要的几条自动让位，始终只占一页。
    - 可以存成 PDF 或 Word。
 2. **想改什么？** 用自己的话说（"突出支付""更短""投实习""加一个项目""把 150 改成 180"），或者点按钮，每一步都能撤销。把成绩单或旧简历整页贴进去，名字、联系方式、时间、课程会自动填好。它按固定规则理解，看不懂会直说。
-3. **要准备什么，怎么准备**：每一处紫色对应一件事，写明步骤、去哪里免费学、做完手上有什么、一道面试题，以及每周两三个小时的话哪个月能做完。点"准备好了"，那几句就变黑。
+3. **要准备什么，怎么准备**：每一处紫色对应一件事，写明步骤、去哪里免费学、做完手上有什么、一道面试题，以及哪个月能做完。点一下有多少时间（从每周两小时到每天三小时），日期和接下来四周做什么就跟着变；做完一件勾一件。点"准备好了"，那几句就变黑。
 4. **申请材料**：清单（MITB 用 SMU 招生处 2026 年 12 月给的那份），加上两篇个人陈述和两封推荐信的草稿。草稿照简历写：简历上删掉的，这里也没有；简历上填了真数字，这里也会用上。
 5. **录取后**：几月份投实习、投哪几种、今天公司官网上开着哪些、真实广告要什么、怎么从实习留下来、用哪种准证。
 6. **读一年还是一年半？**（MITB）：两种安排放在一起比、怎么在两家公司实习、学生准证允许做什么，还有一封写好的邮件，把没写清楚的地方拿去问 SMU。

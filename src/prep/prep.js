@@ -231,6 +231,7 @@ function drawCv() {
 }
 function drawParts() { $('parts').innerHTML = partsOn().map(partHtml).join(''); }
 function redraw() { drawCv(); $('b-req').innerHTML = secReq(); drawParts(); }
+function stay() { const y = window.scrollY; redraw(); window.scrollTo(0, y); }   // redraw without losing the place
 function applyLang() {
   document.documentElement.lang = ZH() ? 'zh-CN' : 'en';
   $('lang').textContent = ZH() ? 'English' : '中文';
@@ -305,6 +306,7 @@ document.addEventListener('toggle', (e) => {
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'progsel') { PR = S.programmes.find((p) => p.id === t.value); history.replaceState(null, '', '?p=' + encodeURIComponent(PR.id)); ui.hist = []; ui.reply = ''; ui.part = ''; ui.open = ''; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.did) { const d = prepS().did; if (t.checked) d[t.dataset.did] = dayTxt(new Date()); else delete d[t.dataset.did]; saveA(); stay(); return; }
   if (t.dataset.tick) { TICKS[tickId(t.dataset.tick)] = t.checked; if (!t.checked) delete TICKS[tickId(t.dataset.tick)]; save(TKEY, TICKS); }
 });
 document.addEventListener('submit', (e) => { if (e.target.id !== 'cvask') return; e.preventDefault(); const v = $('cvreq').value; cvAsk(v); redraw(); if (!ui.focusLine && document.activeElement && !document.activeElement.classList.contains('ce')) $('cvreq').focus(); });
@@ -327,7 +329,8 @@ document.addEventListener('click', async (e) => {
   if (k === 'say') { cvAsk(v); redraw(); return; }
   if (k === 'pdf') { window.print(); return; }
   if (k === 'word') { cvWord(); return; }
-  if (k === 'ready') { const d = prepS().done; if (d[b.dataset.k]) delete d[b.dataset.k]; else d[b.dataset.k] = dayTxt(new Date()); ui.open = ''; saveA(); const y = window.scrollY; redraw(); window.scrollTo(0, y); return; }
+  if (k === 'pace') { prepS().pace = +v; saveA(); stay(); return; }
+  if (k === 'ready') { const d = prepS().done; if (d[b.dataset.k]) delete d[b.dataset.k]; else d[b.dataset.k] = dayTxt(new Date()); ui.open = ''; saveA(); stay(); return; }
   if (k === 'logcols') { try { await navigator.clipboard.writeText(LOGCOLS()); b.textContent = L('Copied', '已复制'); } catch (err) { b.textContent = LOGCOLS().replace(/\t/g, ' | '); } }
 });
 

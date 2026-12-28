@@ -83,6 +83,14 @@ async function cvPage(page, where, show) {
     if (x.text.length < 200) bad(`${where}: ${id} is empty`); badText(`${where}, ${id}`, x.text); if (x.wide > 1) bad(`${where}, ${id}: ${x.wide}px wider than the screen`);
     if (id === 's-docs' && x.ps) { const w = x.ps.split(/\s+/).length; if (w < 250 || w > 1100) warn(`${where}: the first statement has ${w} words`); }
   }
+  // more time a week has to move the dates, and the next weeks have to be filled
+  if (t.parts.includes('s-prep')) {
+    const plan = () => page.evaluate(() => ({all: (document.getElementById('b-prep') || {innerText: ''}).innerText, weeks: document.querySelectorAll('#b-prep .wk > li').length}));
+    await page.evaluate(async () => { const e = document.getElementById('s-prep'); e.open = false; await new Promise((r) => setTimeout(r, 40)); e.open = true; await new Promise((r) => setTimeout(r, 80)); });
+    await press('[data-cv=pace][data-v="2.5"]'); const slow = await plan(); await press('[data-cv=pace][data-v="17"]'); const fast = await plan();
+    if (slow.all === fast.all) bad(`${where}: more time a week does not move the dates`); if (!slow.weeks || !fast.weeks) warn(`${where}: nothing to do in the next four weeks`); badText(`${where}, four weeks`, fast.all);
+    await press('[data-cv=pace][data-v="2.5"]');
+  }
   if (show) console.log(`   ${where}: ${flat(t.cv).slice(0, 220)}`);
   return t.h + '|' + t.cv;
 }

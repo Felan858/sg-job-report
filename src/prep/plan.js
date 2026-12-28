@@ -454,7 +454,7 @@ const logUrl = (u) => { try { const x = new URL(String(u || '').trim()); return 
 // ---- the target CV: black lines are true today, grey ones wait for a task ----
 
 // ---- drawing it ----
-const LOGCOLS = () => (isAv() ? L('Week\tShifts\tFlights\tPassengers (about)\tCases\tKind of case\tHardest one\tWhat I did\tResult', '周\t上了几班\t航班数\t旅客数（大约）\t个案数\t哪类个案\t最难的一件\t我做了什么\t结果') : L('Week\tShifts\tCustomers (about)\tCases\tKind of case\tHardest one\tWhat I did\tResult', '周\t上了几班\t客户数（大约）\t个案数\t哪类个案\t最难的一件\t我做了什么\t结果'));
+const LOGCOLS = () => (isAv() ? L('Week\tShifts\tFlights\tPassengers (about)\tCases\tKind of case\tHardest one\tWhat I did\tResult\tFlights boarded at the gate\tQuestions at the enquiry counter (about)', '周\t上了几班\t航班数\t旅客数（大约）\t个案数\t哪类个案\t最难的一件\t我做了什么\t结果\t在登机口送了几班\t问询柜台答了多少人（大约）') : L('Week\tShifts\tCustomers (about)\tCases\tKind of case\tHardest one\tWhat I did\tResult', '周\t上了几班\t客户数（大约）\t个案数\t哪类个案\t最难的一件\t我做了什么\t结果'));
 
 // ---- progress in a link (to move to another device, and as a backup) ----
 const dayTxt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
