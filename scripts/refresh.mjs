@@ -54,12 +54,33 @@ async function refreshFx(prev) {
 }
 
 const today = sgDate();
-const [prevJobs, prevMarket, prevFx, prevOther, prevLearn] = await Promise.all(['jobs.json', 'market.json', 'fx.json', 'other.json', 'learn.json'].map(readPrevious));
+const [prevJobs, prevMarket, prevFx, prevOther, prevLearn, prevInterns] = await Promise.all(['jobs.json', 'market.json', 'fx.json', 'other.json', 'learn.json', 'interns.json'].map(readPrevious));
+
+// internships on the same career sites (no extra requests) -> data/interns.json: which are open for each MITB track, what they
+// ask for, and in which month they were posted, so the page learns over the year when each track's internships come out
+let boardInterns = null;
+// internships have looser titles than jobs ("Compliance Intern", "Operations Intern" at a payments firm)
+function internTracks(title, cats) {
+  const k = new Set(tracksOf(title, cats)), finance = cats.includes(5);
+  if (/complian|financial crime|\bkyc\b|\baml\b|payment|\brisk\b|fraud|treasury|settlement|reconcil|digital asset/i.test(title) || (finance && /operations|product|strategy|partnership/i.test(title))) k.add('fta');
+  if (/product (?!design)|operations|project|process|transformation|business analy|strategy|programme|program\b/i.test(title)) k.add('dt');
+  if (/\bdata\b|analytics|business intelligence/i.test(title)) k.add('dsa');
+  return [...k];
+}
+function internsToday(list, prev) {
+  const seen = new Set((prev && prev.seen) || []), months = structuredClone((prev && prev.months) || {});
+  const rows = list.map((j) => ({t: j.title, co: j.co, u: j.url, p: j.posted ? sgDate(new Date(j.posted)) : '', k: internTracks(j.title.replace(/\b(?:intern(?:ship)?s?|industrial (?:placement|attachment))\b/gi, ' '), j.cats), sk: (j.sk || []).map((i) => VKEY[i]), fl: j.fl || 0, id: j.id}));
+  for (const r of rows) if (!seen.has(r.id)) { seen.add(r.id); const m = (r.p || today).slice(0, 7); months[m] = months[m] || {n: 0}; months[m].n++; for (const k of r.k) months[m][k] = (months[m][k] || 0) + 1; }
+  const n = Object.fromEntries(TRACKS.map((k) => [k, rows.filter((r) => r.k.includes(k)).length]));
+  console.log(`internships on career sites: ${rows.length}, by track ${JSON.stringify(n)}`);
+  return {v: 1, date: today, n, list: rows.map(({id, ...r}) => r).slice(0, 300), months, seen: [...seen].slice(-3000)};
+}
 
 // employers' own career sites (public job-board feeds) and, when a key is set, Adzuna -> data/other.json
 async function refreshOther(prev) {
   try {
     const b = await fetchBoards({text: true});
+    if (b.sources.filter((x) => x.n >= 0).length > b.sources.length / 2) boardInterns = b.interns;   // most sites answered
     // an advert that could not be read this time keeps what was read from it before
     const seen = new Map(((prev && prev.jobs) || []).filter((j) => 'fl' in j).map((j) => [j.id, j]));
     for (const j of b.jobs) if (!('fl' in j) && seen.has(j.id)) { const o = seen.get(j.id); j.x = o.x; j.fl = o.fl; j.lg = o.lg; j.sk = o.sk; }
@@ -102,6 +123,7 @@ try {
   write('fx.json', (await refreshFx(prevFx)) || prevFx || {});
   const other = await otherP;
   if (other) write('other.json', other);
+  if (boardInterns) write('interns.json', internsToday(boardInterns, prevInterns)); else if (prevInterns) write('interns.json', prevInterns);
   if (prevLearn) write('learn.json', prevLearn);
   console.log('kept the previous data');
   process.exit(0);
@@ -125,6 +147,7 @@ const other = await otherP;
 // show their track; one line a day of figures for each track shows how it moves
 try { write('learn.json', learnToday(clean, other, prevLearn)); } catch (e) { console.log('learning step failed, keeping the previous one:', e.message); if (prevLearn) write('learn.json', prevLearn); }
 if (other) write('other.json', other);
+try { if (boardInterns) write('interns.json', internsToday(boardInterns, prevInterns)); else if (prevInterns) write('interns.json', prevInterns); } catch (e) { console.log('internships: keeping the previous list:', e.message); if (prevInterns) write('interns.json', prevInterns); }
 const size = fs.statSync(path.join(dataDir, 'jobs.json')).size;
 console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skills.length} skill tags, ${packed.cos.length} employers, ${(size / 1e6).toFixed(1)} MB`);
 
@@ -136,7 +159,7 @@ function learnToday(market, sites, prev) {
     ...[...market.values()].map((r) => ({id: r.uuid, r, title: r.title, v: [...new Set(r.skills.flatMap(ofTag))], tags: [...r.skills.map(plain), ...r.cats.map((c) => 'industry ' + c)], y: tracksOf(r.title, r.cats), s: 'm'})),
     ...site.map((j) => ({id: j.id, j, title: j.title, v: j.sk, y: tracksOf(j.title, [...(j.cats || []), ...(srcCats.get(j.co) || [])]), s: 'c'})),
   ];
-  const got = learn(rows), extra = {}, checks = {}, tops = {};
+  const got = learn(rows), extra = {}, checks = {}, tops = {}, need = {};
   for (const x of rows) { x.g = []; if (x.j) delete x.j.tk; }
   for (const k of TRACKS) for (const s of ['m', 'c']) for (const i of got[k][s].add) rows[i].g.push(k);
   for (const x of rows) if (x.g.length) { if (x.s === 'c') x.j.tk = x.g; else extra[x.id] = x.g; }
@@ -151,10 +174,20 @@ function learnToday(market, sites, prev) {
     // the skills that set the track apart: how often its ads ask for them, against all ads (portal and company sites averaged)
     const sm = share(mine.filter((x) => x.s === 'm')), sc = share(mine.filter((x) => x.s === 'c'));
     tops[k] = VKEY.map((key, i) => [key, (sm[i] + sc[i]) / 2, (allM[i] + allC[i]) / 2]).filter(([, a, b]) => a >= 0.06 && a >= 1.5 * b).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2])).slice(0, 14).map(([key, a, b]) => [key, Math.round(a * 100), Math.round(b * 100)]);
+    // what the plan on the preparation page is ordered by: how many percent of the track's ads for people starting out (two years
+    // asked for at most) name each skill. Moves slowly (a fifth of today, four fifths of before), so one odd day changes nothing
+    const young = mine.filter((x) => { const y = x.s === 'm' ? x.r.exp : x.j.x; return y == null || y <= 2; }), ma = young.filter((x) => x.s === 'm'), ca = young.filter((x) => x.s === 'c');
+    const a = share(ma), c2 = share(ca), wm = ma.length < 10 ? 0 : 1, wc = ca.length < 10 ? 0 : 1, old = prev && prev.need && prev.need[k] && prev.need[k].s;
+    if (wm + wc) {
+      const s = {};
+      VKEY.forEach((key, i) => { const now = 100 * (a[i] * wm + c2[i] * wc) / (wm + wc), v = old ? 0.8 * (old[key] || 0) + 0.2 * now : now; if (v >= 1) s[key] = Math.round(v * 10) / 10; });
+      need[k] = {n: ma.length + ca.length, s};
+      console.log(`asked for ${k} (${ma.length} portal, ${ca.length} career-site ads for starters): ${Object.entries(s).sort((x, y) => y[1] - x[1]).slice(0, 40).map((x) => x.join(' ')).join(', ')}`);
+    } else if (prev && prev.need && prev.need[k]) need[k] = prev.need[k];
     checks[k] = {m: {...got[k].m, add: got[k].m.add.length}, c: {...got[k].c, add: got[k].c.add.length}};
     console.log(`learned ${k}: portal ${JSON.stringify(checks[k].m)}, company sites ${JSON.stringify(checks[k].c)}; day ${JSON.stringify(day[k])}; skills ${tops[k].map((x) => x.join(' ')).join(', ')}`);
     if (process.env.SHOW_LEARNED) for (const s of ['m', 'c']) console.log(`  ${k} ${s}: ${got[k][s].add.slice(0, 60).map((i) => rows[i].title.slice(0, 64)).join(' | ')}`);
   }
   const hist = [...((prev && prev.hist) || []).filter((x) => x.d !== today), day].slice(-200);
-  return {v: 2, date: today, checks, extra, tops, hist};
+  return {v: 2, date: today, checks, extra, tops, need, hist};
 }
