@@ -38,12 +38,12 @@ const TRACK_PACK = {
     skills: ['SQL', 'Excel', 'Python', 'Statistics'],
     learn: ['SQL and Python first, then how card payments, e-wallets and anti-fraud checks work (the MAS website and annual reports of banks are free).', '先学 SQL 和 Python，再弄懂刷卡、电子钱包和反欺诈是怎么运作的（金管局网站和银行年报都免费）。'],
     cert: ['Google Data Analytics; FRM Part I or CFA Level I only if you aim for risk or investment', 'Google Data Analytics；想做风险或投资再考 FRM 一级或 CFA 一级'],
-    why: 'RiskTech & RegTech and Digital Payments & Innovations would show me how institutions move money safely and detect risk, while Digital Banking & Trends and Fintech Innovations & Startups would show me how new services are designed',
+    why: 'RiskTech & RegTech and Digital Payments & Innovations would show me how institutions move money safely and detect risk, while Digital Banking & Trends and Fintech Innovations & Startups would teach me how new services are designed',
     limit: 'I understand how money and risk work on paper, and I can run a basic analysis, but I lack the technical foundations to build the systems that move payments and flag fraud in real time.',
     lesson: 'trust depends on catching the one detail that is wrong without holding up everyone who did nothing wrong', lessonBad: 'a service earns its customers\' trust on its worst days, not on its best ones', open: 'My interest in how money and data meet began at', focus: 'finance and analysis',
     personal: () => 'My personal goal is to help build financial services that are both safe and simple, because I have seen how much people value a system that works the first time.',
     close2: (p) => `At ${p}, I hope to turn it into a career of making financial services safer and simpler to use.`,
-    projPS: () => `I ${projDone('data') ? 'also ' : ''}analysed a public dataset of card transactions${has('tools', 'Python') ? ' in Python' : ''} to learn how fraud is detected, and saw how a rule that catches more fraud also blocks more honest customers.`,
+    projPS: () => `I ${projDone('data') ? 'also ' : ''}analysed a public dataset of 284,807 card payments${has('tools', 'Python') ? ' in Python' : ''} to learn how fraud is caught, and saw how a rule that catches more fraud also blocks more honest customers.`,
     projCV: () => ['Card Fraud Detection Analysis', [`Analysed a public dataset of 284,807 card transactions${has('tools', 'Python') ? ' in Python' : ''} to find the signals of fraud, and compared how many frauds each rule catches with how many honest customers it blocks.`]],
     ref: (S, s) => `${S} ${vb('follow')} every document and payment check exactly, even when the queue is long, which matters in any financial role.`,
     refAsk: ['that you follow document and payment checks exactly, and can be trusted', '你核对证件、款项一丝不苟，值得信任'],
@@ -160,7 +160,6 @@ function trackFor() {
   const want = normTrack(((A.trackBy || {})[PR.id]) || ''), k = TRACK_PACK[want] ? want : suitList()[0].k;
   return {...TRK.MITB_TRACKS.find((t) => t.k === k), ...TRACK_PACK[k]};
 }
-const trackChosen = () => !!TRACK_PACK[normTrack(((A.trackBy || {})[PR.id]) || '')];
 /** Goals that match the track: what you picked, the matching ones first; the track's own goal when none of them match. */
 function trackGoals(raw, t) {
   const fit = raw.filter((g) => t.fits.includes(g)), rest = raw.filter((g) => !t.fits.includes(g));
@@ -168,22 +167,6 @@ function trackGoals(raw, t) {
 }
 
 // ---- the track picker at the top of the page ----
-const CODE_TXT = {1: ['little programming', '编程少'], 2: ['some programming', '编程中等'], 3: ['a lot of programming', '编程多']};
-function trackPicker() {
-  if (!isMitb()) return '';
-  const cur = trackFor().k, ctx = suitCtx(), today = (CTX && CTX.tk) || {};
-  const cards = suitList().map((r, at) => {
-    const t = TRK.MITB_TRACKS.find((x) => x.k === r.k), on = t.k === cur, why = TRK.trackWhy(r, ctx), n = today[t.k];
-    const tg = TRK.trackTag(r, at), tag = [tg[0], L(tg[1], tg[2])];
-    return `<button type="button" class="tkc${on ? ' on' : ''}" data-track="${t.k}" aria-pressed="${on}"><span class="tkh"><b>${esc(L(t.en, t.zh))}</b><span class="tag ${tag[0]}">${esc(tag[1])}</span>${on ? `<span class="tag t-main">${L('Preparing for this', '正在按它准备')}</span>` : ''}</span>
-      <span>${esc(L(t.gist[0], t.gist[1]))} <span class="small mute">(${esc(L(CODE_TXT[t.code][0], CODE_TXT[t.code][1]))})</span></span>
-      <span class="small mute">${esc(t.emp == null ? L('New in August 2026: no graduate figures yet', '2026 年 8 月新开，还没有毕业生数据') : L(`SMU: ${t.emp}% employed within 6 months, average starting pay S$${fmt(t.pay)} a year`, `SMU 官方：6 个月内就业率 ${t.emp}%，平均起薪 S$${fmt(t.pay)}/年`))}${n ? esc(L(` · today: ${fmt(n[0])} jobs on company sites open to you${n[3] != null ? `, about ${fmt(n[3])} realistic openings` : ''}`, ` · 今天公司官网你能投 ${fmt(n[0])} 个${n[3] != null ? `，真实机会约 ${fmt(n[3])} 个` : ''}`)) : ''}</span>
-      ${why[0] ? `<span class="small mute">${esc(L('Why: ' + why[0], '理由：' + why[1]))}</span>` : ''}</button>`;
-  }).join('');
-  const t0 = trackFor(), open = ui.trkOpen != null ? ui.trkOpen : !trackChosen();   // once a track is chosen the plan comes first
-  return `<details class="box" id="trackbox" ${open ? 'open' : ''}><summary>${trackChosen() ? `${L('Track: ', '方向：')}${esc(L(t0.en, t0.zh))} <span class="small mute">· ${L('click to compare or change', '点开比较或换一个')}</span>` : L('First, choose a track: everything below follows it', '先选方向：下面所有内容都会跟着变')}</summary><div class="tkcs">${cards}</div>
-    <p class="small mute">${L(`MITB has five tracks with the same entry requirements. You pick one when you enrol and may switch once, with approval. Figures: SMU's Class of 2024 report. `, `MITB 分五个方向，入学要求一样；入学时选定，之后最多换一次，要学校批准。数字来自 SMU 2024 届就业报告。`)}<a href="${TRK.TRACK_FACTS.report}" target="_blank" rel="noopener">${L('Report', '就业报告')}</a> · <a href="${TRK.TRACK_FACTS.page}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a></p></details>`;
-}
 
 // ---- job sites: one click opens the results ----
 const slugOf = (q) => q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');

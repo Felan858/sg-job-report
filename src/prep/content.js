@@ -3,41 +3,7 @@
 // (checked December 2026); anything we could not confirm says so and points to the official page.
 const CHECKED = ['Dec 2026', '2026 年 12 月'];
 
-// SMU Admissions Test: official candidate guide (Aon) + fact sheet + programme pages
-const SMUAT = {
-  guide: 'https://masters.smu.edu.sg/sites/masters.smu.edu.sg/files/uploads/SMUAT_Candidate_Guide_v2.pdf',
-  parts: [
-    {k: 'num', min: 6, n: 18, en: 'Numerical reasoning', zh: '数字推理',
-      what: ['Data sheets (tables and charts about one company). For each statement pick True, False or Cannot say.', '给一家公司的几张数据表和图，每句话判断：对、错、还是无法判断。']},
-    {k: 'verb', min: 6, n: 18, en: 'Verbal reasoning', zh: '文字推理',
-      what: ['Text data sheets about one company. Same three answers: True, False or Cannot say.', '给一家公司的几段文字资料，同样判断：对、错、还是无法判断。']},
-    {k: 'ind', min: 12, n: 12, en: 'Inductive-logical reasoning', zh: '图形规律（归纳推理）',
-      what: ['Six small tables of letters and numbers are split into two groups. Find the rule and put four new tables in the right group.', '6 个由字母和数字组成的小表格分成两组，找出分组规则，再把 4 个新表格分到对的组。']},
-  ],
-  facts: [
-    ['Scoring in the numerical and verbal parts: +1 for a right answer, −0.5 for a wrong one, 0 if you leave it blank. The inductive part also takes marks off for wrong answers only.', '数字和文字两部分：答对 +1，答错 −0.5，不答 0 分。图形部分也是答错才扣分，不答不扣。'],
-    ['Online, at home, with webcam and microphone (remote proctoring on Aon\'s mapTQ system). A calculator, pen and rough paper are allowed; books, notes and websites are not.', '在家网上考，开摄像头和麦克风监考（Aon 的 mapTQ 系统）。可以用计算器、笔和草稿纸，不能看书、笔记和网页。'],
-    ['About 33 minutes of test time (SMU fact sheet); set aside about an hour with the practice screens. All three parts in one sitting; short pauses between parts are allowed.', '考试时间约 33 分钟（SMU 官方说明），连练习界面留出 1 小时。三部分要一次考完，中间可以稍停。'],
-    ['You only get the test after you submit an application: pay S$125 per attempt in Applicant Self Service, then email the programme office. The login usually arrives in about 3 working days.', '要先交申请才能考：在 Applicant Self Service 付 125 新币一次，再发邮件给项目办公室，大约 3 个工作日收到考试账号。'],
-    ['The overall result is a T-score out of 80 (average about 50). MITB\'s cut-off is 56; MiM calls 55 competitive. A T-score of 56 means doing better than roughly 7 in 10 test-takers.', '总分是 T 分数，满分 80、平均约 50。MITB 要求 56 分以上，MiM 说 55 分就有竞争力。56 分大约等于比七成考生考得好。'],
-  ],
-  tips: [
-    ['Read the statement first, then open only the data sheet it needs.', '先读题目那句话，再去找需要的那张表，不要先把所有表看一遍。'],
-    ['"Cannot say" means the sheets do not give enough information, not "probably".', '"无法判断"是资料里没给够信息，不是"大概对"。'],
-    ['Watch the traps: million vs billion, "per cent" vs "percentage points", "more than" vs "at least", "exactly".', '小心陷阱：百万和十亿、百分比和百分点、"超过"和"至少"、"正好"。'],
-    ['A wrong answer costs half a point: skip a question you cannot narrow down, guess when you can rule one answer out.', '错一题扣半分：完全没头绪就跳过，能排除一个选项再猜。'],
-    ['Pace: about 20 seconds per statement in the first two parts and 1 minute per question in the inductive part. Most people do not finish; accuracy matters more.', '节奏：前两部分每题约 20 秒，图形每题约 1 分钟。多数人做不完，正确率比做完更重要。'],
-    ['For the inductive part, check in this order: letters vs numbers count, positions (corners, middle row, the X), repeats, symmetry, then sums and comparisons.', '图形题按这个顺序找规律：字母和数字各几个、位置（四个角、中间一行、X 形）、重复、对称，最后才算加和比大小。'],
-  ],
-};
 
-// what SMU asks for, by programme (application windows are given relative to the intake year Y: [month, day, yearOffset])
-const SMU_COMMON = {
-  fee: ['Application fee S$100. After an offer, a registration fee (S$400 for citizens/PRs, S$500 for others at the business school).', '申请费 100 新币；拿到录取后交注册费（商学院：公民/PR 400 新币，其他 500 新币）。'],
-  eng: ['IELTS/TOEFL is only needed if your degree was not taught in English. If yours was, upload proof (a letter from your university or a transcript note); SMU admissions say the programme office decides on the waiver after you submit.', '只有本科不是英文授课才要雅思/托福。是英文授课的，上传证明（学校开的信或成绩单上的说明）；SMU 招生处说，能不能豁免由项目老师在你提交申请后评估。'],
-  rolling: ['SMU decides on a rolling basis: the earlier you apply in the window, the more seats and scholarships are left.', 'SMU 是滚动录取：申请期内越早交，名额和奖学金越多。'],
-  pass: ['International students: SMU starts the Student\'s Pass application for you near the end of the admission cycle.', '国际学生：学生签证由 SMU 在录取季快结束时帮你启动申请。'],
-};
 const SMU = {
   'smu-master-of-it-in-business-mitb': {
     mail: 'mitb@smu.edu.sg',
@@ -453,73 +419,6 @@ const PROJECTS = {
     out: ['Certificate', '证书'], cv: ['Completed [course]', '完成 [课程]'], iv: ['Say what you learned and how you used it.', '说说学到什么、怎么用上。']},
 };
 
-// interview questions: [en, zh, what they check en, zh, how to answer en, zh]
-const IVQ = {
-  common: [
-    ['Tell me about yourself.', '介绍一下你自己。', 'A clear 1–2 minute story', '1–2 分钟讲清楚', 'Past (degree) → present (job, one result) → why this programme → what next. No life history.', '过去（本科）→ 现在（工作和一个成果）→ 为什么读这个项目 → 之后做什么。不要从出生讲起。'],
-    ['Why this programme, and why this school?', '为什么选这个项目、这所学校？', 'That you researched it', '你有没有认真了解', 'Name 2 specific things (a track, a course, internships, outcomes) and link each to your goal.', '说出 2 个具体的点（方向、课程、实习、就业），每个都连到你的目标。'],
-    ['Why Singapore?', '为什么来新加坡？', 'Commitment and a realistic plan', '决心和现实的计划', 'Link to jobs you want here, the industry, and your languages (Mandarin, Cantonese, English).', '连到你想在这里做的工作、行业和你的语言优势（普通话、粤语、英语）。'],
-    ['What are your short- and long-term goals?', '短期和长期目标是什么？', 'A believable path', '路径可信', 'Short term: a specific role and type of company. Long term: where it leads. Keep it realistic.', '短期：具体岗位和公司类型；长期：往哪里发展。要现实。'],
-    ['Walk me through your current job.', '讲讲你现在的工作。', 'What you really did', '你实际做了什么', 'Responsibilities in one line, then one result with a number.', '一句话讲职责，再讲一个带数字的成果。'],
-    ['Tell me about a problem you solved.', '讲一个你解决过的问题。', 'Problem solving (STAR)', '解决问题能力（STAR）', 'Situation, Task, Action (what YOU did), Result with numbers, what you learned.', '情境、任务、行动（你自己做了什么）、带数字的结果、学到什么。'],
-    ['Tell me about working in a team, or a conflict.', '讲一次团队合作或冲突。', 'Teamwork, maturity', '合作和成熟度', 'Pick a real disagreement, show you listened and found a fix; no blaming.', '选一个真分歧，体现你会听、会找办法；不要怪别人。'],
-    ['What is your biggest weakness?', '你最大的弱点是什么？', 'Self-awareness', '自我认识', 'A real but fixable weakness, what you are doing about it, proof of progress.', '真实但能改的弱点、你在怎么改、改进的证据。'],
-    ['What will you bring to the class?', '你能给班级带来什么？', 'Contribution', '贡献', 'Your work experience, languages, a perspective others will not have.', '你的工作经验、语言、别人没有的视角。'],
-    ['Why now?', '为什么是现在读？', 'Timing makes sense', '时机合理', 'What you learned at work that showed you need this now.', '工作中学到什么，让你知道现在需要读。'],
-    ['Do you have any questions for us?', '你有什么问题想问我们？', 'Interest', '兴趣', 'Ask 1–2 real questions (e.g. internships in your track, how students choose projects).', '问 1–2 个真问题（比如你这个方向的实习、学生怎么选项目）。'],
-  ],
-  itbiz: [
-    ['Why move into IT from your background?', '为什么从你的专业转到 IT？', 'A real reason', '真实原因', 'A business problem you saw that technology could fix, and what you already tried.', '你看到的、技术能解决的业务问题，和你已经尝试过的事。'],
-    ['How will you cope with the technical courses?', '技术课你跟得上吗？', 'Readiness', '准备程度', 'Python/SQL you have learned, your project, the SMU test score.', '你学过的 Python/SQL、做过的项目、内测成绩。'],
-    ['Which track, and why?', '选哪个方向，为什么？', 'Focus', '方向清楚', 'Name the track, the job it leads to, and what you have done towards it.', '说出方向、对应的工作、你已经做了什么。'],
-    ['How would you use technology to improve your workplace?', '你会怎么用技术改进你现在的工作？', 'Business sense', '商业感觉', 'Give one concrete idea with the expected saving.', '给一个具体想法和预计能省多少。'],
-    ['Describe a data project you did.', '讲一个你做过的数据项目。', 'Hands-on skill', '动手能力', 'Question, data, method, finding, what you would do differently.', '问题、数据、方法、发现、下次怎么改。'],
-  ],
-  tech: [
-    ['Describe a technical project in detail.', '详细讲一个技术项目。', 'Depth', '深度', 'Design choices, a bug you fixed, results.', '设计选择、修过的 bug、结果。'],
-    ['How strong is your maths and programming?', '你的数学和编程怎么样？', 'Readiness', '准备程度', 'Courses, grades, code you can show.', '课程、成绩、能给人看的代码。'],
-    ['Which area do you want to specialise in?', '想专攻哪个方向？', 'Focus', '方向清楚', 'Link it to a job and to what you have already done.', '连到工作和你已经做过的事。'],
-  ],
-  mgmt: [
-    ['Tell me about a time you led others.', '讲一次你带领别人的经历。', 'Leadership', '领导力', 'Goal, how you got people on board, result.', '目标、你怎么让大家配合、结果。'],
-    ['Which business do you admire, and why?', '你欣赏哪家公司，为什么？', 'Business sense', '商业感觉', 'One company, one specific decision it made, what you learned.', '一家公司、它做的一个具体决定、你学到什么。'],
-    ['How do you decide with incomplete information?', '信息不全时你怎么做决定？', 'Judgement', '判断力', 'A real example: what you knew, what you assumed, how it turned out.', '真实例子：你知道什么、假设了什么、结果如何。'],
-  ],
-  fin: [
-    ['Pitch me a stock.', '给我推荐一只股票。', 'Finance knowledge', '金融知识', '2 minutes: business, why mispriced, valuation, risk.', '2 分钟：业务、为什么被低估或高估、估值、风险。'],
-    ['Walk me through a DCF.', '讲讲现金流折现估值。', 'Technical basics', '技术基础', 'Free cash flows, discount rate, terminal value, sensitivity.', '自由现金流、折现率、终值、敏感性分析。'],
-    ['What is happening in the markets now?', '最近市场发生了什么？', 'Interest', '兴趣', 'One recent event and its effect on one asset class.', '一件近期事件和它对一类资产的影响。'],
-  ],
-  quant: [
-    ['A probability or brainteaser question.', '一道概率题或脑筋急转弯。', 'Maths thinking', '数学思维', 'Think aloud, set up the problem, check the answer makes sense.', '边想边说、先列出问题、最后检查答案是否合理。'],
-    ['Explain a model you built.', '讲一个你做过的模型。', 'Depth', '深度', 'Assumptions, method, how you tested it.', '前提假设、方法、怎么验证。'],
-  ],
-  econ: [
-    ['Which economic issue interests you?', '你关心哪个经济问题？', 'Curiosity', '好奇心', 'One issue, the data you would use, the method.', '一个问题、你会用的数据、方法。'],
-    ['Explain regression to a non-economist.', '给外行解释回归分析。', 'Clarity', '表达清楚', 'Simple example; mention correlation vs causation.', '用简单例子，提到相关不等于因果。'],
-  ],
-  acct: [
-    ['Why accounting?', '为什么选会计？', 'Motivation', '动机', 'A real moment that made you interested, and the career you want.', '让你感兴趣的真实契机，和你想要的职业。'],
-    ['Tell me about a time accuracy mattered.', '讲一次细心很重要的经历。', 'Attention to detail', '细心', 'What could have gone wrong and how you checked.', '可能出什么错、你怎么检查。'],
-  ],
-  ops: [
-    ['Tell me about a process you improved.', '讲一个你改进过的流程。', 'Operations thinking', '运营思维', 'Before, what you changed, after, in numbers.', '改之前、改了什么、改之后，用数字说。'],
-    ['How do you measure efficiency?', '你怎么衡量效率？', 'Metrics', '指标意识', 'Name 2–3 metrics from your job.', '说出你工作里的 2–3 个指标。'],
-  ],
-  other: [
-    ['Why this field?', '为什么选这个领域？', 'Motivation', '动机', 'A real experience that led you here.', '把你带到这里的真实经历。'],
-    ['What will you do after graduating?', '毕业后做什么？', 'Plan', '计划', 'A specific role and why you fit it.', '具体岗位和你为什么适合。'],
-  ],
-};
-
-// CV checker word lists
-const CVW = {
-  verbs: 'achieved analysed analyzed automated built coordinated created cut decreased delivered designed developed drove established evaluated executed expanded facilitated forecast generated grew handled identified implemented improved increased initiated introduced launched led managed mentored modelled modeled negotiated organised organized oversaw planned prepared presented processed produced proposed raised recommended redesigned reduced resolved restructured reviewed saved scheduled served simplified solved streamlined supervised supported trained transformed upgraded wrote'.split(' '),
-  weak: ['responsible for', 'duties include', 'duties included', 'helped', 'assisted', 'worked on', 'involved in', 'participated in', 'tasked with', 'in charge of', 'handled various', 'did '],
-  fluff: ['hardworking', 'hard-working', 'team player', 'passionate', 'detail-oriented', 'self-motivated', 'fast learner', 'quick learner', 'go-getter', 'dynamic', 'results-driven', 'motivated'],
-  personal: [/\b(date of birth|d\.o\.b|dob)\b/i, /\bage\s*[:：]/i, /\bgender\b|\bsex\s*[:：]/i, /\bmarital\b/i, /\breligion\b/i, /\bnric\b|\bpassport (no|number)\b|\bfin\s*[:：]/i, /\bnationality\b/i],
-  heads: {edu: /^(education|academic|qualifications?)\b/i, exp: /^(work )?(experience|employment|professional experience|work history)\b/i, proj: /^(projects?|portfolio)\b/i, skill: /^(skills?|technical skills|competenc|languages?|certifications?)\b/i, act: /^(leadership|activities|extra-?curricular|volunteer|awards?|achievements?)\b/i},
-};
 
 // ---------- the application package: courses -> CV projects, work lines, statements, referees ----------
 // how much each kind of course says about readiness for a programme type (title words -> weight)
@@ -567,44 +466,3 @@ const COURSE_KINDS = [
     b: ['[What you did in the main assignment] for [whom / what case]', '[Result, with a number where possible]'],
     pull: ['From the assignment brief: the task, your part and the result.', '从作业要求里找：任务、你的部分、结果。']},
 ];
-// how to describe the job before the master's, by programme type (templates; fill with real numbers)
-const WORK_LINES = {
-  itbiz: [['Handled [~N] customers / passengers per shift using [the main system, e.g. a departure-control or booking system], with [an accuracy or on-time figure]', '每班服务约 [N] 位客户/旅客，用 [主要系统，比如离港或订票系统]，[准确率或准点率]'],
-    ['Tracked [queue / delay / error] data for [N] weeks and proposed [a change] that cut [the measure] by [X]% (see project)', '记录 [排队/延误/差错] 数据 [N] 周，提出 [改进]，让 [指标] 下降 [X]%（见项目经历）'],
-    ['Coordinated with [teams] during disruptions to rebook or reroute [N] customers within [time]', '在突发情况下和 [各部门] 配合，[时间] 内为 [N] 位客户改签或改线']],
-  ops: [['Mapped the [main process] and removed [a step / a wait], cutting the time per [unit] from [X] to [Y] minutes', '梳理 [主要流程]，去掉 [某步骤/等待]，每 [单位] 用时从 [X] 降到 [Y] 分钟'],
-    ['Kept [a service level, e.g. on-time rate] at [X]% while handling [N] cases per shift', '每班处理 [N] 单的同时保持 [服务水平，比如准点率] 在 [X]%'],
-    ['Coordinated [N] teams during [peaks / disruptions]', '在 [高峰/突发] 时协调 [N] 个部门']],
-  mgmt: [['Trained [N] new colleagues on [procedures], reducing their errors in the first month by [X]%', '带 [N] 位新同事熟悉 [流程]，第一个月差错减少 [X]%'],
-    ['Led [a shift task / a small team] of [N], handling [N] customers a day', '带领 [N] 人的 [班组/小团队]，每天服务 [N] 位客户'],
-    ['Resolved [N] complaints a week with [a resolution rate]', '每周处理 [N] 宗投诉，解决率 [X]%']],
-  fin: [['Reconciled [payments / cash] of about [S$ amount] per shift with [zero errors]', '每班对账约 [金额]，[零差错]'],
-    ['Prepared [a daily / weekly] report on [figures] for [manager]', '为 [主管] 做 [每日/每周] 的 [数字] 报表'],
-    ['Handled [N] customer cases a day under time pressure', '在时间压力下每天处理 [N] 个客户案例']],
-  other: [['[Main responsibility] for [N customers / cases] per [day / shift]', '[主要职责]，每 [天/班] [N] 位客户/个案例'],
-    ['[Something you improved] → [result with a number]', '[你改进的事] → [带数字的结果]'],
-    ['[A teamwork example] → [result]', '[一个团队合作例子] → [结果]']],
-};
-const WORK_TYPE = {itbiz: 'itbiz', tech: 'itbiz', ops: 'ops', mgmt: 'mgmt', fin: 'fin', quant: 'fin', econ: 'fin', acct: 'fin', other: 'other'};
-// what the statements should stress, by programme type
-const PS_ANGLE = {
-  itbiz: ['A business problem you saw at work that technology could fix, what you already tried (data, automation, Python/SQL), and how the track you choose gets you to a tech-business role.', '你在工作中看到的、技术能解决的业务问题，你已经尝试过什么（数据、自动化、Python/SQL），以及你选的方向怎么把你带到科技＋商业的岗位。'],
-  tech: ['Your technical foundation, the problems you want to solve, and why this programme\'s depth matters.', '你的技术基础、想解决的问题、为什么需要这个项目的深度。'],
-  mgmt: ['Why business, the people and results you have led, and the role you want after.', '为什么做商业、你带过的人和做成的事、之后想做的岗位。'],
-  fin: ['A real interest in markets shown by what you did (a report, CFA study), and a specific finance role in Singapore.', '用做过的事证明你对市场的兴趣（研究报告、CFA 学习），以及在新加坡的具体金融岗位。'],
-  quant: ['Your maths and programming, the models you built, and the quant role you want.', '你的数学和编程、做过的模型、想做的量化岗位。'],
-  econ: ['An economic question you care about and how you would study it.', '你关心的一个经济问题，以及你会怎么研究它。'],
-  acct: ['Why accounting, accuracy and integrity examples, and the career you want.', '为什么选会计、细心和诚信的例子、想走的职业路线。'],
-  ops: ['Processes you improved, what you measured, and why you want to do it at larger scale.', '你改进过的流程、量过什么、为什么想在更大的规模上做。'],
-  other: ['Why this field, what you have done in it, and what you will do after.', '为什么选这个领域、做过什么、之后做什么。'],
-};
-// what each referee should be asked to stress, by programme type
-const REF_STRESS = {
-  itbiz: {work: [['How you solve problems with data or new tools at work', '你怎么用数据或新工具解决工作问题'], ['That you are reliable under time pressure and work well with other teams', '你在时间压力下靠得住、和其他部门合作好'], ['Your potential for a role that mixes business and technology', '你做科技＋商业岗位的潜力']],
-    uni: [['Your analytical and quantitative ability in their course', '你在他课上的分析和数字能力'], ['The quality of your project work and how you worked in a team', '你项目作业的质量和团队合作'], ['That you can handle a demanding technical master\'s', '你能应付有难度的技术类硕士']]},
-  quant: {work: [['Accuracy and numerical work', '细心和数字能力'], ['Learning new tools quickly', '学新工具快']], uni: [['Your maths and quantitative grades and how you rank in the class', '你的数学/量化成绩和班上排名'], ['Independent problem solving', '独立解决问题']]},
-  fin: {work: [['Accuracy with numbers and handling responsibility', '数字准确、能担责任'], ['Professional conduct with customers', '对客户专业']], uni: [['Your finance knowledge and analysis in their course', '你在他课上的金融知识和分析'], ['Quality of written work', '书面作业质量']]},
-  mgmt: {work: [['Leadership and initiative', '领导力和主动性'], ['Teamwork and communication', '团队合作和沟通']], uni: [['Contribution in class and group work', '课堂和小组作业里的贡献'], ['Maturity and motivation', '成熟度和动机']]},
-  other: {work: [['Reliability and initiative', '靠谱和主动'], ['Teamwork', '团队合作']], uni: [['Academic ability in their course', '在他课上的学习能力'], ['Motivation for this field', '对这个领域的动机']]},
-};
-const REF_TYPE = {itbiz: 'itbiz', tech: 'itbiz', ops: 'itbiz', quant: 'quant', econ: 'quant', fin: 'fin', acct: 'fin', mgmt: 'mgmt', other: 'other'};

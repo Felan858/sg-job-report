@@ -1,7 +1,6 @@
-// ---------- the plan: one thing at a time, from today to the first internship ----------
-// Fixed tasks in a fixed order; the page works out which one is next, when the rest will be done, and which lines of the
-// target CV they unlock. Finishing a task also switches on what it proves (a tool, a project) in the answers above, so the
-// application CV and statements follow. Everything stays in the browser.
+// ---------- the tasks behind each thing to prepare ----------
+// What to do, where to learn it for free, what you end up with and what an interviewer will ask. prepare.js groups them by the
+// line of the CV they make true.
 const REPO = 'https://github.com/Felan858/sg-job-report';
 const NOTES = (en, zh) => [`${REPO}#${en}`, `${REPO}#${encodeURIComponent(zh)}`];   // a section of the project notes in the reader's language
 const IS_MAC = /mac/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');   // Power BI Desktop runs on Windows only
@@ -26,11 +25,6 @@ const STORYLINE = {
   cyb: ['I have worked where one missed check matters, and I protect systems the same way.', '我做过漏查一次就会出事的工作，现在用同样的标准来保护系统。'],
 };
 
-const STAGES = {
-  start: ['Lay the ground', '打底'], see: ['At work: see the process', '上班后：看懂流程'], data: ['Get data, make charts, finish a data project', '学取数和做图，做完一个数据项目'],
-  track: ['The skill of your track', '你这个方向的真功夫'], talk: ['Think and talk like the people who do this job', '学会这一行怎么想、怎么说'], real: ['Short real experience before the master\'s', '入学前真的做一两段短的'],
-  app: ['Apply', '申请'], int: ['Internship: ready before term starts', '实习：开学前就准备好'],
-};
 
 // h hours (per: said in words instead) · c a choice that changes the CV line · s steps · r links · o what you end up with · q self-test [question, answer] · n numbers worth keeping · at earliest date · opt can be left out
 const TASKS = {
@@ -71,7 +65,7 @@ const TASKS = {
     r: [['List of changes', '修改记录', REPO + '/commits/main']], o: ['One story about a change', '一个"发现问题并改好"的故事'],
     q: [['Tell me about feedback that changed a product.', '讲一次用户意见改变了产品的例子。', 'Say what the user complained about, what the real problem was, what was changed, and what happened next.', '讲用户抱怨什么、真正的问题是什么、改了什么、后来怎么样。']]},
   case8: {g: 'start', h: 2, t: ['Tell it in 60 seconds', '用 60 秒讲清楚'], own: true,
-    s: [['Write five sentences: the problem, the data, how it works, one hard part, the result.', '写五句话：什么问题、什么数据、怎么运作、一个难点、结果。'], ['Say it in English in under 60 seconds. The Interview section has a recorder.', '用英文在 60 秒内说完。"面试"那部分可以录音。'], ['Tell someone who knows nothing about computers and ask them to repeat it.', '讲给一个不懂电脑的人，请他复述一遍。']],
+    s: [['Write five sentences: the problem, the data, how it works, one hard part, the result.', '写五句话：什么问题、什么数据、怎么运作、一个难点、结果。'], ['Say it in English in under 60 seconds. Record yourself on your phone and listen to it once.', '用英文在 60 秒内说完，用手机录下来听一遍。'], ['Tell someone who knows nothing about computers and ask them to repeat it.', '讲给一个不懂电脑的人，请他复述一遍。']],
     o: ['A 60-second talk', '一段 60 秒的介绍'],
     q: [['Which part did you do yourself?', '哪部分是你自己做的？', 'Be exact. For example: "I set the requirements, checked each version against real data and decided what to change. An AI assistant wrote the code, and I can explain how each part works."', '要说得很准。比如："要求是我定的，每一版我拿真数据检查，决定改什么；代码由 AI 助手写，每一部分怎么运作我都讲得清。"']]},
   xl1: {g: 'start', h: 3, t: ['Excel (1): tables and formulas', 'Excel（1）：表格和公式'],
@@ -104,7 +98,7 @@ const TASKS = {
     o: ['A one-page proposal', '一页改进方案'],
     q: [['What goes into a business case?', '一份改进方案要写什么？', 'The problem, the options, cost and benefit, the risks, and exactly what you are asking for.', '问题、有哪些做法、花多少省多少、风险，以及你具体要什么。']]},
   log2: {g: 'see', h: 1, at: ['work', 6], first: true, t: ['Add up the first half-year', '把前半年加起来'], n: [['flights', 'Flights (about)', '航班数（大约）'], ['pax', 'People served (about)', '服务人数（大约）'], ['cases', 'Cases handled (about)', '处理的个案（大约）']],
-    s: [['Total the log: flights, people, cases, and the kind that comes up most.', '把记录加总：航班、人数、个案、哪类最多。'], ['Pick your three best stories and write each in four lines.', '挑三个最好的故事，每个写四行。']],
+    s: [['Total the log: flights, people, cases. A pivot table shows which three kinds come up most. Show it to your supervisor.', '把记录加总：航班、人数、个案。用透视表看哪三类最多，拿给主管看。'], ['Pick your three best stories and write each in four lines.', '挑三个最好的故事，每个写四行。']],
     o: ['Your first real numbers for the CV', '简历上第一批真数字'],
     q: [['How big was your workload?', '你的工作量有多大？', 'Give the number, over what period, and what made it hard.', '说数字、在多长时间里、难在哪。']]},
 
@@ -185,7 +179,7 @@ const TASKS = {
     r: [['Monetary Authority of Singapore', '新加坡金管局', 'https://www.mas.gov.sg/']], o: ['A two-column comparison', '一张左右对照表'],
     q: [['You have never worked in a bank. Why compliance?', '你没在银行做过，为什么做合规？', 'I checked identity documents under time pressure every day and knew when to stop someone. A bank needs the same habit.', '我每天在时间压力下核对身份证件，知道什么时候该拦下来。银行要的是同一个习惯。']]},
   kyc2: {g: 'track', h: 4, t: ['A practice file: check five made-up customers', '做一份客户审查档案（5 个编出来的客户）'],
-    s: [['Make up five customers: a student, a shop owner, a company with two owners, an official\'s relative, someone who won\'t say where the money comes from.', '编 5 个客户：一个学生、一个店主、一家有两个老板的公司、一位官员的亲戚、一个不肯说钱从哪来的人。'], ['For each: which papers you need, who really owns the money, low, medium or high risk, and why.', '每个写：要看哪些文件、钱到底是谁的、风险低中高、为什么。'], ['Compare with the rules Singapore sets for banks (Notice 626) and add what you missed.', '对照新加坡给银行定的规矩（Notice 626），把漏的补上。']],
+    s: [['Make up five customers: a student, a shop owner, a company with two owners, an official\'s relative, someone who won\'t say where the money comes from.', '编 5 个客户：一个学生、一个店主、一家有两个老板的公司、一位官员的亲戚、一个不肯说钱从哪来的人。'], ['For each: which papers you need, who really owns the money, low, medium or high risk, and whether you accept, ask for more or refuse, with the reason.', '每个写：要看哪些文件、钱到底是谁的、风险低中高，收、再问还是拒绝，为什么。'], ['Compare with the rules Singapore sets for banks (Notice 626) and add what you missed.', '对照新加坡给银行定的规矩（Notice 626），把漏的补上。']],
     r: [['MAS Notice 626 and its guidelines', '金管局 Notice 626 和指引', 'https://www.mas.gov.sg/regulation/notices/notice-626']], o: ['A file with five customers and your decisions', '一份档案：5 个客户和你的判断'],
     q: [['What is a beneficial owner?', '什么是"受益所有人"？', 'The real person who owns or controls the customer, for example the person behind a company.', '真正拥有或控制这个客户的人，比如公司背后的那个人。'], ['A customer won\'t say where the money comes from. What do you do?', '客户不肯说钱从哪来，你怎么办？', 'Stop, write down the facts and pass it to the compliance team. Never tell the customer that a report is being made.', '先停下来，记下事实，交给合规部门。绝不能告诉客户"我们要上报你"。']]},
   trd1: {g: 'track', h: 3, t: ['Follow one share trade from order to settlement', '跟着一笔股票交易走一遍：从下单到交收'],
@@ -200,8 +194,8 @@ const TASKS = {
     s: [['Buy something by card. Draw where the request goes: shop, shop\'s bank, card network, your bank, and back.', '刷卡买一样东西，画出这笔请求去了哪：商店、商店的银行、卡组织、你的银行，再回来。'], ['Write who earns what at each step.', '写出每一步谁赚了什么钱。'], ['Mark where fraud could happen.', '标出哪里可能出现欺诈。']],
     o: ['A one-page payment map', '一页支付流程图'],
     q: [['What happens between tapping a card and "approved"?', '从刷卡到"通过"，中间发生了什么？', 'The shop\'s bank asks your bank through the card network. Your bank checks the balance and the risk, then answers in about a second.', '商店的银行通过卡组织问你的银行，你的银行查余额和风险，大约一秒内答复。']]},
-  frd1: {g: 'track', h: 4, t: ['Fraud project (1): why 99.8% can be useless', '反欺诈项目（1）：为什么准确率 99.8% 也可能没用'],
-    s: [['Download the public card data: 284,807 payments, 492 of them fraud.', '下载公开的刷卡数据：284,807 笔，其中 492 笔是欺诈。'], ['Work out how "accurate" you are if you call everything honest.', '算一下：如果全部当成正常，准确率是多少。'], ['Compare the size of honest and fraudulent payments in one chart.', '用一张图比较正常和欺诈的金额。']],
+  frd1: {g: 'track', h: 5, t: ['Fraud project (1): why 99.8% can be useless', '反欺诈项目（1）：为什么准确率 99.8% 也可能没用'],
+    s: [['Download the public card data: 284,807 payments, 492 of them fraud.', '下载公开的刷卡数据：284,807 笔，其中 492 笔是欺诈。'], ['Work out how "accurate" you are if you call everything honest.', '算一下：如果全部当成正常，准确率是多少。'], ['Load it into a database and use SQL to compare honest and fraudulent payments by amount and by hour. One chart.', '导进数据库，用 SQL 按金额、按时段比较正常和欺诈的刷卡，做一张图。']],
     r: [['Card fraud data (Kaggle)', '信用卡欺诈数据（Kaggle）', 'https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud']], o: ['One chart and one sentence', '一张图和一句话'],
     q: [['Why is accuracy the wrong measure for fraud?', '为什么反欺诈不看准确率？', 'Fraud is so rare that doing nothing scores 99.8%. Count the frauds caught and the honest customers blocked.', '欺诈太少了，什么都不做也有 99.8%。要看抓到多少欺诈、误拦多少好客户。']]},
   frd2: {g: 'track', h: 6, t: ['Fraud project (2): a rule against a model', '反欺诈项目（2）：规则和模型比一比'],
@@ -326,6 +320,30 @@ const TASKS = {
     s: [['{SIM}', '{SIM}'], ['Do the tasks yourself. Save what you made.', '题目自己做，把成果存好。'], ['On the CV write "job simulation". It is not an internship, so don\'t call it one.', '简历上写 "job simulation"（模拟项目）。它不是实习，不要写成实习。']],
     r: 'sim', o: ['Your results and the certificate', '你的成果和证书'],
     q: [['Was this an internship?', '这是实习吗？', 'No, an online simulation of real tasks. Say so, then say what you found.', '不是，是模拟真实工作的线上项目。先说清楚，再讲你发现了什么。']]},
+  simhsf: {g: 'real', h: 6, t: ['Job simulation: something goes wrong at a fintech company', '网上模拟：一家金融科技公司出了事'],
+    s: [['Open the simulation by the law firm Herbert Smith Freehills Kramer on Forage. It is free and takes 5–6 hours.', '在 Forage 上打开 Herbert Smith Freehills Kramer（律师行）的这个模拟，免费，5–6 小时。'], ['Write each answer yourself before you look at the sample answer.', '每一题先自己写，再看参考答案。'], ['Save your answers and the certificate. On the CV it is a job simulation, never an internship.', '存好答案和证书。简历上写 job simulation（模拟），不能写成实习。']],
+    r: [['Financial Services Regulation on Forage', 'Forage 上的 Financial Services Regulation', 'https://www.theforage.com/simulations/herbert-smith-freehills-kramer/financial-services-regulation-w9cf']], o: ['Your written answers and the certificate', '你写的答案和证书'],
+    q: [['Was this an internship?', '这是实习吗？', 'No, an online simulation of real tasks. Say so, then say what you would tell the regulator first.', '不是，是模拟真实工作的线上项目。先说清楚，再讲你会先告诉监管机构什么。']]},
+  simgs: {g: 'real', h: 1, t: ['Job simulation: rating risks', '网上模拟：给风险分级'],
+    s: [['Goldman Sachs has one on Forage, free, under an hour.', '高盛在 Forage 上有一个，免费，不到一小时。'], ['For each case write: what can go wrong, how likely, how bad, what you would do.', '每个情况写四样：会出什么问题、多大可能、多严重、你怎么做。']],
+    r: [['Risk on Forage', 'Forage 上的 Risk', 'https://www.theforage.com/simulations/goldman-sachs/risk-ljdz']], o: ['One page of rated risks and the certificate', '一页风险分级和证书'],
+    q: [['Name a risk in payments and how you would reduce it.', '说一个支付里的风险，你怎么降低它？', 'Money sent to the wrong person: confirm the name before sending, hold unusual amounts for a second check, make it easy to report.', '钱转错人：转之前核对名字，不寻常的金额先压住再查一次，让人很容易报告。']]},
+  simba: {g: 'real', h: 4, t: ['Job simulation: data science at an airline', '网上模拟：航空公司的数据分析'],
+    s: [['British Airways has one on Forage, free, 3–4 hours.', '英国航空在 Forage 上有一个，免费，3–4 小时。'], ['Write down every assumption behind your numbers.', '把数字背后的每个假设都写下来。'], ['On the CV it is a job simulation, never an internship.', '简历上写 job simulation（模拟），不能写成实习。']],
+    r: [['British Airways on Forage', '英国航空的模拟（Forage）', 'https://www.theforage.com/simulations/british-airways/data-science-yqoz']], o: ['Your table, the reasons behind it and the certificate', '你做的表、理由和证书'],
+    q: [['Which assumption mattered most?', '哪个假设影响最大？', 'Change one at a time and see how far the result moves. Name the one that moved it most.', '一次只改一个，看结果变多少，说出影响最大的那个。']]},
+  simcba: {g: 'real', h: 4, t: ['Job simulation: security at a bank', '网上模拟：银行的网络安全'],
+    s: [['Commonwealth Bank has one on Forage, free, 3–4 hours.', '澳洲联邦银行在 Forage 上有一个，免费，3–4 小时。'], ['Keep your fraud dashboard and your incident notes.', '把做好的欺诈看板和事故记录存好。'], ['On the CV it is a job simulation, never an internship.', '简历上写 job simulation（模拟），不能写成实习。']],
+    r: [['Commonwealth Bank on Forage', '澳洲联邦银行的模拟（Forage）', 'https://www.theforage.com/simulations/commonwealth-bank/intro-cybersecurity-rdxl']], o: ['A dashboard, your notes and the certificate', '一个看板、你的记录和证书'],
+    q: [['What do you do in the first hour of an incident?', '出事的第一个小时做什么？', 'Tell the right people, keep the evidence, stop it from spreading, write down the times.', '通知该通知的人，保住证据，不让它扩散，把时间记下来。']]},
+  vol1: {g: 'real', h: 8, t: ['Three anti-scam sessions for older people', '三次社区防骗活动'],
+    s: [['Find one where you live now: the community centre, the police or a volunteer platform. In Guangdong, i志愿 (iZhiyuan) and Guangzhou\'s 志愿时 (Zhiyuanshi) record your hours and print the certificate.', '在你现在住的地方找：居委会、派出所的反诈宣传，或者志愿者平台。广东用"i志愿"，广州用"志愿时"，有时数记录，能打印证明。'], ['Prepare ten minutes: a fake call, a fake payment link, someone asking for a one-time password. Let them say what is wrong.', '准备十分钟：一通假电话、一个假付款链接、一个来要验证码的人。让他们自己说哪里不对。'], ['After each session write down how many people came and what they asked.', '每次记下来了几个人、问了什么。'], ['In Hong Kong, ask the Immigration Department first if you are not a permanent resident: unpaid work can need permission.', '在香港做，如果不是永久居民，先问入境处：没有工资的工作也可能要批准。']],
+    r: [['广州志愿时', '广州"志愿时"', 'https://www.125cn.net'], ['Volunteer platform, Hong Kong', '香港"行义香港"', 'https://www.volunteering.org.hk'], ['Giving.sg, Singapore', '新加坡 Giving.sg', 'https://www.giving.sg']], o: ['Your hours on record and three lines of notes', '有记录的时数，和三行笔记'],
+    q: [['Why did you do this?', '你为什么做这个？', 'You check documents at work and saw how easily people trust a voice on the phone. Then one story from a session.', '你平时核对证件，看到人很容易相信电话里的声音。再讲一次活动里的一个故事。']]},
+  vol2: {g: 'real', h: 8, t: ['Three phone lessons for older people', '三次教老人用手机'],
+    s: [['Find a place where you live now: a community centre, a library or a volunteer platform that records your hours.', '在你现在住的地方找：社区中心、图书馆，或者有时数记录的志愿者平台。'], ['Teach one thing at a time: paying, booking, video calls, spotting scams.', '一次只教一样：付款、预约、视频通话、认骗局。'], ['After each session write down how many people came and where they got stuck.', '每次记下来了几个人、卡在哪一步。'], ['In Hong Kong, ask the Immigration Department first if you are not a permanent resident: unpaid work can need permission.', '在香港做，如果不是永久居民，先问入境处：没有工资的工作也可能要批准。']],
+    r: [['广州志愿时', '广州"志愿时"', 'https://www.125cn.net'], ['Volunteer platform, Hong Kong', '香港"行义香港"', 'https://www.volunteering.org.hk'], ['Giving.sg, Singapore', '新加坡 Giving.sg', 'https://www.giving.sg']], o: ['Your hours on record and three lines of notes', '有记录的时数，和三行笔记'],
+    q: [['What did you learn from it?', '你从中学到什么？', 'Where they got stuck was not where you expected. Say which step it was and what you changed.', '他们卡住的地方和你想的不一样。说是哪一步，你改了什么。']]},
   help1: {g: 'real', h: 20, t: ['Help a small business for a month', '真的帮一家小店做一个月'], n: [['hb', 'Whose business (in English)', '哪家店（英文）']],
     s: [['First check that your contract and your visa allow it.', '先确认你的合同和签证允许。'], ['Ask family, friends or a shop you know: what do you still write down by hand?', '问家人、朋友或熟悉的小店：有什么还在用手记？'], ['Build one thing: a stock or sales sheet with a weekly chart.', '只做一样：进货表或销售表，加一张每周的图。'], ['Check in once a week for four weeks and improve it.', '连续四周，每周问一次，改一次。'], ['Ask for two sentences in writing, and whether you may name them.', '请对方写两句评价，问能不能写出店名。']],
     o: ['A sheet they really use, and two sentences from them', '一张他们真在用的表，和两句评价'],
@@ -393,58 +411,18 @@ const PATHS = {
   cyb: ['story', 'logset', ...CASE, 'uni', 'xl2', 'log1', 'kyc1', 'sec1', 'lin1', 'log2', 'lab1', 'lab2', 'lab3', ...SQL.slice(0, 3), 'sql4', 'py1', 'py2', 'net1', 'sim1', 'help1', 'guide1', 'pm3', 'cert', ...LAST],
   gen: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'pm1', 'pm3', 'help1', 'guide1', ...LAST],
 };
-// Tasks that belong together, what has to come before them, and why they are worth the time: 'need' names the skills (lib/skills.mjs)
-// whose share in today's adverts for starters decides how early the block comes; blocks no advert names carry a fixed weight v
-const BLOCKS = [
-  {k: 'case', t: CASE, v: 34, why: ['A finished project you can show. Interviewers always ask about it.', '已经做出来的作品，面试一定会问。']},
-  {k: 'uni', t: ['uni'], v: 16, why: ['It is on your CV, so you have to be able to explain it.', '它写在简历上，就一定要讲得清。']},
-  {k: 'xl1', t: ['xl1'], need: ['excel'], plus: 14}, {k: 'xl2', t: ['xl2'], need: ['excel'], plus: 6, dep: ['xl1']},
-  {k: 'risk', t: ['frd1'], need: ['risk', 'fraud'], dep: ['xl1']}, {k: 'kyc', t: ['kyc1', 'kyc2'], need: ['comp', 'aml', 'kyc']}, {k: 'pay', t: ['pay1'], need: ['pay']}, {k: 'rec', t: ['rec1'], need: ['recon'], dep: ['xl1']}, {k: 'trade', t: ['trd1'], need: ['trading', 'treasury']},
-  {k: 'sql', t: SQL, need: ['sql'], plus: 8}, {k: 'chart', t: CHART, need: ['dash', 'powerbi', 'tableau', 'dataviz', 'bitools'], plus: 4, dep: ['xl1']}, {k: 'data', t: DATA, need: ['analysis'], plus: 10, dep: ['xl2', 'sql', 'chart']},
-  {k: 'py', t: ['py1'], need: ['python']}, {k: 'py2', t: ['py2'], need: ['python'], dep: ['py', 'data']}, {k: 'fraud', t: ['frd2', 'frd3'], need: ['fraud', 'risk'], dep: ['risk', 'py2']},
-  {k: 'flow', t: ['map1', 'map2', 'why1', 'biz1'], need: ['process'], plus: 6}, {k: 'fix', t: ['ppl1', 'fix1', 'fix2', 'fix3'], need: ['process', 'uat'], plus: 12, dep: ['flow']},
-  {k: 'auto', t: ['auto1'], need: ['rpa', 'process']}, {k: 'aiuse', t: ['ai1'], need: ['llm']}, {k: 'req', t: ['pm1'], need: ['req']}, {k: 'agile', t: ['pm2'], need: ['agile']}, {k: 'pm', t: ['pm3'], need: ['pm']},
-  {k: 'st', t: ['st1'], need: ['stats']}, {k: 'pd', t: ['pd1'], need: ['python'], dep: ['py2']}, {k: 'ml', t: ['ml1', 'ml2', 'ml3'], need: ['ml', 'forecast'], dep: ['py2']},
-  {k: 'git', t: ['git1'], need: ['git']}, {k: 'algo', t: ['alg1'], need: ['algo', 'swdev'], dep: ['py']}, {k: 'maths', t: ['mat1'], need: ['algo', 'stats']}, {k: 'nlp', t: ['nlp1', 'nlp2', 'nlp3'], need: ['nlp', 'llm'], dep: ['py2']},
-  {k: 'sec', t: ['sec1'], need: ['cysec', 'grc']}, {k: 'linux', t: ['lin1'], need: ['linux'], plus: 8}, {k: 'lab', t: ['lab1', 'lab2', 'lab3'], need: ['siem', 'ir', 'cysec'], dep: ['sec', 'linux']},
-  {k: 'sim', t: ['sim1'], v: 9, dep: ['xl2'], why: ['A first look at real tasks, done in an afternoon.', '一个下午就能碰到真实工作的题目。']}, {k: 'help', t: ['help1'], v: 13, dep: ['xl2'], why: ['Real experience with a real user.', '有真实用户的真实经历。']},
-  {k: 'teach', t: ['guide1'], v: 11, why: ['Shows that you can explain things and bring others along.', '说明你讲得清楚、带得动人。']},
-];
-const blockOf = (id) => BLOCKS.find((b) => b.t.includes(id.startsWith('uni:') ? 'uni' : id));
 // share of today's adverts for starters in this track that name a skill; the snapshot is used until the day's figures have loaded
 const needS = (kind) => (LEARN && LEARN.need && LEARN.need[kind]) || NEED0[kind] || null;
 const needPct = (kind, keys) => { const s = (needS(kind) || {s: {}}).s; return keys.map((k) => [k, s[k] || 0]).sort((a, b) => b[1] - a[1])[0]; };
-/** Order of the learning blocks: most asked for per hour of learning first, nothing before what it builds on, and a block that has been started is finished first. */
-function planOrder(ids, kind) {
-  if (!needS(kind)) return ids;
-  const p = planState(), has = new Set(ids), start = ['story', 'logset', 'log1', 'log2'].filter((x) => has.has(x)), last = ids.filter((x) => LAST.includes(x)), opt = ids.filter((x) => TASKS[x] && TASKS[x].opt && !blockOf(x));
-  const bs = BLOCKS.map((b) => ({...b, ids: b.t.flatMap((t) => (t === 'uni' ? ids.filter((x) => x.startsWith('uni:')) : has.has(t) ? [t] : []))})).filter((b) => b.ids.length);
-  const hours = (b) => b.ids.reduce((a, x) => a + (TASKS[x] ? TASKS[x].h : 4), 0);
-  for (const b of bs) {
-    const done = b.ids.filter((x) => p.done[x]).length;
-    b.val = (b.need ? needPct(kind, b.need)[1] + (b.plus || 0) : b.v) / Math.sqrt(hours(b)) + (done && done < b.ids.length ? 100 : 0);
-  }
-  const out = [], placed = new Set(), left = [...bs];
-  while (left.length) {
-    const ready = left.filter((b) => (b.dep || []).every((d) => placed.has(d) || !bs.some((x) => x.k === d)));
-    const b = (ready.length ? ready : left).sort((x, y) => y.val - x.val)[0];
-    out.push(...b.ids); placed.add(b.k); left.splice(left.indexOf(b), 1);
-  }
-  const known = new Set([...start, ...out, ...opt, ...last]);
-  return [...start, ...out, ...ids.filter((x) => !known.has(x)), ...opt, ...last];
-}
 const planKind = () => (isMitb() ? trackFor().k : 'gen');
 const hasWork = () => !!jobEN() || (+P.wyears > 0 && !!P.wstart);   // someone who goes straight to the master's gets no tasks for the job
 
 // ---- what you have done ----
-const PACE = [['1.5', '1–2 h', '1–2 小时'], ['2.5', '2–3 h', '2–3 小时'], ['5', '4–6 h', '4–6 小时'], ['8', '7 h or more', '7 小时以上']];
 function planState() {
   const p = A.plan && typeof A.plan === 'object' ? A.plan : (A.plan = {});
   p.done = p.done || {}; p.skip = Array.isArray(p.skip) ? p.skip : []; p.n = p.n || {}; p.fx = p.fx || {tools: [], proj: []};
   return p;
 }
-const planDone = (id) => !!planState().done[id];
-const planPace = () => +planState().h || 2.5;
 const workStart = () => (/^\d{4}-\d{2}$/.test(P.wstart || '') ? D(+P.wstart.slice(0, 4), +P.wstart.slice(5)) : D(NOW.getFullYear(), NOW.getMonth()));
 const taskFrom = (t) => (!t.at ? null : addM(t.at[0] === 'work' ? workStart() : t.at[0] === 'app' ? windowFor(targetIntake().d).open : targetIntake().d, t.at[1]));
 function planTasks() {
@@ -459,7 +437,7 @@ function planTasks() {
   // other programmes: their own projects from section 7 take the place of the track's
   ids.splice(ids.indexOf('uni'), 1, ...coursesOrdered().slice(0, 2).map(uniId));
   if (kind === 'gen') ids.splice(ids.indexOf('sim1'), 0, ...projOrder().filter((k) => k !== 'data' && k !== 'workfix' && PROJECTS[k]).map((k) => 'pj:' + k));
-  return (kind === 'gen' ? ids : planOrder(ids, kind)).map((id) => {
+  return ids.map((id) => {
     if (id.startsWith('uni:')) return uniTask(id);
     if (id.startsWith('pj:')) {
       const k = id.slice(3), pj = PROJECTS[k];
@@ -470,251 +448,16 @@ function planTasks() {
     return t;
   }).filter((t) => t && (!t.smuat || ownTest) && (t.id !== 'fix2' || planState().n.trial !== 'no') && (hasWork() || !(t.id === 'logset' || t.id === 'kyc1' || (t.at && t.at[0] === 'work'))));
 }
-// what can be done today: tasks with a date (first weeks at work, application, internship) first once it has come, then the next one in the list
-function planOpen(list) {
-  const p = planState(), left = list.filter((t) => !p.done[t.id]), now = left.filter((t) => { const f = taskFrom(t); return !f || f <= NOW; });
-  const due = now.filter((t) => t.at && (t.first || t.at[0] !== 'work') && !p.skip.includes(t.id)), rest = now.filter((t) => !due.includes(t) && !p.skip.includes(t.id));
-  return [...due, ...rest, ...now.filter((t) => p.skip.includes(t.id))];
-}
 // the reader's own work log, if there is a link to it: only sites people keep sheets on, so that a stray link can't send anyone elsewhere
 const logUrl = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && /^(claude\.ai|docs\.google\.com|1drv\.ms|www\.icloud\.com|(www\.)?notion\.so|[\w-]+\.sharepoint\.com)$/.test(x.hostname) ? x.href : ''; } catch (e) { return ''; } };
-const logLink = () => { const u = logUrl(planState().n.logUrl); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${L('Open my work log', '打开我的上班记录表')}</a>` : ''; };
-function planSync() {
-  const p = planState(), want = {tools: new Set(), proj: new Set()};
-  for (const id of Object.keys(p.done)) { const t = TASKS[id] || (id.startsWith('pj:') ? {proj: [id.slice(3)]} : null); if (!t) continue; (id === 'auto1' && p.n.auto === 'gs' ? [] : t.tools || []).forEach((x) => want.tools.add(x)); (t.proj || []).forEach((x) => want.proj.add(x)); }
-  for (const k of ['tools', 'proj']) {
-    const cur = new Set(arr(k)), had = p.fx[k] || [];
-    had.filter((x) => !want[k].has(x)).forEach((x) => cur.delete(x));   // only what the plan itself switched on
-    const add = [...want[k]].filter((x) => !cur.has(x));
-    add.forEach((x) => cur.add(x));
-    p.fx[k] = [...new Set([...had.filter((x) => want[k].has(x)), ...add])];
-    A[k] = [...cur];
-  }
-  if (p.done.dat3 && enLine(p.n.dfind)) A.projFind = enLine(p.n.dfind);
-  saveA();
-}
 
 // ---- the target CV: black lines are true today, grey ones wait for a task ----
-const pnum = (k) => { const v = String(planState().n[k] || '').replace(/[,\s]/g, ''); return /^\d+(\.\d+)?$/.test(v) && +v > 0 ? +v : null; };
-const ptxt = (k) => enLine(planState().n[k]);
-function targetLines() {
-  const av = isAv(), kind = planKind(), n = (k) => fmt(pnum(k)), out = [];
-  const add = (sec, need, en, zh, head, lock) => out.push({sec, need: need.filter((id) => TASKS[id] || /^(pj|uni):/.test(id)), en, zh, head, lock});
-  const inPath = new Set(planTasks().map((t) => t.id)), on = (id) => inPath.has(id);
-  // work
-  if (!hasWork()) { /* nothing to claim */ } else if (av) {
-    add('exp', ['log2'], pnum('flights') && pnum('pax') ? `Supported about ${n('flights')} flights and ${n('pax')} passengers at check-in, boarding and transfer, always working to a fixed departure time.` : 'Supported several flights a shift at check-in, boarding and transfer, always working to a fixed departure time.', '服务过多少航班、多少旅客，都要赶准点起飞');
-    add('exp', ['log2'], `Resolved ${pnum('cases') ? `about ${n('cases')} ` : ''}delay, baggage and travel-document cases together with airline, immigration and ramp teams.`, '和航空公司、边检、机坪一起处理延误、行李、证件问题');
-    add('exp', ['log1'], 'Checked passports, visas and entry rules at check-in and boarding, a daily exercise in identity checks and compliance.', '值机和登机时核对护照、签证和入境规定，等于天天做合规');
-  } else {
-    add('exp', ['log2'], pnum('pax') ? `Served about ${n('pax')} customers face to face and kept a record of what went wrong and why.` : 'Served customers face to face on every shift and kept a record of what went wrong and why.', '服务过多少客户，并且记录了哪里出问题、为什么');
-    add('exp', ['log2'], `Resolved ${pnum('cases') ? `about ${n('cases')} ` : ''}customer cases together with other teams.`, '和其他部门一起处理客户个案');
-  }
-  if (on('map2')) add('exp', ['map1', 'map2'], `Mapped ${av ? 'the check-in process' : 'a daily process'} step by step${pnum('tn') ? `, timed ${n('tn')} cases` : ' and timed it'}${ptxt('tstep') ? ` and showed that ${ptxt('tstep').replace(/^\w/, (c) => c.toLowerCase())} took ${pnum('tpct') ? `${n('tpct')}% of the time` : 'the most time'}` : ' to find the slowest step'}.`, '画出流程、计时，找出最慢的一步');
-  if (on('fix3') && planState().n.trial === 'no') add('exp', ['fix1', 'fix3'], 'Designed and prototyped a digital version of a manual step, with a new process map and a one-page business case.', '设计了一个手工步骤的数字版，没有试用就只写设计');
-  else if (on('fix3')) add('exp', ['fix1', 'fix2', 'fix3'], pnum('fa') && pnum('fb') && pnum('fa') > pnum('fb') ? `Designed a digital version of a manual step and tested it with one team for a week, cutting handling time from ${pnum('fa')} to ${pnum('fb')} minutes.` : 'Designed a digital version of a manual step and tested it with one team for a week.', '把一个手工步骤改成数字版，试用一周，时间从几分钟降到几分钟');
-  if (hasWork()) add('exp', ['guide1'], `Wrote a one-page guide and trained ${pnum('tr') > 1 ? `${n('tr')} new colleagues` : 'a new colleague'} with it.`, '写了新人指南，带过新人');
-  const first = {fta: ['log1', 'log2', 'map1'], cyb: ['log1', 'log2', 'map1']}[kind] || ['fix1', 'map1', 'log2', 'log1'], rank = (x) => { const i = first.indexOf(x.need[0]); return i < 0 ? 9 : i; };
-  out.sort((a, b) => rank(a) - rank(b));   // what this direction cares about most comes first
-  // projects
-  const pjName = av ? 'HKIA Flight Punctuality Dashboard' : `${cap(IND.k === 'general' ? 'Industry' : IND.en)} Data Dashboard`;
-  if (on('dat4')) add('proj', ['sql4', 'dat3', 'dat4'], `Analysed ${pnum('dn') ? `${n('dn')} ` : ''}${av ? 'flights from the airport\'s open data' : 'records from public data'} with SQL and ${BI}${ptxt('dfind') ? `; found that ${ptxt('dfind').replace(/^(The|A|An|In|On|Most|Late|Evening|Morning)\b/, (c) => c.toLowerCase())}` : ''}.`, '用公开数据做的看板，写清楚发现了什么', pjName);
-  if (planState().own === 'site') add('proj', CASE, `Set the requirements for, launched and keep improving a bilingual web tool that matches daily job ads, work pass rules and ${S.programmes.length} master's programmes. Built with an AI coding assistant, with automatic checks before every release.`, '你提要求、检查、一版版改出来的求职网站，如实写用 AI 写代码', 'Singapore Job and Master\'s Planner (felan858.github.io/sg-job-report), since Dec 2026');
-  else if (planState().own === 'other') add('proj', ['case8'], 'Set the requirements for, launched and keep improving a web tool of my own. Built with an AI coding assistant.', '你自己的网站或小工具，如实写用 AI 写代码', ptxt('ownName') || 'My web tool');
-  if (kind === 'dt') {
-    add('proj', ['auto1'], `Connected a form, a shared sheet and an alert ${planState().n.auto === 'gs' ? 'with Google Forms and Sheets' : 'in Power Automate'}, so that nobody types the same data twice.`, '表单、表格、通知自动连起来，不用重复录入', 'Form-to-report Automation');
-    add('proj', ['ai1'], `Set up an AI assistant that answers only from public ${av ? 'baggage' : 'company'} rules and tested it on 20 questions${pnum('ar') ? ` (${n('ar')} right)` : ''}; anything unclear goes to a person.`, '只按公开规定回答的 AI 助手，测了 20 题', `${av ? 'Baggage-rules' : 'Rules'} Assistant`);
-  } else if (kind === 'fta') {
-    add('proj', ['kyc1', 'kyc2'], 'Prepared a due-diligence file for five fictional customers: documents needed, beneficial owners, risk rating and reasons, checked against MAS Notice 626.', '客户审查档案，5 个编出来的客户，写明 fictional', 'KYC Practice File');
-    { const [nm, bs] = trackFor().projCV(av); add('proj', ['frd1', 'frd2', 'frd3'], bs.join(' '), '反欺诈项目', nm); }
-    add('proj', ['rec1'], 'Built an Excel check that finds missing, duplicate and mismatched entries between two lists of 100 test payments.', '对账练习：漏掉、重复、对不上的都能找出来', 'Payment Reconciliation Exercise');
-    add('proj', ['auto1'], `Connected a form, a shared sheet and an alert ${planState().n.auto === 'gs' ? 'with Google Forms and Sheets' : 'in Power Automate'}, so that nobody types the same data twice.`, '表单、表格、通知自动连起来，不用重复录入', 'Form-to-report Automation');
-    add('proj', ['ai1'], `Set up an AI assistant that answers only from public account-opening rules and tested it on 20 questions${pnum('ar') ? ` (${n('ar')} right)` : ''}; anything unclear goes to a person.`, '只按公开的开户规定回答的 AI 助手，测了 20 题', 'Account-opening Assistant');
-  } else if (kind !== 'gen') { const [nm, bs] = trackFor().projCV(av), last = {fta: 'frd3', dsa: 'ml3', ai: 'nlp3', cyb: 'lab3'}[kind]; add('proj', [last], bs.join(' '), '这个方向的专业项目', nm); }
-  else for (const t of planTasks()) if (t.id.startsWith('pj:') && PROJ_CV[t.id.slice(3)]) { const [nm, bs] = PROJ_CV[t.id.slice(3)](); add('proj', [t.id], bs.join(' '), t.t[1], nm); }
-  add('proj', ['sim1'], kind === 'cyb' ? 'Completed an employer\'s online job simulation in cybersecurity (Forage).' : kind === 'fta' ? 'Completed a bank\'s online job simulation (Forage).' : 'Analysed customer reviews and booking data in an airline\'s online job simulation (Forage).', '公司出的线上模拟项目，写明是 simulation', kind === 'cyb' ? 'Cybersecurity Job Simulation' : kind === 'fta' ? 'Bank Job Simulation' : 'British Airways Data Science Job Simulation');
-  add('proj', ['help1'], 'Replaced handwritten records with a stock and sales sheet and a weekly chart, improving it with the owner over four weeks.', '帮一家小店把手写记录换成表格和图', `Volunteer project${ptxt('hb') ? `, ${ptxt('hb')}` : ' for a small business'}`);
-  // education: the master's only once it has started, the bachelor's as it is, the two courses once they can be explained
-  const t0 = targetIntake().d, tk = isMitb() ? trackFor() : null;
-  add('edu', [], `${tk ? `Master of IT in Business (${tk.en})` : progFull()}, ${uniFull().replace(/^the /, 'The ')}, started ${ymTxt(`${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}`)}.`, '硕士，入学后才写', '', NOW < t0 ? ['Only after you have started', '入学后才能写'] : null);
-  if (P.school) add('edu', [], [degreeName(), schoolEN(), A.grad ? `graduated ${ymTxt(A.grad)}` : '', gradeLong()].filter(Boolean).join(', ') + '.', '本科，按成绩单原样写');
-  for (const c of coursesOrdered().slice(0, 2)) { const f = factOf(c), tx = f ? f.cv : KIND_CV[courseKind(c).k]; if (tx) add('edu', [uniId(c)], cap(tx), '学校的作业，能讲清楚才写', `${f ? f.label : 'Coursework'}, ${c.title}${goodMark(c) ? ` (${c.mark}/100)` : ''}`); }
-  // skills
-  [...(kind === 'fta' ? [['Trade lifecycle, order to settlement', 'trd1'], ['KYC and anti-money-laundering basics', 'kyc2'], ['Payment reconciliation', 'rec1'], ['Fraud analysis', 'frd3']] : []), ['Excel (pivot tables, lookups)', 'xl2'], ['SQL', 'sql4'], [BI, 'bi2'], ['Process mapping', 'map1'], ['Python', 'py2'], ...(planState().n.auto === 'gs' ? [] : [['Power Automate', 'auto1']]), ['Agile basics, user stories and acceptance tests', 'pm2'], ['Git', 'git1'], ['Linux', 'lin1']].forEach(([s, id]) => { if (on(id)) add('sk', [id], s, ''); });
-  return out.map((x) => ({...x, left: x.need.filter((id) => on(id) && !planDone(id)), off: !!x.lock || x.need.some((id) => on(id) && !planDone(id))}));
-}
-function targetText() {
-  const ls = targetLines().filter((x) => !x.off), sec = (k) => ls.filter((x) => x.sec === k), out = [], end = addM(workStart(), 12 * (+P.wyears || 3));
-  const dates = !P.wstart ? '' : `${ymTxt(P.wstart)} – ${NOW < end ? 'Present' : ymTxt(`${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}`)}`;
-  if (sec('exp').length) out.push('EXPERIENCE', [jobEN() && targetRole(), companyEN(), dates].filter(Boolean).join(', '), ...sec('exp').map((x) => '• ' + x.en), '');
-  if (sec('proj').length) out.push('PROJECTS', ...sec('proj').flatMap((x) => [x.head, '• ' + x.en]), '');
-  if (sec('edu').length) out.push('EDUCATION', ...sec('edu').map((x) => (x.head ? `• ${x.head}: ${x.en}` : x.en)), '');
-  if (sec('sk').length) out.push('SKILLS', [...sec('sk').map((x) => x.en), ...langsAll()].join(', '));
-  return out.join('\n').trim();
-}
-const targetRole = () => `${jobEN() || L('Your job title', '你的职位')}${isAv() && jobEN() && !/operation/i.test(jobEN()) ? ' (Airport Operations)' : ''}`;
-function targetBox() {
-  const ls = targetLines(), okN = ls.filter((x) => !x.off).length, by = Object.fromEntries(planTasks().map((t) => [t.id, t]));
-  const row = (x) => `<li class="${x.off ? 'off' : 'on'}">${x.head ? `<b>${esc(x.head)}</b>: ` : ''}${esc(x.en)}${ZH() && x.zh ? ` <span class="small mute">（${esc(x.zh)}）</span>` : ''}${x.left.length ? ` <span class="lock small">${L('First: ', '先做完：')}${x.left.slice(0, 2).map((id) => (by[id] ? `<button type="button" class="lnk" data-pl="open" data-id="${id}">${esc(PL(by[id].t))}</button>` : '')).filter(Boolean).join(L(', ', '、'))}${x.left.length > 2 ? L(` and ${x.left.length - 2} more`, ` 等 ${x.left.length} 件`) : ''}</span>` : x.lock ? ` <span class="lock small">${esc(L(x.lock[0], x.lock[1]))}</span>` : ''}</li>`;
-  const part = (k, en, zh, head) => { const xs = ls.filter((x) => x.sec === k); return xs.length ? `<h4>${L(en, zh)}</h4>${head || ''}<ul class="tcv">${xs.map(row).join('')}</ul>` : ''; };
-  return `<details class="box" id="tcvbox" ${ui.tcv === false ? '' : 'open'}><summary>${L('Target CV for internships', '目标简历（找实习用）')} <span class="small mute">· ${L(`${okN} of ${ls.length} lines ready`, `${ls.length} 句里有 ${okN} 句能用`)}</span></summary>
-    <p class="small">${L('Black lines are true today and ready to use. Grey ones wait for the task named after them. Put in your own numbers when a task asks for them.', '黑色的现在就能用。灰色的要先做完后面写的那件事，做完自动变黑。数字在做那件事的时候顺手填。')}</p>
-    ${part('exp', 'Experience', '工作经历', `<p class="small"><b>${esc([targetRole(), companyEN()].filter(Boolean).join(', '))}</b></p>`)}${part('proj', 'Projects', '项目')}${part('edu', 'Education and course projects', '学历和学校作业', (P.courses || []).length ? '' : `<p class="small">${L('Paste your transcript in the questions below and your two best course projects appear here.', '在下面的问题里贴上成绩单，这里就会出现最适合的两份学校作业。')}</p>`)}${part('sk', 'Skills', '技能')}
-    <div class="acts"><button type="button" class="btn sm" data-pl="cv" ${okN ? '' : 'disabled'}>${L('Copy the lines that are ready', '复制能用的句子')}</button></div></details>`;
-}
 
 // ---- drawing it ----
 const LOGCOLS = () => (isAv() ? L('Week\tShifts\tFlights\tPassengers (about)\tCases\tKind of case\tHardest one\tWhat I did\tResult', '周\t上了几班\t航班数\t旅客数（大约）\t个案数\t哪类个案\t最难的一件\t我做了什么\t结果') : L('Week\tShifts\tCustomers (about)\tCases\tKind of case\tHardest one\tWhat I did\tResult', '周\t上了几班\t客户数（大约）\t个案数\t哪类个案\t最难的一件\t我做了什么\t结果'));
-const hoursTxt = (h) => L(`about ${h} hour${h === 1 ? '' : 's'}`, `约 ${h} 小时`);
-function taskCard(t, list) {
-  const p = planState(), done = p.done[t.id], from = taskFrom(t), early = from && from > NOW, wk = Math.max(1, Math.round(t.h / planPace()));
-  const nums = (t.n || []).map(([k, en, zh]) => `<label class="f"><span>${esc(L(en, zh))}</span><input type="text" data-pn="${k}" value="${esc(p.n[k] || '')}" ${/English|英文/.test(en) ? 'placeholder="…"' : 'inputmode="decimal"'}></label>`).join('');
-  const next = planOpen(list).filter((x) => x.id !== t.id).slice(0, 2);
-  return `<div class="now" data-task="${esc(t.id)}"><p class="kicker">${done ? L('Finished', '已做完') : ui.plan ? L('You opened this one', '你点开的这一件') : L('Do this now', '现在做这一件')} · ${esc(PL(STAGES[t.g]))}${t.opt ? ` · ${L('can be left out', '可以不做')}` : ''}</p>
-    <h3 id="plan-now" tabindex="-1">${esc(PL(t.t))}</h3>
-    <p class="small mute">${t.per ? esc(PL(t.per)) : hoursTxt(t.h) + L(`, ${wk === 1 ? 'within a week' : `${wk} weeks`} at your pace`, `，按你的速度${wk === 1 ? '一周内' : `大约 ${wk} 周`}`)}${early ? L(`. Best from ${ym(from)}.`, `。${ym(from)}开始最合适。`) : ''}</p>
-    ${!done && whyNow(t) ? `<p class="small why">${esc(whyNow(t))}</p>` : ''}
-    <ol>${t.s.map((x) => `<li>${esc(PL(x))}</li>`).join('')}</ol>
-    ${(t.r || []).length ? `<p class="small"><b>${L('Go to: ', '去这里：')}</b>${t.r.map(([en, zh, u]) => `<a href="${esc(Array.isArray(u) ? u[ZH() ? 1 : 0] : u)}" target="_blank" rel="noopener">${esc(L(en, zh))}</a>`).join(' · ')}</p>` : ''}
-    ${done ? '' : taskVideo(t.id)}
-    ${t.copy === 'log' ? `<div class="acts"><button type="button" class="btn sm" data-pl="logcols">${L('Copy the columns', '复制这几列')}</button></div><label class="f"><span>${L('Link to your sheet, so that you can open it from here (optional)', '记录表的链接，贴在这里以后一点就开（可以不填）')}</span><input type="url" data-pn="logUrl" value="${esc(p.n.logUrl || '')}" placeholder="https://"></label>` : ''}
-    ${t.id === 'log1' && logLink() ? `<p class="small"><b>${logLink()}</b></p>` : ''}
-    <p class="small"><b>${L('You end up with: ', '做出来的东西：')}</b>${esc(PL(t.o))}</p>
-    ${(t.q || []).length ? `<div class="self"><p class="small"><b>${L('Can you answer this? Say it aloud before you look.', '自测：先自己说一遍，再点开看')}</b></p>${t.q.map((x) => `<details><summary>${esc(PL([x[0], x[1]]))}</summary><p>${esc(PL([x[2], x[3]]))}</p></details>`).join('')}</div>` : ''}
-    ${t.own ? `<div class="self"><p class="small"><b>${L('Have you made a website or tool of your own? (it goes on the CV)', '你做过自己的网站或小工具吗？（会写进简历）')}</b></p><div class="qcs"><button type="button" class="qc${p.own ? ' on' : ''}" data-pl="own" aria-pressed="${!!p.own}">${p.own === 'site' ? L('Yes: this website', '有：就是这个网站') : L('Yes, with an AI coding assistant', '有，用 AI 写的代码')}</button></div>${p.own === 'other' ? `<label class="f"><span>${L('Its name and link (in English)', '名字和链接（英文）')}</span><input type="text" data-pn="ownName" value="${esc(p.n.ownName || '')}"></label>` : ''}</div>` : ''}
-    ${t.c ? `<div class="self"><p class="small"><b>${esc(PL(t.c[1]))}</b></p><div class="qcs">${t.c[2].map(([v, en, zh]) => `<button type="button" class="qc${p.n[t.c[0]] === v ? ' on' : ''}" data-pl="pick" data-k="${t.c[0]}" data-v="${v}" aria-pressed="${p.n[t.c[0]] === v}">${esc(L(en, zh))}</button>`).join('')}</div></div>` : ''}
-    ${nums ? `<div class="self"><p class="small"><b>${L('Numbers for the CV (optional)', '简历要用的数字（可以不填）')}</b></p><div class="qgrid">${nums}</div></div>` : ''}
-    <div class="acts">${done ? `<button type="button" class="btn" data-pl="undo" data-id="${esc(t.id)}">${L('Not finished after all', '其实还没做完')}</button>` : `<button type="button" class="btn pri" data-pl="done" data-id="${esc(t.id)}">${L('Done, next one', '做完了，下一件')}</button><button type="button" class="btn" data-pl="skip" data-id="${esc(t.id)}">${L('Later', '先跳过')}</button>`}${ui.plan ? `<button type="button" class="btn" data-pl="back">${L('Back to today\'s', '回到现在这一件')}</button>` : ''}</div>
-    ${next.length && !ui.plan ? `<p class="small mute">${L('After that: ', '接下来：')}${next.map((x) => esc(PL(x.t))).join(L('; ', '；'))}</p>` : ''}</div>`;
-}
-// The plan asks one short question after each task and adjusts: hours that turn out longer or shorter for this reader stretch or shrink
-// the rest, the real pace of the last four weeks counts as much as the chosen one, and what was hard comes back after two weeks.
-const FB = [['e', ['Too easy', '太简单']], ['o', ['Just right', '刚好']], ['h', ['Too hard', '太难']]];
-const HELP = {xl: [['Excel for Data Analytics (Luke Barousse, free)', 'Luke Barousse 的免费 Excel 课'], yts('Luke Barousse Excel for Data Analytics')], sql: [['SQL for Data Analytics (Luke Barousse, free)', 'Luke Barousse 的免费 SQL 课'], 'https://www.lukebarousse.com/sql'], bi: [['Alex The Analyst: Tableau and Power BI', 'Alex The Analyst：Tableau 和 Power BI'], 'https://www.youtube.com/@AlexTheAnalyst'],
-  py: [['Python for Data Analytics (Luke Barousse, free)', 'Luke Barousse 的免费 Python 课'], yts('Luke Barousse Python for Data Analytics')], frd: [['StatQuest: logistic regression', 'StatQuest：逻辑回归'], yts('StatQuest logistic regression')], ml: [['StatQuest: machine learning', 'StatQuest：机器学习'], yts('StatQuest machine learning')], st: [['StatQuest: statistics', 'StatQuest：统计基础'], yts('StatQuest statistics fundamentals')],
-  kyc: [['KYC Lookup, short lessons', 'KYC Lookup 的短课'], 'https://www.youtube.com/KYCLookup'], pay: [['CNBC: how credit cards work', 'CNBC：信用卡这门生意怎么运作'], ytw('oue5A-7Hpx4')], rec: [['Bank reconciliation in Excel', '用视频讲 Excel 对账'], yts('bank reconciliation in Excel XLOOKUP')], trd: [['Trade life cycle, explained', '用视频讲交易流程'], yts('trade life cycle clearing settlement explained')], map: [['Swimlane diagrams in ten minutes', '十分钟学会泳道图'], yts('swimlane diagram draw.io tutorial')]};
-const helpFor = (id) => HELP[Object.keys(HELP).find((k) => id.replace('uni:', '').startsWith(k))] || null;
-const daysSince = (s) => (/^\d{4}-\d\d-\d\d$/.test(s || '') ? Math.floor((NOW - new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8))) / 864e5) : null);
-function planFactor() { const f = Object.values(planState().fb || {}); return (4 + f.reduce((a, v) => a + ({e: 0.6, o: 1, h: 1.5}[v] || 1), 0)) / (4 + f.length); }
-// hours a week in the last four weeks, once there is enough to go by
-function realPace(list) {
-  const p = planState(), xs = list.filter((t) => p.done[t.id]).map((t) => [daysSince(p.done[t.id]), t.h]).filter(([d]) => d != null), old = Math.max(0, ...xs.map(([d]) => d)), near = xs.filter(([d]) => d < 28);
-  return near.length >= 3 && old >= 14 ? near.reduce((a, [, h]) => a + h, 0) / (Math.min(28, old + 1) / 7) : null;
-}
-function askBox(list) {
-  const p = planState(), t = p.last && list.find((x) => x.id === p.last), out = [];
-  p.fb = p.fb && typeof p.fb === 'object' ? p.fb : {}; p.rv = p.rv && typeof p.rv === 'object' ? p.rv : {};
-  if (t && p.done[t.id] && !p.fb[t.id]) out.push(`<div class="askb"><p><b>${esc(L(`How was "${PL(t.t)}"?`, `刚才那件「${PL(t.t)}」怎么样？`))}</b> <span class="small mute">${L('The plan adjusts to it.', '计划会跟着调。')}</span></p><div class="qcs">${FB.map(([v, n]) => `<button type="button" class="qc" data-pl="fb" data-id="${esc(t.id)}" data-v="${v}">${esc(L(...n))}</button>`).join('')}</div></div>`);
-  if (ui.help) { const h = helpFor(ui.help); out.push(`<div class="askb"><p>${h ? `${L('Try it explained another way: ', '没关系，换个讲法再看一遍：')}<a href="${esc(h[1])}" target="_blank" rel="noopener">${esc(L(...h[0]))}</a>. ` : ''}${L('I will ask you about it again in two weeks.', '两周后会再问你一次。')}</p></div>`); }
-  // what was hard comes back once
-  const r = list.find((x) => p.fb[x.id] === 'h' && p.done[x.id] && !p.rv[x.id] && daysSince(p.done[x.id]) >= 14 && (x.q || []).length);
-  if (r) out.push(`<div class="askb"><p><b>${esc(L(`Two weeks ago "${PL(r.t)}" was hard. Can you answer this now?`, `两周前你说「${PL(r.t)}」难，现在答得出吗？`))}</b></p>${r.q.map((x) => `<details><summary>${esc(PL([x[0], x[1]]))}</summary><p>${esc(PL([x[2], x[3]]))}</p></details>`).join('')}<div class="qcs"><button type="button" class="qc" data-pl="rv" data-id="${esc(r.id)}" data-v="1">${L('Yes', '会了')}</button><button type="button" class="qc" data-pl="rv" data-id="${esc(r.id)}" data-v="0">${L('Not yet, do it again', '还不行，再做一次')}</button></div></div>`);
-  // nothing finished for three weeks: ask why, and change something
-  const last = Math.min(...Object.values(p.done).map(daysSince).filter((d) => d != null));
-  if (Number.isFinite(last) && last >= 21 && (daysSince(p.nudge) == null || daysSince(p.nudge) >= 14)) out.push(`<div class="askb"><p><b>${L(`Nothing finished for ${last} days. What is in the way?`, `${last} 天没动了，是哪种情况？`)}</b></p><div class="qcs"><button type="button" class="qc" data-pl="nudge" data-v="busy">${L('Too busy', '太忙')}</button><button type="button" class="qc" data-pl="nudge" data-v="hard">${L('This one is too hard', '这件太难')}</button><button type="button" class="qc" data-pl="nudge" data-v="dull">${L('This one is boring', '这件没意思')}</button></div></div>`);
-  return out.join('');
-}
-// why this task now: the share of today's adverts that ask for it
-function whyNow(t) {
-  const b = blockOf(t.id), kind = planKind(), s = needS(kind);
-  if (!b || kind === 'gen' || !s) return '';
-  if (!b.need) return b.why ? L(...b.why) : '';
-  const [k, v] = needPct(kind, b.need);
-  const day = LEARN && LEARN.need && LEARN.need[kind] ? ['today\'s', '今天'] : ['December 2026\'s', '2026 年 12 月'];
-  return v >= 5 ? L(`Why now: ${Math.round(v)}% of ${day[0]} ${trackFor().en} adverts for starters mention ${skName(k)}.`, `为什么现在学：${day[1]}「${trackFor().zh}」的新手职位里，${Math.round(v)}% 提到「${skName(k)}」。`) : L('Why now: the next steps build on it.', '为什么现在学：后面几件要用到。');
-}
-// names of the skills, in the same words as lib/skills.mjs
-const SKN = {trading: ['trading and markets', '交易和市场'], risk: ['risk management', '风险管理'], python: ['Python', 'Python'], comp: ['compliance and regulation', '合规和监管'], recon: ['settlement and reconciliation', '结算和对账'], analysis: ['data analysis', '数据分析'], crypto: ['crypto and blockchain', '加密货币和区块链'], pay: ['payments', '支付'], sql: ['SQL', 'SQL'], ml: ['machine learning', '机器学习'], aml: ['anti-money laundering', '反洗钱'], treasury: ['treasury', '资金管理'],
-  stats: ['statistics', '统计'], finmodel: ['financial analysis', '财务分析'], excel: ['Excel', 'Excel'], llm: ['generative AI', '大模型和生成式 AI'], process: ['process improvement', '流程改进'], fraud: ['fraud', '反欺诈'], kyc: ['customer checks (KYC)', 'KYC（客户审查）'], forecast: ['forecasting', '预测'], req: ['requirements analysis', '需求分析'], pm: ['project management', '项目管理'], dash: ['dashboards and reports', '做报表和看板'], prod: ['product management', '产品管理'],
-  uat: ['user acceptance testing', '用户验收测试'], ux: ['user experience', '用户体验'], agile: ['agile', '敏捷'], rpa: ['automation', '自动化和低代码'], change: ['change management', '变革管理'], dgov: ['data quality', '数据治理和质量'], etl: ['data pipelines', '数据管道'], cloud: ['cloud', '云'], dw: ['data warehouses', '数据仓库'], abtest: ['A/B testing', 'A/B 测试'], algo: ['algorithms', '算法'], bitools: ['BI tools', '报表工具'], powerbi: ['Power BI', 'Power BI'], tableau: ['Tableau', 'Tableau'], dataviz: ['data visualisation', '数据可视化'],
-  dl: ['deep learning', '深度学习'], api: ['APIs', '接口（API）'], git: ['Git', 'Git'], nlp: ['language processing', '自然语言处理'], recsys: ['recommendation systems', '推荐系统'], cv: ['computer vision', '计算机视觉'], linux: ['Linux', 'Linux'], swdev: ['software development', '软件开发'], cysec: ['cybersecurity', '网络安全'], pentest: ['penetration testing', '渗透测试'], itsup: ['IT support and networks', 'IT 支持和网络'], grc: ['security governance', '安全治理和审计'], netsec: ['network security', '网络安全设备'], siem: ['security monitoring', '安全监控'], ir: ['incident response', '应急响应'], stake: ['working with other teams', '和各部门沟通']};
-const skName = (k) => (SKN[k] ? L(...SKN[k]) : k);
-function needBox() {
-  const kind = planKind(), d = needS(kind);
-  if (kind === 'gen' || !d) return '';
-  const top = Object.entries(d.s).filter(([k]) => SKN[k]).sort((a, b) => b[1] - a[1]).slice(0, 12), ids = new Set(planTasks().flatMap((t) => (blockOf(t.id) || {}).need || [])), mx = top.length ? top[0][1] : 1, live = LEARN && LEARN.need && LEARN.need[kind];
-  return `<details class="small" id="needbox" ${ui.need ? 'open' : ''}><summary>${L(`What employers ask for right now: ${top.slice(0, 3).map(([k, v]) => `${skName(k)} ${Math.round(v)}%`).join(', ')}`, `公司现在要什么：${top.slice(0, 3).map(([k, v]) => `${skName(k)} ${Math.round(v)}%`).join('、')}`)}</summary>
-    <p>${L(`From ${d.n} adverts for starters in this track (at most two years of experience), on the government job portal and on company sites${live ? `, ${LEARN.date}` : ''}. The order of your tasks follows it and is worked out again every day.`, `来自这个方向 ${d.n} 份新手职位的广告（最多要两年经验），政府招聘网和公司官网都算${live ? `，${LEARN.date}` : ''}。下面任务的先后就按它排，每天重新算。`)}</p>
-    <div class="needs">${top.map(([k, v]) => `<div class="nd"><span>${esc(skName(k))}${ids.has(k) ? ` <span class="mute">${L('in the plan', '计划里有')}</span>` : ''}</span><span class="nb"><i style="width:${Math.max(3, Math.round(v / mx * 100))}%"></i></span><span class="nv">${Math.round(v)}%</span></div>`).join('')}</div></details>`;
-}
-function planPaceTxt(list) {
-  const p = planState(), real = realPace(list), pace = real ? (planPace() + real) / 2 : planPace(), fac = planFactor(), left = list.filter((t) => !p.done[t.id] && !(t.at && t.at[0] !== 'work')), sum = (xs) => xs.reduce((a, t) => a + t.h, 0) * fac, weeks = (h) => h / pace * 7 * 864e5;
-  const n = list.filter((t) => p.done[t.id]).length, t0 = targetIntake().d, W = windowFor(t0).open, ws = Math.max(+NOW, +workStart());
-  const end = new Date(Math.max(+NOW + weeks(sum(left)), ws + weeks(sum(left.filter((t) => t.at))))), gap = Math.round((W - end) / (30.4 * 864e5));
-  const head = L(`${n} of ${list.length} done. `, `做完 ${n} / ${list.length} 件。`);
-  if (!left.length) return head + L('Only the application and internship steps are left; they open when their time comes.', '只剩申请和实习的步骤，到时间会自动出现。');
-  const say = PACE.find((x) => +x[0] === planPace()) || PACE[1];
-  return head + (real ? L(`You have done about ${real.toFixed(1)} hours a week lately, so the learning part is done by ${ym(end)}, `, `你最近每周大约做 ${real.toFixed(1)} 小时，照这样学习部分到 ${ym(end)} 做完，`) : L(`At ${say[1]} a week the learning part is done by ${ym(end)}, `, `每周 ${say[2]}，学习部分到 ${ym(end)} 做完，`))
-    + (gap >= 1 ? L(`${gap} month${gap === 1 ? '' : 's'} before applications open for ${ym(t0)}.`, `比 ${ym(t0)} 入学的申请开放早 ${gap} 个月。`) : gap > -2 ? L(`about when applications open for ${ym(t0)}.`, `正好赶上 ${ym(t0)} 入学的申请开放。`)
-      : L(`${-gap} months after applications open for ${ym(t0)}. Leave out the ones marked "can be left out" or give it more time.`, `比 ${ym(t0)} 入学的申请开放晚 ${-gap} 个月。标了"可以不做"的先跳过，或者每周多留点时间。`));
-}
-function secPlan() {
-  const list = planTasks(), p = planState(), open = planOpen(list), cur = (ui.plan && list.find((t) => t.id === ui.plan)) || open[0];
-  if (ui.plan && !list.some((t) => t.id === ui.plan)) ui.plan = '';
-  const n = list.filter((t) => p.done[t.id]).length, groups = Object.keys(STAGES).map((g) => [g, list.filter((t) => t.g === g)]).filter(([, xs]) => xs.length);
-  const all = groups.map(([g, xs]) => `<h4>${esc(PL(STAGES[g]))} <span class="small mute">${xs.filter((t) => p.done[t.id]).length}/${xs.length}</span></h4><ul class="pll">${xs.map((t) => { const f = taskFrom(t); return `<li class="${p.done[t.id] ? 'dn' : ''}"><button type="button" class="ck" data-pl="tick" data-id="${esc(t.id)}" aria-pressed="${!!p.done[t.id]}" aria-label="${esc(L('Done: ', '做完：') + PL(t.t))}">${p.done[t.id] ? '✓' : ''}</button><button type="button" class="lnk" data-pl="open" data-id="${esc(t.id)}">${esc(PL(t.t))}</button> <span class="small mute">${hoursTxt(t.h)}${t.opt ? L(', can be left out', '，可以不做') : ''}${!p.done[t.id] && f && f > NOW ? L(`, from ${ym(f)}`, `，${ym(f)}起`) : ''}${p.done[t.id] ? L(`, ${p.done[t.id]}`, `，${p.done[t.id]}`) : ''}</span></li>`; }).join('')}</ul>`).join('');
-  return `<h2 class="th2">${L('Your plan: one thing at a time', '准备计划：一次只做一件')}</h2>
-    ${ui.restore ? `<div class="hint warn restore"><p>${esc(L(`This link carries saved progress: ${ui.restore.n} tasks done${ui.restore.at ? `, saved on ${ui.restore.at}` : ''}. Use it here? It replaces what this device has.`, `这个链接里有存好的进度：做完 ${ui.restore.n} 件${ui.restore.at ? `，${ui.restore.at} 存的` : ''}。要用在这台设备上吗？会替换这里原来的。`))}</p><div class="acts"><button type="button" class="btn sm pri" data-pl="restore">${L('Use it', '用它')}</button><button type="button" class="btn sm" data-pl="norestore">${L('Keep what is here', '不用')}</button></div></div>` : ''}
-    <div class="pbar"><i style="width:${Math.round(n / list.length * 100)}%"></i></div><p class="small" id="planpace">${esc(planPaceTxt(list))}</p>${logLink() ? `<p class="small" id="loglink"><b>${logLink()}</b> <span class="mute">${L('one line a week, ten minutes', '每周一行，十分钟')}</span></p>` : ''}
-    <div class="qg"><p class="ql">${L('Time you have for this each week', '每周能拿出多少时间')}</p><div class="qcs">${PACE.map(([v, en, zh]) => `<button type="button" class="qc${planPace() === +v ? ' on' : ''}" data-pl="pace" data-v="${v}" aria-pressed="${planPace() === +v}">${esc(L(en, zh))}</button>`).join('')}</div></div>
-    ${needBox()}${ui.plan ? '' : askBox(list)}
-    ${cur ? taskCard(cur, list) : `<div class="now"><h3 id="plan-now" tabindex="-1">${n === list.length ? L('Everything is done.', '全部做完了。') : L('Nothing to do right now. The next step opens when its time comes.', '现在没有要做的，下一步到时间会自动出现。')}</h3></div>`}
-    <details class="small" id="planall" ${ui.planAll ? 'open' : ''}><summary>${L(`See all ${list.length}`, `看全部 ${list.length} 件`)}</summary>${all}</details>
-    <p class="small mute">${L('Finished tasks also update your CV and statements below. Progress is kept in this browser only: ', '做完的会自动更新下面的简历和个人陈述。进度只存在这个浏览器里：')}<button type="button" class="lnk" data-pl="link">${L('copy a link with your progress', '复制带进度的链接')}</button>${L(' to open it on your phone or keep it safe. It contains what you typed, so send it only to yourself.', '，可以在手机上打开，也当备份。链接里有你填的内容，只发给自己。')}</p>`;
-}
-function planRender(focus) {
-  $('s-plan').innerHTML = secPlan(); $('b-tcv').innerHTML = targetBox();
-  if (focus) { const h = $('plan-now'); if (h) { h.focus({preventScroll: true}); const r = h.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.6) window.scrollTo({top: window.scrollY + r.top - 110}); } }
-}
 
 // ---- progress in a link (to move to another device, and as a backup) ----
-const b64u = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64u = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
-const BACK_P = ['plan', 'job', 'wstart', 'wyears', 'intake', 'major', 'school', 'score', 'scale', 'engmed', 'ielts', 'gmat', 'ownTest', 'rtw', 'langs', 'skills', 'courses', 'courseSel'];
-const planLink = () => `${location.origin}${location.pathname}?p=${encodeURIComponent(PR.id)}#b=${b64u(JSON.stringify({v: 1, at: dayTxt(NOW), a: A, t: TICKS, p: Object.fromEntries(BACK_P.filter((k) => P[k] != null).map((k) => [k, P[k]]))}))}`;
 const dayTxt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-function planReadLink() {
-  const m = /^#b=([\w-]+)$/.exec(location.hash);
-  if (!m) return;
-  try { const o = JSON.parse(unb64u(m[1])); if (o && o.v === 1 && o.a && typeof o.a === 'object') ui.restore = {o, at: /^\d{4}-\d\d-\d\d$/.test(o.at) ? o.at : '', n: Object.keys((o.a.plan && o.a.plan.done) || {}).length}; } catch (e) { /* not a progress link */ }
-  history.replaceState(null, '', location.pathname + location.search);
-}
-async function planClick(b) {
-  const k = b.dataset.pl, id = b.dataset.id, p = planState();
-  const copy = async (txt) => { try { await navigator.clipboard.writeText(txt); b.textContent = L('Copied', '已复制'); } catch (e) { window.prompt(L('Copy this:', '复制这段：'), txt); } };
-  if (k === 'logcols') return copy(LOGCOLS());
-  if (k === 'cv') return copy(targetText());
-  if (k === 'link') return copy(planLink());
-  if (k === 'pace') { p.h = +b.dataset.v; saveA(); planRender(); const again = document.querySelector(`[data-pl="pace"][data-v="${b.dataset.v}"]`); if (again) again.focus({preventScroll: true}); return; }
-  if (k === 'fb') { p.fb = p.fb || {}; p.fb[id] = b.dataset.v; ui.help = b.dataset.v === 'h' ? id : ''; saveA(); planRender(); return; }
-  if (k === 'rv') { p.rv = p.rv || {}; if (b.dataset.v === '1') p.rv[id] = dayTxt(new Date()); else { delete p.done[id]; delete (p.fb || {})[id]; ui.plan = id; planSync(); } saveA(); planRender(b.dataset.v !== '1'); if (b.dataset.v !== '1') planAfter(); return; }
-  if (k === 'nudge') {
-    const list = planTasks(), cur = planOpen(list)[0]; p.nudge = dayTxt(new Date());
-    if (b.dataset.v === 'busy') p.h = 1.5;
-    if (b.dataset.v === 'hard' && cur) { ui.help = cur.id; p.skip = [...p.skip.filter((x) => x !== cur.id), cur.id]; }
-    if (b.dataset.v === 'dull' && cur) { p.skip = [...p.skip.filter((x) => x !== cur.id), cur.id]; const next = planOpen(list).find((t) => (t.g === 'track' || t.g === 'real') && t.id !== cur.id); if (next) ui.plan = next.id; }
-    saveA(); planRender(true); return;
-  }
-  if (k === 'pick') { const key = b.dataset.k, v = b.dataset.v; p.n[key] = p.n[key] === v ? '' : v; planSync(); planRender(); planAfter(); const again = document.querySelector(`[data-pl="pick"][data-v="${v}"]`); if (again) again.focus({preventScroll: true}); return; }
-  if (k === 'own') { p.own = p.own ? '' : 'other'; saveA(); planRender(); return; }
-  if (k === 'restore') { const o = ui.restore.o; A = o.a; TICKS = o.t && typeof o.t === 'object' ? o.t : {}; saveA(); save(TKEY, TICKS); save(PKEY, {...load(PKEY, {}), ...(o.p || {})}); location.reload(); return; }
-  if (k === 'norestore') { ui.restore = null; planRender(); return; }
-  if (k === 'open') { ui.plan = id; planRender(true); return; }
-  if (k === 'back') { ui.plan = ''; planRender(true); return; }
-  if (k === 'skip') { p.skip = [...p.skip.filter((x) => x !== id), id]; ui.plan = ''; saveA(); planRender(true); return; }
-  if (k === 'tick') {
-    const y = window.scrollY, top = b.getBoundingClientRect().top;
-    if (p.done[id]) delete p.done[id]; else { p.done[id] = dayTxt(new Date()); p.skip = p.skip.filter((x) => x !== id); }
-    ui.plan = ''; ui.planAll = true; planSync(); planRender(); planAfter();
-    const again = [...document.querySelectorAll('.pll .ck')].find((x) => x.dataset.id === id);   // the list stays where it was
-    if (again) { again.focus({preventScroll: true}); window.scrollTo({top: y + again.getBoundingClientRect().top - top, behavior: 'instant'}); }
-    return;
-  }
-  if (k === 'done') { p.last = id; ui.help = ''; p.done[id] = dayTxt(new Date()); p.skip = p.skip.filter((x) => x !== id); }
-  if (k === 'undo') delete p.done[id];
-  ui.plan = ''; planSync(); planRender(true); planAfter();
-}
-function planAfter() { $('qchips').innerHTML = qChips(); feedRender(); ['gap', 'cv', 'ps', 'ref', 'iv'].forEach(rerender); }   // the parts of the page that follow the answers
 
 // ---------- internships while you study: which kind, when, what they ask for ----------
 // written from adverts and career pages read in December 2026 (Changi Airport Group, SATS, SGX, Shopee, Apple, ByteDance)
@@ -753,19 +496,4 @@ function internWindows(d) {
     if (end >= addM(d, 1)) out.push({from: D(y, a) < d ? d : D(y, a), to: D(y2, b), run: [D(run, r1), D(run, r2)]});
   }
   return out.sort((x, y) => x.from - y.from || x.run[0] - y.run[0]).slice(0, 2);
-}
-function internGuide() {
-  const kind = planKind(), d = targetIntake().d, ws = internWindows(d), av = isAv(), a = (u, tx) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tx)}</a>`;
-  const span = (x, y) => (x.getFullYear() !== y.getFullYear() ? (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}月–${y.getFullYear()}年${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]} ${x.getFullYear()}–${MON[y.getMonth() + 1]} ${y.getFullYear()}`) : ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}–${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]}–${MON[y.getMonth() + 1]} ${x.getFullYear()}`);
-  const when = [[ym(addM(d, -2)), L('CV finished, 25 companies listed, passes checked', '简历定稿，列好 25 家公司，问清楚准证')], [span(ws[0].from, ws[0].to), L(`Apply for internships that run ${span(...ws[0].run)}. This is the main one: the first weeks of term.`, `投 ${span(...ws[0].run)} 的实习。这是主攻的一批，就在开学头几周。`)],
-    [span(ws[1].from, ws[1].to), L(`Second chance: internships that run ${span(...ws[1].run)}.`, `第二次机会：投 ${span(...ws[1].run)} 的实习。`)], [L('Month 4 of the internship', '实习第 4 个月'), L('Ask directly whether they can take you on and sponsor a pass.', '直接问：能不能转正、能不能办准证。')]];
-  const kinds = (INTERN[kind] || []).map((x) => `<div class="fr2"><p><span class="tag ${x.rank[0] === 'First choice' ? 't-main' : x.rank[0] === 'Apply too' ? 't-ok' : 't-mute'}">${esc(L(x.rank[0], x.rank[1]))}</span> <b>${esc(L(x.en, x.zh))}</b></p>
-    <p class="small"><b>${L('They ask for: ', '他们要：')}</b>${esc(PL(x.ask))}</p><p class="small"><b>${L('Why you: ', '为什么是你：')}</b>${esc(PL(typeof x.you === 'function' ? x.you(av, majorKind() === 'biz') : x.you))}</p>
-    <div class="find">${x.q.map((q) => `<div class="fr"><b>${esc(q)}</b>${linkRow(siteLinks(q))}</div>`).join('')}</div></div>`).join('');
-  const home = av && ['dt', 'dsa', 'ai', 'gen'].includes(kind) ? `<p class="hint ok"><b>${L('Your home ground: the airport.', '你的主场：机场。')}</b> ${L(`Changi Airport Group takes interns for airport operations and technology (digital operations, robotics, automation); its January to June internships open in August and September, July to December in February and March. SATS, the ground handler at Changi, has advertised an operations intern who talks to staff, maps the process and builds the digital version. Neither page says whether foreigners can apply, so ask first.`, `樟宜机场集团招"运营和技术"类实习生（运营数字化、机器人、自动化）；1–6 月的实习 8、9 月投，7–12 月的 2、3 月投。樟宜的地勤公司 SATS 招过一种运营实习生：和员工聊、画流程、做出数字版。两家的页面都没写外国人能不能投，先问清楚。`)} ${a('https://www.changiairport.com/en/careers/students-and-graduates/internships.html', L('Changi internships', '樟宜机场实习'))} · ${a('https://careers.sats.com.sg/', L('SATS careers', 'SATS 招聘'))} · ${a('https://careers.singaporeair.com/', L('Singapore Airlines careers', '新航招聘'))}</p>` : '';
-  return `<h3 id="interns">${L('Internships while you study', '在校期间找哪种实习')}</h3>${home}${kinds ? `<div class="kinds">${kinds}</div>` : ''}${adsBox()}${gradBox()}
-    <p><b>${L('When', '什么时候投')}</b></p><ol class="tl">${when.map(([t, x]) => `<li><span class="when">${esc(t)}</span>${esc(x)}</li>`).join('')}</ol>
-    <p class="small mute">${isMitb() ? L('The MITB internship lasts about six months and is for full-time students. Ask the programme office in your first week from which term you may start one full-time.', 'MITB 的实习大约六个月，只给全日制学生。开学第一周就问项目办公室：最早从哪个学期可以开始全职实习。') : L('Ask the programme office in your first week from which term you may start a full-time internship.', '开学第一周就问项目办公室：最早从哪个学期可以开始全职实习。')}</p>
-    <p><b>${L('Two offers? Take the one with more "yes" answers', '有两个录用怎么选：看哪个"是"更多')}</b></p><ul><li>${L('Will you touch data, a system or a process, not only filing and typing?', '能不能碰到数据、系统或流程，而不是只整理文件、录入？')}</li><li>${L('Has the team kept interns before?', '这个组以前留过实习生吗？')}</li><li>${L('Has the company obtained Employment Passes for foreigners?', '公司给外国人办过 EP 吗？')}</li><li>${L('Is it full-time and long enough (about six months)?', '是不是全职、够长（大约六个月）？')}</li></ul>
-    <p class="small">${L('Leave out: pure admin, sales, handing out flyers, and anything that asks you to pay.', '不要投：纯行政、销售、发传单，以及任何要你先交钱的。')}</p>`;
 }

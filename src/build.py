@@ -36,7 +36,7 @@ def build():
     prep_page = page(PREP / 'prep-head.html',
                      lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, GOALS, workKind, majorKindOf', 'MITB tracks'),
                      lib('employers.mjs', 'EMPL', 'employerLinks', "large employers' own career sites"),
-                     '\n'.join(prep(f) for f in ('content.js', 'track.js', 'gen.js', 'feed.js', 'cases.js', 'plan.js', 'prep.js')))
+                     '\n'.join(prep(f) for f in ('content.js', 'track.js', 'gen.js', 'cases.js', 'plan.js', 'cv.js', 'prepare.js', 'prep.js')))
     test_page = page(PREP / 'test-head.html', '\n'.join(prep(f) for f in ('verbal.js', 'test.js')))
     return {'index.html': main, 'prep.html': prep_page, 'test.html': test_page}
 

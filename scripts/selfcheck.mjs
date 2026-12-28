@@ -1,5 +1,5 @@
 // Opens the finished site in a real browser with the day's data, before it goes live, and uses it the way a reader would:
-// loads the main page for a few made-up people, clicks every direction, opens the prep page and the mock test.
+// loads the main page for a few made-up people, clicks every direction, opens the CV page (prep.html) and the mock test.
 //   broken  -> a script error, an empty page, "undefined" or "NaN" in the text, a click that changes nothing:
 //              the run stops and the version that is already online stays
 //   odd     -> something breaks one of the site's own rules (a sales job in the list, a suggested direction with the fewest
@@ -61,6 +61,32 @@ const LOOK = () => {
 };
 const badText = (where, text) => { const m = BAD_TEXT.exec(text); if (m) bad(`${where}: "${flat(text.slice(Math.max(0, m.index - 60), m.index + 40))}"`); };
 
+// the page with the CV: it has to be complete, change when asked, stay on one page, and every part below it has to open
+async function cvPage(page, where, show) {
+  await page.goto(base + 'prep.html'); await page.waitForTimeout(1200);
+  const look = () => page.evaluate(() => { const c = document.getElementById('cvpaper'); return {h: (document.querySelector('h1') || {innerText: ''}).innerText, cv: c ? c.innerText : '', n: c ? c.querySelectorAll('li').length : 0, todo: c ? c.querySelectorAll('.todo').length : 0, parts: [...document.querySelectorAll('.part')].map((x) => x.id), live: typeof LEARN !== 'undefined' && !!(LEARN && LEARN.need), text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}; });
+  const press = (q) => page.evaluate((x) => { const e = document.querySelector(x); if (e) e.click(); return !!e; }, q);
+  const t = await look();
+  if (!t.h || t.n < 8 || t.parts.length < 3) bad(`${where}: the CV or the parts below it are missing (${t.n} lines, ${t.parts.length} parts)`);
+  badText(where, t.text); if (t.wide > 1) bad(`${where}: ${t.wide}px wider than the screen`);
+  if (!t.live) warn(`${where}: the order of the skills does not use the day's adverts`);
+  // a request in plain words, and back
+  await page.fill('#cvreq', 'shorter'); await press('#cvask button'); const short = await look();
+  if (short.cv === t.cv) bad(`${where}: asking for a shorter CV changes nothing`);
+  if (!await press('[data-cv=undo]') || (await look()).cv !== t.cv) bad(`${where}: undo does not bring the CV back`);
+  await press('[data-cv=focus]'); const foc = await look(); if (foc.cv === t.cv) warn(`${where}: the first focus changes nothing`); badText(`${where}, focus`, foc.text); await press('[data-cv=focus]');
+  for (const u of ['intern', 'job', 'school']) { await press(`[data-cv=use][data-v=${u}]`); const x = await look(); badText(`${where}, ${u}`, x.text); if (x.n < 8) bad(`${where}, ${u}: the CV is nearly empty`); const pages = ((await page.pdf({preferCSSPageSize: true})).toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length; if (pages !== 1) warn(`${where}, ${u}: the CV prints on ${pages} pages`); }
+  // only what is true today
+  await press('[data-cv=view][data-v=now]'); const now = await look(); if (now.todo || /\[/.test(now.cv)) bad(`${where}: the version for today shows things that are not true yet`); await press('[data-cv=view][data-v=full]');
+  for (const id of t.parts) {
+    const x = await page.evaluate(async (q) => { const e = document.getElementById(q); e.open = true; await new Promise((r) => setTimeout(r, 80)); e.querySelectorAll('details').forEach((y) => { y.open = true; }); return {text: e.innerText, wide: document.documentElement.scrollWidth - innerWidth, ps: (document.getElementById('ps1out') || {innerText: ''}).innerText}; }, id);
+    if (x.text.length < 200) bad(`${where}: ${id} is empty`); badText(`${where}, ${id}`, x.text); if (x.wide > 1) bad(`${where}, ${id}: ${x.wide}px wider than the screen`);
+    if (id === 's-docs' && x.ps) { const w = x.ps.split(/\s+/).length; if (w < 250 || w > 1100) warn(`${where}: the first statement has ${w} words`); }
+  }
+  if (show) console.log(`   ${where}: ${flat(t.cv).slice(0, 220)}`);
+  return t.h + '|' + t.cv;
+}
+
 async function person({who, lang, w, show, tech, quick, p, ans}) {
   const ctx = await browser.newContext({viewport: {width: w, height: 900}, serviceWorkers: 'block'});
   // only the site itself: the result depends on the day's data, and no other site is contacted
@@ -109,30 +135,18 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
     if (Math.max(...vals) > 0 && real[first] === Math.min(...vals) && vals.filter((v) => v === real[first]).length < vals.length) warn(`${who}: the suggested direction ${first} has the fewest realistic openings`);
   }
 
-  // prep page: the materials follow the direction
+  // the CV page follows the direction
   if (!quick && (p.plan === undefined ? BASE.plan : p.plan) === MITB) {
-    const docs = new Set();
+    const seenCv = new Set();
     for (const d of dirs) {
       await page.goto(base + 'index.html?d=' + d.k); await page.waitForTimeout(1200);
-      await page.goto(base + 'prep.html'); await page.waitForTimeout(1200);
-      const t = await page.evaluate(() => ({on: ((document.querySelector('.tkc.on b') || {}).textContent || ''), now: (document.getElementById('plan-now') || {innerText: ''}).innerText, cv: document.querySelectorAll('.tcv li').length, plan: [...document.querySelectorAll('.pll [data-pl=open]')].map((x) => x.dataset.id).join(), feed: document.querySelectorAll('#s-feed .pll li').length, need: (document.querySelector('#needbox summary') || {innerText: ''}).innerText, live: typeof LEARN !== 'undefined' && !!(LEARN && LEARN.need), text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}));
-      if (!t.on) bad(`prep page: no direction selected after ${d.k}`);
-      badText(`prep page, ${d.k}`, t.text); if (t.wide > 1) bad(`prep page, ${d.k}: ${t.wide}px wider than the screen`);
-      if (!t.now || t.cv < 8) bad(`prep page, ${d.k}: the plan or the target CV is empty`);
-      if (t.feed < 4) bad(`prep page, ${d.k}: nothing to watch or follow this week`);
-      if (!/\d+%/.test(t.need)) bad(`prep page, ${d.k}: no figures on what employers ask for`);
-      if (!t.live) warn(`prep page, ${d.k}: the order of the plan does not use the day's adverts`);
-      if (show) console.log(`   plan ${d.k}: ${flat(t.need)} -> ${t.plan.split(',').slice(0, 14).join(' ')}`);
-      docs.add(t.on + '|' + t.plan);
-      // finishing a task has to bring up the next one
-      const nx = await page.evaluate(() => { const h = () => document.getElementById('plan-now').innerText, a = h(); document.querySelector('[data-pl=done]').click(); const b = h(); document.querySelector('.pll .dn [data-pl=open]').click(); document.querySelector('[data-pl=undo]').click(); return [a, b, h()]; });
-      if (nx[0] === nx[1] || nx[0] !== nx[2]) bad(`prep page, ${d.k}: finishing a task does not move the plan on (${nx.join(' / ')})`);
+      seenCv.add(await cvPage(page, `CV page, ${d.k}`, show));
     }
-    if (docs.size < dirs.length) bad(`prep page: ${docs.size} of ${dirs.length} directions follow the main page`);
+    if (seenCv.size < dirs.length) bad(`CV page: ${seenCv.size} of ${dirs.length} directions follow the main page`);
     await page.goto(base + 'test.html'); await page.waitForTimeout(800);
     const t = await page.evaluate(() => ({n: document.querySelectorAll('button').length, text: document.body.innerText}));
     if (!t.n || t.text.length < 300) bad('mock test: the page is empty'); badText('mock test', t.text);
-  }
+  } else if (!quick && p.plan) await cvPage(page, `CV page, ${p.plan}`, false);
   if (errs.length) bad(`${who}: script errors: ${[...new Set(errs)].slice(0, 3).join(' / ')}`);
   await ctx.close();
 }

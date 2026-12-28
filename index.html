@@ -960,7 +960,7 @@ const T = {
     '职位数来自 MyCareersFuture：MOM 规定雇主申请 EP 或 S Pass 前必须先在上面登满 14 天，所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款也禁止自动抓取，所以每个方向下面的链接直接打开它们同一搜索的实时结果。公司官网招聘页的职位列在职位清单下面。'],
   srcNotePass: ['Where the lists come from: company-site jobs are read once a day from the job feeds that employers publish for this use, including what each advert says about experience, citizens/PRs only and visas. LinkedIn, JobStreet, Indeed and Glassdoor forbid programs from copying their ads and block them, so the page opens their live results instead. The market figures come from MyCareersFuture.',
     '名单从哪来：公司官网的职位每天自动读一次，用的是公司自己公开的招聘接口，连广告里写的经验要求、是不是只招本地人、办不办准证一起读。LinkedIn、JobStreet、Indeed、Glassdoor 不允许程序复制它们的广告，也会拦截，所以这里直接替你打开它们的搜索结果。行情数字来自 MyCareersFuture。'],
-  prepLink: ['Application prep', '申请准备'], prepBtn: ['How to apply →', '怎么申请 →'],
+  prepLink: ['My CV and prep', '我的简历和准备'], prepBtn: ['CV and how to apply →', '简历和怎么申请 →'],
   refresh: ['Refresh data', '刷新数据'], refreshing: ['Refreshing…', '刷新中…'], download: ['Download report', '下载报告'], copy: ['Copy report', '复制报告'],
   copied: ['Copied', '已复制'], copyFail: ['Copy failed', '复制失败'],
   formTitle: ['Your situation', '你的情况'], saved: ['Saved in this browser', '已保存在本机'],
@@ -2145,7 +2145,7 @@ function renderPick() {
   const detail = !tk ? '' : `<div class="dpd"><p><b>${esc(chosen ? L(`Picked: ${dirName(focus)}. `, `已选：${dirName(focus)}。`) : L(`Not picked yet, so the page starts from ${dirName(focus)}. `, `还没选，先按「${dirName(focus)}」算。`))}</b>${esc(L(tk.gist[0], tk.gist[1]))}${esc(L(` (${CODE_TXT[tk.code][0]})`, `（${CODE_TXT[tk.code][1]}）`))}${why[0] ? ` ${esc(L('Why this rating: ' + why[0] + '.', '理由：' + why[1] + '。'))}` : ''}</p>
     <p class="small mute">${esc(L(`Core courses: ${tk.core.join(', ')}.`, `核心课：${tk.core.join('、')}。`))}</p>
     ${trendTxt(tk.k)}
-    <div class="tb"><button type="button" class="pick" data-gotrk="${esc(focus.tg.key)}">${L('See its jobs', '看这个方向的职位')}</button> <a class="prepgo" href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${tk.k}">${L('Prepare for this track →', '按这个方向准备材料 →')}</a></div></div>`;
+    <div class="tb"><button type="button" class="pick" data-gotrk="${esc(focus.tg.key)}">${L('See its jobs', '看这个方向的职位')}</button> <a class="prepgo" href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${tk.k}">${L('CV for this track →', '按这个方向写简历 →')}</a></div></div>`;
   const gs = R.suitC ? R.suitC.goals : [], goals = !suit ? '' : `<div class="goals"><span class="small">${esc(L('Work you want (up to 2, changes the suggested order):', '想做的工作（最多选 2 个，推荐顺序会跟着变）：'))}</span>${TRK.GOALS.map(([k, en, zh]) => `<button type="button" class="chip sm" data-goal="${k}" aria-pressed="${gs.includes(k)}">${esc(L(en, zh))}</button>`).join('')}</div>`;
   box.innerHTML = `<h3 id="dirpick-h">${esc(suit ? L('Pick one of the five tracks: the whole page follows it', '选一个方向，整页跟着换') : L('Pick a direction: the whole page follows it', '选一个方向，整页跟着换'))}</h3>
     <div class="dps" role="group" aria-labelledby="dirpick-h"><div class="dph" aria-hidden="true"><span></span><span></span>${pickCols(focus || picks[0]).map(([k]) => `<span>${esc(k)}</span>`).join('')}</div>${list.map(row).join('')}</div>${detail}${goals}
@@ -2600,13 +2600,13 @@ function renderPlan() {
   const li = (d0, title, html, hot) => `<li class="${hot ? 'hot' : ''}"><time>${esc(d0)}</time><b>${esc(title)}</b><div class="small">${html}</div></li>`;
   const dirLines = dirTitles.map(([d, ts]) => `<div class="pl"><b>${esc(d.tg.label)}</b>${ts.length ? `：${esc(ts.map((x) => x + ' Intern').join(ZH() ? '、' : ', '))}` : ''}<br><span class="ext">${esc(L('Search internships: ', '搜实习：'))}${internLinks(d.tg.type === 'trk' ? d.tg.tk.q[0] : ts[0] || (d.tg.type === 'kw' ? d.tg.label : ((CAT.get(d.tg.id) || [])[1] || d.tg.label)))}</span></div>`).join('');
   // companies mostly want interns on a Student's Pass; someone studying on a family LTVP needs permission to work first
-  const prepAt = (id) => `prep.html?p=${encodeURIComponent(pr.id)}${foc && foc.tg.type === 'trk' ? `&amp;t=${foc.tg.tk.k}` : ''}#${id}`, prepUrl = prepAt('s-jobs');
+  const prepAt = (id) => `prep.html?p=${encodeURIComponent(pr.id)}${foc && foc.tg.type === 'trk' ? `&amp;t=${foc.tg.tk.k}` : ''}#${id}`, prepUrl = prepAt('passes');
   const passNote = R.cit ? '' : `<p class="small mute" style="margin:4px 0">${R.ltvp ? L('On an LTVP you may not work, internships included, without a Letter of Consent: ask for a Pre-approved LOC when you apply for or renew the LTVP. ', '拿 LTVP 不能直接实习，要先有 LOC：申请或续签 LTVP 时一起申请 PLOC（预先批准的 LOC），公司就不用另外帮你办。')
     : L("Most companies ask for a Student's Pass, because its holders need no work pass for an internship. ", '公司大多要求学生准证，因为拿学生准证实习不用另外办工作准证。')}<a href="${prepUrl}">${L("Student's Pass or family LTVP: compare", '学生准证和家属 LTVP 怎么选')}</a></p>`;
   const steps = [
     li(L(`Before ${ym(intake)}`, `${ym(intake)}入学前`), L('Get ready before term starts', '开学前准备好'),
       esc(L(`Learn what these jobs ask for and you haven't listed: ${gaps.join(', ') || 'see "What to learn first" above'}. Write a one-page English CV in the Singapore style (what you did, with numbers) and set up LinkedIn. Note which programme modules match the directions below.`,
-        `先补这些职位要求、你还没填的技能：${gaps.join('、') || '见上面"你最该补的"'}。写一份一页的英文简历（新加坡格式：做过什么、用数字说明结果），把 LinkedIn 建好。看一下项目的课程，挑和下面方向对口的选修。`)) + `<br><a href="${prepAt('s-plan')}">${L('Do it one thing at a time: open your plan', '一件一件来：打开准备计划')}</a>`, false),
+        `先补这些职位要求、你还没填的技能：${gaps.join('、') || '见上面"你最该补的"'}。写一份一页的英文简历（新加坡格式：做过什么、用数字说明结果），把 LinkedIn 建好。看一下项目的课程，挑和下面方向对口的选修。`)) + `<br><a href="${prepAt('s-prep')}">${L('Your CV for this programme, and how to prepare for it', '适合这个项目的简历，和怎么准备')}</a>`, false),
     li(L(`${ym(intake)}, first month`, `${ym(intake)}，开学第一个月`), L('Register with the careers office and meet employers', '注册学校就业中心，参加招聘会'),
       esc(L(`Sign up on the university's careers portal, go to career fairs and company talks. Employers with the most jobs you could apply for after this programme: ${topEmp.join(', ') || '—'}.`,
         `在学校就业中心的求职系统注册，去招聘会和企业讲座。读完这个项目后你能投的职位最多的公司：${topEmp.join('、') || '—'}。`)), false),
@@ -2680,7 +2680,7 @@ function renderVisa() {
       `读完这个项目，COMPASS 学历分是 ${afterPts} 分（满分 20）。按今天的职位，读完后你能投的职位里有 ${epShare}% 月薪够 MOM 的 EP 门槛，一般先拿 S Pass，加薪后再转 EP。`))}</p>
     <p class="small mute">${esc(L(`Pass minimums rise with age: at ${gradAge} the S Pass needs S$${fmt(spass(gradAge, false))} (S$${fmt(spass(gradAge, true))} in financial services). Some specialised tech, health and green-economy roles are on MOM's Shortage Occupation List and earn up to 20 bonus points, but most need several years of experience.`,
       `年龄越大门槛越高：${gradAge} 岁时 S Pass 要 S$${fmt(spass(gradAge, false))}（金融业 S$${fmt(spass(gradAge, true))}）。一些专业的科技、医疗和绿色经济岗位在 MOM 短缺职业清单上，最多加 20 分，但大多要几年经验。`))}</p>`;
-  if (!isCit(p) && plan) $('visanotes').innerHTML += `<p><a href="prep.html?p=${encodeURIComponent(plan.prog.id)}#s-jobs">${L("Studying and interning: Student's Pass or a family LTVP? See the comparison on the prep page.", '读书和实习用学生准证还是家属 LTVP？看申请准备页里的对比。')}</a></p>`;
+  if (!isCit(p) && plan) $('visanotes').innerHTML += `<p><a href="prep.html?p=${encodeURIComponent(plan.prog.id)}#passes">${L("Studying and interning: Student's Pass or a family LTVP? See the comparison on your CV page.", '读书和实习用学生准证还是家属 LTVP？看简历页里的对比。')}</a></p>`;
 }
 
 // ---------- render: programmes ----------
@@ -2708,7 +2708,7 @@ function trackCards() {
     return `<div class="trk${on ? ' best' : ''}"><div class="th"><b>${esc(L(tk.en, tk.zh))}</b>${ZH() ? `<span class="small mute">${esc(tk.en)}</span>` : ''}<span class="tag ${tg[0]}">${esc(tg[1])}</span>${on ? `<span class="tag t-main">${R.chosen ? L('Picked', '已选') : L('Shown now', '现在按它算')}</span>` : ''}</div>
       <div>${esc(L(tk.gist[0], tk.gist[1]))} <span class="small mute">(${esc(L(CODE_TXT[tk.code][0], CODE_TXT[tk.code][1]))})</span></div>
       <div class="small">${esc(off)}</div>${now ? `<div class="small">${esc(now)}</div>` : ''}${why[0] ? `<div class="small mute">${esc(L('Why: ' + why[0] + '.', '理由：' + why[1] + '。'))}</div>` : ''}
-      <div class="tb">${on && R.chosen ? '' : `<button type="button" class="pick" data-dir="t:${r.k}">${L('Pick this track', '选这个方向')}</button> `}<button type="button" class="prepgo" data-gotrk="t:${r.k}">${L('See its jobs', '看这个方向的职位')}</button> <a class="prepgo" href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${r.k}">${L('Prepare for this track →', '按这个方向准备材料 →')}</a></div></div>`;
+      <div class="tb">${on && R.chosen ? '' : `<button type="button" class="pick" data-dir="t:${r.k}">${L('Pick this track', '选这个方向')}</button> `}<button type="button" class="prepgo" data-gotrk="t:${r.k}">${L('See its jobs', '看这个方向的职位')}</button> <a class="prepgo" href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${r.k}">${L('CV for this track →', '按这个方向写简历 →')}</a></div></div>`;
   }).join('');
   return `<div class="trks"><h4>${L('MITB has five tracks: compare them and pick one', 'MITB 分五个方向：对比一下，选一个')}</h4>${rows}<p class="small mute">${L(`The entry requirements are the same for all five. You pick one when you enrol and may switch once, with approval. Figures: SMU's report on the Class of 2024 (its pay page is headed Class of 2023); 75% of those jobs are in Singapore, and that class had 5.1 years of work experience on average, so expect less at first.${emp != null ? ` The ${emp}% above is the whole programme's Class of 2025, a different year.` : ''} <a href="${f.report}" target="_blank" rel="noopener">Report</a> · <a href="${f.page}" target="_blank" rel="noopener">Programme page</a>`,
     `五个方向的入学要求一样。入学时选定，之后最多换一次，要学校批准。就业率和起薪来自 SMU 2024 届就业报告（起薪那一页写的是 2023 届），其中 75% 的工作在新加坡；那一届平均有 5.1 年工作经验，你刚毕业时一般会低一些。${emp != null ? `上面的 ${emp}% 是整个项目 2025 届的就业率，和这里不是同一届。` : ''}<a href="${f.report}" target="_blank" rel="noopener">就业报告</a> · <a href="${f.page}" target="_blank" rel="noopener">项目官网</a>`)}</p></div>`;
@@ -2735,7 +2735,7 @@ function progCard(x, i) {
   const fitTag = auto ? (x.fitLv === 'switch' ? `<span class="tag t-amb">${L('Field switch', '转专业')}</span>` : x.fitLv === 'match' ? `<span class="tag t-ok">${L('Matches your bachelor\'s', '和本科对口')}</span>` : x.fitLv === 'some' ? `<span class="tag t-mute">${L('Partly related', '和本科部分相关')}</span>` : '')
     : `<span class="tag ${rl[0]}">${esc(rl[1])}</span>${x.switch ? ` <span class="tag t-amb">${L('Field switch', '转专业')}</span>` : ''}`;
   const pick = chosen ? `<span class="tag t-main">${L('Chosen', '已选')}</span>` : `<button type="button" class="pick" data-pick="${esc(pr.id)}">${esc(t('pick'))}</button>`;
-  const prepA = `<a class="prepgo" href="prep.html?p=${encodeURIComponent(pr.id)}">${esc(t('prepBtn'))}</a>${chosen ? ` <a class="prepgo" href="prep.html?p=${encodeURIComponent(pr.id)}#s-plan">${L('Your plan →', '准备计划 →')}</a>` : ''}`;
+  const prepA = `<a class="prepgo" href="prep.html?p=${encodeURIComponent(pr.id)}">${esc(t('prepBtn'))}</a>`;
   return `<div class="prog${chosen ? ' chosen' : ''}"><div class="hd"><span class="rank">${i + 1}</span><span class="uni">${esc(pr.uni)}</span><b>${esc(pr.name)}</b>${ch ? `<span class="tag ${ch[0]}">${esc(L(ch[1], ch[2]))}</span>` : ''}<span class="tag ${st[0]}">${esc(L('Stay: ' + st[1], '留新 ' + st[2]))}</span>${fitTag}${x.blocked ? `<span class="tag t-warn">${L('Can\'t get in yet', '目前进不去')}</span>` : ''}${pick}${prepA}</div>
       <div class="meta">${meta}</div>
       <div class="admline">${esc(stayTxt)}</div>

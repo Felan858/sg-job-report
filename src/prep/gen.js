@@ -60,11 +60,9 @@ const Q = {
   ref2: [['mgr', 'A more senior manager', '更高一级的经理'], ['lect', 'A university lecturer', '大学老师']],
   pron: [['he', 'He', 'He（他）'], ['she', 'She', 'She（她）'], ['they', 'They', 'They（不写性别）']],
 };
-const QL = (o) => L(o[1], o[2] || o[1]);
 
 // answers that depend on the programme type or the programme itself
 const goalKeys = () => { const raw = ((A.goalBy || {})[PTK]) || []; return isMitb() ? trackGoals(raw, trackFor()) : raw; };
-function qGet(k) { if (k === 'goal') return goalKeys(); if (k === 'track') return normTrack(((A.trackBy || {})[PR.id]) || ''); return A[k]; }
 function qSet(k, v) {
   if (k === 'goal') { A.goalBy = {...(A.goalBy || {}), [PTK]: v}; return; }
   if (k === 'track') { A.trackBy = {...(A.trackBy || {}), [PR.id]: v}; return; }
@@ -73,12 +71,17 @@ function qSet(k, v) {
 
 // what a known course's main assessment was (confirmed for Curtin's versions of these courses)
 const COURSE_FACTS = {
-  ECOM2001: {school: /curtin/i, label: 'Course project',
+  ECOM2001: {school: /curtin/i, label: 'Course project', line: 'built share portfolios in R from over ten years of prices and tested them on a year the model had not seen.',
     cv: 'built minimum-risk and maximum-return portfolios in R for a conservative and an aggressive client from over ten years of monthly prices for 10 stocks. Estimated returns and variances with 95% confidence intervals, optimised weights by quadratic programming (solve.QP), tested them on a hold-out final year with t-tests, and recommended a blended portfolio in an R Markdown report.',
     ps: 'For a conservative and an aggressive client, I built optimal portfolios in R from more than ten years of stock prices, then tested them on a final year the model had never seen.',
     lesson: 'That test showed me that analysis is valuable only when it holds up on new data and changes a decision.',
     ref: 'The main assessment asked students to build optimal portfolios in R for a conservative and an aggressive client, and to test them on data the model had not seen. It demands both coding and careful statistical reasoning.',
-    short: 'portfolio optimisation project in R', tools: ['R']},
+    short: 'portfolio optimisation project in R', tools: ['R'],
+    proj: {id: 'cq', n: 'Portfolio Optimisation in R', b: [['Modelling', 'Built minimum-risk and maximum-return portfolios for two clients from ten years of prices for 10 stocks', 1], ['Testing', 'Tested both on a final year the model had not seen and recommended a blend in a written report', 3]]}},
+  FNCE2003: {school: /curtin/i, tools: ['Excel'],
+    proj: {id: 'ci', n: 'Investment Case Study of a Listed Retailer', b: [['Valuation & Recommendation', 'Valued the company in Excel with two listed peers and a free-cash-flow model, compared the results and gave an investment recommendation in the final report', 1], ['Financial Analysis', 'Analysed its revenue, debt, cash flow and short-term solvency from the annual reports', 3]]}},
+  MKTG3003: {school: /curtin/i, tools: ['Google Analytics'],
+    proj: {id: 'cm', n: 'Digital Marketing Campaign for a Fashion Brand', b: [['Web Analytics', 'Planned keywords and adverts, and used Google Analytics to see what worked and adjust the plan', 5]]}},
   ISYS2013: {school: /curtin/i, label: 'Coursework',
     cv: 'stakeholder and risk registers, RACI matrices, earned-value analysis (CPI, SPI, EAC) and critical-path scheduling.',
     ps2: 'added the habits of defining scope, mapping stakeholders and planning for risk',
@@ -87,19 +90,18 @@ const COURSE_FACTS = {
 };
 const goodMark = (c) => c.mark != null && c.mark >= 70;
 const factOf = (c) => { const f = c && c.code ? COURSE_FACTS[c.code] : null; return f && f.school.test(P.school || '') ? f : null; };
-// what a course usually covers, by kind (used as "Coursework" when nothing more specific is known)
-const KIND_CV = {pm: 'stakeholder and risk registers, RACI matrices, earned-value analysis and critical-path scheduling.', quant: 'statistical analysis of business data: regression, hypothesis testing and forecasting.', is: 'information systems analysis: requirements, data modelling and system design.',
-  corpfin: 'capital budgeting (NPV, IRR, payback), cost of capital and scenario analysis in Excel.', invest: 'valuation with DCF and peer multiples, portfolio construction and risk.', mkt: 'digital marketing plans with channels, budgets and KPIs.',
-  entre: 'business planning: market sizing, customer research and financial forecasts.', econ: 'economic analysis of markets, trade and international business.', acct: 'financial statements, accounting standards and the analysis of accounting choices.', gen: ''};
 const KIND_PS = {pm: 'taught me to plan scope, risks and schedules before anything is built', quant: 'showed me how statistics can turn messy data into a clear decision', is: 'showed me how information systems shape the way a business works', corpfin: 'showed me how investment decisions rest on careful models',
   invest: 'taught me to value assets and weigh risk against return', mkt: 'showed me how customer data drives digital decisions', entre: 'taught me to test an idea against real customers and numbers', econ: 'taught me to explain markets with evidence', acct: 'showed me how much decisions depend on reliable numbers', gen: ''};
-const KIND_PS2 = {pm: 'added the habits of defining scope, mapping stakeholders and planning for risk', quant: 'added the statistical tools I now use to test ideas', is: 'added an understanding of how systems and data are designed', corpfin: 'added the discipline of building financial models',
+const KIND_PS2 = {fin: 'added the habit of asking what a number is worth, and how certain it is, before acting on it', pm: 'added the habits of defining scope, mapping stakeholders and planning for risk', quant: 'added the statistical tools I now use to test ideas', is: 'added an understanding of how systems and data are designed', corpfin: 'added the discipline of building financial models',
   invest: 'added a feel for valuation and risk', mkt: 'added a customer view of digital services', entre: 'added the habit of testing ideas quickly', econ: 'added the economics behind the markets I follow', acct: 'added rigour with financial statements', gen: 'added a second perspective I still use'};
 const KIND_REF = {pm: 'planning scope, schedules, budgets and risks for case projects', quant: 'statistical analysis of real data and clear interpretation of the results', is: 'analysing business requirements and designing information systems', corpfin: 'building and defending financial models',
   invest: 'valuation and portfolio analysis', mkt: 'turning customer data into a marketing plan', entre: 'building and testing a business plan', econ: 'economic reasoning backed by evidence', acct: 'accurate financial reporting and analysis', gen: 'careful analysis and clear written work'};
 
 // ---- facts read from the answers ----
-const jobEN = () => { const j = enOnly(A.jobEn) || enOnly(P.job); return j && j === j.toLowerCase() ? j.replace(/\b\w/g, (c) => c.toUpperCase()) : j; };
+// common job titles typed in Chinese
+const JOB_ZH = [[/旅客服务|客运服务|地勤|值机/, 'Passenger Services Officer'], [/空乘|空姐|空少|乘务/, 'Cabin Crew'], [/客服|客户服务/, 'Customer Service Officer'], [/会计/, 'Accountant'], [/审计/, 'Auditor'], [/出纳/, 'Cashier'], [/行政/, 'Administrative Officer'], [/人事|人力资源/, 'Human Resources Officer'], [/采购/, 'Purchasing Officer'], [/物流|货运|仓库/, 'Logistics Officer'], [/数据分析/, 'Data Analyst'], [/产品经理/, 'Product Manager'], [/运营/, 'Operations Executive'], [/市场|营销/, 'Marketing Executive'], [/程序|软件|开发/, 'Software Engineer'], [/工程师/, 'Engineer'], [/老师|教师/, 'Teacher'], [/护士/, 'Nurse'], [/前台|接待/, 'Receptionist'], [/经理/, 'Manager'], [/主任|专员|助理|职员|文员/, 'Officer']];
+const jobFromZh = (s) => (JOB_ZH.find(([re]) => re.test(String(s || ''))) || ['', ''])[1];
+const jobEN = () => { const j = enOnly(A.jobEn) || enOnly(P.job) || jobFromZh(A.jobEn || P.job); return j && j === j.toLowerCase() ? j.replace(/\b\w/g, (c) => c.toUpperCase()) : j; };
 const companyEN = () => enOnly(A.company);
 const placeEN = () => enOnly(A.place);
 const majorEN = () => enOnly(P.major);
@@ -117,11 +119,10 @@ function progFull() {
 }
 const progShort = () => { const m = /\(([^)]+)\)\s*$/.exec(PR.name); return m && isAbbr(m[1]) ? `the ${m[1]}` : `the ${progFull()}`; };
 const uniFull = () => ({SMU: 'Singapore Management University', NUS: 'the National University of Singapore', NTU: 'Nanyang Technological University', SUTD: 'the Singapore University of Technology and Design', SIT: 'the Singapore Institute of Technology', SUSS: 'the Singapore University of Social Sciences'})[PR.uni] || PR.uni;
-const uniPoss = () => (PR.uni === 'SMU' ? 'SMU\'s' : `${PR.uni}'s`);
 const langsAll = () => ['English', ...arr('langs').filter((x) => x !== 'English')];
 const tools = () => arr('tools');
 const techTools = () => tools().filter((t) => ['R', 'Python', 'SQL', 'Power BI', 'Tableau', 'VBA', 'Stata'].includes(t));
-const courseTools = () => pickCourses().flatMap((c) => (factOf(c) && factOf(c).tools) || []);
+const courseTools = () => (P.courses || []).flatMap((c) => (factOf(c) && factOf(c).tools) || []);
 // only tools people usually learn on their own count as self-taught (R, Stata and VBA are often coursework); never for computing graduates
 const selfTaught = () => (majorKind() === 'cs' ? [] : techTools().filter((t) => ['Python', 'SQL', 'Power BI', 'Tableau'].includes(t) && !courseTools().includes(t)));
 const projTools = () => { const all = tools().filter((t) => ['Python', 'R', 'SQL', 'Power BI', 'Tableau'].includes(t)), own = all.filter((t) => !courseTools().includes(t)); return own.length ? own : all; };
@@ -132,22 +133,17 @@ const coursesOrdered = () => { const lead = isMitb() ? trackFor().lead : ''; con
 const projOrder = () => (isMitb() ? trackFor().order : PT.proj);
 const projOptions = () => projOrder().filter((k) => k !== 'workfix');
 const projId = (k) => (k === 'track' && isMitb() ? `track:${trackFor().k}` : k);
-const projOf = (k) => (k === 'track' && isMitb() ? trackFor().proj : PROJECTS[k]);
 const projDone = (k) => projOptions().includes(k) && has('proj', projId(k));
 const didDisrupt = () => has('win', 'disrupt') || one('story') === 'disrupt';
 const fixOn = () => has('win', 'fix') && !!one('fixWhat');
+// statements and letters follow the CV (drafted(), prepare.js): which lines are on it, and which of them are not true yet. Those come out purple, like on the CV
+const onCv = (id) => arr('onCv').includes(id);
+const pend = (ids, t) => (t && [].concat(ids).some((x) => arr('pend').includes(x)) ? `\u0001${t}\u0002` : t);
 const who = () => (isAv() ? 'passengers' : 'customers');
 const CERT_NAME = {gda: 'Google Data Analytics Professional Certificate', ibm: 'IBM Data Analyst Professional Certificate', pl300: 'Microsoft Power BI Data Analyst Associate certification (PL-300)', gcyber: 'Google Cybersecurity Professional Certificate', gpm: 'Google Project Management Professional Certificate', psm1: 'Professional Scrum Master I (PSM I)', mls: 'Machine Learning Specialization (DeepLearning.AI and Stanford, Coursera)', secplus: 'CompTIA Security+ certification', frm1: 'FRM Part I (passed)', lss: 'Lean Six Sigma Green Belt'};
 const certNames = () => arr('cert').map((k) => CERT_NAME[k]).filter(Boolean);
-const cfaLine = () => (has('cert', 'cfa1') ? 'CFA Level I (passed)' : has('cert', 'cfa1c') ? 'CFA Level I candidate' : '');
-function gradeLong() {
-  const g = gradeLine();
-  if (!g) return '';
-  const v = String(P.score || '').trim();
-  return g.term === 'CWA' ? `Course Weighted Average (CWA) ${v}/100` : g.term === 'WAM' ? `Weighted Average Mark (WAM) ${v}/100` : g.txt;
-}
 function gradeLevel() {
-  const g = gradeLine(), v = parseFloat(P.score);
+  const g = gradeLine(), v = scoreNum();
   if (!g || !isFinite(v)) return '';
   if (g.term === 'CWA' || g.term === 'WAM') return v >= 75 ? 'strong' : v >= 65 ? 'solid' : '';
   if (/\/4\.0/.test(g.txt)) return v >= 3.5 ? 'strong' : v >= 3 ? 'solid' : '';
@@ -159,6 +155,8 @@ const termLong = () => { const g = gradeLine(); return !g ? '' : g.term === 'CWA
 // what an improvement at work was, in a few forms
 const TOOLN = {excel: 'an Excel tracker', python: 'a Python script', form: 'an online form', checklist: 'a checklist', automate: 'an automated Power Automate flow'};
 const FIX = {
+  steps: {seen: (av) => (av ? 'one slow step at check-in hold up the whole queue' : 'one slow step hold up everything after it'), past: (av) => (av ? 'that one slow step at check-in held up the whole queue' : 'that one slow step held up everything after it'),
+    ps: (t, av) => `I timed ${av ? 'check-in' : 'a daily process'} step by step, found the slowest step and proposed a change that my team tried`, metric: 'the time it took', short: (av) => (av ? 'a slow step at check-in' : 'a slow step in the process')},
   queue: {seen: (av) => (av ? 'the check-in queues build up at the same hours' : 'customers wait at the same busy hours'), past: (av) => (av ? 'that check-in queues built up at the same hours every day' : 'that customers waited longest at the same hours every day'),
     cv: (t, av) => `Measured ${av ? 'check-in queue times' : 'waiting times'} with ${t} and proposed staffing changes for the peak hours`, ps: (t, av) => `I measured ${av ? 'check-in queue times' : 'waiting times'} with ${t} and proposed staffing changes for the peak hours`, metric: 'average waiting time', short: (av) => (av ? 'check-in queue times' : 'waiting times')},
   handover: {seen: () => 'information go missing at shift handovers', past: () => 'that information was being lost at shift handovers',
@@ -172,6 +170,7 @@ const FIX = {
 };
 function fixRes(form) {
   const r = one('fixRes'), f = FIX[one('fixWhat')];
+  if (one('fixWhat') === 'steps') return one('fixMin') ? `; it saves about ${one('fixMin')} minutes ${isAv() ? 'per passenger' : 'each time'}` : '';
   if (/^\d+$/.test(r)) return form === 'ps' ? `, which cut ${f.metric} by more than ${r}%` : form === 'ref' ? `; it cut ${f.metric} by more than ${r}%` : `, cutting ${f.metric} by over ${r}%`;
   if (r === 'used') return form === 'ps' ? ', which my team now uses' : form === 'ref' ? '; the team now uses it every day' : '; now used by the team';
   if (r === 'trial') return form === 'ps' ? ', which my team is now trialling' : form === 'ref' ? '; we are now trialling it across the team' : '; now being trialled by the team';
@@ -179,38 +178,6 @@ function fixRes(form) {
 }
 
 // ---- the CV ----
-function workBullets() {
-  const av = isAv(), b = [], langs = langsAll();
-  if (fixOn()) b.push(FIX[one('fixWhat')].cv(TOOLN[one('fixTool')] || 'a simple tool', av) + fixRes('cv') + '.');
-  if (av) {
-    const locs = [['checkin', 'check-in counters'], ['gate', 'boarding gates'], ['transfer', 'transfer and arrival halls'], ['info', 'flight information desks']].filter(([k]) => has('duty', k)).map(([, t]) => t);
-    const tasks = [has('duty', 'checkin') && 'documents and bags', has('duty', 'gate') && 'boarding', has('duty', 'transfer') && 'connections', has('duty', 'info') && 'flight enquiries'].filter(Boolean);
-    if (locs.length) b.push(`Serve ${one('vol') ? `${one('vol')}+ passengers per shift` : 'passengers'} at ${list(locs)}, handling ${list(tasks)}.`);
-    else if (one('vol')) b.push(`Serve ${one('vol')}+ passengers per shift.`);
-    if (didDisrupt()) b.push('Helped rebook and re-route passengers during flight delays and cancellations.');
-    const iss = [has('duty', 'bag') && 'baggage cases (delayed, lost or excess bags)', has('duty', 'ticket') && 'ticketing changes'].filter(Boolean);
-    if (iss.length) b.push(`Resolve ${list(iss)}${langs.length > 1 ? ` in ${list(langs)}` : ''}.`);
-    if (has('duty', 'prep')) b.push(`Support pre- and post-flight preparation, including passenger lists, ${has('duty', 'special') ? 'special-assistance requests' : 'gate readiness'} and connection checks, so flights depart safely and on time.`);
-    else if (has('duty', 'special')) b.push('Assist passengers who need special assistance, such as wheelchair users and unaccompanied minors.');
-  } else {
-    const per = one('vol') ? `${one('vol')}+ ` : '';
-    if (has('duty', 'serve')) b.push(`Serve ${per}customers a day face to face, resolving requests on the spot${langs.length > 1 ? ` in ${list(langs)}` : ''}.`);
-    else if (per) b.push(`Handle ${per}customer requests or cases a day, accurately and on time.`);
-    if (has('duty', 'cases')) b.push('Handle customer cases and complaints through to resolution.');
-    if (didDisrupt()) b.push('Kept service running during peak periods and disruptions, coordinating with other teams.');
-    if (has('duty', 'records')) b.push('Process records and transactions accurately against company procedures.');
-    if (has('duty', 'reports')) b.push('Prepare regular reports and figures for the team and managers.');
-    if (has('duty', 'coord')) b.push('Coordinate with other teams to resolve issues quickly.');
-    if (has('duty', 'sales')) b.push('Work to individual sales targets.');
-  }
-  if (has('win', 'lead')) b.push(`Act as shift lead when needed, allocating ${av ? 'counters' : 'tasks'} and breaks across the team.`);
-  if (has('win', 'train')) b.push(`Trained new colleagues on ${av ? 'check-in and boarding procedures' : 'core procedures'}.`);
-  if (has('win', 'commend')) b.push(`Received written commendations from ${who()} for service.`);
-  if (has('win', 'award')) b.push('Received a company service award.');
-  return b.slice(0, 6);
-}
-const CO_FACTS = [[/menzies cnac/i, 'Ground handler for 60+ airlines and cargo operators at HKIA (formerly Jardine Aviation Services)']];
-const coFact = () => { const c = companyEN(); const hit = c && CO_FACTS.find(([re]) => re.test(c)); return hit ? hit[1] : ''; };
 const PROJ_CV = {
   ml: () => ['Machine-learning Project', ['Built a baseline and an improved model in Python and published the code with tests and a README.']],
   case: () => ['Consulting-style Company Case', ['Compared three growth or cost options for a listed company with public data and recommended one in an 8–10 slide deck.']],
@@ -226,57 +193,9 @@ const PROJ_CV = {
   lean: () => ['Lean Improvement at Work', ['Mapped a work process, removed one source of waste and measured the change.']],
   research: () => ['Research Brief', ['Wrote a 4–6 page brief on a question in the field, with a recommendation.']],
 };
-function trackProj() {
-  if (isMitb()) return trackFor().projCV(isAv());
-  return ['Delay Prediction Model', [`Built a simple prediction model${has('tools', 'Python') ? ' in Python (scikit-learn)' : ''} on the ${isAv() ? 'flight' : 'project'} data and reported its accuracy honestly.`]];
-}
-function cvProjects() {
-  const out = [], pt = projTools(), find = enLine(A.projFind);
-  const addData = () => {
-    const name = isAv() ? 'HKIA Flight Punctuality Dashboard' : `${cap(IND.k === 'general' ? 'Industry' : IND.en)} Data Analysis`;
-    const first = isAv() ? 'Collected and cleaned flight records from the Airport Authority\'s open flight-information data (DATA.GOV.HK) and measured delays by airline, hour and destination.'
-      : `Analysed public ${IND.k === 'general' ? '' : IND.en + ' '}data to answer: ${fill(IND.q[0], 'en').replace(/\?$/, '').replace(/^\w/, (c) => c.toLowerCase())}.`;
-    out.push({name: `${name}${pt.length ? ` — ${pt.join(', ')}` : ''}`, dates: '', link: '', bullets: [first, `Built an interactive dashboard${find ? `; found that ${find}` : ''}.`].join('\n')});
-  };
-  for (const k of projOptions()) {
-    if (!projDone(k)) continue;
-    if (k === 'data') addData();
-    if (k === 'track') { const [n, bs] = trackProj(); out.push({name: n, dates: '', link: '', bullets: bs.join('\n')}); }
-  }
-  for (const k of projOptions()) if (k !== 'data' && k !== 'track' && PROJ_CV[k] && projDone(k)) { const [n, bs] = PROJ_CV[k](); out.push({name: n, dates: '', link: '', bullets: bs.join('\n')}); }
-  return out;
-}
-function eduLines() {
-  const out = [], g = gradeLong(), cs = P.courses || [];
-  const top = cs.filter((c) => c.mark != null).sort((a, b) => b.mark - a.mark).slice(0, 4);
-  if (g || top.length) out.push([g ? g + '.' : '', top.length ? `Top marks: ${top.map((c) => `${c.title} (${c.mark})`).join(', ')}.` : ''].filter(Boolean).join(' '));
-  for (const c of coursesOrdered()) {
-    const f = factOf(c), mk = goodMark(c) ? ` (${c.mark}/100)` : '';
-    if (f) out.push(`${f.label}, ${c.title}${mk}: ${f.cv}`);
-    else { const t = KIND_CV[courseKind(c).k]; if (t) out.push(`Coursework, ${c.title}${mk}: ${t}`); }
-  }
-  return out;
-}
 function langLine() {
   const ls = langsAll(), eng = P.engmed || AU.test(P.school || '') ? 'English (professional; degree taught in English)' : 'English', rest = ls.slice(1);
   return [eng, rest.length ? `${list(rest)} (fluent)` : ''].filter(Boolean).join('; ');
-}
-function cvProfile() {
-  const deg = majorEN() ? `${cap(majorEN())} graduate` : 'Graduate', sch = schoolShort() ? ` (${schoolShort()})` : '';
-  const at = placeEN() ? ` at ${placeEN()}` : companyEN() ? ` at ${companyEN()}` : '';
-  const role = jobEN() ? ` working as ${art(jobEN())} ${jobEN()}${at}` : '';
-  const tt = [...techTools(), ...tools().filter((t) => t === 'Excel')];
-  const g = goalKeys(), aim = g.length ? GOALS_AIM(g) : '';
-  const use = tt.length ? `Uses ${list(tt)} to turn ${majorKind() === 'biz' && jobEN() ? 'operational and financial data' : 'data'} into decisions${aim ? `; aiming for ${aim}` : ''}.` : aim ? `Aiming for ${aim}.` : '';
-  return [`${deg}${sch}${role}.`, use].filter(Boolean).join(' ');
-}
-function genCV() {
-  const name = enOnly(A.name);
-  return {name: name ? name.toUpperCase() : '', email: A.email || '', phone: A.phone || '', place: enOnly(A.city), links: A.link || '', summary: cvProfile(),
-    exp: jobEN() ? [{role: jobEN(), org: companyEN(), place: [placeEN(), coFact()].filter(Boolean).join(' · '), dates: P.wstart ? `${ymTxt(P.wstart)} – Present` : '', bullets: workBullets().join('\n')}] : [],
-    proj: cvProjects(),
-    edu: [{school: schoolEN(), degree: degreeName(), dates: A.grad ? `Graduated ${ymTxt(A.grad)}` : '', grade: '', notes: eduLines().join('\n')}],
-    skills: tools().join(', '), certs: [cfaLine(), ...certNames()].filter(Boolean).join('; '), langs: langLine()};
 }
 
 // ---- career goals, by programme type ----
@@ -338,13 +257,6 @@ const GOALS = {
   other: {field: {aim: () => ['a professional role in this field', ''], short: () => `build a professional career in this field${SG()}`, long: () => 'take on leadership in it', sec: () => ''}},
 };
 const goalObj = (k) => (GOALS[PTK] || GOALS.other)[k] || null;
-function GOALS_AIM(keys) {
-  const parts = keys.map(goalObj).filter(Boolean).map((g) => g.aim());
-  if (!parts.length) return '';
-  if (parts.length === 2 && parts[0][0] === parts[1][0] && parts[0][1] && parts[1][1]) return `${parts[0][0]} roles in ${parts[0][1]} and ${parts[1][1]}`;
-  if (parts.every(([, a]) => !a)) return `${parts.map(([r]) => r).join(' or ')} roles`;
-  return list(parts.map(([r, a]) => `${r}${a ? ` roles in ${a}` : ' roles'}`));
-}
 
 // ---- statement 1: career and personal goals, and why this programme ----
 const LESSON = {itbiz: 'good service depends as much on how information flows as on how hard people work', tech: 'the most useful answers are often hidden in data that nobody has had time to analyse', ops: 'a small delay in one step can ripple through a whole operation',
@@ -400,12 +312,12 @@ function academicPara() {
   const [c1, c2] = cs, f1 = factOf(c1);
   if (f1 && f1.ps) { out.push([`The course that changed my direction was ${c1.title}.`, 1], [f1.ps, 1], [f1.lesson || '', 2]); }
   else { const k = KIND_PS[courseKind(c1).k]; out.push([`The course that pulled me in this direction was ${c1.title}${goodMark(c1) ? `, where I scored ${c1.mark}` : ''}${k ? `; it ${k}` : ''}.`, 1]); }
-  if (c2) { const f2 = factOf(c2), add = (f2 && f2.ps2) || KIND_PS2[courseKind(c2).k] || KIND_PS2.gen; out.push([`${c2.title}${goodMark(c2) ? `, in which I scored ${c2.mark},` : ''} ${add}.`, 2]); }
+  if (c2) { const f2 = factOf(c2), add = (f2 && f2.ps2) || (KIND_PS2[courseKind(c2).k] !== KIND_PS2.gen && KIND_PS2[courseKind(c2).k]) || (/financ|bank/i.test(c2.title) ? KIND_PS2.fin : KIND_PS2.gen); out.push([`${c2.title}${goodMark(c2) ? `, in which I scored ${c2.mark},` : ''} ${add}.`, 2]); }
   return out;
 }
 function dataSentence() {
   const pt = projTools(), find = enLine(A.projFind);
-  if (isAv()) return `In my own time I built a dashboard of flight punctuality at Hong Kong International Airport from the Airport Authority's open data${pt.length ? `, using ${list(pt)}` : ''}${find ? `; it showed that ${find}` : ''}.`;
+  if (isAv()) return `In my own time I built a dashboard of flight punctuality at ${placeEN() || 'the airport where I work'} from the airport's open data${pt.length ? `, using ${list(pt)}` : ''}${find ? `; it showed that ${find}` : ''}.`;
   return `In my own time I analysed public ${IND.k === 'general' ? '' : IND.en + ' '}data to answer a question I care about: ${fill(IND.q[0], 'en').replace(/\?$/, '').replace(/^\w/, (c) => c.toLowerCase())}${find ? `. I found that ${find}` : ''}.`;
 }
 function trackSentence() {
@@ -414,11 +326,15 @@ function trackSentence() {
 }
 function donePara() {
   const out = [], fx = fixOn(), certs = certNames();
-  if (fx) out.push([jobEN() ? 'At work I began to use these skills on real problems.' : '', 2], [FIX[one('fixWhat')].ps(TOOLN[one('fixTool')] || 'a simple tool', isAv()) + fixRes('ps') + '.', 1]);
-  for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([dataSentence(), 1]); if (k === 'track') out.push([trackSentence(), 1]); }
-  for (const k of projOptions()) if (k !== 'data' && k !== 'track' && PROJ_PS[k] && projDone(k)) out.push([PROJ_PS[k], 2]);
+  if (fx) out.push([jobEN() ? 'At work I began to use these skills on real problems.' : '', 2], [pend('e3', FIX[one('fixWhat')].ps(TOOLN[one('fixTool')] || 'a simple tool', isAv()) + fixRes('ps') + '.'), 1]);
+  for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pf', 'pt'], trackSentence()), 1]); }
+  const more = ['pk', 'pr', 'pw'].filter(onCv);
+  if (onCv('pk')) out.push([pend('pk', 'I also wrote practice due-diligence files on five fictional customers under Singapore\'s rules for banks, which taught me to ask whose money it is before asking how much.'), 2]);
+  if (onCv('pr')) out.push([pend('pr', 'I also built a check in Excel that finds missing, duplicate and mismatched payments between two lists.'), 2]);
+  if (onCv('pw')) out.push(['To compare jobs and master\'s programmes for myself, I designed a free website that checks tens of thousands of adverts every day; an AI assistant wrote the code, and I set the rules and tested them against real data.', 3]);
+  for (const k of projOptions()) if (k !== 'data' && k !== 'track' && PROJ_PS[k] && projDone(k)) out.push([pend('pt', PROJ_PS[k]), 2]);
   if (certs.length) out.push([`I also completed the ${list(certs)}.`, 2]);
-  const nProj = (fx ? 1 : 0) + projOptions().filter(projDone).length, anyProj = nProj > 0;
+  const nProj = (fx ? 1 : 0) + projOptions().filter(projDone).length + more.length, anyProj = nProj > 0;
   if (!anyProj && selfTaught().length) out.push([`Outside work I have been teaching myself ${list(selfTaught())}.`, 1]);
   if (out.some(([t]) => t)) { out.push([`${nProj > 1 ? 'Together, these projects showed me my limits' : nProj === 1 ? 'It also showed me my limits' : 'This also showed me how far I still have to go'}: ${isMitb() ? trackFor().limit : LIMIT[PTK] || LIMIT.other}`, 1]); return out; }
   if (jobEN()) {
@@ -443,16 +359,23 @@ function whyPara(gap) {
   }
   return out;
 }
+const FTA_GOAL = {
+  '': ['work as a risk or financial-crime analyst', 'catching bad transactions without holding up good customers', 'lead a risk or financial-crime team that serves customers across Asia'], kyc: ['work as an analyst in customer checks (KYC) or anti-money laundering', 'keeping criminal money out without turning honest customers away', 'lead a compliance team that serves customers across Asia'],
+  pay: ['work in payment operations', 'making sure that every payment arrives once, in full and on time', 'lead payment operations for a company that serves customers across Asia'], risk: ['work as a risk or fraud analyst', 'catching bad transactions without blocking good customers', 'lead a risk team that serves customers across Asia'], data: ['work as a data analyst', 'building the reports and models behind credit, payments and customer decisions', 'lead an analytics team that makes financial services faster and fairer for customers'],
+};
 function goalsPara() {
   const ks = goalKeys(), def = (Q.goal[PTK] || Q.goal.other)[0][0], g1 = goalObj(ks[0] || def) || goalObj(def), g2 = ks[1] ? goalObj(ks[1]) : null, maj = majorEN(), out = [];
-  out.push([`After ${progShort()}, I aim to ${g1.short()}.`, 1]);
-  const fitTxt = PTK === 'itbiz' && (ks[0] || def) === 'indus' && isAv() && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} training makes revenue analytics a natural fit` : isMitb() && trackFor().k === 'fta' && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} degree already gives me the language of this industry` : isMitb() && trackFor().k === 'dt' && jobEN() ? 'Working on the front line has taught me which problems are worth solving first' : '';
-  if (fitTxt || (g2 && g2.sec())) out.push([fitTxt ? `${fitTxt}${g2 && g2.sec() ? `, and the same skills keep ${g2.sec()} open to me` : ''}.` : `The same skills would keep ${g2.sec()} open to me.`, 2]);
-  out.push([`In the long term, I want to ${g1.long()}.`, 1]);
+  const fta = isMitb() && trackFor().k === 'fta' ? FTA_GOAL[cvS().focus] || FTA_GOAL[''] : null;
+  out.push([`After ${progShort()}, I aim to ${fta ? `${fta[0]} in ${sgx('a Singapore bank or payments company', 'a bank or payments company')}, ${fta[1]}` : g1.short()}.`, 1]);
+  const fitTxt = PTK === 'itbiz' && (ks[0] || def) === 'indus' && isAv() && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} training makes revenue analytics a natural fit` : isMitb() && trackFor().k === 'fta' && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} degree gives me the language of this industry${isAv() ? ', and checking documents at an airport counter has taught me its first rule: know who is in front of you' : ''}` : isMitb() && trackFor().k === 'dt' && jobEN() ? 'Working on the front line has taught me which problems are worth solving first' : '';
+  if (fta && fitTxt) out.push([pend(isAv() ? 'e1' : [], `${fitTxt}.`), 2]);
+  else if (fitTxt || (g2 && g2.sec())) out.push([fitTxt ? `${fitTxt}${g2 && g2.sec() ? `, and the same skills keep ${g2.sec()} open to me` : ''}.` : `The same skills would keep ${g2.sec()} open to me.`, 2]);
+  out.push([`In the long term, I want to ${fta ? fta[2] : g1.long()}.`, 1]);
   return out;
 }
 function closePara() {
   const tk = isMitb() ? trackFor() : null, out = [[tk ? tk.personal(isAv()) : (PERSONAL[PTK] || PERSONAL.other)(), 1]];
+  if (tk && tk.k === 'fta' && onCv('x1')) out.push([pend('x1', 'As a volunteer, I have shown older residents how to spot scam calls and fake payment links, and I have seen what fraud costs people who never see a dashboard.'), 2]);
   if (PTK === 'itbiz' && isAv() && didDisrupt() && (!tk || ['dsa', 'dt', 'ai'].includes(tk.k))) out.push(['On the next day of delays, I want the agent at the counter to see every option on one screen, and I want to be one of the people who made that possible.', 2]);
   else out.push([`${cap(progShort())} is the step that turns that goal into a plan.`, 2]);
   return out;
@@ -484,10 +407,13 @@ const ABIL = {
   accurate: {short: 'staying accurate when the pressure is on', link: 'Technical courses reward the habit of checking work before trusting it.', measure: 'whether my work holds up when it matters'},
 };
 const FOCUS = {itbiz: 'analysis', tech: 'technology', fin: 'finance', quant: 'quantitative work', econ: 'economics', acct: 'accounting', ops: 'operations', mgmt: 'business', other: 'this field'};
+// what the reader taught themselves for the project of their track
+const SELF_ON = {fta: ['find out how card fraud is caught', 'compare a simple rule with a statistical model on 284,807 payments'], dsa: ['predict which cases would be late', 'test a model on data it had never seen'], ai: ['sort customers\' messages by what they complain about', 'explain where my model was still wrong'], cyb: ['see what an attack looks like in the logs', 'write it up as an incident report']};
+const selfOn = () => (isMitb() && !projDone('data') && projDone('track') && SELF_ON[trackFor().k]) || null;
 function abilities() {
   const pick = arr('abil').filter((k) => ABIL[k]).slice(0, 2);
-  const pref = ['calm', 'self', 'bridge', 'people', 'accurate'].filter((k) => !pick.includes(k));
-  const evid = {self: projDone('data') || selfTaught().length || certNames().length, bridge: langsAll().length > 1, people: has('win', 'train') || has('win', 'lead'), calm: true, accurate: true};
+  const fta = isMitb() && trackFor().k === 'fta', pref = (fta ? ['accurate', 'self', 'calm', 'bridge', 'people'] : ['calm', 'self', 'bridge', 'people', 'accurate']).filter((k) => !pick.includes(k));
+  const evid = {self: projDone('data') || selfOn() || selfTaught().length || certNames().length, bridge: langsAll().length > 1, people: has('win', 'train') || has('win', 'lead'), calm: true, accurate: true};
   for (const k of pref) { if (pick.length >= 2) break; if (evid[k]) pick.push(k); }
   return pick;
 }
@@ -498,13 +424,15 @@ function abilPara(k, ord) {
     ['It sounds basic, but it stops me from promising what I cannot deliver.', 2], ['I have also learned to say clearly what I do not know yet, and to come back with an answer rather than guess.', 3], [has('win', 'commend') ? `${av ? 'Passengers' : 'Customers'} have written to thank me for this kind of help.` : '', 2],
     [didDisrupt() ? `On days of ${av ? 'delays and cancellations' : 'peaks and disruptions'}, the same routine keeps me steady through a long queue.` : '', 3], ['Calm, for me, is not the absence of pressure; it is having a method when the pressure arrives.', 3]];
   if (k === 'self') return [[`The ${ord} ability is learning on my own.`, 1],
+    [selfOn() ? pend(['pf', 'pt'], `When I decided to ${selfOn()[0]}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.`) : '', 1],
+    [selfOn() ? pend(['pf', 'pt'], `I worked through online courses and documentation, and fixed my own errors, until I could ${selfOn()[1]}.`) : '', 1],
     [projDone('data') ? `When I decided to analyse ${av ? 'flight delays' : `${IND.k === 'general' ? 'public' : IND.en} data`}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.` : '', 1],
-    [projDone('data') ? `I worked through online courses and documentation, and fixed my own errors, until I could collect, clean and chart real records from ${av ? 'the Airport Authority\'s open data' : 'public sources'}.` : '', 1],
+    [projDone('data') ? `I worked through online courses and documentation, and fixed my own errors, until I could collect, clean and chart real records from ${av ? 'the airport\'s open data' : 'public sources'}.` : '', 1],
     [certNames().length ? `I also completed the ${list(certNames())} in my own time.` : '', 2],
-    [!projDone('data') && selfTaught().length ? `Outside work, I have been teaching myself ${list(selfTaught())} from online courses and documentation.` : '', 1],
-    [!projDone('data') && !selfTaught().length && !certNames().length ? 'When a task needs a tool I do not know, I learn it from documentation and online courses instead of waiting to be taught.' : '', 1],
-    [`This taught me to break an unfamiliar problem into steps, find reliable sources and keep going when ${projDone('data') ? 'the code fails' : 'progress is slow'}.`, 1],
-    [fixOn() ? `I used the same approach at work when I built ${TOOLN[one('fixTool')] || 'a simple tool'} for ${FIX[one('fixWhat')].short(av)}.` : '', 2],
+    [!projDone('data') && !selfOn() && selfTaught().length ? `Outside work, I have been teaching myself ${list(selfTaught())} from online courses and documentation.` : '', 1],
+    [!projDone('data') && !selfOn() && !selfTaught().length && !certNames().length ? 'When a task needs a tool I do not know, I learn it from documentation and online courses instead of waiting to be taught.' : '', 1],
+    [`This taught me to break an unfamiliar problem into steps, find reliable sources and keep going when ${projDone('data') || selfOn() ? 'the code fails' : 'progress is slow'}.`, 1],
+    [fixOn() && one('fixWhat') !== 'steps' ? `I used the same approach at work when I built ${TOOLN[one('fixTool')] || 'a simple tool'} for ${FIX[one('fixWhat')].short(av)}.` : '', 2],
     ['No course assigned these tasks; I took them on because a problem in front of me needed solving.', 2], ['I keep notes of what I learn, so that the next problem starts from a higher base.', 3]];
   if (k === 'bridge') { const others = av ? 'passengers, airline staff and colleagues' : 'customers, colleagues and other teams'; return [[`The ${ord} is communicating across languages and teams.`, 1],
     [langsAll().length > 1 ? `Working in ${list(langsAll())}, I often translate between ${others}.` : `At work I often translate between ${others}, who rarely want the same thing.`, 1],
@@ -517,6 +445,8 @@ function abilPara(k, ord) {
   return [[`The ${ord} is staying accurate when the pressure is on.`, 1],
     [av ? 'At the airport, a wrong name, document or bag tag can strand a passenger, so I double-check the details that cannot be undone, even when the queue is long.' : 'In my job, a small error in a record can cost a customer time or money, so I double-check the details that cannot be undone, even at peak times.', 1],
     ['I keep short checklists for the steps where mistakes are most likely, and I review my own work before it leaves my hands.', 2], [`Speed matters ${av ? 'at a counter' : 'at work'}, but a mistake that has to be undone later costs everyone more time.`, 3],
+    [isMitb() && trackFor().k === 'fta' ? 'A bank checks its customers in the same way: the one detail that does not fit matters more than the hundred that do.' : '', 2],
+    [fixOn() && one('fixWhat') === 'steps' ? pend('e3', `When I timed ${av ? 'check-in' : 'a daily process'} step by step to find what slowed it down, my first rule was that no check could be dropped to make it faster.`) : '', 2],
     [fixOn() && one('fixWhat') === 'errors' ? `That habit led me to build ${TOOLN[one('fixTool')] || 'a checklist'} that catches recurring errors for the whole team.` : '', 2]];
 }
 const PAIR = {calmself: 'Staying calm with people shows me what users actually experience; learning on my own lets me build something that helps them.', calmbridge: 'Staying calm lets me think; communicating well lets everyone else act on what I find.',
@@ -528,7 +458,7 @@ const CLOSE2 = {itbiz: (p) => `At ${p}, I hope to turn it into a career of solvi
 function talentParas() {
   const [a1, a2] = abilities(), g = gradeLine(), lvl = gradeLevel();
   const tops = pickCourses().filter((c) => c.mark != null).sort((x, y) => y.mark - x.mark);
-  const intro = [[`My transcript records ${g ? (lvl ? `${art(lvl)} ${lvl} ${termLong()}` : `my ${termLong()}`) : 'what I learned in class'}${tops.length ? `, with my best marks in the courses closest to ${isMitb() ? trackFor().focus : FOCUS[PTK] || 'this field'}, such as ${list(tops.map((c) => `${c.title} (${c.mark})`))}` : ''}.`, 1],
+  const intro = [[`My transcript records ${g ? (lvl ? `${art(lvl)} ${lvl} ${termLong()}` : 'what I learned in class') : 'what I learned in class'}${tops.length ? `, with my best marks in the courses closest to ${isMitb() ? trackFor().focus : FOCUS[PTK] || 'this field'}, such as ${list(tops.map((c) => `${c.title} (${c.mark})`))}` : ''}.`, 1],
     [`What it cannot show are two abilities I have built outside the exam hall: ${ABIL[a1].short}, and ${ABIL[a2].short}.`, 1]];
   const link = [['These two abilities reinforce each other.', 2], [PAIR[a1 + a2] || PAIR[a2 + a1] || 'Together they let me understand a problem and then do something about it.', 2], [`Both matter at ${progShort()}.`, 1], [ABIL[a1].link, 1], [ABIL[a2].link, 1]];
   const close = [['Grades measure how well I perform in an exam.', 1], [`${isAv() ? 'The airport' : jobEN() ? 'Work' : 'Life outside class'} has measured something else: ${ABIL[a1].measure}.`, 1],
@@ -561,10 +491,12 @@ function weakParas() {
 function genPS2(min = 500, max = 600) {
   const paras = one('ps2') === 'weak' ? weakParas() : talentParas();
   return fitWords(paras, min, max, [
+    [1, () => (isMitb() && trackFor().k === 'fta' && one('ps2') !== 'weak' && abilities()[0] === 'accurate' ? 'I would rather explain why I stopped a case than why I let it through.' : '')],
     [paras.length - 2, () => (langsAll().length > 1 && !abilities().includes('bridge') ? `Working in ${list(langsAll())} has also taught me to explain the same thing in more than one way until it lands.` : '')],
+    [2, () => (one('ps2') !== 'weak' && abilities()[1] === 'self' ? 'I would rather spend an evening on one error until I understand it than copy an answer I cannot explain.' : '')],
     [paras.length - 2, () => (jobEN() ? 'Often, the most useful thing I can bring to a team is a clear account of what is actually happening on the ground.' : '')],
     [paras.length - 2, () => (one('ps2') !== 'weak' ? 'Both abilities grew out of work rather than coursework, which is exactly why my transcript cannot show them.' : '')],
-    [1, () => (isAv() && one('ps2') !== 'weak' ? 'Hong Kong International Airport is one of the busiest airports in Asia, and it has been a demanding place to learn this.' : '')],
+    [1, () => (isAv() && /hong kong/i.test(placeEN()) && one('ps2') !== 'weak' ? 'Hong Kong International Airport is one of the busiest airports in Asia, and it has been a demanding place to learn this.' : '')],
   ]);
 }
 
@@ -590,14 +522,14 @@ function letterWork() {
     has('win', 'commend') ? `${cap(who())} have written to commend ${p.p} service.` : ''].filter(Boolean);
   if (isMitb()) d.push(trackFor().ref(cap(p.s), p.s));
   out.push(d.length ? d.join(' ') : `${cap(p.s)} ${p.is} reliable, careful and consistent in ${p.p} daily work.`);
-  if (fixOn()) out.push(`What sets ${nm} apart is initiative. ${cap(p.s)} noticed ${FIX[one('fixWhat')].past(av)}, measured it with ${TOOLN[one('fixTool')] || 'a simple tool'} and proposed a practical change${fixRes('ref')}.`);
+  if (fixOn()) out.push(`What sets ${nm} apart is initiative. ${cap(p.s)} noticed ${FIX[one('fixWhat')].past(av)}, ${one('fixWhat') === 'steps' ? 'timed every step and proposed a change that the team tried' : `measured it with ${TOOLN[one('fixTool')] || 'a simple tool'} and proposed a practical change`}${fixRes('ref')}.`);
   if (projDone('data') || selfTaught().length || certNames().length) {
     const bits = [projDone('data') ? `In ${p.p} own time, ${p.s} built ${av ? 'a dashboard of flight punctuality at our airport from public data' : `an analysis of public ${IND.k === 'general' ? '' : IND.en + ' '}data`}${projTools().length ? ` using ${list(projTools())}` : ''}.` : selfTaught().length ? `${cap(p.s)} ${p.has} taught ${p.r} ${list(selfTaught())} outside work.` : '',
       certNames().length ? `${cap(p.s)} also completed the ${list(certNames())} while working full time.` : ''].filter(Boolean);
     out.push(`${nm} also brings an unusual interest in data and technology${av || has('duty', 'serve') ? ' for a frontline role' : ''}. ${bits.join(' ')} This curiosity and persistence are exactly what a demanding ${['itbiz', 'tech', 'quant', 'econ'].includes(PTK) ? 'technical ' : ''}programme needs.`);
   }
   const pp = [langsAll().length > 1 ? `${cap(p.s)} ${vb('communicate')} clearly in ${list(langsAll())}, which makes ${p.o} a natural point of contact for ${who()} and colleagues alike.` : '',
-    has('win', 'train') ? `${cap(p.s)} also ${vb('help')} train new colleagues, patiently and thoroughly.` : '', has('win', 'lead') ? `When needed, ${p.s} ${vb('act')} as shift lead, and the team trusts ${p.o}.` : ''].filter(Boolean);
+    has('win', 'train') ? (onCv('e4') ? `${cap(p.s)} also wrote a one-page guide for new colleagues and trained them with it.` : `${cap(p.s)} also ${vb('help')} train new colleagues, patiently and thoroughly.`) : '', has('win', 'lead') ? `When needed, ${p.s} ${vb('act')} as shift lead, and the team trusts ${p.o}.` : ''].filter(Boolean);
   out.push(pp.length ? pp.join(' ') : `${cap(p.s)} ${vb('work')} well with colleagues across teams and ${vb('take')} feedback seriously.`);
   out.push(`I recommend ${nm} without reservation. ${cap(p.s)} ${p.has} the reliability, initiative and curiosity to do well in the ${progFull()} and to contribute to the class.`);
   return ['To the Admissions Committee,', ...out, `${enOnly(A.ref1Name) ? enOnly(A.ref1Name) + '\n' : ''}${t}${av ? ', Passenger Services' : ''}${co ? `, ${co}` : ''}`];
@@ -605,9 +537,9 @@ function letterWork() {
 function letterMgr() {
   const nm = enOnly(A.name) || 'the applicant', p = pron(), job = jobEN() || 'team member', co = coShort(), t = refTitle2(), av = isAv(), out = [];
   out.push(`I am writing in support of ${nm}'s application to the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I oversee the team in which ${nm} has worked as ${art(job)} ${job}${P.wstart ? ` since ${ymTxt(P.wstart, true)}` : ''}.`);
-  out.push(fixOn() ? `Among the staff I oversee, ${nm} stands out for initiative. ${cap(p.s)} did not simply accept ${FIX[one('fixWhat')].short(av)} as part of the job: ${p.s} measured the problem, built ${TOOLN[one('fixTool')] || 'a simple tool'} and proposed a change${fixRes('ref')}. That is the kind of thinking we want more of.`
+  out.push(fixOn() ? `Among the staff I oversee, ${nm} stands out for initiative. ${cap(p.s)} did not simply accept ${FIX[one('fixWhat')].short(av)} as part of the job: ${p.s} measured the problem, ${one('fixWhat') === 'steps' ? 'found the cause' : `built ${TOOLN[one('fixTool')] || 'a simple tool'}`} and proposed a change${fixRes('ref')}. That is the kind of thinking we want more of.`
     : `Among the staff I oversee, ${nm} stands out for reliability. ${cap(p.s)} ${vb('do')} the basics well every day${didDisrupt() ? ` and ${vb('stay')} composed when operations are disrupted` : ''}.`);
-  if (projDone('data') || selfTaught().length || certNames().length) out.push(`${nm} combines frontline experience with a genuine interest in data and technology${projDone('data') ? `: in ${p.p} own time ${p.s} built ${av ? 'a flight-punctuality dashboard from public airport data' : 'a data analysis project on public data'}` : selfTaught().length ? `, and ${p.has} taught ${p.r} ${list(selfTaught())}` : certNames().length ? `, and ${p.has} completed the ${list(certNames())}` : ''}. ${cap(p.s)} ${vb('understand')} both how our operation really works and how better information could improve it, a rare combination at ${p.p} stage of career.`);
+  if (projDone('data') || selfTaught().length || certNames().length) out.push(`${nm} combines frontline experience with a genuine interest in data and technology${projDone('data') ? `: in ${p.p} own time ${p.s} built ${av ? 'a flight-punctuality dashboard from public airport data' : 'a data analysis project on public data'}` : selfTaught().length ? `, and ${p.s} ${p.has} taught ${p.r} ${list(selfTaught())}` : certNames().length ? `, and ${p.s} ${p.has} completed the ${list(certNames())}` : ''}. ${cap(p.s)} ${vb('understand')} both how our operation really works and how better information could improve it, a rare combination at ${p.p} stage of career.`);
   out.push(`${has('win', 'train') || has('win', 'lead') ? `${cap(p.s)} ${p.has} also taken on responsibility beyond ${p.p} role, ${has('win', 'lead') ? 'acting as shift lead' : 'helping to train new colleagues'}. ` : ''}I am confident that ${nm} will make the most of the ${progFull()} and contribute actively to class discussions and group work.`);
   out.push(`I support ${p.p} application with enthusiasm.`);
   return ['To the Admissions Committee,', ...out, `${enOnly(A.ref2Name) ? enOnly(A.ref2Name) + '\n' : ''}${t}${co ? `, ${co}` : ''}`];
@@ -619,25 +551,4 @@ function letterLect() {
   if (job) out.push(`I understand that since graduating, ${nm} has been working as ${art(job)} ${job}${co ? ` at ${co}` : ''}${projDone('data') ? ` and has taken on data projects in ${p.p} own time` : ''}. That combination of practical experience and continued learning is a good foundation for a demanding master's programme.`);
   out.push(`I believe ${nm} has the analytical ability and motivation to succeed in the ${progFull()} at ${uniFull()}, and I recommend ${p.o} for admission.`);
   return ['To the Admissions Committee,', ...out, `${enOnly(A.ref2Name) ? enOnly(A.ref2Name) + '\n' : ''}Lecturer${schoolShort() ? `, ${schoolShort()}` : ''}`];
-}
-const greet = (name) => (enOnly(name) ? `Dear ${enOnly(name)},` : 'Hello,');
-function mailWork() {
-  const nm = enOnly(A.name) || '', t = targetIntake().d, w = windowFor(t), form = addM(w.open, 1), since = ymTxt(P.wstart, true);
-  return [`Subject: Would you be my referee for ${uniPoss()} ${progFull()}?`, greet(A.ref1Name),
-    `I am applying to ${uniFull()}'s ${progFull()} for the ${MONTHS_LONG[t.getMonth() + 1]} ${t.getFullYear()} intake. As you have supervised my work${since ? ` since ${since}` : ''}, I would be grateful if you would act as one of my two referees. The university will email you a short online form after I submit, likely in ${MONTHS_LONG[form.getMonth() + 1]} ${form.getFullYear()}.`,
-    `To make it easy, I have attached my CV and a short summary of my work${fixOn() ? `, including my work on ${FIX[one('fixWhat')].short(isAv())} and its results` : ''}. The programme is most interested in my reliability, problem-solving and ability to work with ${['itbiz', 'tech', 'ops'].includes(PTK) ? 'data and technology' : 'numbers and people'}.`,
-    'Thank you very much for your support.', `Best regards,\n${nm}`].join('\n\n');
-}
-function mailSecond() {
-  const nm = enOnly(A.name) || '', t = targetIntake().d, intake = `${MONTHS_LONG[t.getMonth() + 1]} ${t.getFullYear()}`;
-  if (one('ref2') === 'lect') {
-    const c = refCourse(), f = c ? factOf(c) : null, job = jobEN(), co = coShort(), started = /^\d{4}-\d{2}$/.test(P.wstart || '') && D(+P.wstart.slice(0, 4), +P.wstart.slice(5)) <= NOW;
-    return [`Subject: Request to be my referee for ${uniPoss()} ${progFull()}`, greet(A.ref2Name),
-      c ? `I hope you are well. I was in your ${c.title}${c.code ? ` (${c.code})` : ''} class at ${schoolThe() || 'university'}${c.mark != null ? `, where I scored ${c.mark}` : ''}${f ? ` and completed the ${f.short}` : ''}.` : `I hope you are well. I was one of your students at ${schoolThe() || 'university'}.`,
-      `${[A.grad ? `I graduated in ${ymTxt(A.grad, true)}` : '', job ? `${A.grad ? '' : 'I '}${started ? 'now work' : `will start${P.wstart ? ` in ${ymTxt(P.wstart, true)}` : ''}`} as ${art(job)} ${job}${co ? ` at ${co}` : ''}` : ''].filter(Boolean).join(' and ')}${A.grad || job ? '. ' : ''}I plan to apply to ${uniFull()}'s ${progFull()} for the ${intake} intake, and I would be very grateful if you would be willing to act as one of my two referees. The university would send you a short online form after I submit.`,
-      'I will send you my CV and a short summary of my work closer to the time. May I keep you updated in the meantime?', `Kind regards,\n${nm}`].join('\n\n');
-  }
-  return [`Subject: Would you support my application to ${uniPoss()} ${progFull()}?`, greet(A.ref2Name),
-    `I am applying to ${uniFull()}'s ${progFull()} for the ${intake} intake, and I would be honoured if you would act as one of my two referees, alongside my direct supervisor. The university will email you a short online form after I submit.`,
-    `I have attached my CV and a one-page summary${fixOn() ? ` of my work on ${FIX[one('fixWhat')].short(isAv())} and its results` : ' of my work'}, so you have the details to hand.`, 'Thank you for considering it.', `Best regards,\n${nm}`].join('\n\n');
 }
