@@ -41,7 +41,7 @@ The order is worked out again every day from that day's adverts: what employers 
 
 Progress stays in your browser. "Copy a link with your progress" moves it to another device; the link contains what you typed, so send it only to yourself. If you run your own copy of this site, open `prep.html?own=site` once to list it as your project; `&log=<link to your sheet>` keeps a link to your work log on the plan (Claude, Google, Microsoft, Notion or iCloud links only). The tasks are plain text in `src/prep/plan.js`.
 
-**This week, for twenty minutes** suggests one video, account, podcast, article or first-hand source for your track. It learns which kind you finish and which you turn down. A line you note down is listed again in the interview section.
+**This week, for twenty minutes** suggests one video, account, podcast, article or first-hand source, a new one every Monday, to go with the task in hand. It learns which kinds and topics you finish and which you turn down. A line you note down is listed again in the interview section. Below it is the whole list; for the fintech track that is 31 YouTube channels in six groups, one of each marked "start here", each with who is behind it and what to see first. Tasks also name the one video that goes with them.
 
 The rest of the page:
 
@@ -215,7 +215,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 进度只存在你的浏览器里。"复制带进度的链接"可以换到另一台设备；链接里有你填的内容，只发给自己。如果你自己搭了一份这个网站，打开一次 `prep.html?own=site`，它就会作为你的项目写进去；加上 `&log=<你的表格链接>`，计划里就会一直有打开上班记录表的链接（只认 Claude、Google、微软、Notion、iCloud 的链接）。所有任务都是 `src/prep/plan.js` 里的文字，可以直接改。
 
-**这周看这个，20 分钟就够**：每次推荐一个视频、账号、播客、文章或一手资料，跟着你的方向走。你常看完哪一类、常拒绝哪一类，它会记住。你记下的那一句，会出现在面试部分。
+**这周看这个，20 分钟就够**：每周一换一个视频、账号、播客、文章或一手资料，跟着你正在做的那件事走。你常看完哪一类、常拒绝哪一类，它会记住。你记下的那一句，会出现在面试部分。下面是完整清单：金融科技方向有 31 个 YouTube 频道，分六类，每类标出一个先看的，并写明是谁做的、先看哪一条。每件任务旁边也会放一个配套视频。
 
 页面其余部分：
 

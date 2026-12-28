@@ -576,6 +576,7 @@ function taskCard(t, list) {
     ${!done && whyNow(t) ? `<p class="small why">${esc(whyNow(t))}</p>` : ''}
     <ol>${t.s.map((x) => `<li>${esc(PL(x))}</li>`).join('')}</ol>
     ${(t.r || []).length ? `<p class="small"><b>${L('Go to: ', '去这里：')}</b>${t.r.map(([en, zh, u]) => `<a href="${esc(Array.isArray(u) ? u[ZH() ? 1 : 0] : u)}" target="_blank" rel="noopener">${esc(L(en, zh))}</a>`).join(' · ')}</p>` : ''}
+    ${done ? '' : taskVideo(t.id)}
     ${t.copy === 'log' ? `<div class="acts"><button type="button" class="btn sm" data-pl="logcols">${L('Copy the columns', '复制这几列')}</button></div><label class="f"><span>${L('Link to your sheet, so that you can open it from here (optional)', '记录表的链接，贴在这里以后一点就开（可以不填）')}</span><input type="url" data-pn="logUrl" value="${esc(p.n.logUrl || '')}" placeholder="https://"></label>` : ''}
     ${t.id === 'log1' && logLink() ? `<p class="small"><b>${logLink()}</b></p>` : ''}
     <p class="small"><b>${L('You end up with: ', '做出来的东西：')}</b>${esc(PL(t.o))}</p>
@@ -591,7 +592,7 @@ function taskCard(t, list) {
 const FB = [['e', ['Too easy', '太简单']], ['o', ['Just right', '刚好']], ['h', ['Too hard', '太难']]];
 const HELP = {xl: [['Excel for Data Analytics (Luke Barousse, free)', 'Luke Barousse 的免费 Excel 课'], yts('Luke Barousse Excel for Data Analytics')], sql: [['SQL for Data Analytics (Luke Barousse, free)', 'Luke Barousse 的免费 SQL 课'], 'https://www.lukebarousse.com/sql'], bi: [['Alex The Analyst: Tableau and Power BI', 'Alex The Analyst：Tableau 和 Power BI'], 'https://www.youtube.com/@AlexTheAnalyst'],
   py: [['Python for Data Analytics (Luke Barousse, free)', 'Luke Barousse 的免费 Python 课'], yts('Luke Barousse Python for Data Analytics')], frd: [['StatQuest: logistic regression', 'StatQuest：逻辑回归'], yts('StatQuest logistic regression')], ml: [['StatQuest: machine learning', 'StatQuest：机器学习'], yts('StatQuest machine learning')], st: [['StatQuest: statistics', 'StatQuest：统计基础'], yts('StatQuest statistics fundamentals')],
-  kyc: [['Know your customer, explained', '用视频讲 KYC'], yts('KYC customer due diligence explained bank')], pay: [['How card payments work', '用视频讲刷卡支付'], yts('how card payments work issuer acquirer explained')], rec: [['Bank reconciliation in Excel', '用视频讲 Excel 对账'], yts('bank reconciliation in Excel XLOOKUP')], trd: [['Trade life cycle, explained', '用视频讲交易流程'], yts('trade life cycle clearing settlement explained')], map: [['Swimlane diagrams in ten minutes', '十分钟学会泳道图'], yts('swimlane diagram draw.io tutorial')]};
+  kyc: [['KYC Lookup, short lessons', 'KYC Lookup 的短课'], 'https://www.youtube.com/KYCLookup'], pay: [['CNBC: how credit cards work', 'CNBC：信用卡这门生意怎么运作'], ytw('oue5A-7Hpx4')], rec: [['Bank reconciliation in Excel', '用视频讲 Excel 对账'], yts('bank reconciliation in Excel XLOOKUP')], trd: [['Trade life cycle, explained', '用视频讲交易流程'], yts('trade life cycle clearing settlement explained')], map: [['Swimlane diagrams in ten minutes', '十分钟学会泳道图'], yts('swimlane diagram draw.io tutorial')]};
 const helpFor = (id) => HELP[Object.keys(HELP).find((k) => id.replace('uni:', '').startsWith(k))] || null;
 const daysSince = (s) => (/^\d{4}-\d\d-\d\d$/.test(s || '') ? Math.floor((NOW - new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8))) / 864e5) : null);
 function planFactor() { const f = Object.values(planState().fb || {}); return (4 + f.reduce((a, v) => a + ({e: 0.6, o: 1, h: 1.5}[v] || 1), 0)) / (4 + f.length); }
@@ -713,7 +714,7 @@ async function planClick(b) {
   if (k === 'undo') delete p.done[id];
   ui.plan = ''; planSync(); planRender(true); planAfter();
 }
-function planAfter() { $('qchips').innerHTML = qChips(); ['gap', 'cv', 'ps', 'ref', 'iv'].forEach(rerender); }   // the parts of the page that follow the answers
+function planAfter() { $('qchips').innerHTML = qChips(); feedRender(); ['gap', 'cv', 'ps', 'ref', 'iv'].forEach(rerender); }   // the parts of the page that follow the answers
 
 // ---------- internships while you study: which kind, when, what they ask for ----------
 // written from adverts and career pages read in December 2026 (Changi Airport Group, SATS, SGX, Shopee, Apple, ByteDance)

@@ -588,7 +588,7 @@ function secJobs() {
 }
 
 // ---------- page assembly ----------
-const ui = {trkOpen: null, help: '', need: false, feedAll: false, plan: '', planAll: false, tcv: true, restore: null, cvpaste: '', ivq: null, rec: false, coursePaste: '', askOpen: true};
+const ui = {trkOpen: null, help: '', need: false, feedAll: false, ytAll: false, plan: '', planAll: false, tcv: true, restore: null, cvpaste: '', ivq: null, rec: false, coursePaste: '', askOpen: true};
 const SECS = [['gap', ['Where you stand', '差距检查'], secGap], ['time', ['Timeline', '时间表'], secTime], ['docs', ['Documents', '材料清单'], secDocs], ['cv', ['CV', '简历'], secCV], ['ps', ['Personal statements', '个人陈述'], secPS], ['ref', ['Referees', '推荐人'], secRef],
   ['proj', ['Projects to build', '要打造的项目'], secProj], ['test', ['Admission test', '入学考试'], secTest], ['iv', ['Interview', '面试'], secIv], ['jobs', ['After you get in: internships, jobs and passes', '录取后：找实习、找工作、用哪种准证'], secJobs]];
 function render() {
@@ -631,17 +631,17 @@ let numTimer = null;
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'job') { P.job = t.value; clearTimeout(jobTimer); jobTimer = setTimeout(() => { saveProfile(); const keep = document.activeElement && document.activeElement.id === 'job'; const pos = t.selectionStart; IND = industryOf(P.job); $('indhint').innerHTML = indHint(); $('qchips').innerHTML = qChips(); ['gap', 'time', 'proj'].forEach(rerender); refreshOut(); if (keep) { $('job').focus(); try { $('job').setSelectionRange(pos, pos); } catch (err) { /* ignore */ } } }, 600); return; }
-  if (t.dataset.fnote) { feedState().note[t.dataset.fnote] = t.value; saveA(); return; }
+  if (t.dataset.fnote) { feedHold(); feedState().note[t.dataset.fnote] = t.value; saveA(); return; }
   if (t.dataset.pn) { planState().n[t.dataset.pn] = t.value; saveA(); clearTimeout(numTimer); numTimer = setTimeout(() => { if (planDone('dat3')) planSync(); refreshOut(); }, 450); return; }
   if (t.dataset.a) { A[t.dataset.a] = t.value; saveA(); clearTimeout(outTimer); outTimer = setTimeout(refreshOut, 450); return; }
   if (t.id === 'courses') { ui.coursePaste = t.value; clearTimeout(courseTimer); courseTimer = setTimeout(() => { const cs = parseCourses(t.value); if (cs.length) { P.courses = cs; saveProfile(); } $('coursesum').innerHTML = courseSummary(); refreshOut(); }, 700); return; }
   if (t.id === 'cvtext') ui.cvpaste = t.value;
 });
-document.addEventListener('toggle', (e) => { const id = e.target && e.target.id; if (id === 'askbox') ui.askOpen = e.target.open; if (id === 'tcvbox') ui.tcv = e.target.open; if (id === 'planall') ui.planAll = e.target.open; if (id === 'needbox') ui.need = e.target.open; if (id === 'feedall') ui.feedAll = e.target.open; if (id === 'trackbox') ui.trkOpen = e.target.open; }, true);
+document.addEventListener('toggle', (e) => { const id = e.target && e.target.id; if (id === 'askbox') ui.askOpen = e.target.open; if (id === 'tcvbox') ui.tcv = e.target.open; if (id === 'planall') ui.planAll = e.target.open; if (id === 'needbox') ui.need = e.target.open; if (id === 'feedall') ui.feedAll = e.target.open; if (id === 'ytall') ui.ytAll = e.target.open; if (id === 'trackbox') ui.trkOpen = e.target.open; }, true);
 let ivTimer = null, rec = null, chunks = [];
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
-  if (!b) return;
+  if (!b) { if (e.target.closest('#s-feed .now a')) { feedHold(); saveA(); } return; }
   if (b.dataset.pl) { planClick(b); return; }
   if (b.dataset.fd) { feedClick(b); return; }
   if (b.dataset.track) { const y = window.scrollY; ui.trkOpen = true; ui.plan = ''; qSet('track', b.dataset.track); saveA(); ui.ivq = null; history.replaceState(null, '', `?p=${encodeURIComponent(PR.id)}&t=${b.dataset.track}`); render(); window.scrollTo(0, y); const on = document.querySelector('.tkc.on'); if (on) on.focus({preventScroll: true}); return; }
