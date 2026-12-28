@@ -265,6 +265,7 @@ function secGap() {
   const ic = {ok: '✓', todo: '!', warn: '✕', chk: '?'};
   return `<p class="lead2">${L('What this programme looks for, next to where you are now. "!" = something to work on, "✕" = a real problem.', '项目要求和你现在的情况对照。"!"＝要补的，"✕"＝真问题。')}</p>
     <div class="gap">${rows.map(([s, k, v, a]) => `<div class="gr ${s}"><span class="ic" aria-hidden="true">${ic[s]}</span><div><b>${esc(k)}</b><p>${esc(v)}</p>${a ? `<p class="act">${a.startsWith('<a') ? a : esc(a)}</p>` : ''}</div></div>`).join('')}</div>
+    ${admitBox()}
     ${SD && SD.extra ? `<h3>${L('Worth knowing', '值得知道')}</h3><ul>${SD.extra.map((x) => `<li>${esc(T2(x))}</li>`).join('')}</ul>` : ''}`;
 }
 
@@ -276,10 +277,10 @@ function secTime() {
   const startProj = NOW > addM(W, -15) ? NOW : addM(W, -15);
   add(NOW, 'tl-profile', 'Fill in your job above and read this whole page once', '在上面填好工作，把这页从头看一遍');
   const pr = projOrder().map(projOf);
-  add(startProj, 'tl-p1', `Start project 1: ${fill(pr[0].en, 'en')}`, `开始项目 1：${fill(pr[0].zh, 'zh')}`, L(`${pr[0].weeks} weeks`, `${pr[0].weeks} 周`));
-  add(addM(W, -9), 'tl-p2', `Finish project 1; start project 2: ${fill(pr[1].en, 'en')}`, `完成项目 1，开始项目 2：${fill(pr[1].zh, 'zh')}`);
+  add(startProj, 'tl-p1', `Latest start for project 1: ${fill(pr[0].en, 'en')}`, `最晚这时开始项目 1：${fill(pr[0].zh, 'zh')}`, L(`${pr[0].weeks} weeks`, `${pr[0].weeks} 周`));
+  add(addM(W, -9), 'tl-p2', `By now project 1 is done; start project 2: ${fill(pr[1].en, 'en')}`, `最晚这时做完项目 1，开始项目 2：${fill(pr[1].zh, 'zh')}`);
   add(addM(W, -6), 'tl-check', 'Re-read the official requirements (they change every year) and pick 3–5 programmes', '重新看一遍官网要求（每年会变），定下 3–5 个要申请的项目');
-  add(addM(W, -4), 'tl-p3', `Finish project 2; do project 3 if time allows: ${fill(pr[2].en, 'en')}`, `完成项目 2；有时间做项目 3：${fill(pr[2].zh, 'zh')}`);
+  add(addM(W, -4), 'tl-p3', `By now project 2 is done; project 3 if time allows: ${fill(pr[2].en, 'en')}`, `最晚这时做完项目 2；有时间做项目 3：${fill(pr[2].zh, 'zh')}`);
   add(addM(W, -3), 'tl-docs', 'Final CV; first draft of essays; ask your two referees; request transcripts and an English-medium letter', '定稿简历；写文书初稿；联系两位推荐人；申请成绩单和英文授课证明');
   if (PR.uni === 'SMU' && !(SD && SD.test && SD.test.none)) add(addM(W, -1), 'tl-mock', 'Do at least 5 full practice tests (section 8)', '至少做 5 套完整模拟考（第 8 部分）');
   add(W, 'tl-apply', `Applications open: submit in the first weeks${PR.uni === 'SMU' ? ' (SMU admits on a rolling basis)' : ''}`, `申请开放：头几周就交${PR.uni === 'SMU' ? '（SMU 滚动录取）' : ''}`, win.approx ? L('date approximate', '日期为估计') : '');
@@ -533,6 +534,7 @@ function secIv() {
   const pool = ivPool(), q = ui.ivq != null ? pool[ui.ivq % pool.length] : null;
   return `<p class="lead2">${esc(SD && SD.interview ? T2(SD.interview) : L('Most Singapore programmes interview shortlisted applicants for 20–30 minutes, in person or by video.', '大多数新加坡项目会面试候选人 20–30 分钟，到校或视频。'))}</p>
     ${personalHints().length ? `<h3>${L('For you in particular', '针对你')}</h3><ul>${personalHints().map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${feedNotes()}
     <h3>${L('Practise out loud', '大声练习')}</h3>
     <div class="ivbox">${q ? `<p class="ivq">${esc(L(q[0], q[1]))}</p><p class="small"><b>${L('They are checking: ', '考察的是：')}</b>${esc(L(q[2], q[3]))} · <b>${L('How to answer: ', '怎么答：')}</b>${esc(L(q[4], q[5]))}</p><p class="timer2" id="ivtimer">2:00</p>` : `<p class="small mute">${L('Press the button for a random question, answer out loud in under 2 minutes, then check yourself.', '点按钮抽一道题，大声在 2 分钟内回答，再自查。')}</p>`}
     <div class="acts"><button type="button" class="btn pri" id="ivnext">${q ? L('Next question', '下一题') : L('Give me a question', '给我一道题')}</button>${q ? `<button type="button" class="btn" id="ivstart">${L('Start the 2-minute timer', '开始 2 分钟计时')}</button>` : ''}${q && window.MediaRecorder && navigator.mediaDevices ? `<button type="button" class="btn" id="ivrec">${ui.rec ? L('Stop recording', '停止录音') : L('Record my answer', '录下我的回答')}</button>` : ''}</div>
@@ -586,7 +588,7 @@ function secJobs() {
 }
 
 // ---------- page assembly ----------
-const ui = {trkOpen: null, plan: '', planAll: false, tcv: true, restore: null, cvpaste: '', ivq: null, rec: false, coursePaste: '', askOpen: true};
+const ui = {trkOpen: null, help: '', need: false, feedAll: false, plan: '', planAll: false, tcv: true, restore: null, cvpaste: '', ivq: null, rec: false, coursePaste: '', askOpen: true};
 const SECS = [['gap', ['Where you stand', '差距检查'], secGap], ['time', ['Timeline', '时间表'], secTime], ['docs', ['Documents', '材料清单'], secDocs], ['cv', ['CV', '简历'], secCV], ['ps', ['Personal statements', '个人陈述'], secPS], ['ref', ['Referees', '推荐人'], secRef],
   ['proj', ['Projects to build', '要打造的项目'], secProj], ['test', ['Admission test', '入学考试'], secTest], ['iv', ['Interview', '面试'], secIv], ['jobs', ['After you get in: internships, jobs and passes', '录取后：找实习、找工作、用哪种准证'], secJobs]];
 function render() {
@@ -599,7 +601,7 @@ function render() {
   }
   IND = industryOf(P.job);
   document.title = `${L('Application prep', '申请准备')}: ${PR.name}`;
-  $('main').innerHTML = secHead() + trackPicker() + `<section class="box" id="s-plan">${secPlan()}</section><div id="b-tcv">${targetBox()}</div>` + secAsk() + `<div id="prog"></div><nav class="toc" aria-label="${L('Sections', '目录')}"><a href="#s-plan">${L('Plan', '准备计划')}</a>${SECS.map(([k, t], i) => `<a href="#s-${k}">${i + 1}. ${esc(L(t[0], t[1]))}</a>`).join('')}</nav>` +
+  $('main').innerHTML = secHead() + trackPicker() + `<section class="box" id="s-plan">${secPlan()}</section><div id="b-tcv">${targetBox()}</div><section class="box" id="s-feed">${feedBox()}</section>` + secAsk() + `<div id="prog"></div><nav class="toc" aria-label="${L('Sections', '目录')}"><a href="#s-plan">${L('Plan', '准备计划')}</a>${SECS.map(([k, t], i) => `<a href="#s-${k}">${i + 1}. ${esc(L(t[0], t[1]))}</a>`).join('')}</nav>` +
     SECS.map(([k, t, f], i) => `<section class="sec" id="s-${k}"><h2><span class="num">${i + 1}</span>${esc(L(t[0], t[1]))}</h2><div id="b-${k}">${f()}</div></section>`).join('');
   progress();
 }
@@ -629,17 +631,19 @@ let numTimer = null;
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'job') { P.job = t.value; clearTimeout(jobTimer); jobTimer = setTimeout(() => { saveProfile(); const keep = document.activeElement && document.activeElement.id === 'job'; const pos = t.selectionStart; IND = industryOf(P.job); $('indhint').innerHTML = indHint(); $('qchips').innerHTML = qChips(); ['gap', 'time', 'proj'].forEach(rerender); refreshOut(); if (keep) { $('job').focus(); try { $('job').setSelectionRange(pos, pos); } catch (err) { /* ignore */ } } }, 600); return; }
+  if (t.dataset.fnote) { feedState().note[t.dataset.fnote] = t.value; saveA(); return; }
   if (t.dataset.pn) { planState().n[t.dataset.pn] = t.value; saveA(); clearTimeout(numTimer); numTimer = setTimeout(() => { if (planDone('dat3')) planSync(); refreshOut(); }, 450); return; }
   if (t.dataset.a) { A[t.dataset.a] = t.value; saveA(); clearTimeout(outTimer); outTimer = setTimeout(refreshOut, 450); return; }
   if (t.id === 'courses') { ui.coursePaste = t.value; clearTimeout(courseTimer); courseTimer = setTimeout(() => { const cs = parseCourses(t.value); if (cs.length) { P.courses = cs; saveProfile(); } $('coursesum').innerHTML = courseSummary(); refreshOut(); }, 700); return; }
   if (t.id === 'cvtext') ui.cvpaste = t.value;
 });
-document.addEventListener('toggle', (e) => { const id = e.target && e.target.id; if (id === 'askbox') ui.askOpen = e.target.open; if (id === 'tcvbox') ui.tcv = e.target.open; if (id === 'planall') ui.planAll = e.target.open; if (id === 'trackbox') ui.trkOpen = e.target.open; }, true);
+document.addEventListener('toggle', (e) => { const id = e.target && e.target.id; if (id === 'askbox') ui.askOpen = e.target.open; if (id === 'tcvbox') ui.tcv = e.target.open; if (id === 'planall') ui.planAll = e.target.open; if (id === 'needbox') ui.need = e.target.open; if (id === 'feedall') ui.feedAll = e.target.open; if (id === 'trackbox') ui.trkOpen = e.target.open; }, true);
 let ivTimer = null, rec = null, chunks = [];
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.pl) { planClick(b); return; }
+  if (b.dataset.fd) { feedClick(b); return; }
   if (b.dataset.track) { const y = window.scrollY; ui.trkOpen = true; ui.plan = ''; qSet('track', b.dataset.track); saveA(); ui.ivq = null; history.replaceState(null, '', `?p=${encodeURIComponent(PR.id)}&t=${b.dataset.track}`); render(); window.scrollTo(0, y); const on = document.querySelector('.tkc.on'); if (on) on.focus({preventScroll: true}); return; }
   if (b.id === 'lang') { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (err) { /* private mode */ } applyLang(); render(); return; }
   if (b.id === 'setplan') { P.plan = PR.id; saveProfile(); render(); return; }
@@ -693,7 +697,8 @@ async function boot() {
   CVS = load(CVSKEY, {}) || {};
   CVC = load(CVCKEY, null) || {};
   A = load(AKEY, {}) || {};
-  try { WATCH = await fetch('data/watch.json', {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)); } catch (e) { WATCH = null; }
+  // the day's figures: official pages, what adverts ask for, open internships. The page works without any of them
+  [WATCH, LEARN, INTERNS] = await Promise.all(['watch', 'learn', 'interns'].map((f) => fetch(`data/${f}.json`, {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   try { const r = await fetch('data/static.json'); S = await r.json(); } catch (e) { $('main').innerHTML = `<p>${L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。')}</p>`; return; }
   const usp = new URLSearchParams(location.search), q = usp.get('p');
   PR = S.programmes.find((p) => p.id === q) || S.programmes.find((p) => p.id === P.plan) || S.programmes.find((p) => p.id === 'smu-master-of-it-in-business-mitb') || S.programmes[0];

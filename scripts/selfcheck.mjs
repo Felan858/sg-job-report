@@ -115,10 +115,14 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
     for (const d of dirs) {
       await page.goto(base + 'index.html?d=' + d.k); await page.waitForTimeout(1200);
       await page.goto(base + 'prep.html'); await page.waitForTimeout(1200);
-      const t = await page.evaluate(() => ({on: ((document.querySelector('.tkc.on b') || {}).textContent || ''), now: (document.getElementById('plan-now') || {innerText: ''}).innerText, cv: document.querySelectorAll('.tcv li').length, plan: [...document.querySelectorAll('.pll [data-pl=open]')].map((x) => x.dataset.id).join(), text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}));
+      const t = await page.evaluate(() => ({on: ((document.querySelector('.tkc.on b') || {}).textContent || ''), now: (document.getElementById('plan-now') || {innerText: ''}).innerText, cv: document.querySelectorAll('.tcv li').length, plan: [...document.querySelectorAll('.pll [data-pl=open]')].map((x) => x.dataset.id).join(), feed: document.querySelectorAll('#feedall li').length, need: (document.querySelector('#needbox summary') || {innerText: ''}).innerText, live: typeof LEARN !== 'undefined' && !!(LEARN && LEARN.need), text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}));
       if (!t.on) bad(`prep page: no direction selected after ${d.k}`);
       badText(`prep page, ${d.k}`, t.text); if (t.wide > 1) bad(`prep page, ${d.k}: ${t.wide}px wider than the screen`);
       if (!t.now || t.cv < 8) bad(`prep page, ${d.k}: the plan or the target CV is empty`);
+      if (t.feed < 4) bad(`prep page, ${d.k}: nothing to watch or follow this week`);
+      if (!/\d+%/.test(t.need)) bad(`prep page, ${d.k}: no figures on what employers ask for`);
+      if (!t.live) warn(`prep page, ${d.k}: the order of the plan does not use the day's adverts`);
+      if (show) console.log(`   plan ${d.k}: ${flat(t.need)} -> ${t.plan.split(',').slice(0, 14).join(' ')}`);
       docs.add(t.on + '|' + t.plan);
       // finishing a task has to bring up the next one
       const nx = await page.evaluate(() => { const h = () => document.getElementById('plan-now').innerText, a = h(); document.querySelector('[data-pl=done]').click(); const b = h(); document.querySelector('.pll .dn [data-pl=open]').click(); document.querySelector('[data-pl=undo]').click(); return [a, b, h()]; });
