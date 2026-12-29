@@ -18,7 +18,8 @@ import {TRACKS, learn} from '../lib/learn.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
 const PAGES_URL = (process.env.PAGES_URL || '').replace(/\/?$/, '/');
-const FULL_EVERY_HOURS = 20;
+// a change of the code should be online in two minutes: it only reads everything again when the last full scan is two days old
+const FULL_EVERY_HOURS = process.env.GITHUB_EVENT_NAME === 'push' ? 48 : 20;
 const MIN_JOBS = 2000;   // a full scan with fewer jobs than this means the site answered badly
 
 const headers = {
@@ -31,7 +32,7 @@ const headers = {
 async function readPrevious(name) {
   if (PAGES_URL.length > 1) {
     try {
-      const r = await fetch(PAGES_URL + 'data/' + name + '?t=' + Date.now());
+      const r = await fetch(PAGES_URL + 'data/' + name + '?t=' + Date.now(), {signal: AbortSignal.timeout(60000)});
       if (r.ok) return await r.json();
     } catch (e) { /* first run, or the site is down */ }
   }
@@ -41,7 +42,7 @@ const write = (name, obj) => fs.writeFileSync(path.join(dataDir, name), JSON.str
 
 async function refreshFx(prev) {
   try {
-    const r = await fetch('https://open.er-api.com/v6/latest/SGD');
+    const r = await fetch('https://open.er-api.com/v6/latest/SGD', {signal: AbortSignal.timeout(20000)});
     const j = await r.json();
     if (j.result !== 'success') throw new Error('fx result ' + j.result);
     // every currency the feed has (about 160), so anyone can plan in their own currency
