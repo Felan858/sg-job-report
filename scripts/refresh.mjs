@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {groupOf} from '../lib/firms.mjs';
 import {F, scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum, scanInterns} from '../lib/mcf.mjs';
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
 import {salesOut} from '../lib/sales.mjs';
@@ -99,7 +100,9 @@ async function refreshOther(prev) {
 }
 const otherP = refreshOther(prevOther);
 const lastFull = prevJobs && prevJobs.full ? new Date(prevJobs.full) : null;
-const wantFull = process.env.FULL === '1' || !prevJobs || prevJobs.v !== 5 || !lastFull || (Date.now() - lastFull) / 3600e3 > FULL_EVERY_HOURS;
+// employers described (industry code, staff, website): a scan of everything fills the gaps when most of them are unknown
+const described = prevJobs && prevJobs.about ? prevJobs.about.filter(Boolean).length / Math.max(1, prevJobs.cos.length) : 0;
+const wantFull = process.env.FULL === '1' || !prevJobs || prevJobs.v !== 5 || described < 0.5 || !lastFull || (Date.now() - lastFull) / 3600e3 > FULL_EVERY_HOURS;
 
 let last = '';
 const onStep = (s) => { if (s !== last) { last = s; console.log(s); } };
@@ -152,7 +155,13 @@ try { if (boardInterns) write('interns.json', internsToday(boardInterns, prevInt
 if (process.env.SHOW_LEARNED) {
   const about = [...clean.values()].filter((r) => r.ci);
   console.log(`employers described: ${about.length} of ${clean.size} ads; with staff ${about.filter((r) => r.ci[1]).length}, with website ${about.filter((r) => r.ci[2]).length}; e.g. ${about.slice(0, 6).map((r) => r.co + ' ' + r.ci.join(' ')).join(' ; ')}`);
+  const by = new Map();
+  for (const r of clean.values()) { const g = groupOf(r.co, (r.ci || [])[0]); if (!g) continue; const o = by.get(r.co) || {g, ci: r.ci || [], t: []}; o.t.push(`${r.title.slice(0, 60)}${r.flags & F.LOCAL ? '!' : ''}${r.flags & F.CONTACT ? '@' : ''}`); by.set(r.co, o); }
+  for (const g of ['bank', 'branch', 'pay', 'sec', 'corp', 'big']) { const l = [...by].filter(([, o]) => o.g === g).sort((a, b) => b[1].t.length - a[1].t.length); console.log(`GROUP ${g}: ${l.length} employers, ${l.reduce((s, [, o]) => s + o.t.length, 0)} ads`); for (const [co, o] of l.slice(0, 400)) console.log(`  ${g} | ${co} | ${o.ci.join(' ')} | ${o.t.length} | ${o.t.slice(0, 5).join(' ; ').slice(0, 260)}`); }
+  const other6 = new Map(); for (const r of clean.values()) if (r.ci && /^6[3-6]/.test(r.ci[0]) && !groupOf(r.co, r.ci[0])) other6.set(r.co, r.ci[0]);
+  console.log(`not in a group though in finance: ${[...other6].map((x) => x.join(' ')).join(' ; ').slice(0, 6000)}`);
   const it = await scanInterns({headers}).catch((e) => ({error: e.message}));
+  if (it && it.list) { const l = it.list.filter((x) => { const g = groupOf(x.co, (x.ci || [])[0]); return g && g !== 'big'; }); console.log(`INTERNS in the groups: ${l.length}`); for (const x of l) console.log('  ' + [groupOf(x.co, (x.ci || [])[0]), x.co, x.title, (x.mo || []).join('-'), (x.pay || []).join('-'), x.flags, x.posted].join(' | ')); }
   if (!it || it.error) console.log('internships on the portal:', it ? it.error : 'the feed ignored the question');
   else console.log(`internships on the portal: ${it.list.length} of ${it.total}; months given ${it.list.filter((x) => x.mo).length}; locals only ${it.list.filter((x) => x.flags & F.LOCAL).length}; with a contact ${it.list.filter((x) => x.flags & F.CONTACT).length}\n${it.list.slice(0, 12).map((x) => '   ' + [x.title, x.co, (x.ci || []).join(' '), (x.mo || []).join('-'), (x.pay || []).join('-')].join(' | ')).join('\n')}`);
 }
