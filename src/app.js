@@ -1162,7 +1162,7 @@ function trendTxt(k) {
   const last = h[h.length - 1], from = h.length > 7 ? h[h.length - 8] : h[0];
   if (h.length < 4) return `<p class="small mute">${esc(L(`Figures for each track are kept every day since ${h[0].d}; how they move shows here after a few days.`, `从 ${h[0].d} 起每天记录每个方向的数字，几天后这里会显示涨跌。`))}</p>`;
   const a = from[k], b = last[k], s0 = (n) => (n > 0 ? '+' + fmt(n) : n < 0 ? '−' + fmt(-n) : L('no change', '没变'));
-  return `<p class="small mute">${esc(L(`Since ${from.d}: ads on the market ${s0(b[0] - a[0])}, jobs on company sites ${s0(b[1] - a[1])}, median pay ${s0(b[2] - a[2])}.`, `和 ${from.d} 比：市场广告 ${s0(b[0] - a[0])}，公司官网职位 ${s0(b[1] - a[1])}，中位月薪 ${s0(b[2] - a[2])}。`))}</p>`;
+  return `<p class="small mute">${esc(L(`Since ${from.d}: ads on the market ${s0(b[0] - a[0])}, median pay ${s0(b[2] - a[2])}.`, `和 ${from.d} 比：市场广告 ${s0(b[0] - a[0])}，中位月薪 ${s0(b[2] - a[2])}。`))}</p>`;
 }
 // after a pick: say what changed, in numbers
 function pickNote(was) {

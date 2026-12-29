@@ -73,7 +73,7 @@ function internTracks(title, cats, fin) {
 async function portalInterns() {
   const got = await scanInterns({headers}).catch((e) => { console.log('internships on the portal not read:', e.message); return null; });
   if (!got) return null;
-  const rows = got.list.map((j) => ({...j, g: placeOf(j.co, (j.ci || [])[0], j.title)})).filter((j) => j.g && j.g !== 'big' && !(j.flags & (F.AGENCY | F.SALES)) && !salesTitle(j.title, j.co));
+  const rows = got.list.map((j) => ({...j, g: placeOf(j.co, (j.ci || [])[0], j.title)})).filter((j) => j.g && j.g !== 'big' && !(j.flags & F.SALES) && !(j.g === 'other' && (j.flags & F.AGENCY)) && !salesTitle(j.title, j.co));
   console.log(`internships on the portal: ${got.list.length} of ${got.total}; at banks, payment firms, funds and corporate services: ${rows.length}`);
   return rows.map((j) => ({id: j.id, title: j.title, co: j.co, url: j.url, posted: Date.parse(j.posted) || null, cats: j.cats, fin: true, fl: j.flags, lg: j.langs, sk: [...new Set(j.skills.flatMap(skillsIn))], g: j.g, mo: j.mo, pay: j.pay, web: (j.ci || [])[2] || '', staff: (j.ci || [])[1] || 0}));
 }
