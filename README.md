@@ -8,7 +8,7 @@ A standalone website about one question: what does SMU's Master of IT in Busines
 - Job data: a GitHub Actions job re-reads employers' career sites and MyCareersFuture once a day and publishes the site with the new data; it can also be run on demand from the page (see below).
 - It does not use Claude and costs no Claude usage. To add features later, ask Claude to change this repository.
 
-Until 28 December 2026 the site compared about 290 master's programmes at six universities. That version is kept under the tag [`before-mitb-only`](https://github.com/Felan858/sg-job-report/tree/before-mitb-only).
+Until 28 December 2026 the site compared about 290 master's programmes at six universities. That version is still in the history, at commit [`85cc3b0`](https://github.com/Felan858/sg-job-report/tree/85cc3b048a691e9442aefc6032fefaad642a53c3).
 
 ## The main page
 
@@ -164,7 +164,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 - 职位数据：GitHub Actions 每天读取一次各公司官网的招聘和 MyCareersFuture，再把带新数据的网站发布出去；也可以从网页上随时启动（见下文）。
 - 不依赖 Claude，也不消耗 Claude 的额度。以后想加功能，让 Claude 改这个仓库就行。
 
-2026 年 12 月 28 日以前，网站比较的是六所大学约 290 个硕士项目。那一版保存在标签 [`before-mitb-only`](https://github.com/Felan858/sg-job-report/tree/before-mitb-only) 里。
+2026 年 12 月 28 日以前，网站比较的是六所大学约 290 个硕士项目。那一版还在历史记录里：[`85cc3b0`](https://github.com/Felan858/sg-job-report/tree/85cc3b048a691e9442aefc6032fefaad642a53c3)。
 
 ## 主页
 
