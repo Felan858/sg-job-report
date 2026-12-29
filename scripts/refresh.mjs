@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {F, scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum} from '../lib/mcf.mjs';
+import {F, scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum, scanInterns} from '../lib/mcf.mjs';
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
 import {salesOut} from '../lib/sales.mjs';
 import {dupesOut} from '../lib/dedupe.mjs';
@@ -149,6 +149,13 @@ const other = await otherP;
 try { write('learn.json', learnToday(clean, other, prevLearn)); } catch (e) { console.log('learning step failed, keeping the previous one:', e.message); if (prevLearn) write('learn.json', prevLearn); }
 if (other) write('other.json', other);
 try { if (boardInterns) write('interns.json', internsToday(boardInterns, prevInterns)); else if (prevInterns) write('interns.json', prevInterns); } catch (e) { console.log('internships: keeping the previous list:', e.message); if (prevInterns) write('interns.json', prevInterns); }
+if (process.env.SHOW_LEARNED) {
+  const about = [...clean.values()].filter((r) => r.ci);
+  console.log(`employers described: ${about.length} of ${clean.size} ads; with staff ${about.filter((r) => r.ci[1]).length}, with website ${about.filter((r) => r.ci[2]).length}; e.g. ${about.slice(0, 6).map((r) => r.co + ' ' + r.ci.join(' ')).join(' ; ')}`);
+  const it = await scanInterns({headers}).catch((e) => ({error: e.message}));
+  if (!it || it.error) console.log('internships on the portal:', it ? it.error : 'the feed ignored the question');
+  else console.log(`internships on the portal: ${it.list.length} of ${it.total}; months given ${it.list.filter((x) => x.mo).length}; locals only ${it.list.filter((x) => x.flags & F.LOCAL).length}; with a contact ${it.list.filter((x) => x.flags & F.CONTACT).length}\n${it.list.slice(0, 12).map((x) => '   ' + [x.title, x.co, (x.ci || []).join(' '), (x.mo || []).join('-'), (x.pay || []).join('-')].join(' | ')).join('\n')}`);
+}
 const size = fs.statSync(path.join(dataDir, 'jobs.json')).size;
 console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skills.length} skill tags, ${packed.cos.length} employers, ${(size / 1e6).toFixed(1)} MB`);
 
