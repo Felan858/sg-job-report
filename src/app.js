@@ -22,8 +22,8 @@ const T = {
   othH: ['More jobs: employers\' own career sites', '更多职位：公司官网招聘页'], othSen: ['Show senior titles', '显示高职级'],
   srcNote: ['Job counts come from MyCareersFuture: MOM requires employers to advertise there for at least 14 days before applying for an EP or S Pass, so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed and their terms forbid automatic collection, so the links under each direction open their live results for the same search. Jobs from employers\' own career sites are listed under the job list.',
     '职位数来自 MyCareersFuture：MOM 规定雇主申请 EP 或 S Pass 前必须先在上面登满 14 天，所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款也禁止自动抓取，所以每个方向下面的链接直接打开它们同一搜索的实时结果。公司官网招聘页的职位列在职位清单下面。'],
-  srcNotePass: ['A company that wants to get a foreigner a pass must first advertise on the government portal, so banks and small firms can be seen there. What kind of firm it is comes from its official industry code. LinkedIn, JobStreet, Indeed and Glassdoor do not let programs copy their ads, so the page opens their results instead.',
-    '公司想给外国人办准证，得先在政府招聘网登广告，所以银行和中小公司在那里都看得到。是哪一类公司，按它登记的行业代码分。LinkedIn、JobStreet、Indeed、Glassdoor 不让程序复制它们的广告，所以这里直接替你打开它们的搜索结果。'],
+  srcNotePass: ['A company that wants to get a foreigner a pass must first advertise on the government portal, so most jobs open to foreigners are there. Internships need no such advert, and many banks put theirs only on their own site, JobStreet or LinkedIn. What kind of firm it is comes from its official industry code. LinkedIn, JobStreet, Indeed and Glassdoor do not let programs copy their ads, so the page opens their results instead.',
+    '公司想给外国人办准证，得先在政府招聘网登广告，所以招外国人的正职大多在那里。实习不用先登，很多银行只登在自己官网、JobStreet、LinkedIn。是哪一类公司，按它登记的行业代码分。LinkedIn、JobStreet、Indeed、Glassdoor 不让程序复制它们的广告，所以这里直接替你打开它们的搜索结果。'],
   prepLink: ['My CV', '我的简历'],
   refresh: ['Refresh data', '刷新数据'], refreshing: ['Refreshing…', '刷新中…'],
   copied: ['Copied', '已复制'],
@@ -1208,11 +1208,13 @@ function renderSummary() {
 // ---------- links to the same search on other job sites ----------
 const FIN_RX = /financ|bank|kyc|aml|complian|fund|invest|account|audit|risk|treasur|trading|wealth|insur|actuar/i;
 const slugOf = (q) => q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const siteLinks = (q0, intern) => {
+// inCat: JobStreet's own category for the search (part of the address, as the site writes it)
+const JS_BANK = '-in-banking-financial-services';
+const siteLinks = (q0, intern, inCat = '') => {
   const q = String(q0).replace(/[\/&,]+/g, ' ').replace(/\s+/g, ' ').trim(), e = encodeURIComponent(q), slug = slugOf(q);
   return !slug ? [] : [
     ['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${e}&location=Singapore&geoId=102454443&f_E=${intern ? '1' : '2%2C3'}`],
-    ['JobStreet', `https://sg.jobstreet.com/${slug}-jobs`],
+    ['JobStreet', `https://sg.jobstreet.com/${slug}-jobs${inCat}`],
     ['Indeed', `https://sg.indeed.com/jobs?q=${e}&l=Singapore`],
     ['Glassdoor', `https://www.glassdoor.sg/Job/singapore-${slug}-jobs-SRCH_IL.0,9_IC3235921_KO10,${10 + slug.length}.htm`],
   ];
@@ -1223,8 +1225,10 @@ function searchTitles(d) {
   const tg = d.tg, out = tg.type === 'trk' ? tg.tk.q.slice() : tg.type === 'kw' ? [(tg.toks || []).join(' ') || tg.label] : [...new Set([...titlesOf(d, R.after, 3), (CAT.get(tg.id) || [])[1] || tg.label])].slice(0, 3);
   return out.map((x) => x.replace(/\b[a-z]/g, (c) => c.toUpperCase()));
 }
+// every internship in banking and finance on the job sites: most banks don't put theirs on the government portal
+const bankInterns = () => { const l = siteLinks('bank operations or compliance intern', true), any = siteLinks('intern', true, JS_BANK), b = siteLinks('bank intern', true); return [any[1], l[0], b[2], b[3]]; };
 function extLinks(d) {
-  const ts = searchTitles(d), zh = R.u.langs.has('zh') || R.u.langs.has('yue'), its = (d.tg.tk && d.tg.tk.qi) || [], rows = [...its.map((x) => [x, siteLinks(x, true)]), ...ts.map((x) => [x, siteLinks(x)])].filter(([, l]) => l.length);
+  const ts = searchTitles(d), zh = R.u.langs.has('zh') || R.u.langs.has('yue'), its = (d.tg.tk && d.tg.tk.qi) || [], fta = d.tg.id === 'fta', rows = [...(fta ? [[L('All internships in banking and finance', '银行、金融业的全部实习'), bankInterns()]] : []), ...its.map((x) => [x, siteLinks(x, true, fta ? JS_BANK : '')]), ...ts.map((x) => [x, siteLinks(x)])].filter(([, l]) => l.length);
   if (!rows.length) return '';
   if (zh) rows.push([L(`${ts[0]}, Mandarin needed`, `${ts[0]}（要会中文的）`), siteLinks('mandarin ' + ts[0]).slice(0, 3)]);
   const q = ts[0], more = [[L('Google Jobs (gathers many sites)', 'Google 职位（汇总各网站）'), `https://www.google.com/search?q=${encodeURIComponent(q + ' jobs Singapore')}&ibp=htl;jobs`]];
@@ -1359,7 +1363,7 @@ function applyLinks(r) {
   const open = `target="_blank" rel="noopener" data-open="${esc(r.id)}"`;
   if (!r.portal) return `<a href="${esc(r.url)}" ${open}>${L('Apply on their site', '去官网投')}</a>`;
   if (R.cit) return `<a href="${esc(r.url)}" ${open}>${L('Apply on MyCareersFuture', '去 MyCareersFuture 投')}</a>`;
-  const q = (r.intern ? `${coName(r.co)} intern` : `${qTitle(r.t)} ${coName(r.co)}`).trim(), l = siteLinks(q, r.intern), mail = r.fl & FL.CONTACT;
+  const q = adWords(r).trim(), l = siteLinks(q, r.intern), mail = r.fl & FL.CONTACT;
   return `<div class="lk sm">${/^https?:\/\/[\w.-]+\.[a-z]{2,}/i.test(r.web || '') ? `<a href="${esc(r.web)}" ${open}>${L('Their site', '公司官网')}</a>` : ''}${linkRow([...l.slice(0, 2), ['Google', `https://www.google.com/search?q=${encodeURIComponent(q + ' Singapore careers')}`]])}</div><a class="small adv" href="${esc(r.url)}" ${open}>${mail ? L('The advert (has an e-mail or link to apply)', '看广告（里面写了投递邮箱或网址）') : L('The advert', '看广告')}</a>`;
 }
 const payTxt = (r) => (r.mn ? `S$${fmt(r.mn)}${r.mx && r.mx !== r.mn ? '–' + fmt(r.mx) : ''}` : '—');
@@ -1369,12 +1373,18 @@ function grpChips(rows) {
   for (const r of rows) n.set(r.g, (n.get(r.g) || 0) + 1);
   return `<div class="chips" role="group" aria-label="${L('Kind of employer', '哪一类公司')}"><button type="button" class="chip" data-grp="" aria-pressed="${!on}">${L('All', '全部')} ${fmt(rows.length)}</button>${FIRMS.GROUPS.filter((g) => n.has(g.k)).map((g) => `<button type="button" class="chip" data-grp="${g.k}" aria-pressed="${on === g.k}">${esc(grpName(g.k))} ${fmt(n.get(g.k))}</button>`).join('')}</div>`;
 }
+// the words that find one advert again on another site
+const adWords = (r) => {
+  const t = r.intern ? r.t.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^\w\s&+#.]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 7).join(' ') : qTitle(r.t), co = coName(r.co);
+  return ` ${t} `.toLowerCase().includes(` ${co} `.toLowerCase()) ? t : `${t} ${co}`;
+};
 function internTable(d, all) {
   const on = chosenGrp(all.both), rows = all.ints.filter((r) => !on || r.g === on), key = 'i:' + d.tg.key, n = ui.siteN.get(key) || 8, shown = rows.slice(0, n);
   const head = `<h3 class="sub">${esc(L(`Internships open today: ${fmt(rows.length)}`, `实习：今天开着 ${fmt(rows.length)} 个`))}</h3>`;
-  if (!rows.length) return head + `<p class="small mute">${esc(L('None today among these employers. The banks\' yearly programmes are below.', '这些公司今天没有。银行每年固定招的在下面。'))}</p>`;
+  const more = d.tg.id === 'fta' ? (([js, li]) => `<p class="small">${esc(L('Most banks don\'t put their internships on the portal. See all of them here:', '多数银行的实习不登政府网，全部的在这里看：'))} <a href="${esc(js[1])}" target="_blank" rel="noopener">${L('JobStreet, banking and finance', 'JobStreet 银行金融业实习')}</a> · <a href="${esc(li[1])}" target="_blank" rel="noopener">${L('LinkedIn, bank operations and compliance', 'LinkedIn 银行运营和合规实习')}</a></p>`)(bankInterns()) : '';
+  if (!rows.length) return head + `<p class="small mute">${esc(L('None today among these employers. The banks\' yearly programmes are below.', '这些公司今天没有。银行每年固定招的在下面。'))}</p>` + more;
   return head + `<div class="scroll"><table class="stack"><thead><tr><th>${L('Internship', '实习')}</th><th class="n">${L('How long', '多久')}</th><th class="n">${L('Pay a month', '月薪')}</th><th>${L('Posted', '发布')}</th><th>${L('Where to apply', '去哪投')}</th></tr></thead><tbody>${shown.map((r) => `<tr><td><span class="tag t-mute">${esc(grpName(r.g))}</span> <span class="jt">${esc(r.t)}</span><br><span class="small mute">${esc(r.co)}${r.n > 1 ? esc(L(` · ${r.n} ads with this name`, ` · 同名的有 ${r.n} 个`)) : ''}</span>${r.lg.some(zhU) ? `<br><span class="tag t-main">${L('Chinese needed: you have it', '要会中文，你有优势')}</span>` : ''}</td><td class="n">${r.mo ? `${r.mo[0] === r.mo[1] ? r.mo[0] : r.mo.join('–')} ${L('months', '个月')}${r.mo[1] >= 6 ? `<br><span class="tag t-ok">${L('long enough for MITB', '够 MITB 要的半年')}</span>` : ''}` : L('not stated', '没写')}</td><td class="n">${payTxt(r)}</td><td class="small nw">${esc(agoMs(r.at))}</td><td>${applyLinks(r)}</td></tr>`).join('')}</tbody></table></div>`
-    + (rows.length > n ? `<button class="more" type="button" data-moresite="${esc(key)}">${esc(L(`Show more (${fmt(rows.length - n)} left)`, `再显示一些（还有 ${fmt(rows.length - n)} 个）`))}</button>` : '');
+    + (rows.length > n ? `<button class="more" type="button" data-moresite="${esc(key)}">${esc(L(`Show more (${fmt(rows.length - n)} left)`, `再显示一些（还有 ${fmt(rows.length - n)} 个）`))}</button>` : '') + more;
 }
 // the programmes banks run every year (lib/banks.mjs)
 function programmes() {
@@ -1454,7 +1464,7 @@ function dirBody(d, sc) {
   // a direction that can be picked but isn't: offer to switch the whole page to it
   const sw = R.focus && d !== R.focus && R.picks.includes(d) ? `<p><button type="button" class="pick" data-dir="${esc(d.tg.key)}">${esc(L(`Switch the page to ${dirName(d)}`, `整页换成「${dirName(d)}」`))}</button></p>` : '';
   const {rows: jobs, left} = openList(d, scen), ints = internRows(d), all = {jobs, ints, left, both: [...ints, ...jobs.filter((r) => SITE_OK.includes(r.k))]}, c = scen === 'now' ? d.n : d.a;
-  const how = R.cit ? '' : `<p class="small mute">${esc(L('Most of these come from the government portal, where only citizens and PRs can press Apply. Use the links in each row to find the same job on the company\'s site, LinkedIn or JobStreet; where the advert gives an e-mail address, send your CV there.', '名单里大部分来自政府招聘网，那边的"申请"按钮只有公民和 PR 能用。点每行的链接，去公司官网、LinkedIn、JobStreet 找同一个岗位投；广告里写了邮箱的，直接把简历发过去。'))}</p>`;
+  const how = R.cit ? '' : `<p class="small mute">${esc(L('Most of these come from the government portal, where only citizens and PRs can press Apply. Use the links in each row to find the same job on JobStreet, LinkedIn or the company\'s site. If it is on none of them, it was only put on the portal: write to the company, or to the e-mail address in the advert.', '名单里大部分来自政府招聘网，那边的"申请"按钮只有公民和 PR 能用。点每行的链接，在 JobStreet、LinkedIn 或公司官网找同一个岗位投。都搜不到，就是它只登了政府网：直接写邮件给公司，广告里写了邮箱的就发到那里。'))}</p>`;
   return sw + grpChips(all.both) + how + (mitb ? internTable(d, all) + programmes() : '') + jobTable(d, all, scen) + extLinks(d) + firmList()
     + `<details class="mk" data-mk="${esc(d.tg.key)}"${ui.open.has('mk:' + d.tg.key) ? ' open' : ''}><summary>${esc(L(`The whole market: ${fmt(d.idx.length)} ads of any employer${d.med ? `, median pay S$${fmt(d.med)}` : ''}; ${fmt(c.fit + c.stretch)} within your reach`, `看行情：什么公司都算，同类广告 ${fmt(d.idx.length)} 个${d.med ? `，中位月薪 S$${fmt(d.med)}` : ''}，对得上你的 ${fmt(c.fit + c.stretch)} 个`))}</summary><p class="small mute">${esc(L('Agencies and other industries included. Use it to see what this work pays.', '猎头和别的行业也在里面，用来看工资。'))}</p>${marketTable(d, sc)}</details>`;
 }
