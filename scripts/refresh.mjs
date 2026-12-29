@@ -7,10 +7,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {groupOf} from '../lib/firms.mjs';
+import {groupOf, placeOf, workOf, internWork} from '../lib/firms.mjs';
 import {F, scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum, scanInterns} from '../lib/mcf.mjs';
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
-import {salesOut} from '../lib/sales.mjs';
+import {salesOut, salesTitle} from '../lib/sales.mjs';
 import {dupesOut} from '../lib/dedupe.mjs';
 import {tracksOf} from '../lib/tracks.mjs';
 import {VKEY, skillsIn} from '../lib/skills.mjs';
@@ -69,13 +69,21 @@ function internTracks(title, cats, fin) {
   if (/\bdata\b|analytics|business intelligence/i.test(title)) k.add('dsa');
   return [...k];
 }
+// internships on the government portal (the same feed as the jobs), at banks and the smaller firms around them only
+async function portalInterns() {
+  const got = await scanInterns({headers}).catch((e) => { console.log('internships on the portal not read:', e.message); return null; });
+  if (!got) return null;
+  const rows = got.list.map((j) => ({...j, g: placeOf(j.co, (j.ci || [])[0], j.title)})).filter((j) => j.g && j.g !== 'big' && !(j.flags & (F.AGENCY | F.SALES)) && !salesTitle(j.title, j.co));
+  console.log(`internships on the portal: ${got.list.length} of ${got.total}; at banks, payment firms, funds and corporate services: ${rows.length}`);
+  return rows.map((j) => ({id: j.id, title: j.title, co: j.co, url: j.url, posted: Date.parse(j.posted) || null, cats: j.cats, fin: true, fl: j.flags, lg: j.langs, sk: [...new Set(j.skills.flatMap(skillsIn))], g: j.g, mo: j.mo, pay: j.pay, web: (j.ci || [])[2] || '', staff: (j.ci || [])[1] || 0}));
+}
 function internsToday(list, prev) {
   const seen = new Set((prev && prev.seen) || []), months = structuredClone((prev && prev.months) || {});
-  const rows = list.map((j) => ({t: j.title, co: j.co, u: j.url, p: j.posted ? sgDate(new Date(j.posted)) : '', k: internTracks(j.title.replace(/\b(?:intern(?:ship)?s?|industrial (?:placement|attachment))\b/gi, ' '), j.cats, j.fin), sk: (j.sk || []).map((i) => VKEY[i]), fl: j.fl || 0, id: j.id}));
+  const rows = list.map((j) => ({t: j.title, co: j.co, u: j.url, p: j.posted ? sgDate(new Date(j.posted)) : '', k: internTracks(j.title.replace(/\b(?:intern(?:ship)?s?|industrial (?:placement|attachment))\b/gi, ' '), j.cats, j.fin), sk: (j.sk || []).map((i) => VKEY[i]), fl: j.fl || 0, id: j.id, g: j.g || groupOf(j.co) || 'other', ...(j.mo ? {mo: j.mo} : {}), ...(j.pay ? {pay: j.pay} : {}), ...((j.lg || []).length ? {lg: j.lg} : {}), ...(j.web ? {w: j.web} : {}), ...(j.staff ? {st: j.staff} : {})})).filter((r) => r.g !== 'big').map((r) => (internWork(r.t) && !r.k.includes('fta') ? {...r, k: [...r.k, 'fta']} : !internWork(r.t) ? {...r, k: r.k.filter((k) => k !== 'fta')} : r));
   for (const r of rows) if (!seen.has(r.id)) { seen.add(r.id); const m = (r.p || today).slice(0, 7); months[m] = months[m] || {n: 0}; months[m].n++; for (const k of r.k) months[m][k] = (months[m][k] || 0) + 1; }
   const n = Object.fromEntries(TRACKS.map((k) => [k, rows.filter((r) => r.k.includes(k)).length]));
-  console.log(`internships on career sites: ${rows.length}, by track ${JSON.stringify(n)}`);
-  return {v: 1, date: today, n, list: rows.map(({id, ...r}) => r).slice(0, 300), months, seen: [...seen].slice(-3000)};
+  console.log(`internships open: ${rows.length}, by track ${JSON.stringify(n)}`);
+  return {v: 1, date: today, n, list: rows.map(({id, ...r}) => r).slice(0, 400), months, seen: [...seen].slice(-3000)};
 }
 
 // employers' own career sites (public job-board feeds) and, when a key is set, Adzuna -> data/other.json
@@ -151,19 +159,14 @@ const other = await otherP;
 // show their track; one line a day of figures for each track shows how it moves
 try { write('learn.json', learnToday(clean, other, prevLearn)); } catch (e) { console.log('learning step failed, keeping the previous one:', e.message); if (prevLearn) write('learn.json', prevLearn); }
 if (other) write('other.json', other);
-try { if (boardInterns) write('interns.json', internsToday(boardInterns, prevInterns)); else if (prevInterns) write('interns.json', prevInterns); } catch (e) { console.log('internships: keeping the previous list:', e.message); if (prevInterns) write('interns.json', prevInterns); }
+const portal = await portalInterns();
+try { if (boardInterns && portal) write('interns.json', internsToday([...boardInterns, ...portal], prevInterns)); else if (prevInterns) write('interns.json', prevInterns); } catch (e) { console.log('internships: keeping the previous list:', e.message); if (prevInterns) write('interns.json', prevInterns); }
+// what the page lists: every advert of the day at the kinds of employers it covers (for checking by eye)
 if (process.env.SHOW_LEARNED) {
-  const about = [...clean.values()].filter((r) => r.ci);
-  console.log(`employers described: ${about.length} of ${clean.size} ads; with staff ${about.filter((r) => r.ci[1]).length}, with website ${about.filter((r) => r.ci[2]).length}; e.g. ${about.slice(0, 6).map((r) => r.co + ' ' + r.ci.join(' ')).join(' ; ')}`);
-  const by = new Map();
-  for (const r of clean.values()) { const g = groupOf(r.co, (r.ci || [])[0]); if (!g) continue; const o = by.get(r.co) || {g, ci: r.ci || [], t: []}; o.t.push(`${r.title.slice(0, 60)}${r.flags & F.LOCAL ? '!' : ''}${r.flags & F.CONTACT ? '@' : ''}`); by.set(r.co, o); }
-  for (const g of ['bank', 'branch', 'pay', 'sec', 'corp', 'big']) { const l = [...by].filter(([, o]) => o.g === g).sort((a, b) => b[1].t.length - a[1].t.length); console.log(`GROUP ${g}: ${l.length} employers, ${l.reduce((s, [, o]) => s + o.t.length, 0)} ads`); for (const [co, o] of l.slice(0, 400)) console.log(`  ${g} | ${co} | ${o.ci.join(' ')} | ${o.t.length} | ${o.t.slice(0, 5).join(' ; ').slice(0, 260)}`); }
-  const other6 = new Map(); for (const r of clean.values()) if (r.ci && /^6[3-6]/.test(r.ci[0]) && !groupOf(r.co, r.ci[0])) other6.set(r.co, r.ci[0]);
-  console.log(`not in a group though in finance: ${[...other6].map((x) => x.join(' ')).join(' ; ').slice(0, 6000)}`);
-  const it = await scanInterns({headers}).catch((e) => ({error: e.message}));
-  if (it && it.list) { const l = it.list.filter((x) => { const g = groupOf(x.co, (x.ci || [])[0]); return g && g !== 'big'; }); console.log(`INTERNS in the groups: ${l.length}`); for (const x of l) console.log('  ' + [groupOf(x.co, (x.ci || [])[0]), x.co, x.title, (x.mo || []).join('-'), (x.pay || []).join('-'), x.flags, x.posted].join(' | ')); }
-  if (!it || it.error) console.log('internships on the portal:', it ? it.error : 'the feed ignored the question');
-  else console.log(`internships on the portal: ${it.list.length} of ${it.total}; months given ${it.list.filter((x) => x.mo).length}; locals only ${it.list.filter((x) => x.flags & F.LOCAL).length}; with a contact ${it.list.filter((x) => x.flags & F.CONTACT).length}\n${it.list.slice(0, 12).map((x) => '   ' + [x.title, x.co, (x.ci || []).join(' '), (x.mo || []).join('-'), (x.pay || []).join('-')].join(' | ')).join('\n')}`);
+  const list = [...clean.values()].map((r) => ({r, g: placeOf(r.co, (r.ci || [])[0], r.title)})).filter((x) => x.g && x.g !== 'big');
+  const by = {}; for (const x of list) by[x.g] = (by[x.g] || 0) + 1;
+  console.log(`employers described: ${[...clean.values()].filter((r) => r.ci).length} of ${clean.size} ads; at the kinds of employers listed: ${list.length} ${JSON.stringify(by)}`);
+  for (const {r, g} of list) if (workOf(r.title) || g === 'other') console.log('DUMP ' + JSON.stringify({g, w: workOf(r.title), ...r}));
 }
 const size = fs.statSync(path.join(dataDir, 'jobs.json')).size;
 console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skills.length} skill tags, ${packed.cos.length} employers, ${(size / 1e6).toFixed(1)} MB`);
