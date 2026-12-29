@@ -161,14 +161,11 @@ try { write('learn.json', learnToday(clean, other, prevLearn)); } catch (e) { co
 if (other) write('other.json', other);
 const portal = await portalInterns();
 try { if (boardInterns && portal) write('interns.json', internsToday([...boardInterns, ...portal], prevInterns)); else if (prevInterns) write('interns.json', prevInterns); } catch (e) { console.log('internships: keeping the previous list:', e.message); if (prevInterns) write('interns.json', prevInterns); }
-// what the page lists: every advert of the day at the kinds of employers it covers (for checking by eye)
+// how many of the day's adverts are at the kinds of employers the page lists
 if (process.env.SHOW_LEARNED) {
   const list = [...clean.values()].map((r) => ({r, g: placeOf(r.co, (r.ci || [])[0], r.title)})).filter((x) => x.g && x.g !== 'big');
   const by = {}; for (const x of list) by[x.g] = (by[x.g] || 0) + 1;
   console.log(`employers described: ${[...clean.values()].filter((r) => r.ci).length} of ${clean.size} ads; at the kinds of employers listed: ${list.length} ${JSON.stringify(by)}`);
-  for (const {r, g} of list) if (workOf(r.title) || g === 'other') console.log('DUMP ' + JSON.stringify({g, w: workOf(r.title), ...r}));
-  try { for (const x of JSON.parse(fs.readFileSync(path.join(dataDir, 'interns.json'), 'utf8')).list) console.log('DUMPI ' + JSON.stringify(x)); } catch (e) { /* not written this time */ }
-  if (other) for (const x of other.jobs) console.log('DUMPO ' + JSON.stringify(x));
 }
 const size = fs.statSync(path.join(dataDir, 'jobs.json')).size;
 console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skills.length} skill tags, ${packed.cos.length} employers, ${(size / 1e6).toFixed(1)} MB`);

@@ -476,7 +476,7 @@ const LOGCOLS = () => (isAv() ? L('Week\tShifts\tFlights\tPassengers (about)\tCa
 const dayTxt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // ---------- internships while you study: which kind, when, what they ask for ----------
-// written from adverts and career pages read in December 2026 (Changi Airport Group, SATS, SGX, Shopee, Apple, ByteDance)
+// written from adverts and career pages read in December 2026 (airport companies, the exchange, banks and payment firms)
 const INTERN = {
   dt: [
     {rank: ['First choice', '最该投'], en: 'Digital operations and process improvement', zh: '运营数字化、流程改进', q: ['Operations Digitalisation Intern', 'Process Improvement Intern', 'Operational Excellence Intern'],

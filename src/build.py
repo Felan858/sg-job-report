@@ -30,12 +30,15 @@ def build():
                 lib('sales.mjs', 'SALES', 'salesTitle, salesText, salesCompanies, salesCoRow, salesOut', 'sales-job rules'),
                 lib('dedupe.mjs', 'DEDUPE', 'dupesOut, normTitle, normCo', 'duplicate-ad rules'),
                 lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, MITB_TRACKS, tracksOf, rankTracks, trackWhy, trackTag, GOALS, workKind, majorKindOf', 'MITB tracks'),
-                lib('employers.mjs', 'EMPL', 'BY_CAT, employerLinks', "large employers' own career sites"),
+                lib('firms.mjs', 'FIRMS', 'GROUPS, WORK, groupOf, placeOf, shortName, workOf, pickInterns', 'kinds of employers and of work'),
+                lib('banks.mjs', 'BANKS', 'READ_ON, PASS, PROGRAMMES, PARTNERS', "the banks' yearly internships"),
                 lib('skills.mjs', 'SKILLS', 'VOC, VKEY, VIDX, skillsIn, TEACH', 'skills recognised in adverts'),
                 src('app.js'))
     prep_page = page(PREP / 'prep-head.html',
                      lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, GOALS, workKind, majorKindOf', 'MITB tracks'),
-                     lib('employers.mjs', 'EMPL', 'employerLinks', "large employers' own career sites"),
+                     lib('employers.mjs', 'EMPL', 'employerLinks', "banks' own career sites"),
+                     lib('firms.mjs', 'FIRMS', 'GROUPS, shortName, pickInterns', 'kinds of employers and of work'),
+                     lib('banks.mjs', 'BANKS', 'READ_ON, PASS, PROGRAMMES, PARTNERS', "the banks' yearly internships"),
                      '\n'.join(prep(f) for f in ('content.js', 'track.js', 'gen.js', 'cases.js', 'plan.js', 'cv.js', 'prepare.js', 'prep.js')))
     test_page = page(PREP / 'test-head.html', '\n'.join(prep(f) for f in ('verbal.js', 'test.js')))
     return {'index.html': main, 'prep.html': prep_page, 'test.html': test_page}

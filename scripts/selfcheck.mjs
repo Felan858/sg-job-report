@@ -2,7 +2,7 @@
 // loads the main page for a few made-up people, clicks every direction, opens the CV page (prep.html) and the mock test.
 //   broken  -> a script error, an empty page, "undefined" or "NaN" in the text, a click that changes nothing:
 //              the run stops and the version that is already online stays
-//   odd     -> something breaks one of the site's own rules (a sales job in the list, a suggested direction with the fewest
+//   odd     -> something breaks one of the site's own rules (a sales job or a technology giant in the list, a suggested direction with the fewest
 //              openings...): written to the log as a warning
 // Usage: node scripts/selfcheck.mjs _site      (needs playwright-core and Chrome; CHROME=/path/to/chrome)
 import http from 'node:http';
@@ -10,6 +10,7 @@ import {readFile} from 'node:fs/promises';
 import {extname, join, normalize} from 'node:path';
 import {chromium} from 'playwright-core';
 import {salesTitle} from '../lib/sales.mjs';
+import {groupOf} from '../lib/firms.mjs';
 
 const ROOT = process.argv[2] || '_site';
 const MIME = {'.html': 'text/html; charset=utf-8', '.json': 'application/json', '.mjs': 'text/javascript', '.js': 'text/javascript'};
@@ -51,11 +52,12 @@ const browser = await chromium.launch({executablePath: process.env.CHROME || '/u
 const LOOK = () => {
   const T = (q) => { const e = document.querySelector(q); return e && !e.hidden ? e.innerText : ''; };
   const g = document.querySelector('#dirlist > details.dir');
-  const rows = g ? [...g.querySelectorAll('table tbody tr')].filter((r) => r.querySelector('.jt')).map((r) => ({t: r.querySelector('.jt').textContent, co: (r.querySelector('.small.mute') || {textContent: ''}).textContent, tag: (r.querySelector('.tag') || {textContent: ''}).textContent, site: !!r.querySelector('a[data-open]')})) : [];
+  const rows = g ? [...g.querySelectorAll('table tbody tr')].filter((r) => r.querySelector('.jt')).map((r) => ({t: r.querySelector('.jt').textContent, co: (r.querySelector('.small.mute') || {textContent: ''}).textContent, tag: (r.querySelector('.tag') || {textContent: ''}).textContent, site: !r.closest('details.mk[data-mk]:not([data-mk=far])') && !!r.querySelector('a[data-open]')})) : [];
   return {head: T('#headline'), tiles: [...document.querySelectorAll('#tiles .tile')].map((x) => x.innerText), key: g ? g.dataset.key : '', sum: g ? g.querySelector('summary').innerText : '', rows,
     skills: T('#skills-lead'), picks: [...document.querySelectorAll('#dirpick .dp')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
     text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth, tk: (JSON.parse(localStorage.getItem('sg-report-ctx') || '{}') || {}).tk || null,
-    links: [...document.querySelectorAll('#dirlist a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https:\/\/|#)/.test(h)).slice(0, 5)};
+    banks: g ? [...g.querySelectorAll('h3.sub')].filter((h) => /every year|每年/.test(h.innerText)).length : 0, chips: g ? [...g.querySelectorAll('[data-grp]')].map((x) => x.dataset.grp) : [], pass: g ? g.querySelectorAll('[data-mk=banks] tr').length : 0,
+    links: [...document.querySelectorAll('#dirlist a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https?:\/\/|#)/.test(h)).slice(0, 5)};
 };
 const badText = (where, text) => { const m = BAD_TEXT.exec(text); if (m) bad(`${where}: "${flat(text.slice(Math.max(0, m.index - 60), m.index + 40))}"`); };
 
@@ -106,7 +108,7 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
   const a = await page.evaluate(LOOK);
   badText(`${who}, main page`, a.text);
   if (a.wide > 1) bad(`${who}: the main page is ${a.wide}px wider than the screen`);
-  if (a.links.length) bad(`${who}: links that are not https: ${a.links.join(' ')}`);
+  if (a.links.length) bad(`${who}: links that lead nowhere: ${a.links.join(' ')}`);
   if (!a.tiles.length) bad(`${who}: no figures under the headline`);
   console.log(`\n== ${who}: ${flat(a.head)}`);
   a.picks.forEach((x) => console.log('   ' + (x.on ? '* ' : '  ') + flat(x.t)));
@@ -128,6 +130,8 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
     badText(`${who}, ${d.k}`, b.text);
     if (b.wide > 1) bad(`${who}, ${d.k}: ${b.wide}px wider than the screen`);
     const flagged = b.rows.filter((r) => salesTitle(r.t, r.co)); if (flagged.length) warn(`${who}, ${d.k}: sales jobs in the list: ${flagged.map((r) => r.t).slice(0, 3).join('; ')}`);
+    const big = b.rows.filter((r) => r.site && groupOf(r.co.split(' · ')[0]) === 'big'); if (big.length) warn(`${who}, ${d.k}: large technology or consulting firms in the list: ${big.map((r) => r.co).slice(0, 3).join('; ')}`);
+    if (!b.banks || b.pass < 5) bad(`${who}, ${d.k}: the table with the banks' yearly internships is missing`);
     if (p.rtw !== 'citizen') { const loc = b.rows.filter((r) => LOCAL.test(r.t)); if (loc.length) warn(`${who}, ${d.k}: locals-only jobs in the list: ${loc.map((r) => r.t).slice(0, 3).join('; ')}`); }
     if (!tech) { const dev = b.rows.filter((r) => DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${who}, ${d.k}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
     seen.push(JSON.stringify([b.head, b.tiles, b.sum, b.rows.map((r) => r.t)]));
@@ -136,6 +140,18 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
       b.rows.filter((r) => r.site).slice(0, 16).forEach((r) => console.log(`      ${flat(r.tag)} · ${r.t} · ${flat(r.co)}`));
       console.log('      market: ' + b.rows.filter((r) => !r.site).slice(0, 12).map((r) => r.t.slice(0, 60)).join(' ; '));
     }
+  }
+  // the buttons above the list: each kind of employer shows its own jobs, "all" brings everything back
+  {
+    await page.evaluate(() => document.querySelector('#dirpick [data-dir="t:fta"]').click()); await page.waitForTimeout(500);
+    const all = await page.evaluate(LOOK), names = (x) => x.rows.filter((r) => r.site).map((r) => r.t + r.co).join('|');
+    if (!all.rows.some((r) => r.site)) warn(`${who}: no internship and no job at banks and small firms today`);
+    for (const g of all.chips.filter(Boolean).slice(0, 2)) {
+      await page.evaluate((k) => document.querySelector(`#dirlist [data-grp="${k}"]`).click(), g); await page.waitForTimeout(150);
+      const one = await page.evaluate(LOOK); if (names(one) === names(all) && all.chips.length > 2) bad(`${who}: the button for ${g} does not change the list`);
+      await page.evaluate(() => document.querySelector('#dirlist [data-grp=""]').click()); await page.waitForTimeout(150);
+    }
+    if (names(await page.evaluate(LOOK)) !== names(all)) bad(`${who}: "all" does not bring the whole list back`);
   }
   if (dirs.length > 1 && new Set(seen).size < dirs.length) bad(`${who}: ${dirs.length} directions but only ${new Set(seen).size} different pages`);
   // first suggestion: the chance of staying comes first, so it can't be the direction with the fewest realistic openings

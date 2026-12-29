@@ -99,33 +99,33 @@ const TRACK_FACTS = {
   sgShare: 75, payAll: 77260,
   common: ['Computational Thinking with Python', 'Statistical Thinking for Data Science', 'Spreadsheet Modelling for Decision Making'],
 };
-// code: how much programming the core courses need (1 little, 2 some, 3 a lot); q: job titles to search for; kw: the short word
-// that finds these jobs on an employer's own career site; big: large employers to look at (lib/employers.mjs)
+// code: how much programming the core courses need (1 little, 2 some, 3 a lot); q: job titles to search for; qi: the same for
+// internships; kw: the short word that finds these jobs on a bank's own career site (lib/employers.mjs)
 const MITB_TRACKS = [
   {k: 'dsa', en: 'Data Science & Analytics', zh: '数据科学与分析', emp: 90, pay: 76341, code: 2,
     gist: ['Turn data into decisions: dashboards, forecasts and prediction models.', '用数据帮公司做决定：报表、预测、模型。'],
-    kw: 'data analyst', big: ['shopee', 'tiktok', 'bytedance', 'grab', 'dbs', 'sc', 'hsbc', 'google', 'accenture', 'deloitte', 'pwc', 'ey'],
-    q: ['Data Analyst', 'Business Intelligence Analyst', 'Data Scientist'],
+    kw: 'data analyst',
+    q: ['Data Analyst', 'Business Intelligence Analyst', 'Data Scientist'], qi: ['Data Analyst Intern', 'Business Analyst Intern'],
     core: ['Data Analytics Lab', 'Data Science for Business', 'Applied Machine Learning', 'Query Processing & Optimisation']},
   {k: 'fta', en: 'Financial Technology & Analytics', zh: '金融科技与分析', emp: 89, pay: 69941, code: 2,
     gist: ['Digital banking, payments, fraud and risk systems.', '数字银行、支付、反欺诈和风控系统。'],
-    kw: 'risk', big: ['dbs', 'sc', 'hsbc', 'shopee', 'grab', 'tiktok', 'deloitte', 'pwc', 'ey'],
-    q: ['Risk Analyst', 'Fintech Product Analyst', 'AML Analyst'],
+    kw: 'risk',
+    q: ['AML Analyst', 'KYC Analyst', 'Payment Operations', 'Risk Analyst'], qi: ['Compliance Intern', 'KYC Intern', 'Payment Operations Intern'],
     core: ['Digital Banking & Trends', 'Fintech Innovations & Startups', 'Digital Payments & Innovations', 'RiskTech & RegTech']},
   {k: 'dt', en: 'Digital Transformation', zh: '数字化转型', emp: 100, pay: 86667, code: 1,
     gist: ['Redesign how a company works: processes, products and change projects.', '帮公司改流程、上系统、推动变革。'],
-    kw: 'business analyst', big: ['accenture', 'deloitte', 'pwc', 'ey', 'dbs', 'sc', 'hsbc', 'grab', 'stengg', 'singtel', 'cag', 'sia'],
-    q: ['Business Analyst', 'Product Manager', 'IT Project Executive'],
+    kw: 'business analyst',
+    q: ['Business Analyst', 'Product Manager', 'IT Project Executive'], qi: ['Business Analyst Intern', 'Project Management Intern'],
     core: ['Digital Transformation Strategy', 'Digital Organisation & Change Management', 'Agile & DevSecOps', 'Digital Product Management']},
   {k: 'ai', en: 'Artificial Intelligence', zh: '人工智能', emp: 92, pay: 97433, code: 3,
     gist: ['Build AI systems: machine learning, language models, recommendation.', '自己动手做 AI 系统：机器学习、大模型、推荐。'],
-    kw: 'AI', big: ['bytedance', 'tiktok', 'shopee', 'grab', 'google', 'amazon', 'microsoft', 'dbs', 'accenture'],
-    q: ['AI Engineer', 'Machine Learning Engineer', 'AI Analyst'],
+    kw: 'AI',
+    q: ['AI Engineer', 'Machine Learning Engineer', 'AI Analyst'], qi: ['AI Engineer Intern', 'Machine Learning Intern'],
     core: ['Algorithm Design & Implementation', 'Artificial Intelligence and Uncertainty Reasoning', 'Applied Machine Learning', 'Query Processing & Optimisation']},
   {k: 'cyb', en: 'Cybersecurity', zh: '网络安全', emp: null, pay: null, code: 3,
     gist: ['Protect systems and data: monitoring, incidents, security governance.', '保护系统和数据：监控、处理攻击、安全管理。'],
-    kw: 'cyber', big: ['stengg', 'singtel', 'dbs', 'sc', 'hsbc', 'deloitte', 'pwc', 'ey', 'bytedance'],
-    q: ['Cybersecurity Analyst', 'Technology Risk Analyst', 'SOC Analyst'],
+    kw: 'cyber',
+    q: ['Cybersecurity Analyst', 'Technology Risk Analyst', 'SOC Analyst'], qi: ['Cybersecurity Intern', 'Technology Risk Intern'],
     core: ['Cybersecurity Technology & Applications', 'Strategic Cybersecurity Management', 'Threat Intelligence & Incident Response', 'AI-Driven Security Analysis']},
 ];
 
@@ -233,44 +233,182 @@ function tracksOf(title, cats) {
 
 return {MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, GOALS, workKind, majorKindOf};
 })();
-// ---------- large employers' own career sites (copied from lib/employers.mjs by the build) ----------
+// ---------- banks' own career sites (copied from lib/employers.mjs by the build) ----------
 const EMPL = (() => {
-// Large employers in Singapore that take applications on their own career sites but publish no job feed for programs to read.
-// So these are links only: each opens the employer's search with the words filled in and Singapore chosen, and the visitor
-// applies there. Every link was opened and checked by hand (December 2026). Shared by the main page and the prep page.
+// Banks that take applications on their own career sites: each link opens the bank's own search for Singapore with the words filled
+// in. Every link was opened and checked by hand (December 2026). Used by the prep page.
 const e = (s) => encodeURIComponent(s), p = (s) => encodeURIComponent(s).replace(/%20/g, '+');
-// smaller career sites match every word, so they get one broad word
-const broad = (q) => ({'data analyst': 'data', 'business analyst': 'analyst'})[q] || q;
-const EMPLOYERS = {
-  dbs: ['DBS', '星展银行', (q) => `https://dbs.wd3.myworkdayjobs.com/DBS_Careers?q=${e('singapore ' + q)}`],
-  sc: ['Standard Chartered', '渣打银行', (q) => `https://jobs.standardchartered.com/search/?q=${p(q)}&locationsearch=Singapore`],
-  hsbc: ['HSBC', '汇丰银行', (q) => `https://apply.careers.hsbc.com/search/?q=${p(q)}&locationsearch=Singapore`],
-  shopee: ['Shopee', 'Shopee', (q) => `https://careers.shopee.sg/jobs?name=${e(q)}`],
-  tiktok: ['TikTok', 'TikTok', (q) => `https://lifeattiktok.com/search?keyword=${e(q)}&location_code_list=CT_163&limit=12&offset=0`],
-  bytedance: ['ByteDance', '字节跳动', (q) => `https://joinbytedance.com/search?keyword=${e(q)}&location_code_list=CT_163&limit=12&offset=0`],
-  grab: ['Grab', 'Grab', (q) => `https://www.grab.careers/en/jobs/?search=${p(q)}&country=Singapore`],
-  accenture: ['Accenture', '埃森哲', (q) => `https://www.accenture.com/sg-en/careers/jobsearch?jk=${e(q)}`],
-  deloitte: ['Deloitte', '德勤', (q) => `https://jobs.sea.deloitte.com/search/?q=${p(q)}&locationsearch=Singapore`],
-  pwc: ['PwC', '普华永道', (q) => `https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers?q=${e('singapore ' + q)}`],
-  ey: ['EY', '安永', (q) => `https://careers.ey.com/search/?q=${p(q)}&locationsearch=Singapore`],
-  google: ['Google', '谷歌', (q) => `https://www.google.com/about/careers/applications/jobs/results/?location=Singapore&q=${e(q)}`],
-  microsoft: ['Microsoft', '微软', (q) => `https://apply.careers.microsoft.com/careers?query=${e(q)}&location=Singapore`],
-  amazon: ['Amazon', '亚马逊', (q) => `https://www.amazon.jobs/en/search?base_query=${p(q)}&loc_query=Singapore&country=SGP`],
-  stengg: ['ST Engineering', '新科工程', (q) => `https://careers.stengg.com/search/?q=${p(broad(q))}&locationsearch=Singapore`],
-  singtel: ['Singtel', '新加坡电信', (q) => `https://groupcareers.singtel.com/search/?q=${p(broad(q))}&locationsearch=Singapore`],
-  sia: ['Singapore Airlines', '新加坡航空', (q) => `https://careers.singaporeair.com/sia/search/?q=${p(broad(q))}`],
-  cag: ['Changi Airport Group', '樟宜机场集团', (q) => `https://jobs.changiairport.com/cag/search/?q=${p(broad(q))}`],
-  sats: ['SATS', 'SATS 新翔', () => 'https://www.sats.com.sg/careers/careers-in-singapore'],
-};
-// which of them suit an industry (MyCareersFuture category), and the word to search with
-const BY_CAT = {21: ['data analyst', ['shopee', 'tiktok', 'bytedance', 'grab', 'accenture', 'dbs', 'sc', 'hsbc']], 5: ['analyst', ['dbs', 'sc', 'hsbc', 'pwc', 'ey', 'deloitte']], 34: ['risk', ['dbs', 'sc', 'hsbc', 'pwc', 'ey', 'deloitte']],
-  22: ['analyst', ['ey', 'pwc', 'deloitte']], 7: ['consultant', ['accenture', 'deloitte', 'pwc', 'ey']], 1: ['audit', ['deloitte', 'pwc', 'ey']], 39: ['network', ['bytedance', 'shopee', 'accenture']]};
-// someone who works in aviation sees the airport and airline employers first
-const AVIATION = ['sia', 'cag', 'sats', 'stengg'];
-/** [[key, english name, chinese name, url]] for a list of employer keys. */
-const employerLinks = (keys, q, ind = '') => { const first = ind === 'aviation' ? AVIATION : [], all = [...first, ...(keys || []).filter((k) => !first.includes(k))]; return all.filter((k) => EMPLOYERS[k]).map((k) => [k, EMPLOYERS[k][0], EMPLOYERS[k][1], EMPLOYERS[k][2](q)]); };
+const EMPLOYERS = [
+  ['DBS', '星展银行', (q) => `https://dbs.wd3.myworkdayjobs.com/DBS_Careers?q=${e('singapore ' + q)}`],
+  ['Bank of America', '美国银行', () => 'https://careers.bankofamerica.com/en-us/job-search?ref=search&start=0&rows=10&search=jobsByLocation&searchstring=Singapore'],
+  ['HSBC', '汇丰银行', (q) => `https://apply.careers.hsbc.com/search/?q=${p(q)}&locationsearch=Singapore`],
+  ['Standard Chartered', '渣打银行', (q) => `https://jobs.standardchartered.com/search/?q=${p(q)}&locationsearch=Singapore`],
+  ['UOB', '大华银行', () => 'https://www.uobgroup.com/careers/index.page'],
+];
+/** [[english name, chinese name, url]] with the search word filled in */
+const employerLinks = (q) => EMPLOYERS.map(([en, zh, u]) => [en, zh, u(q)]);
 
 return {employerLinks};
+})();
+// ---------- kinds of employers and of work (copied from lib/firms.mjs by the build) ----------
+const FIRMS = (() => {
+// What kind of employer is it, and what kind of work? The site lists banks and the smaller firms around them (payments, securities
+// and funds, corporate services). Technology and crypto giants, the Big Four and the large consultancies are left out on purpose.
+//
+// The industry code (SSIC) that comes with each advert on MyCareersFuture decides first; names decide where the code says
+// "holding company" or is missing, and which banks are large ones. Shared by the daily run and both pages (the build copies this in).
+
+const GROUPS = [
+  {k: 'bank', en: 'Banks', zh: '银行'},
+  {k: 'branch', en: 'Branches of foreign banks', zh: '外国银行分行'},
+  {k: 'pay', en: 'Payments, money transfer', zh: '支付、汇款'},
+  {k: 'sec', en: 'Securities, funds', zh: '证券、基金'},
+  {k: 'corp', en: 'Corporate services', zh: '公司服务'},
+  {k: 'other', en: 'Other firms', zh: '其他公司'},
+];
+const L_ = (s) => new RegExp(`\\b(?:${s})\\b`, 'i');
+
+// technology and crypto giants, the Big Four and the large consultancies
+const BIG = L_('shopee|sea (?:labs|limited)|garena|seamoney|grab(?:taxi|car|food|fin|pay)?|tiktok|bytedance|google|microsoft|amazon|aws|meta platforms|facebook|apple|tencent|alibaba|lazada|huawei|oracle|ibm|salesforce|openai|anthropic|okx|okcoin|aux cayes|binance|coinbase|crypto\\.com|foris dax|bybit|stripe|paypal|visa worldwide|mastercard|accenture|deloitte|pwc|pricewaterhouse\\w*|ernst (?:&|and) young|ey|kpmg|mckinsey|boston consulting|bain (?:&|and)');
+
+// banks with a full business in Singapore: the local and digital ones and the large international ones
+const BANK = L_('dbs|posb|oversea-chinese banking|ocbc|united overseas bank|uob|bank of singapore|gxs bank|trust bank|maribank|anext bank|green link digital bank|hong leong finance|sing investments (?:&|and) finance|singapura finance|citibank|citicorp|citigroup|citi|standard chartered|hsbc|hongkong and shanghai banking|j\\.? ?p\\.? ?morgan|jpmorgan(?: chase)?|goldman sachs|morgan stanley|merrill lynch|bank of america|bofa|ubs|barclays|deutsche bank|bnp paribas|societe generale|credit agricole|natixis|maybank|malayan banking|cimb bank|rhb bank|mufg|sumitomo mitsui banking|smbc|mizuho|nomura|macquarie|state street|northern trust|bank of new york|bny|bank julius baer|lombard odier|pictet|union bancaire privee|anz|australia and new zealand banking');
+const NOT_BANK = /kay hian|research institute|insur|recruit|securities|infrastructure and real assets|venture/i;
+const BRANCH = /\bbank(?:ing)?\b|\bbanque\b|\bbanco\b|\bbancaire\b/i, NOBANK = /food bank|blood bank|data ?bank|power ?bank|bank ?note|milk bank|river ?bank|bankers? (?:association|hall)|cord blood|tissue bank|the bank (?:bar|bistro)|banking (?:academy|institute)|recruit|consult|software|technolog/i;
+const PAY = L_('\\w*pay|\\w+ payments?|payments?|e-?wallet|remit\\w*|remittance|money ?(?:transfer|changer?s?|express)|transferto|thunes|nium|instarem|airwallex|wise(?: asia[- ]pacific)?|youtrip|you technologies|revolut|2c2p|adyen|xfers|straitsx|fazz|xendit|rapyd|razorpay|tazapay|singx|matchmove|liquid group|network for electronic transfers|nets|ez-?link|pingpong|lianlian|sunrate|xtransfer|payoneer|western union|moneygram|ria financial|currencycloud|ebury|convera|corpay|dlocal|worldline|global payments|fiserv|first data|boku|coda payments|opn|omise|photon ?dance|circle internet|paxos|coinhako|independent reserve|hashkey|bitgo|blockchain\\.com|matrixport|ripple(?: labs| markets)?|metacomp|dtcpay|digital treasures|hex trust|zodia|aspire ft|worldfirst|triple-?a(?: technologies)?|fireblocks|ebanx|wallex|cashfree|checkout\\.com|reap|volopay|spenmo|atome|kredivo');
+const SEC = L_('securities|asset management|investment management|fund (?:management|services|administrat\\w*|solutions)|capital (?:management|partners|markets|advisors)|family office|futures|brokerage|private equity|hedge fund|trustees?|custod\\w+|phillip (?:securities|capital|futures)|kgi|kay hian|ifast|tiger brokers|moomoo|futu|webull|longbridge|saxo|ig asia|cmc markets|oanda|interactive brokers|stashaway|endowus|syfe|lion global|fullerton|eastspring|amundi|schroders?|abrdn|nikko|singapore exchange|sgx|abaxx|apex (?:fund|group)|iq-?eq|alter domus|citco|ocorian|trident trust|drw|jump trading|virtu financial|tower research capital|akuna capital|grasshopper|point72|dymon|quantedge|duxton');
+const CORP = L_('corporate (?:services?|secretar\\w+|advisory)|corpserv|secretarial|incorp|vistra|tricor|boardroom|hawksford|tmf|acclime|ascentium|sleek|osome|rikvin|zico|lanturn|stone forest|nexia|crowe|baker tilly|bdo|rsm|moore stephens|mazars|grant thornton|pkf\\S*');
+
+/** '' (none of these kinds), 'big' (left out) or a key of GROUPS except 'other'. ssic: the official industry code, if known */
+function groupOf(name, ssic = '') {
+  const n = String(name || ''), c = String(ssic || '');
+  if (BIG.test(n)) return 'big';
+  if (/^78/.test(c)) return '';                                                 // employment agencies
+  if (BANK.test(n) && !NOT_BANK.test(n)) return 'bank';
+  if (/^641(?!1)/.test(c) || (BRANCH.test(n) && !NOBANK.test(n) && (!c || /^6[46]/.test(c)))) return 'branch';
+  if (/^(?:64993|66195)/.test(c)) return 'pay';
+  if (/^(?:6491|6492|65|662)/.test(c)) return '';                               // leasing, money lenders, insurance
+  if (PAY.test(n) && (!c || /^(?:6[2346]|70)/.test(c))) return 'pay';
+  if (/^(?:66|643|64999)/.test(c) || (SEC.test(n) && (!c || /^(?:64|70)/.test(c)))) return 'sec';
+  if (/^692/.test(c) || (CORP.test(n) && (!c || /^(?:69|70|82)/.test(c)))) return 'corp';
+  return '';
+}
+
+// the name people know, for legal names that say something else (also what a search on LinkedIn or JobStreet needs)
+const SHORT = [[/oversea-?chinese banking/i, 'OCBC'], [/^ocbc\b(?! sec)/i, 'OCBC'], [/united overseas bank/i, 'UOB'], [/^dbs\b(?! vickers)/i, 'DBS'], [/hongkong and shanghai banking|^hsbc\b/i, 'HSBC'],
+  [/standard chartered/i, 'Standard Chartered'], [/bank of america|merrill lynch/i, 'Bank of America'], [/j\.? ?p\.? ?morgan/i, 'J.P. Morgan'], [/citibank|citigroup|citicorp/i, 'Citi'], [/goldman sachs/i, 'Goldman Sachs'], [/morgan stanley/i, 'Morgan Stanley'],
+  [/deutsche bank/i, 'Deutsche Bank'], [/^ubs ag/i, 'UBS'], [/union bancaire privee/i, 'UBP'], [/bnp paribas(?! sec)/i, 'BNP Paribas'], [/credit agricole/i, 'Crédit Agricole'], [/societe generale/i, 'Société Générale'], [/malayan banking|^maybank\b(?! sec)/i, 'Maybank'],
+  [/industrial and commercial bank of china/i, 'ICBC'], [/agricultural bank of china/i, 'Agricultural Bank of China'], [/china merchants bank/i, 'China Merchants Bank'], [/^bank of china\b/i, 'Bank of China'], [/bank rakyat indonesia/i, 'Bank Rakyat Indonesia'], [/bank mandiri/i, 'Bank Mandiri'], [/bank negara indonesia/i, 'Bank Negara Indonesia'],
+  [/australia and new zealand banking/i, 'ANZ'], [/sumitomo mitsui banking/i, 'SMBC'], [/^mufg bank/i, 'MUFG'], [/^gic private/i, 'GIC'], [/singapore exchange/i, 'SGX'], [/^ifast/i, 'iFAST'], [/^hl bank/i, 'HL Bank']];
+const shortName = (co) => { const x = SHORT.find(([rx]) => rx.test(String(co || ''))); return x ? x[1] : ''; };
+
+// ---- what kind of work, read from the title ----
+const WORK = {grad: ['graduate programme', '应届生项目'], kyc: ['customer checks, compliance', '查客户、合规'], ops: ['payments, settlement, operations', '支付、对账、运营'], risk: ['risk, credit', '风险、信贷'], data: ['data, product', '数据、产品']};
+const KYC_T = /complian|financial crime|\bfcc\b|\bfcs\b|\bkyc\b|\baml\b|\bcdd\b|\bcft\b|anti[- ]money|sanction|screening|due diligence|onboarding|fraud|regulatory(?! affairs)|transaction (?:monitoring|surveillance)|surveillance|circumstances review|know your/i;
+const OPS_T = /settlement|reconcil|payment|remittance|clearing|trade (?:finance|operations?|support|settlement|processing|services)|\boperations?\b|\bops\b|back[- ]office|middle[- ]office|custody|treasury|cash management|transaction|trust (?:officer|administrator|administration)|fund (?:operations?|account\w*|admin\w*|services)|corporate actions?|loans? (?:officer|operations?|admin\w*)|credit (?:admin\w*|operations?)|collateral|securities services|channel registration/i;
+const RISK_T = /\brisk\b|\bcredit\b(?=.*\b(?:analyst|risk|control|research|review|officer|assessment)\b)|limits? monitoring|model validation|stress test/i;
+const DATA_T = /\bdata\b(?! (?:cent|entry))|analytics|business analyst|product (?:manager|owner|analyst|operations)|fintech|digital (?:bank|asset|payment|transformation)|automation|strategy|transformation/i;
+// not this kind of work even when a word above is in the title
+const NOT_T = /engineer|developer|\btechnical\b|technolog(?:y|ies)\b|\btraders?\b|accounts? (?:executive|assistant|payable|receivable)|\bAP\/AR\b|architect|programmer|\bcloud\b|network|software|devops|\bqa\b|cyber|infrastructure|\bhr\b|human resource|people (?:services|operations)|talent|recruit|payroll|marketing|\bbrand|content|design|facilit|premises|kitchen|chef|cook|retail (?:operations|store)|store|warehouse|logistics|\bfleet|aircraft|vessel|legal counsel|tax\b|\baudit|executive assistant|secretar(?:y|ial)|driver|receptionist|teacher|nurse|clinic|patient|food|\bEHS\b|safety|environment|food|construction|building/i;
+// programmes that banks and funds run for new graduates
+const GRAD_T = /graduate (?:talent |analyst |development |leadership )?(?:program(?:me)?|trainee|scheme|analyst)|management (?:associate|trainee)|professionals programme|future banker|graduate officer/i;
+/** 'grad' | 'kyc' | 'ops' | 'risk' | 'data' | '' */
+function workOf(title) {
+  const t = String(title || '');
+  if (GRAD_T.test(t)) return /marketing|\bhr\b|human resource|audit|technology|engineer|software|developer|cyber/i.test(t) ? '' : 'grad';
+  if (KYC_T.test(t) && !/engineer|developer|^\W*IT compliance|trade compliance|\bEHS\b|safety|environment|food|product compliance|building|\btax\b/i.test(t)) return 'kyc';
+  if (NOT_T.test(t)) return '';
+  return RISK_T.test(t) ? 'risk' : OPS_T.test(t) ? 'ops' : DATA_T.test(t) ? 'data' : '';
+}
+// other firms count only for work that is plainly about customers' money: checks, payments, reconciliation
+const STRICT_T = /\bkyc\b|\baml\b|anti[- ]money|financial crime|transaction monitoring|payment (?:operations?|analyst|specialist|risk|compliance)|payments? (?:operations?|analyst|specialist|risk|compliance)|reconcil|settlements? (?:analyst|specialist|officer|executive|operations?)|treasury (?:analyst|operations?|executive)/i;
+/** The group of an advert: its employer's, or 'other' when the work itself is plainly about customers' money. '' and 'big' are not listed */
+const placeOf = (co, ssic, title) => groupOf(co, ssic) || (strictWork(title) && !/^(?:78|84|85)/.test(String(ssic || '')) && !/consult|outsourc|staff|personnel|persol|recruit|authority|ministry|government/i.test(String(co || '')) ? 'other' : '');
+const strictWork = (title) => STRICT_T.test(String(title || '')) && !NOT_T.test(String(title || ''));
+// internships have looser titles ("Intern", "Internship Programme 2027"): at these firms everything but the support departments counts
+const SUPPORT_I = /\bhr\b|human resource|talent|recruit|marketing|content|design|ui\/?ux|brand|creative|video|social media|event|admin(?:istrat\w*)?\b|receptionist|audit|\baccounts?\b|\btax\b|payroll|\bcrm\b|personal finance/i;
+const CODE_I = /software|developer|engineer|application development|\bit\b(?! )|helpdesk|cyber/i;
+const internWork = (title) => workOf(title) || (SUPPORT_I.test(String(title || '')) || CODE_I.test(String(title || '')) ? '' : /investment|research|trading|equit|fixed income|corporate finance|finance|strategy|execution|treasury|fund|bank|programme|program\b|^\W*intern(?:ship)?\W*$/i.test(String(title || '')) ? 'data' : '');
+
+// ---- which of the day's internships to show ----
+// research, trading and engineering desks want strong maths or programming: only for people who studied that
+const DESK_T = /\bquant|\btraders?\b|\bresearchers?\b|\bengineers?\b|\bdevelopers?\b|\bsoftware\b|algorithm|\btrading\b(?!.*(?:operation|support|complian|surveil|risk))/i, PHD_T = /\bph\.?\s?d\b|postdoc/i;
+const ORDER_I = ['kyc', 'ops', 'risk', 'data', ''];
+/** The rows of data/interns.json for one MITB track, best first: five months or more, then checks, operations, risk; newest first.
+ *  Ads with the same name at one employer are one row (n: how many). o: hard = studied maths, computing or engineering; cit = citizen
+ *  or PR; langs = a Set of language codes (without it languages are not looked at) */
+function pickInterns(list, track, o = {}) {
+  const same = new Map(), long = (x) => (x.mo && x.mo[1] >= 5 ? 0 : 1);
+  return (Array.isArray(list) ? list : []).filter((x) => x.g && x.g !== 'big' && (x.k || []).includes(track) && /^https:/.test(x.u) && !PHD_T.test(x.t) && !(SUPPORT_I.test(x.t) && !workOf(x.t)) && (o.hard || !DESK_T.test(x.t))
+      && (o.cit || !((x.fl || 0) & 1)) && !(o.langs && (x.lg || []).length && x.lg.every((l) => !o.langs.has(l))))
+    .map((x) => ({...x, wk: workOf(x.t).replace('grad', ''), n: 1}))
+    .sort((a, b) => long(a) - long(b) || ORDER_I.indexOf(a.wk) - ORDER_I.indexOf(b.wk) || String(b.p).localeCompare(String(a.p)))
+    .filter((x) => { const k = `${shortName(x.co) || x.co}|${x.t.replace(/\(.*?\)/g, ' ').replace(/\W+/g, ' ').trim()}`.toLowerCase(), first = same.get(k); if (first) { first.n++; return false; } same.set(k, x); return true; });
+}
+
+return {GROUPS, shortName, pickInterns};
+})();
+// ---------- the banks' yearly internships (copied from lib/banks.mjs by the build) ----------
+const BANKS = (() => {
+// Internship programmes that banks (and the exchange) run in Singapore every year, for someone who starts SMU's MITB. Fixed facts, read by hand on
+// the day below; the dates are those of the 2027 round and move a little every year. MITB plans one internship of six months, so
+// the half-year ones come first. Used by the main page and the prep page (the build copies this file into both).
+const READ_ON = ['29 December 2026', '2026 年 12 月 29 日'];
+// pass: yes = helps with the work pass; may = people who need a pass may apply; ask = says nothing, ask first; own = you need the right to work yourself; no = not for foreigners
+const PASS = {
+  yes: ['helps with the pass', '帮忙办准证', 't-ok'], may: ['open to people who need a pass', '要办准证的也能投', 't-ok'], ask: ['pass not mentioned: ask first', '没写准证，先问', 't-mute'],
+  own: ['you need the right to work yourself', '要自己有工作资格', 't-amb'], no: ['no passes for interns', '不给实习生办准证', 't-warn'],
+};
+const PROGRAMMES = [
+  {k: 'ocbc', half: true, en: 'OCBC', zh: '华侨银行', pass: 'ask',
+    when: ['January to June or July to December, six months', '1–6 月或 7–12 月，半年'], apply: ['open now for 2027, more than 80 posts', '现在就在收 2027 年的，80 多个岗'],
+    note: ['Exactly the length MITB asks for. Master\'s students welcome.', '时长正好是 MITB 要的，收硕士生。'], url: 'https://www.ocbc.com/group/careers/students/internships/tertiary-internships.page', src: ['internship.sg: OCBC guide', 'https://internship.sg/guide/ocbc-bank-internship-guide']},
+  {k: 'dbs', half: true, en: 'DBS', zh: '星展银行', pass: 'ask',
+    when: ['January to July, May to August or July to December', '1–7 月、5–8 月或 7–12 月'], apply: ['mid-October to March, filled as people apply', '10 月中到 3 月，边收边定'],
+    note: ['Any degree, master\'s students welcome. SMU also has a six-month DBS internship for MITB students.', '什么专业都收，收硕士生。SMU 还有给 MITB 学生的半年星展实习。'], url: 'https://dbs.wd3.myworkdayjobs.com/DBS_Careers?q=singapore%20intern', src: ['internship.sg: DBS guide', 'https://internship.sg/guide/how-to-get-dbs-internship-singapore']},
+  {k: 'bnp', half: true, en: 'BNP Paribas', zh: '法国巴黎银行', pass: 'ask',
+    when: ['January to June, six months', '1–6 月，半年'], apply: ['August to November the year before; one application only', '前一年 8–11 月，只能投一个'],
+    note: ['Fund accounting, compliance, customer checks, operations. The 2027 adverts say undergraduates: ask about master\'s students.', '基金核算、合规、查客户、运营都有。2027 年的广告写的是本科生，先问硕士收不收。'], url: 'https://group.bnpparibas/en/careers/all-job-offers/trainee-internship/singapore', src: ['BNP Paribas: 2027 APAC Long Internship', 'https://careers.cib.bnpparibas/jobs/2027-apac-long-internship-jan-jun-information-technology-operations-singapore/']},
+  {k: 'ing', half: true, en: 'ING (Dutch bank, Singapore branch)', zh: 'ING（荷兰的银行，新加坡分行）', pass: 'ask',
+    when: ['January to June', '1–6 月'], apply: ['December 2026: still open for January', '2026 年 12 月还在招 1 月入职的'],
+    note: ['Compliance: checks name-screening hits and customers.', '合规岗：处理名单命中、审查客户。'], url: 'https://careers.ing.com/en/job/singapore/intern-compliance/3121/47226063744', src: ['ING: Intern Compliance', 'https://careers.ing.com/en/job/singapore/intern-compliance/3121/47226063744']},
+  {k: 'sgx', half: true, en: 'Singapore Exchange', zh: '新加坡交易所', pass: 'ask',
+    when: ['January to June', '1–6 月'], apply: ['December 2026: still open for January', '2026 年 12 月还在招 1 月入职的'],
+    note: ['One team does customer checks and money-laundering controls.', '其中一组专做客户审查和反洗钱。'], url: 'https://careers.sgx.com/job/Singapore-Intern-Exchange-Operations,-Issuance-and-Custody-(Spring-2027,-Jan-to-Jun)/1366758766', src: ['SGX: Intern, Exchange Operations', 'https://careers.sgx.com/job/Singapore-Intern-Exchange-Operations,-Issuance-and-Custody-(Spring-2027,-Jan-to-Jun)/1366758766']},
+  {k: 'bofa', en: 'Bank of America', zh: '美国银行', pass: 'yes',
+    when: ['June to August, 10 weeks', '6–8 月，10 周'], apply: ['the summer and autumn before; at most two applications in Asia', '前一年的夏天到秋天；整个亚太最多投两个'],
+    note: ['Banking operations: account-opening papers, payments, loans.', '银行运营：开户资料、付款、贷款。'], url: 'https://careers.bankofamerica.com/en-us/job-search?ref=search&start=0&rows=10&search=jobsByLocation&searchstring=Singapore', src: ['Bank of America: campus FAQ', 'https://campus.bankofamerica.com/content/bamlcampus/en/our-process.html']},
+  {k: 'jpm', en: 'J.P. Morgan', zh: '摩根大通', pass: 'may',
+    when: ['June to August', '6–8 月'], apply: ['by 30 September the year before', '前一年 9 月 30 日截止'],
+    note: ['There is also a trading desk internship of 3 to 6 months: it wants strong maths.', '另有 3–6 个月的量化交易实习，要很强的数学。'], q: 'J.P. Morgan internship', src: ['internship.sg: J.P. Morgan guide', 'https://internship.sg/guide/jp-morgan-singapore-internship-guide']},
+  {k: 'hsbc', en: 'HSBC', zh: '汇丰银行', pass: 'own',
+    when: ['from May, 12 weeks', '5 月起，12 周'], apply: ['30 November to 28 February', '11 月 30 日到 2 月 28 日'],
+    note: ['Ask whether a Student\'s Pass is enough.', '先问清楚：拿学生准证算不算。'], url: 'https://apply.careers.hsbc.com/search/?q=internship&locationsearch=Singapore', src: ['HSBC: Student Work Placement', 'https://apply.careers.hsbc.com/emergingtalent/job/Singapore-HSBC-Student-Work-Placement-Internship-018983/1378767157/']},
+  {k: 'uob', en: 'UOB', zh: '大华银行', pass: 'ask',
+    when: ['summer, 12 weeks', '暑期，12 周'], apply: ['closes in January', '1 月截止'], note: ['', ''], url: 'https://www.uobgroup.com/careers/index.page', src: ['internship.sg: banks', 'https://internship.sg/guide/banking-internship-salaries-singapore-2026']},
+  {k: 'citi', en: 'Citi', zh: '花旗银行', pass: 'own',
+    when: ['from June, 10 weeks', '6 月起，10 周'], apply: ['closes on 30 October', '10 月 30 日截止'],
+    note: ['For people who graduate between December and June: MITB\'s December fits.', '要 12 月到次年 6 月毕业的人，MITB 12 月毕业正好。'], q: 'Citi summer analyst', src: ['Citi: Summer Analyst, Singapore', 'https://jobs.citi.com/job/singapore/banking-investment-banking-summer-analyst-singapore-apac-2027/287/98789719008']},
+  {k: 'db', en: 'Deutsche Bank', zh: '德意志银行', pass: 'ask',
+    when: ['summer', '暑期'], apply: ['the summer and autumn before', '前一年的夏天到秋天'],
+    note: ['For people who finish between 1 December and 31 July: MITB\'s December fits.', '要 12 月 1 日到次年 7 月 31 日毕业的人，MITB 正好。'], q: 'Deutsche Bank internship', src: ['whogetsin.com: Singapore', 'https://whogetsin.com/markets/singapore']},
+  {k: 'gs', en: 'Goldman Sachs', zh: '高盛', pass: 'ask',
+    when: ['summer, 9 to 11 weeks', '暑期，9–11 周'], apply: ['closes in early October', '10 月初截止'],
+    note: ['Bachelor\'s or master\'s students in the year before their last.', '本科或硕士倒数第二年。'], url: 'https://www.goldmansachs.com/careers/students/programs-and-internships/asia-pacific/summer-analyst', src: ['Goldman Sachs: Summer Analyst', 'https://www.goldmansachs.com/careers/students/programs-and-internships/asia-pacific/summer-analyst']},
+  {k: 'ubs', en: 'UBS', zh: '瑞银', pass: 'ask',
+    when: ['from June', '6 月起'], apply: ['early July to mid-September', '7 月初到 9 月中'],
+    note: ['One team works on risk and regulation.', '有一个组专做风险和监管。'], q: 'UBS internship', src: ['UBS on Indeed', 'https://sg.indeed.com/viewjob?jk=ea05ea271ea61789']},
+  {k: 'sc', en: 'Standard Chartered', zh: '渣打银行', pass: 'no',
+    when: ['from June, 10 weeks', '6 月起，10 周'], apply: ['', ''], note: ['Asks for a permanent right to work. Skip it until you have one.', '要有永久工作资格。先不投。'], src: ['internship.sg: Standard Chartered guide', 'https://internship.sg/guide/standard-chartered-singapore-internship-guide']},
+];
+// employers SMU's page names as places where fintech-track students did their internship
+const PARTNERS = {
+  bank: ['ANZ', 'Bank of Singapore', 'BNP Paribas', 'Citibank', 'DBS', 'J.P. Morgan', 'Maybank', 'OCBC', 'RHB', 'UOB'],
+  small: ['AIDA Technologies', 'EuroFin', 'Finaxar', 'Kristal Advisors', 'Narwhal Financial Systems', 'Risikotek', 'Trilake Partners'],
+  url: 'https://masters.smu.edu.sg/programme/master-of-it-in-business',
+};
+
+return {READ_ON, PASS, PROGRAMMES, PARTNERS};
 })();
 // ---------- application-prep content ----------
 // Written for this site. Facts about SMU come from SMU's official programme pages, fact sheet and candidate guide
@@ -1473,28 +1611,20 @@ function letterLect() {
   return ['To the Admissions Committee,', ...out, `${enOnly(A.ref2Name) ? enOnly(A.ref2Name) + '\n' : ''}Lecturer${schoolShort() ? `, ${schoolShort()}` : ''}`];
 }
 
-// ---------- first-hand cases: who got in, and where graduates went ----------
-// adverts read one by one in December 2026: [company, role, period, what they ask for, link]
-const ADS = {fta: {asof: ['December 2026', '2026 年 12 月'], rows: [
-  [['Singapore Exchange', '新加坡交易所'], ['Exchange operations, with a KYC and money-laundering team', '交易所运营，其中一组专做客户审查和反洗钱'], ['January to June', '1–6 月'], ['Excel, using AI tools; Power Automate, VBA or Python is a plus', 'Excel、会用 AI 工具；会 Power Automate、VBA 或 Python 加分'], 'https://careers.sgx.com/job/Singapore-Intern-Exchange-Operations,-Issuance-and-Custody-(Spring-2027,-Jan-to-Jun)/1366758766'],
-  [['ING', 'ING 银行'], ['Compliance: screening hits and customer checks', '合规：处理名单命中、审查客户'], ['January to June', '1–6 月'], ['attention to detail, fast learning; data analysis is a plus', '细心、学得快；会数据分析加分'], 'https://careers.ing.com/en/job/singapore/intern-compliance/3121/47226063744'],
-  [['ByteDance payments', '字节跳动支付'], ['Money-laundering operations analyst', '反洗钱运营分析'], ['2027 start', '2027 年入职'], ['SQL, Excel, an earlier internship in payments or data', 'SQL、Excel，最好有支付或数据的实习'], 'https://joinbytedance.com/search/7668160776583563525'],
-  [['Monee (Shopee\'s finance arm)', 'Monee（Shopee 的金融公司）'], ['Credit risk analyst', '信用风险分析'], ['January to May', '1–5 月'], ['SQL and Python', 'SQL 和 Python'], 'https://careers.monee.com/job-detail?id=J02099342&source_from=1'],
-  [['OCBC', '华侨银行'], ['Many departments', '各个部门'], ['January to June or July to December', '1–6 月或 7–12 月'], ['at least six months, master\'s students welcome', '至少六个月，收硕士生'], 'https://www.ocbc.com/group/careers/students/internships/tertiary-internships.page'],
-  [['DBS', '星展银行'], ['Business, support and technology units', '业务、支持和技术部门'], ['opens mid-October, closes in March', '10 月中开放，次年 3 月截止'], ['at least 12 weeks full-time, two online tests, master\'s students welcome', '全职至少 12 周，两个网上测试，收硕士生'], 'https://internship.sg/guide/how-to-get-dbs-internship-singapore'],
-], note: ['The pages of the exchange and ING don\'t say whether foreigners can apply; ask the others too. Some KYC adverts elsewhere are marked for Singapore residents only.', '新交所和 ING 的页面没写外国人能不能投，其他几家也先问清楚。别处有的 KYC 广告写明只收本地人。'],
-  also: [['Also look at the internship site of the Singapore FinTech Association, opened in 2026. It doesn\'t say whether foreigners can apply, so ask first:', '再看一个：新加坡金融科技协会 2026 年新开的实习网站。上面没写外国人能不能投，先问清楚：'], 'fintechinternships.sg', 'https://fintechinternships.sg/']}};
-const onlyPhd = (t) => /\bph\.?\s?d\b|postdoc/i.test(t) && !/bachelor|master/i.test(t);
-const QUANT = /\bquant|\btraders?\b|\bresearchers?\b|\bengineers?\b|\bdevelopers?\b|\btrading\b(?!.*(?:operation|support|complian|surveil|risk|document|service))/i;
+// ---------- internships open today ----------
+/** The day's internships at banks and small financial firms (data/interns.json), the half-year ones first */
 function adsBox() {
-  const d = ADS[planKind()], live = INTERNS && Array.isArray(INTERNS.list) ? INTERNS.list.filter((x) => (x.k || []).includes(planKind()) && !(x.fl & 1) && !onlyPhd(x.t)) : [];
-  // research and trading desks want strong maths and programming: folded away for everyone who did not study that
-  const hard = ['math', 'cs', 'eng'].includes(majorKind()) ? [] : live.filter((x) => QUANT.test(x.t)), fit = live.filter((x) => !hard.includes(x));
-  const old = (p) => !p || (NOW - new Date(p)) / 864e5 > 365;
-  const li = (x) => `<li><a href="${esc(/^https:/.test(x.u) ? x.u : '#')}" target="_blank" rel="noopener">${esc(x.t)}</a>${L(', ', '，')}${esc(x.co)} <span class="small mute">${old(x.p) ? L('always open', '常年开放') : esc(x.p)}</span></li>`;
-  const liveHtml = live.length ? `<p><b>${fit.length ? L(`Open today on company sites: ${fit.length}`, `今天公司官网上开着的：${fit.length} 个`) : L('Open today on company sites: none that fits', '今天公司官网上没有合适的')}</b> <span class="small mute">${esc(INTERNS.date || '')}</span></p>${fit.length ? `<ul>${fit.slice(0, 20).map(li).join('')}</ul>` : ''}${hard.length ? `<details class="small"><summary>${L(`${hard.length} more in quantitative research, trading and engineering: they want strong maths and programming`, `另外 ${hard.length} 个是量化、交易、工程类，要很强的数学和编程`)}</summary><ul>${hard.slice(0, 20).map(li).join('')}</ul></details>` : ''}` : '';
-  if (!d) return liveHtml;
-  return `${liveHtml}<details class="dr"><summary>${L(`${d.rows.length} real adverts and what they ask for (read in ${d.asof[0]})`, `${d.rows.length} 条真实广告，看他们要什么（${d.asof[1]}看的）`)}</summary><ul>${d.rows.map(([co, role, when, ask, u]) => `<li><b><a href="${esc(u)}" target="_blank" rel="noopener">${esc(L(...co))}</a></b>${L(': ', '：')}${esc(L(...role))}<br><span class="small">${esc(L(...when))}${L('. Asks for: ', '。要：')}${esc(L(...ask))}</span></li>`).join('')}</ul><p class="small mute">${esc(L(...d.note))}</p>${d.also ? `<p class="small">${esc(L(...d.also[0]))} <a href="${esc(d.also[2])}" target="_blank" rel="noopener">${esc(d.also[1])}</a></p>` : ''}</details>`;
+  const rows = INTERNS ? FIRMS.pickInterns(INTERNS.list, planKind(), {hard: ['math', 'cs', 'eng'].includes(majorKind())}) : [], grp = (k) => { const g = FIRMS.GROUPS.find((x) => x.k === k); return g ? L(g.en, g.zh) : ''; };
+  if (!rows.length) return '';
+  const co = (x) => FIRMS.shortName(x) || (/[a-z]/.test(x) ? x : x.replace(/\b(PTE|LTD|LIMITED|PRIVATE)\b\.?/g, '').replace(/[ ,.]+$/, '').toLowerCase().replace(/\b[a-z]/g, (y) => y.toUpperCase()));
+  const mo = (x) => (x.mo[0] === x.mo[1] ? x.mo[0] : x.mo.join('–')), li = (x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><br><span class="small mute">${esc([co(x.co), grp(x.g), x.mo ? L(`${mo(x)} months`, `${mo(x)} 个月`) : '', x.p].filter(Boolean).join(' · '))}</span></li>`;
+  return `<details class="dr"><summary>${L(`Open today at banks and small firms: ${rows.length}`, `今天银行和中小公司开着的实习：${rows.length} 个`)}</summary><ul>${rows.slice(0, 20).map(li).join('')}</ul></details>`;
+}
+/** The banks' yearly programmes in a few lines; the main page has the whole table */
+function bankLine() {
+  const li = (p) => `<li><b><a href="${esc(p.url || p.src[1])}" target="_blank" rel="noopener">${esc(L(p.en, p.zh))}</a></b>${L(': ', '：')}${esc(L(...p.when))}${p.apply[0] ? esc(L('; apply ' + p.apply[0], '；' + p.apply[1])) : ''}${L('. ', '。')}<span class="small mute">${esc(L(BANKS.PASS[p.pass][0], BANKS.PASS[p.pass][1]))}</span></li>`;
+  const aug = targetIntake().d.getMonth() === 7, l = BANKS.PROGRAMMES.slice(0, 6), names = (x) => x.map((p) => L(p.en, p.zh)).join(L(', ', '、')), jul = l.filter((p) => /7–12 月/.test(p.when[1])), jan = l.filter((p) => p.half && !jul.includes(p));
+  return `<p><b>${esc(aug ? L(`You start in August, so the round from July to December fits: ${names(jul)}.`, `你 8 月入学，7–12 月那一批正好接上：${names(jul)}。`) : L(`You start in January, so the round from January to June of the next year fits: ${names(l.filter((p) => p.half))}.`, `你 1 月入学，第二年 1–6 月那一批正好接上：${names(l.filter((p) => p.half))}。`))}</b>${aug ? esc(L(` The January to June ones (${names(jan)}) clash with classes.`, `只有 1–6 月的（${names(jan)}）和上课撞，先不投。`)) : ''}</p><ul>${l.map(li).join('')}</ul><p class="small"><a href="index.html#s-jobs">${L(`All ${BANKS.PROGRAMMES.length} banks, with sources`, `全部 ${BANKS.PROGRAMMES.length} 家，带出处`)}</a> · <a href="https://fintechinternships.sg/" target="_blank" rel="noopener">fintechinternships.sg</a>${L(' (Singapore FinTech Association; ask first whether foreigners can apply)', '（新加坡金融科技协会的实习网站，先问外国人能不能投）')}</p>`;
 }
 
 // ---------- the tasks behind each thing to prepare ----------
@@ -1975,7 +2105,7 @@ const LOGCOLS = () => (isAv() ? L('Week\tShifts\tFlights\tPassengers (about)\tCa
 const dayTxt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // ---------- internships while you study: which kind, when, what they ask for ----------
-// written from adverts and career pages read in December 2026 (Changi Airport Group, SATS, SGX, Shopee, Apple, ByteDance)
+// written from adverts and career pages read in December 2026 (airport companies, the exchange, banks and payment firms)
 const INTERN = {
   dt: [
     {rank: ['First choice', '最该投'], en: 'Digital operations and process improvement', zh: '运营数字化、流程改进', q: ['Operations Digitalisation Intern', 'Process Improvement Intern', 'Operational Excellence Intern'],
@@ -2509,20 +2639,23 @@ function secDocs() {
 
 // ---- after you get in ----
 function secAfter() {
-  const d = targetIntake().d, ws = internWindows(d), kind = planKind(), av = isAv(), tk = trackFor();
+  const d = targetIntake().d, kind = planKind(), av = isAv(), tk = trackFor();
   const mo = (x) => (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}月` : `${MON[x.getMonth() + 1]} ${x.getFullYear()}`), span = (x, y) => (x.getFullYear() === y.getFullYear() ? (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}–${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]}–${MON[y.getMonth() + 1]} ${x.getFullYear()}`) : `${mo(x)}${L(' to ', '到')}${mo(y)}`);
   const kinds = (INTERN[kind] || []).map((x) => `<li><b>${esc(L(x.en, x.zh))}</b>${x.rank[0] === 'First choice' ? ` <span class="tag t-main">${L('first', '先投')}</span>` : ''}<br><span class="small mute">${L('They ask for ', '要：')}${esc(PL(x.ask))}${L('.', '。')} ${esc(PL(typeof x.you === 'function' ? x.you(av, majorKind() === 'biz') : x.you))}</span>${linkRow(siteLinks(x.q[0]))}</li>`).join('');
-  const titles = tk ? tk.q.slice(0, 3) : (SEARCH_BY_TYPE[PTK] || []).slice(0, 3), big = tk ? EMPL.employerLinks(tk.big, tk.kw, IND.k === 'aviation' ? 'aviation' : '') : [];
+  const titles = tk ? tk.q.slice(0, 3) : (SEARCH_BY_TYPE[PTK] || []).slice(0, 3), big = EMPL.employerLinks(tk ? tk.kw : 'analyst'), y = d.getFullYear(), aug = d.getMonth() === 7;
+  // when to apply: the half-year internship that MITB asks for, small firms, and the banks' summer programmes
+  const [half, summer] = aug ? [[D(y, 9), D(y + 1, 2)], [D(y, 6), D(y, 9)]] : [[D(y, 5), D(y, 10)], [D(y, 6), D(y, 9)]], [main] = lenPlan(d).runs;
   return `<h3 id="interns">${L('1. Find an internship', '1. 找实习')}</h3><ul>
-      <li><b>${esc(span(ws[0].from, ws[0].to))}</b>${L(`: apply for internships that run ${span(...ws[0].run)}. This is the main round, in your first weeks.`, `：投 ${span(...ws[0].run)} 的实习。主攻这一批，就在开学头几周。`)}</li>
-      <li><b>${esc(span(ws[1].from, ws[1].to))}</b>${L(`: second round, for ${span(...ws[1].run)}.`, `：第二批，投 ${span(...ws[1].run)} 的。`)}</li>
-      <li>${L('Where: the school\'s career portal first, then LinkedIn, JobStreet and company sites. About five tailored applications a week.', '去哪投：先用学校的就业平台，再到 LinkedIn、JobStreet 和公司官网。每周认真投 5 份。')}</li></ul>
-    ${kinds ? `<ul class="kd">${kinds}</ul>` : ''}${adsBox()}
+      <li><b>${esc(span(...half))}</b>${L(`: the main round. Six months at a bank or a small firm, ${span(...main)}: that is what MITB asks for.`, `：主攻这一批。银行和中小公司的半年实习，${span(...main)}做，正好是 MITB 要的 6 个月。`)}</li>
+      <li><b>${esc(span(...summer))}</b>${L(': the summer programmes of the big banks, 10 to 12 weeks, a year ahead. Ask SMU first whether one counts.', '：大银行的暑期项目，提前一年招，只做 10–12 周。先问学校算不算学分。')}</li>
+      <li>${L('Small firms and branches of foreign banks post one or two months before the start. Look every week.', '中小公司和外国银行分行，开始前一两个月才登广告，每周看一次。')}</li>
+      <li>${L('Where: the school\'s career portal first, then the banks\' own sites, LinkedIn and JobStreet. About five tailored applications a week.', '去哪投：先用学校的就业平台，再到银行官网、LinkedIn、JobStreet。每周认真投 5 份。')}</li></ul>
+    ${isMitb() ? bankLine() : ''}${adsBox()}${kinds ? `<h4>${L('Which kinds', '投哪几种')}</h4><ul class="kd">${kinds}</ul>` : ''}
     <h3>${L('2. From internship to job', '2. 从实习到留下来')}</h3><ul>
       <li>${L('Pick the company where interns were kept before and that has obtained Employment Passes for foreigners. Ask both in the interview.', '选以前留过实习生、给外国人办过 EP 的公司。面试时两句都直接问。')}</li>
       <li>${L('In month 4 of the internship, ask whether they can take you on.', '实习第 4 个月就问：能不能留下。')}</li>
       <li>${L('Keep applying elsewhere until you have it in writing.', '拿到书面录用之前，别处继续投。')}</li></ul>
-    ${titles.length || big.length ? `<details class="dr"><summary>${L('Full-time jobs open today', '今天在招的正职')}</summary>${titles.map((q) => `<div class="fr"><b>${esc(q)}</b>${linkRow(siteLinks(q))}</div>`).join('')}${big.length ? `<p class="small mute" style="margin-top:10px">${L('Large employers\' own sites:', '大公司自己的招聘网站：')}</p>${linkRow(big.map(([, en, zh, u]) => [L(en, zh), u]))}` : ''}</details>` : ''}
+    ${titles.length || big.length ? `<details class="dr"><summary>${L('Full-time jobs open today', '今天在招的正职')}</summary>${titles.map((q) => `<div class="fr"><b>${esc(q)}</b>${linkRow(siteLinks(q))}</div>`).join('')}${big.length ? `<p class="small mute" style="margin-top:10px">${L('Banks\' own sites:', '银行自己的招聘网站：')}</p>${linkRow(big.map(([en, zh, u]) => [L(en, zh), u]))}` : ''}</details>` : ''}
     <h3 id="passes">${L('3. Which pass', '3. 用哪种准证')}</h3>${passGuide()}`;
 }
 

@@ -115,20 +115,23 @@ function secDocs() {
 
 // ---- after you get in ----
 function secAfter() {
-  const d = targetIntake().d, ws = internWindows(d), kind = planKind(), av = isAv(), tk = trackFor();
+  const d = targetIntake().d, kind = planKind(), av = isAv(), tk = trackFor();
   const mo = (x) => (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}月` : `${MON[x.getMonth() + 1]} ${x.getFullYear()}`), span = (x, y) => (x.getFullYear() === y.getFullYear() ? (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}–${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]}–${MON[y.getMonth() + 1]} ${x.getFullYear()}`) : `${mo(x)}${L(' to ', '到')}${mo(y)}`);
   const kinds = (INTERN[kind] || []).map((x) => `<li><b>${esc(L(x.en, x.zh))}</b>${x.rank[0] === 'First choice' ? ` <span class="tag t-main">${L('first', '先投')}</span>` : ''}<br><span class="small mute">${L('They ask for ', '要：')}${esc(PL(x.ask))}${L('.', '。')} ${esc(PL(typeof x.you === 'function' ? x.you(av, majorKind() === 'biz') : x.you))}</span>${linkRow(siteLinks(x.q[0]))}</li>`).join('');
-  const titles = tk ? tk.q.slice(0, 3) : (SEARCH_BY_TYPE[PTK] || []).slice(0, 3), big = tk ? EMPL.employerLinks(tk.big, tk.kw, IND.k === 'aviation' ? 'aviation' : '') : [];
+  const titles = tk ? tk.q.slice(0, 3) : (SEARCH_BY_TYPE[PTK] || []).slice(0, 3), big = EMPL.employerLinks(tk ? tk.kw : 'analyst'), y = d.getFullYear(), aug = d.getMonth() === 7;
+  // when to apply: the half-year internship that MITB asks for, small firms, and the banks' summer programmes
+  const [half, summer] = aug ? [[D(y, 9), D(y + 1, 2)], [D(y, 6), D(y, 9)]] : [[D(y, 5), D(y, 10)], [D(y, 6), D(y, 9)]], [main] = lenPlan(d).runs;
   return `<h3 id="interns">${L('1. Find an internship', '1. 找实习')}</h3><ul>
-      <li><b>${esc(span(ws[0].from, ws[0].to))}</b>${L(`: apply for internships that run ${span(...ws[0].run)}. This is the main round, in your first weeks.`, `：投 ${span(...ws[0].run)} 的实习。主攻这一批，就在开学头几周。`)}</li>
-      <li><b>${esc(span(ws[1].from, ws[1].to))}</b>${L(`: second round, for ${span(...ws[1].run)}.`, `：第二批，投 ${span(...ws[1].run)} 的。`)}</li>
-      <li>${L('Where: the school\'s career portal first, then LinkedIn, JobStreet and company sites. About five tailored applications a week.', '去哪投：先用学校的就业平台，再到 LinkedIn、JobStreet 和公司官网。每周认真投 5 份。')}</li></ul>
-    ${kinds ? `<ul class="kd">${kinds}</ul>` : ''}${adsBox()}
+      <li><b>${esc(span(...half))}</b>${L(`: the main round. Six months at a bank or a small firm, ${span(...main)}: that is what MITB asks for.`, `：主攻这一批。银行和中小公司的半年实习，${span(...main)}做，正好是 MITB 要的 6 个月。`)}</li>
+      <li><b>${esc(span(...summer))}</b>${L(': the summer programmes of the big banks, 10 to 12 weeks, a year ahead. Ask SMU first whether one counts.', '：大银行的暑期项目，提前一年招，只做 10–12 周。先问学校算不算学分。')}</li>
+      <li>${L('Small firms and branches of foreign banks post one or two months before the start. Look every week.', '中小公司和外国银行分行，开始前一两个月才登广告，每周看一次。')}</li>
+      <li>${L('Where: the school\'s career portal first, then the banks\' own sites, LinkedIn and JobStreet. About five tailored applications a week.', '去哪投：先用学校的就业平台，再到银行官网、LinkedIn、JobStreet。每周认真投 5 份。')}</li></ul>
+    ${isMitb() ? bankLine() : ''}${adsBox()}${kinds ? `<h4>${L('Which kinds', '投哪几种')}</h4><ul class="kd">${kinds}</ul>` : ''}
     <h3>${L('2. From internship to job', '2. 从实习到留下来')}</h3><ul>
       <li>${L('Pick the company where interns were kept before and that has obtained Employment Passes for foreigners. Ask both in the interview.', '选以前留过实习生、给外国人办过 EP 的公司。面试时两句都直接问。')}</li>
       <li>${L('In month 4 of the internship, ask whether they can take you on.', '实习第 4 个月就问：能不能留下。')}</li>
       <li>${L('Keep applying elsewhere until you have it in writing.', '拿到书面录用之前，别处继续投。')}</li></ul>
-    ${titles.length || big.length ? `<details class="dr"><summary>${L('Full-time jobs open today', '今天在招的正职')}</summary>${titles.map((q) => `<div class="fr"><b>${esc(q)}</b>${linkRow(siteLinks(q))}</div>`).join('')}${big.length ? `<p class="small mute" style="margin-top:10px">${L('Large employers\' own sites:', '大公司自己的招聘网站：')}</p>${linkRow(big.map(([, en, zh, u]) => [L(en, zh), u]))}` : ''}</details>` : ''}
+    ${titles.length || big.length ? `<details class="dr"><summary>${L('Full-time jobs open today', '今天在招的正职')}</summary>${titles.map((q) => `<div class="fr"><b>${esc(q)}</b>${linkRow(siteLinks(q))}</div>`).join('')}${big.length ? `<p class="small mute" style="margin-top:10px">${L('Banks\' own sites:', '银行自己的招聘网站：')}</p>${linkRow(big.map(([en, zh, u]) => [L(en, zh), u]))}` : ''}</details>` : ''}
     <h3 id="passes">${L('3. Which pass', '3. 用哪种准证')}</h3>${passGuide()}`;
 }
 
