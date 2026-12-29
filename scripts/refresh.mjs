@@ -167,6 +167,8 @@ if (process.env.SHOW_LEARNED) {
   const by = {}; for (const x of list) by[x.g] = (by[x.g] || 0) + 1;
   console.log(`employers described: ${[...clean.values()].filter((r) => r.ci).length} of ${clean.size} ads; at the kinds of employers listed: ${list.length} ${JSON.stringify(by)}`);
   for (const {r, g} of list) if (workOf(r.title) || g === 'other') console.log('DUMP ' + JSON.stringify({g, w: workOf(r.title), ...r}));
+  try { for (const x of JSON.parse(fs.readFileSync(path.join(dataDir, 'interns.json'), 'utf8')).list) console.log('DUMPI ' + JSON.stringify(x)); } catch (e) { /* not written this time */ }
+  if (other) for (const x of other.jobs) console.log('DUMPO ' + JSON.stringify(x));
 }
 const size = fs.statSync(path.join(dataDir, 'jobs.json')).size;
 console.log(`OK ${today} ${info.mode}: ${packed.rows.length} jobs, ${packed.skills.length} skill tags, ${packed.cos.length} employers, ${(size / 1e6).toFixed(1)} MB`);
