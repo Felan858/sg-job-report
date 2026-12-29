@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CV for a master's in Singapore</title>
-<meta name="description" content="One CV for the programme you want, changed on the spot, with what to prepare for it, the application documents, and internships, jobs and passes after you get in.">
+<title>CV for SMU's Master of IT in Business</title>
+<meta name="description" content="One CV for SMU's Master of IT in Business and the internships after it, changed on the spot, with what to learn to make every line true, and internships, jobs and work passes in Singapore.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
 <style>
@@ -76,7 +76,7 @@ footer{padding:18px 18px 40px;font-size:13px;color:var(--mute)}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a href="index.html" data-en="← Jobs and programmes" data-zh="← 职位和项目"></a>
+  <a href="index.html" data-en="← MITB jobs" data-zh="← MITB 职位"></a>
   <button class="btn sm" id="lang" type="button" lang="zh">中文</button>
 </div></header>
 <main class="wrap" id="main"><p class="mute" style="padding:30px 0">Loading…</p></main>
@@ -612,7 +612,7 @@ const PROJECTS = {
   track: {weeks: '6–10', en: 'A small project in your track + one online certificate', zh: '按你想读的方向做个小项目＋一个网课证书',
     why: ['Shows you chose the track on purpose and have started learning it.', '证明你是想清楚才选这个方向，而且已经开始学了。'],
     steps: [['AI or data science: build a simple prediction model with scikit-learn on your project data and explain its accuracy honestly.', '人工智能或数据方向：用 scikit-learn 在你的项目数据上做个简单预测模型，老实说明准确率。'],
-      ['FinTech: analyse a public fraud or payments dataset, e.g. the credit-card fraud data on Kaggle.', '金融科技：分析公开的欺诈或支付数据，比如 Kaggle 上的信用卡欺诈数据。'],
+      ['FinTech: analyse a public credit or payments dataset, e.g. the credit card default data at UCI.', '金融科技：分析公开的信贷或支付数据，比如 UCI 的信用卡逾期数据。'],
       ['Cybersecurity: do an entry certificate (e.g. Google Cybersecurity) and write up a home-lab exercise.', '网络安全：考一个入门证书（比如 Google 网络安全证书），写一份自己搭环境做实验的记录。'],
       ['Digital transformation: map one process end to end, propose the digital version, estimate time and money saved.', '数字化转型：把一个流程从头到尾画出来，设计数字化方案，估算省下的时间和钱。'],
       ['Add one recognised certificate, e.g. Google Data Analytics, IBM Data Analyst or Microsoft PL-300 (Power BI).', '再加一个认可度高的证书，比如 Google Data Analytics、IBM Data Analyst 或微软 PL-300（Power BI）。']],
@@ -786,21 +786,21 @@ const TRACK_PACK = {
     lesson: 'trust depends on catching the one detail that is wrong without holding up everyone who did nothing wrong', lessonBad: 'a service earns its customers\' trust on its worst days, not on its best ones', open: 'My interest in how money and data meet began at', focus: 'finance and analysis',
     personal: () => 'My personal goal is to help build financial services that are both safe and simple, because I have seen how much people value a system that works the first time.',
     close2: (p) => `At ${p}, I hope to turn it into a career of making financial services safer and simpler to use.`,
-    projPS: () => `I ${projDone('data') ? 'also ' : ''}analysed a public dataset of 284,807 card payments${has('tools', 'Python') ? ' in Python' : ''} to learn how fraud is caught, and saw how a rule that catches more fraud also blocks more honest customers.`,
-    projCV: () => ['Card Fraud Detection Analysis', [`Analysed a public dataset of 284,807 card transactions${has('tools', 'Python') ? ' in Python' : ''} to find the signals of fraud, and compared how many frauds each rule catches with how many honest customers it blocks.`]],
+    projPS: () => `I ${projDone('data') ? 'also ' : ''}built a system${has('tools', 'Python') ? ' in SQL and Python' : ''} that searches 9.5 million synthetic payments for money laundering, and learned that a rule which catches more criminals also stops more honest customers.`,
+    projCV: () => ['Anti-Money-Laundering Monitoring', [`Wrote rules and a model${has('tools', 'Python') ? ' in SQL and Python' : ''} that search 9.5 million synthetic payments for laundering, and compared how many accounts each finds with the same number of alerts a day.`]],
     ref: (S, s) => `${S} ${vb('follow')} every document and payment check exactly, even when the queue is long, which matters in any financial role.`,
     refAsk: ['that you follow document and payment checks exactly, and can be trusted', '你核对证件、款项一丝不苟，值得信任'],
-    proj: {weeks: '4–6', en: 'Find the fraud in card payments', zh: '从刷卡记录里找出欺诈交易',
-      why: ['Fintech roles are about two things at once: stop bad transactions, and don\'t annoy good customers. This project shows you understand both.', '金融科技的岗位要同时做到两件事：拦住坏交易，又别误伤好客户。这个项目正好说明你懂。'],
-      steps: [['Download the public card-fraud dataset on Kaggle (284,807 transactions, 492 of them fraud).', '下载 Kaggle 上公开的信用卡欺诈数据（284,807 笔交易，其中 492 笔是欺诈）。'],
-        ['Look at how rare fraud is, and why "99.8% accurate" can still be useless.', '先看欺诈有多少见，弄明白为什么"准确率 99.8%"也可能没用。'],
-        ['Write a simple rule first, then a logistic regression. Compare the frauds caught with the honest customers blocked.', '先写一条简单规则，再做逻辑回归，比较各抓到多少欺诈、误拦多少正常客户。'],
-        ['Put rough costs on both mistakes and choose the setting you would recommend to a bank.', '给两种错误估一个成本，选出你会推荐给银行的设置。'],
-        ['One page for a risk manager: what to block, what to review by hand, what to let through.', '写一页给风控经理：哪些直接拦、哪些人工看、哪些放行。']],
-      out: ['A notebook on GitHub and a one-page note to a risk manager', 'GitHub 上的代码笔记＋一页给风控经理的说明'], cv: ['Compared fraud rules on 284,807 card transactions; caught [X]% of fraud while blocking [Y]% of honest customers', '用 284,807 笔刷卡记录比较反欺诈规则，抓到 [X]% 欺诈，误拦 [Y]% 正常客户'],
-      iv: ['Talk about the trade-off, not the algorithm.', '讲取舍，不要讲算法细节。'], links: [['Credit-card fraud data (Kaggle)', '信用卡欺诈数据（Kaggle）', 'https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud'], ['MAS statistics', '新加坡金管局统计数据', 'https://www.mas.gov.sg/statistics']]},
+    proj: {weeks: '4–6', en: 'Find the laundering in 9.5 million payments', zh: '从 950 万笔付款里找出洗钱',
+      why: ['Fintech roles are about two things at once: stop bad money, and don\'t hold up honest customers. This project shows you understand both.', '金融科技的岗位要同时做到两件事：拦住坏钱，又别耽误老实客户。这个项目正好说明你懂。'],
+      steps: [['Open the starter notebook and load 9.5 million made-up payments, one in a thousand of them laundering.', '打开起步笔记本，读进 950 万笔人造付款，其中千分之一是洗钱。'],
+        ['Write five rules in SQL and score each one.', '用 SQL 写五条规则，每条打分。'],
+        ['Train a model and compare it with the rules at the same number of alerts a day.', '做一个模型，用同样多的警报名额和规则比。'],
+        ['Work twenty alerts and write up the cases.', '查二十个警报，写成个案。'],
+        ['Publish the code, and write eight pages for a head of compliance.', '公开代码，给反洗钱主管写八页报告。']],
+      out: ['A public repository, a report and a talk', '一个公开的仓库、一份报告、一段讲解'], cv: ['Found [X]% of laundering accounts among 9.5 million synthetic payments with 100 alerts a day, against [Y]% for rules alone', '在 950 万笔付款里，每天 100 个警报，找出 [X]% 的洗钱账户，只用规则是 [Y]%'],
+      iv: ['Talk about the trade-off, not the algorithm.', '讲取舍，不要讲算法细节。'], links: [['Starter notebook', '起步笔记本', 'https://colab.research.google.com/github/Felan858/sg-job-report/blob/main/learn/aml-monitoring.ipynb'], ['MAS on transaction monitoring', '金管局：交易监控指引', 'https://www.mas.gov.sg/regulation/guidance/guidance-for-effective-amlcft-tm-controls']]},
     iv: [['Which fintech product do you like, and how does it make money?', '你喜欢哪个金融科技产品？它靠什么赚钱？', 'Real interest in the industry', '对行业是不是真感兴趣', 'Pick one you use, such as an e-wallet or a multi-currency card. Say what problem it solves, where its income comes from (fees, exchange rates, interest) and one risk it carries.', '挑一个你自己在用的，比如电子钱包或多币种卡。讲它解决什么问题、收入从哪来（手续费、汇率差、利息）、有什么风险。'],
-      ['A fraud system is blocking good customers. What would you do?', '反欺诈系统误拦了正常客户，你怎么办？', 'Balancing risk and service', '能不能平衡风险和服务', 'Compare the cost of each mistake, adjust the limit, send unclear cases to a person, and measure again. At a check-in counter you make the same trade-off between checks and queues.', '比较两种错误的代价，调整界限，拿不准的交给人看，再测一次。你在柜台核对证件和控制排队，也是同样的取舍。'],
+      ['A fraud system is blocking good customers. What would you do?', '反欺诈系统误拦了正常客户，你怎么办？', 'Balancing risk and service', '能不能平衡风险和服务', 'Compare the cost of each mistake, adjust the limit, send unclear cases to a person, and measure again. In your monitoring project you did exactly this: the same 100 alerts a day, and which rule finds more. At a check-in counter you make the same trade-off between checks and queues.', '比较两种错误的代价，调整界限，拿不准的交给人看，再测一次。反洗钱监控那个项目做的就是这件事：每天同样 100 个警报，看哪条规则抓得多。你在柜台核对证件和控制排队，也是同样的取舍。'],
       ['How do your finance courses help you here?', '你学的金融课在这里有什么用？', 'That your background fits', '背景对不对口', 'Corporate finance taught you cash flow and risk; the portfolio project taught you to estimate risk from data and test it. Say what is still missing: building systems.', '公司金融让你懂现金流和风险，投资组合作业让你会用数据估计风险并检验。再说还缺什么：做系统的能力。']],
   },
   dt: {
@@ -1247,10 +1247,10 @@ function trackSentence() {
 function donePara() {
   const out = [], fx = fixOn(), certs = certNames();
   if (fx) out.push([jobEN() ? 'At work I began to use these skills on real problems.' : '', 2], [pend('e3', FIX[one('fixWhat')].ps(TOOLN[one('fixTool')] || 'a simple tool', isAv()) + fixRes('ps') + '.'), 1]);
-  for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pf', 'pt'], trackSentence()), 1]); }
-  const more = ['pk', 'pr', 'pw'].filter(onCv);
-  if (onCv('pk')) out.push([pend('pk', 'I also wrote practice due-diligence files on five fictional customers under Singapore\'s rules for banks, which taught me to ask whose money it is before asking how much.'), 2]);
-  if (onCv('pr')) out.push([pend('pr', 'I also built a check in Excel that finds missing, duplicate and mismatched payments between two lists.'), 2]);
+  for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pa', 'pt'], trackSentence()), 1]); }
+  const more = ['pr', 'pc', 'pw'].filter(onCv);
+  if (onCv('pr')) out.push([pend('pr', 'I also built a tool in Python that matches the orders of a simulated online shop with its payment processor and its bank, and traces every difference to a cause.'), 2]);
+  if (onCv('pc')) out.push([pend('pc', 'A third project, a credit card default model on 30,000 real customers, taught me that a model is only finished when someone else can check it.'), 3]);
   if (onCv('pw')) out.push(['To compare jobs and master\'s programmes for myself, I designed a free website that checks tens of thousands of adverts every day; an AI assistant wrote the code, and I set the rules and tested them against real data.', 3]);
   for (const k of projOptions()) if (k !== 'data' && k !== 'track' && PROJ_PS[k] && projDone(k)) out.push([pend('pt', PROJ_PS[k]), 2]);
   if (certs.length) out.push([`I also completed the ${list(certs)}.`, 2]);
@@ -1328,7 +1328,7 @@ const ABIL = {
 };
 const FOCUS = {itbiz: 'analysis', tech: 'technology', fin: 'finance', quant: 'quantitative work', econ: 'economics', acct: 'accounting', ops: 'operations', mgmt: 'business', other: 'this field'};
 // what the reader taught themselves for the project of their track
-const SELF_ON = {fta: ['find out how card fraud is caught', 'compare a simple rule with a statistical model on 284,807 payments'], dsa: ['predict which cases would be late', 'test a model on data it had never seen'], ai: ['sort customers\' messages by what they complain about', 'explain where my model was still wrong'], cyb: ['see what an attack looks like in the logs', 'write it up as an incident report']};
+const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments'], dsa: ['predict which cases would be late', 'test a model on data it had never seen'], ai: ['sort customers\' messages by what they complain about', 'explain where my model was still wrong'], cyb: ['see what an attack looks like in the logs', 'write it up as an incident report']};
 const selfOn = () => (isMitb() && !projDone('data') && projDone('track') && SELF_ON[trackFor().k]) || null;
 function abilities() {
   const pick = arr('abil').filter((k) => ABIL[k]).slice(0, 2);
@@ -1344,8 +1344,8 @@ function abilPara(k, ord) {
     ['It sounds basic, but it stops me from promising what I cannot deliver.', 2], ['I have also learned to say clearly what I do not know yet, and to come back with an answer rather than guess.', 3], [has('win', 'commend') ? `${av ? 'Passengers' : 'Customers'} have written to thank me for this kind of help.` : '', 2],
     [didDisrupt() ? `On days of ${av ? 'delays and cancellations' : 'peaks and disruptions'}, the same routine keeps me steady through a long queue.` : '', 3], ['Calm, for me, is not the absence of pressure; it is having a method when the pressure arrives.', 3]];
   if (k === 'self') return [[`The ${ord} ability is learning on my own.`, 1],
-    [selfOn() ? pend(['pf', 'pt'], `When I decided to ${selfOn()[0]}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.`) : '', 1],
-    [selfOn() ? pend(['pf', 'pt'], `I worked through online courses and documentation, and fixed my own errors, until I could ${selfOn()[1]}.`) : '', 1],
+    [selfOn() ? pend(['pa', 'pt'], `When I decided to ${selfOn()[0]}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.`) : '', 1],
+    [selfOn() ? pend(['pa', 'pt'], `I worked through online courses and documentation, and fixed my own errors, until I could ${selfOn()[1]}.`) : '', 1],
     [projDone('data') ? `When I decided to analyse ${av ? 'flight delays' : `${IND.k === 'general' ? 'public' : IND.en} data`}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.` : '', 1],
     [projDone('data') ? `I worked through online courses and documentation, and fixed my own errors, until I could collect, clean and chart real records from ${av ? 'the airport\'s open data' : 'public sources'}.` : '', 1],
     [certNames().length ? `I also completed the ${list(certNames())} in my own time.` : '', 2],
@@ -1538,7 +1538,7 @@ const TASKS = {
   case1: {g: 'start', h: 2, t: ['Take this website apart (1): what is it for?', '拆解这个网站（1）：它解决什么问题'],
     s: [['Open the main page in a private window and fill it in as if you were a friend.', '用无痕窗口打开主页，假装是一个朋友，填一遍。'], ['Write three lines: who uses it, what they have to decide, what they would do without it.', '写三行：谁在用、他要做什么决定、没有它会怎么办。'], ['Look up one job on an ordinary job site and here. Write what this page tells you that the other does not.', '挑一个职位，在普通招聘网站和这里各看一次，写下这里多告诉你什么。']],
     r: [['Main page', '主页', 'index.html']], o: ['Three sentences: user, decision, difference', '三句话：用户、决定、不同在哪'],
-    q: [['Who is the user, and what does it help them decide?', '用户是谁？帮他做什么决定？', 'Someone who wants to study in Singapore and stay to work. It puts job ads, work pass rules and admission figures side by side, so they start from jobs they can really get.', '想来新加坡读书、读完留下来工作的人。它把招聘广告、准证规则和录取数据放在一起，让人先看能拿到什么工作，再决定读什么。']]},
+    q: [['Who is the user, and what does it help them decide?', '用户是谁？帮他做什么决定？', 'Someone who wants to do a master\'s in Singapore and stay to work. It puts job ads and work pass rules side by side, so they can see which track leads to jobs they can really get.', '想来新加坡读硕士、读完留下来工作的人。它把招聘广告和准证规则放在一起，让人看清哪个方向的工作自己真能拿到。']]},
   case2: {g: 'start', h: 2.5, t: ['Take this website apart (2): where the data comes from', '拆解这个网站（2）：数据从哪来'],
     s: [['In the project notes, read the table under "How the data is updated".', '在项目说明里看"数据怎么更新"那张表。'], ['Open the learning file (tick "Pretty-print" at the top left). Under "tops", find your track: each line is a skill, how many percent of the track\'s ads ask for it, and how many of all ads.', '打开学习结果文件（左上角勾 Pretty-print 就排整齐了）。在 tops 下面找你的方向：每行是一个技能、这个方向百分之几的广告要它、所有广告里百分之几要它。'], ['Explain two words in your own way: API (the door through which one program asks another for data) and JSON (a plain text format for that data).', '用自己的话讲清两个词：API（一个程序向另一个程序要数据的门）、JSON（装这些数据的一种文本格式）。']],
     r: [['Project notes', '项目说明', NOTES('how-the-data-is-updated', '数据怎么更新')], ['Learning file', '学习结果文件', 'data/learn.json']], o: ['A list of the sources and what each is used for', '一张清单：有哪些来源、各用来做什么'],
@@ -1552,7 +1552,7 @@ const TASKS = {
     r: [['Project notes', '项目说明', NOTES('how-the-data-is-updated', '数据怎么更新')], ['Main page', '主页', 'index.html']], o: ['One rule, with what it may get wrong', '一条规则，和它可能误伤什么'],
     q: [['Give an example of messy data and what you did.', '举一个乱数据的例子，你怎么处理？', 'The same job is advertised several times. Same company and same title count once. The risk is that two real openings are merged.', '同一个职位登了好几遍。同一家公司、同样的职位名只算一次。风险是把两个真职位并成一个。']]},
   case5: {g: 'start', h: 3, t: ['Take this website apart (5): how it ranks', '拆解这个网站（5）：怎么排名次'],
-    s: [['Pick a programme on the main page and read the reason given under each direction.', '在主页选一个项目，看每个方向下面写的理由。'], ['Click one goal and see the order change. Which numbers moved it?', '点一个"想做的工作"，看顺序变没变，是哪些数字让它变的？'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
+    s: [['On the main page, click each of the five tracks and read the reason given for its rating.', '在主页把五个方向都点一遍，看每个方向下面写的理由。'], ['Click one goal and see the order change. Which numbers moved it?', '点一个"想做的工作"，看顺序变没变，是哪些数字让它变的？'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
     r: [['Main page', '主页', 'index.html']], o: ['A small scoring table in Excel', '一张小的打分表'],
     q: [['Why not simply rank by average pay?', '为什么不直接按平均工资排？', 'High pay is no use if you can\'t get the job. Openings you can reach come first; pay and employment rate decide between close ones.', '工资再高，拿不到也没用。先看你够得着的机会，差不多时再比工资和就业率。']]},
   case6: {g: 'start', h: 3, t: ['Take this website apart (6): how it learns, and how to know it is right', '拆解这个网站（6）：它怎么学，怎么知道学对了'],
@@ -1685,26 +1685,50 @@ const TASKS = {
     s: [['Draw the steps: order, match at the exchange, clearing house, money and shares change hands, records updated.', '画出每一步：下单、交易所撮合、清算所、钱和股票交换、更新记录。'], ['Next to each step write who does it and what can go wrong: wrong amount, late payment, wrong account.', '每一步旁边写：谁在做、可能出什么错（数量错、付款晚、账户错）。'], ['Find out how many days Singapore takes from trade to settlement, and note where you found it.', '查出新加坡从成交到交收要几天，写下在哪查到的。']],
     r: [['Singapore Exchange', '新加坡交易所', 'https://www.sgx.com/']], o: ['A one-page drawing of a trade', '一页交易流程图'],
     q: [['What does a clearing house do?', '清算所是做什么的？', 'It stands between buyer and seller, so that the trade still goes through if one side can\'t pay or deliver.', '站在买卖双方中间，一方付不出钱或交不出股票，交易也能完成。'], ['The details of a trade don\'t match on both sides. What now?', '双方的交易细节对不上，怎么办？', 'It can\'t settle. Find the difference, agree the right details with the other side and correct it before the deadline.', '不能交收。找出差别，和对方确认正确的数字，赶在截止前改好。']]},
-  rec1: {g: 'track', h: 3, t: ['Reconciliation: find the money that doesn\'t match', '对账：找出对不上的钱'],
-    s: [['In Excel, make up 100 payments: date, number, amount. Copy the list as "the bank\'s" and hide seven mistakes in it: one missing, one twice, wrong amounts, a wrong date.', '在 Excel 里编 100 笔付款：日期、编号、金额。复制一份当"银行那边的"，藏进 7 个错：漏一笔、重复一笔、金额错、日期错。'], ['A day later, find all seven with XLOOKUP and COUNTIFS only.', '隔一天，只用 XLOOKUP 和 COUNTIFS 把 7 个错全找出来。'], ['For each one, write whom you would ask and what.', '每个错写一句：去问谁、问什么。']],
-    o: ['A sheet that shows every mismatch, and seven questions', '一张能标出所有对不上的表，和 7 个问题'],
+  rec1: {g: 'track', h: 4, t: ['Reconciliation: find the money that doesn\'t match', '对账：找出对不上的钱'],
+    s: [['Open the practice workbook: 240 payments in your own records, 241 lines from the bank, 14 differences between them.', '打开练习文件：自己这边 240 笔付款，银行那边 241 行，中间藏着 14 个差别。'], ['Find all 14 with XLOOKUP and COUNTIFS only.', '只用 XLOOKUP 和 COUNTIFS，把 14 个全找出来。'], ['For each one write the cause, how much it is worth, and whom you would ask what.', '每个写三样：原因、值多少钱、去问谁什么。']],
+    r: [['Practice workbook (Excel)', '练习文件（Excel）', REPO + '/raw/main/learn/reconciliation-practice.xlsx']], o: ['A list of 14 differences with their causes, and one email to the bank', '14 个差别和原因的清单，加一封写给银行的邮件'],
     q: [['What is reconciliation?', '什么是对账？', 'Comparing two records of the same payments until every difference is explained.', '把同一批付款的两份记录比对，直到每个差别都说得清。'], ['Our record says 10,000, the bank says 9,985. What could it be?', '我们记的是 10,000，银行是 9,985，可能是什么？', 'Most often a fee. Otherwise an exchange rate, a typing error, or two payments booked as one. Check the fee first.', '最常见是手续费。也可能是汇率、打错数字，或两笔记成一笔。先查手续费。']]},
   pay1: {g: 'track', h: 3, t: ['Follow one card payment', '跟着一笔刷卡走一遍'],
     s: [['Buy something by card. Draw where the request goes: shop, shop\'s bank, card network, your bank, and back.', '刷卡买一样东西，画出这笔请求去了哪：商店、商店的银行、卡组织、你的银行，再回来。'], ['Write who earns what at each step.', '写出每一步谁赚了什么钱。'], ['Mark where fraud could happen.', '标出哪里可能出现欺诈。']],
     o: ['A one-page payment map', '一页支付流程图'],
     q: [['What happens between tapping a card and "approved"?', '从刷卡到"通过"，中间发生了什么？', 'The shop\'s bank asks your bank through the card network. Your bank checks the balance and the risk, then answers in about a second.', '商店的银行通过卡组织问你的银行，你的银行查余额和风险，大约一秒内答复。']]},
-  frd1: {g: 'track', h: 5, t: ['Fraud project (1): why 99.8% can be useless', '反欺诈项目（1）：为什么准确率 99.8% 也可能没用'],
-    s: [['Download the public card data: 284,807 payments, 492 of them fraud.', '下载公开的刷卡数据：284,807 笔，其中 492 笔是欺诈。'], ['Work out how "accurate" you are if you call everything honest.', '算一下：如果全部当成正常，准确率是多少。'], ['Load it into a database and use SQL to compare honest and fraudulent payments by amount and by hour. One chart.', '导进数据库，用 SQL 按金额、按时段比较正常和欺诈的刷卡，做一张图。']],
-    r: [['Card fraud data (Kaggle)', '信用卡欺诈数据（Kaggle）', 'https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud']], o: ['One chart and one sentence', '一张图和一句话'],
-    q: [['Why is accuracy the wrong measure for fraud?', '为什么反欺诈不看准确率？', 'Fraud is so rare that doing nothing scores 99.8%. Count the frauds caught and the honest customers blocked.', '欺诈太少了，什么都不做也有 99.8%。要看抓到多少欺诈、误拦多少好客户。']]},
-  frd2: {g: 'track', h: 6, t: ['Fraud project (2): a rule against a model', '反欺诈项目（2）：规则和模型比一比'],
-    s: [['Write one simple rule, then a logistic regression in Python.', '先写一条简单规则，再用 Python 做一个逻辑回归。'], ['For each, count the frauds caught and the honest customers blocked, on data the model has not seen.', '用模型没见过的数据，各数一次：抓到多少欺诈、误拦多少好客户。']],
-    o: ['A table with both results', '一张对比表'],
-    q: [['Which one would you use?', '你会用哪个？', 'Whichever costs less overall. A rule is easier to explain; a model catches more. Many banks use both.', '看总代价哪个小。规则好解释，模型抓得多，很多银行两个一起用。']]},
-  frd3: {g: 'track', h: 4, t: ['Fraud project (3): advise the risk manager', '反欺诈项目（3）：给风控经理一页建议'], proj: ['track:fta'],
-    s: [['Put a rough cost on each mistake: a missed fraud, a blocked customer.', '给两种错误估一个代价：漏掉一笔欺诈、误拦一个客户。'], ['Choose the setting you would recommend and say why.', '选出你推荐的设置，说明理由。'], ['One page: block, check by hand, let through.', '一页：哪些拦、哪些人工看、哪些放行。']],
-    o: ['A one-page note', '一页建议'],
-    q: [['Good customers are being blocked. What do you do?', '好客户被误拦了，怎么办？', 'Compare the cost of both mistakes, move the limit, send unclear cases to a person, and measure again.', '比较两种错误的代价，调整界限，拿不准的交给人看，再量一次。']]},
+  aml1: {g: 'track', h: 8, t: ['SQL (4): find the suspicious payments', 'SQL（4）：找出可疑付款'], tools: ['SQL'],
+    s: [['Load the two files of the practice bank into a database: 387 customers and 11,012 payments, all made up.', '把练习银行的两个文件放进数据库：387 个客户、11,012 笔付款，全是编的。'], ['Write one query for each pattern: cash kept just under 5,000; money that comes in and leaves within a day; many strangers paying one account; an account that wakes up after months.', '每种手法写一条查询：现金总是刚好不到 5,000；钱进来一天内又转走；很多陌生人付给同一个账户；睡了几个月的账户突然动起来。'], ['For each customer your queries find, decide: close it with a reason, or report it. Write who, what, when and why it does not fit.', '查询找出来的每个客户都要决定：写理由放过，还是上报。写清楚谁、做了什么、什么时候、哪里说不通。']],
+    r: [['The practice bank', '练习银行的数据', REPO + '/tree/main/learn/practice-bank'], ['MAS Notice 626', '金管局 Notice 626', 'https://www.mas.gov.sg/regulation/notices/notice-626']], o: ['Your queries, and one page on a case you would report', '你写的查询，和一份你会上报的个案（一页）'],
+    q: [['What is structuring?', '什么是"拆分存款"（structuring）？', 'Splitting one large sum into many small ones to stay under a limit that would trigger a check.', '把一大笔钱拆成很多小笔，好躲开会引起检查的那条线。'], ['Your query finds a bride who received 60 transfers in two days. What do you do?', '查询找出一位新娘，两天收到 60 笔转账，你怎么办？', 'Look for the reason first: wedding gifts, then a payment to a hotel. It fits, so close it and write down why.', '先找原因：是礼金，之后付给了酒店。说得通，就关掉，把理由写下来。']]},
+  aml2: {g: 'track', h: 20, t: ['Big data (1): rules on 9.5 million payments', '950 万笔（1）：写规则'],
+    s: [['Open the starter notebook in Google Colab. It loads 9.5 million made-up payments. First prove that none was lost: 9,504,852.', '在 Google Colab 里打开起步笔记本，它会读进 950 万笔人造付款。先证明一笔没漏：9,504,852。'], ['Build one row for each account and day, then write five rules in SQL, looking back seven days.', '做出每个账户每天一行，再用 SQL 写五条规则，每条往前看七天。'], ['Score each rule: alerts a day, how many are right, how many laundering accounts it finds, for each of the 17 patterns.', '给每条规则打分：每天报几个、报对几成、抓到几成账户，17 种手法分开看。'], ['Move each threshold up and down, look at twenty cases just below the line, and write down why you chose it.', '每个门槛往上往下移一移，再看二十个刚好没报的，写下为什么选这条线。']],
+    r: [['Starter notebook (opens in Colab)', '起步笔记本（在 Colab 里打开）', 'https://colab.research.google.com/github/Felan858/sg-job-report/blob/main/learn/aml-monitoring.ipynb'], ['MAS guidance on transaction monitoring', '金管局：交易监控指引', 'https://www.mas.gov.sg/regulation/guidance/guidance-for-effective-amlcft-tm-controls']], o: ['A table of patterns against rules, and one page on your thresholds', '一张"手法 × 规则"的表，和一页门槛的理由'],
+    q: [['Why is 99.9% accuracy worthless here?', '这里为什么 99.9% 准确一点用都没有？', 'Only one payment in a thousand is bad, so doing nothing is 99.9% accurate. Say how many bad accounts you find and how many alerts are right.', '千分之一的付款是坏的，什么都不做也有 99.9%。要说抓到几成、报对几成。']]},
+  aml3: {g: 'track', h: 20, t: ['Big data (2): a model against your rules', '950 万笔（2）：模型和规则比一比'],
+    s: [['Turn the seven-day table into a dozen features. For each one ask: was this really known on that day?', '把七天的表变成十几个特征。每个都问：那一天真的已经知道了吗？'], ['Split by time, not at random: learn on the first months, test on the last.', '按时间切，不要随机切：前几个月学，最后一段考试。'], ['Give rules and model the same 100 alerts a day and compare what they find. Then combine them.', '规则和模型每天同样 100 个名额，比谁抓得多，再把两个合起来。']],
+    o: ['One sentence with two numbers: together against rules alone', '一句话、两个数：合起来比只用规则多抓多少'],
+    q: [['Two papers use the same data and one scores ten times better. Why?', '两篇论文用同一份数据，成绩差十几倍，为什么？', 'Ask what one row stands for, how the data was split, and whether the future leaked in.', '先问：一行代表什么、怎么切的、有没有用到以后的数据。']]},
+  aml4: {g: 'track', h: 18, t: ['Big data (3): work the cases and hand it over', '950 万笔（3）：查案，然后交出去'], proj: ['track:fta'],
+    s: [['Work twenty alerts: what happened, what is usual, where the money went, what is missing, close or report.', '查二十个警报：发生了什么、平时怎样、钱去了哪、还缺什么、关掉还是上报。'], ['Write three reports in English: who, what, when, where, why it does not fit.', '用英文写三份报告：谁、做了什么、什么时候、在哪、哪里说不通。'], ['Put the code on GitHub with a README, write eight pages for a head of compliance, and talk about it for ten minutes.', '代码和说明书放上 GitHub，给反洗钱主管写八页，再讲十分钟。']],
+    o: ['A public repository, a report and a talk', '一个公开的仓库、一份报告、一段讲解'],
+    q: [['Your model missed an account. What do you say?', '你的模型漏了一个账户，你怎么说？', 'Admit it, say which pattern it was and why it is hard to see, and what covers it: a rule, or checks below the line.', '先承认，再说是哪种手法、为什么难看见、用什么补：规则，或者抽查没报的。']]},
+  rec2: {g: 'track', h: 22, t: ['Build the tool: shop, processor and bank', '写程序：店、支付平台、银行三边对上'],
+    s: [['Open the starter notebook: 50,000 orders, 51,051 lines from the processor, a bank statement and a one-page contract. All made up.', '打开起步笔记本：五万笔订单、平台 51,051 行明细、一份银行流水、一页合同，都是编的。'], ['First write what counts as a match, in words. Then write it in Python: one to one, then many payments to one payout.', '先用文字写清楚什么叫对上了，再用 Python 写：一笔对一笔，再一批对一笔。'], ['Recalculate every fee and exchange rate from the contract. Look for one cause behind thousands of rows.', '照合同重算每一笔手续费和汇率。几千行差错，找背后的同一个原因。'], ['check() in the notebook tells you how many you have found, not which ones.', '笔记本里的 check() 告诉你找到几个，但不说是哪几个。']],
+    r: [['Starter notebook (opens in Colab)', '起步笔记本（在 Colab 里打开）', 'https://colab.research.google.com/github/Felan858/sg-job-report/blob/main/learn/three-way-reconciliation.ipynb'], ['The contract and the files', '合同和文件说明', REPO + '/blob/main/learn/three-way/contract.md']], o: ['Every difference with its cause and its value in Singapore dollars', '每一笔差错的原因和金额（新币）'],
+    q: [['3,515 fees are wrong. What do you report?', '3,515 笔手续费不对，你怎么报？', 'One thing, not 3,515: which currency, since which day, how much too high, and what it costs in a year.', '报一件事，不是 3,515 件：哪种货币、从哪天起、多收多少、一年要多花多少钱。']]},
+  rec3: {g: 'track', h: 10, t: ['Run it every day, test it, show it', '每天跑、写测试、演示'],
+    s: [['Write tests for every rule and break one on purpose.', '每条规则写测试，再故意改坏一处。'], ['Feed it one day at a time and list what is still open and for how long.', '一天一天喂给它，列出还没解决的、放了几天。'], ['One command, one Excel report, one screen recording of three minutes.', '一条命令、一份 Excel 日报、一段三分钟的录像。']],
+    o: ['A repository that anyone can run', '一个谁都能跑的仓库'],
+    q: [['Your tool reports no differences today. Good news?', '程序说今天没有差错，是好消息吗？', 'Not before you have checked that all files arrived and were read. An empty file looks perfect.', '先查文件是不是都到了、都读进来了。空文件看起来最完美。']]},
+  crd1: {g: 'track', h: 5, t: ['Default model (1): who misses a payment?', '逾期模型（1）：谁会还不上钱'],
+    s: [['Open the starter notebook in Google Colab. It loads 30,000 real, anonymous credit card customers.', '在 Google Colab 里打开起步笔记本，它会读进 3 万个真实、匿名的信用卡客户。'], ['Work out how "accurate" you are if you say that nobody will miss a payment.', '算一下：如果说"谁都不会逾期"，准确率是多少。'], ['Compare customers by past delays, limit and age. One chart and one sentence.', '按过去拖欠、额度、年龄比较客户，做一张图，写一句话。']],
+    r: [['Starter notebook (opens in Colab)', '起步笔记本（在 Colab 里打开）', 'https://colab.research.google.com/github/Felan858/sg-job-report/blob/main/learn/credit-card-default.ipynb'], ['About the data (UCI)', '数据说明（UCI）', 'https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients']], o: ['One chart and one sentence', '一张图和一句话'],
+    q: [['Why is accuracy the wrong measure here?', '这里为什么不能只看准确率？', '22% miss a payment, so saying "nobody will" is already 78% right and helps no one. Count the defaults caught and the good customers turned away.', '有 22% 的人逾期，说"谁都不会"就已经对了 78%，却一点用都没有。要看抓到多少逾期、误拒多少好客户。']]},
+  crd2: {g: 'track', h: 10, t: ['Default model (2): a scorecard and two challengers', '逾期模型（2）：打分卡和两个对手'],
+    s: [['Cut each column into a few ranges and give every range its points: a scorecard. Then a logistic regression and a tree model.', '把每一栏切成几段，每段给分，做成打分卡。再做逻辑回归和树的模型。'], ['On customers the models have not seen: who comes first, and does 20% really mean 20%?', '用没见过的客户检验：坏的有没有排在前面？说 20% 是不是真的 20%？'], ['Look at young customers and low limits separately, and leave out sex.', '年轻的、额度低的分开看；不用性别。']],
+    o: ['A table of three models, and a chart of predicted against actual', '三个模型的对比表，和一张"说的和真的"的图'],
+    q: [['Why do banks still use scorecards?', '银行为什么还在用打分卡？', 'Every point can be explained to a customer and to the regulator, and it is only a little weaker.', '每一分都能向客户和监管讲清楚，而且只差一点点。']]},
+  crd3: {g: 'track', h: 8, t: ['Default model (3): the document a bank keeps', '逾期模型（3）：银行会留档的那份说明书'],
+    s: [['Put a price on both mistakes and choose the cut-off.', '给两种错误定价，选出那条线。'], ['Eight pages: what it is for, data, method, results, fairness, limits, what to watch.', '八页：用途、数据、做法、结果、公平、局限、上线后盯什么。'], ['Let someone who did not build it ask fifteen questions, and fix the weakest point.', '请一个没参与的人问十五个问题，改掉最弱的一处。']],
+    o: ['The model document and a list of answered questions', '模型说明书，和一张答完的问题清单'],
+    q: [['What is the weakest part of your model?', '你的模型最弱在哪？', 'Name one real weakness, how much it matters, and how you would fix it. "None" loses the interview.', '说一处真的弱点、影响多大、怎么补。说"没有"最丢分。']]},
   rep1: {g: 'track', h: 4, opt: true, t: ['Read one bank\'s annual report', '看一家银行的年报'],
     s: [['Pick DBS or OCBC. Read the chairman\'s letter and the part on digital services.', '挑星展或华侨，看主席致辞和数字服务那部分。'], ['Find three numbers: income from fees, cost for each dollar earned, digital customers.', '找三个数字：手续费收入、每赚一块钱花多少成本、数字客户数。'], ['Write half a page: where does this bank want to go?', '写半页：这家银行想往哪走？']],
     r: [['SMU\'s reading list for this track', 'SMU 这个方向的预习清单', 'https://masters.smu.edu.sg/programme/master-of-it-in-business/prereading-fta']], o: ['Half a page and three numbers', '半页笔记和三个数字'],
@@ -1819,14 +1843,6 @@ const TASKS = {
     s: [['{SIM}', '{SIM}'], ['Do the tasks yourself. Save what you made.', '题目自己做，把成果存好。'], ['On the CV write "job simulation". It is not an internship, so don\'t call it one.', '简历上写 "job simulation"（模拟项目）。它不是实习，不要写成实习。']],
     r: 'sim', o: ['Your results and the certificate', '你的成果和证书'],
     q: [['Was this an internship?', '这是实习吗？', 'No, an online simulation of real tasks. Say so, then say what you found.', '不是，是模拟真实工作的线上项目。先说清楚，再讲你发现了什么。']]},
-  simhsf: {g: 'real', h: 6, t: ['Job simulation: something goes wrong at a fintech company', '网上模拟：一家金融科技公司出了事'],
-    s: [['Open the simulation by the law firm Herbert Smith Freehills Kramer on Forage. It is free and takes 5–6 hours.', '在 Forage 上打开 Herbert Smith Freehills Kramer（律师行）的这个模拟，免费，5–6 小时。'], ['Write each answer yourself before you look at the sample answer.', '每一题先自己写，再看参考答案。'], ['Save your answers and the certificate. On the CV it is a job simulation, never an internship.', '存好答案和证书。简历上写 job simulation（模拟），不能写成实习。']],
-    r: [['Financial Services Regulation on Forage', 'Forage 上的 Financial Services Regulation', 'https://www.theforage.com/simulations/herbert-smith-freehills-kramer/financial-services-regulation-w9cf']], o: ['Your written answers and the certificate', '你写的答案和证书'],
-    q: [['Was this an internship?', '这是实习吗？', 'No, an online simulation of real tasks. Say so, then say what you would tell the regulator first.', '不是，是模拟真实工作的线上项目。先说清楚，再讲你会先告诉监管机构什么。']]},
-  simgs: {g: 'real', h: 1, t: ['Job simulation: rating risks', '网上模拟：给风险分级'],
-    s: [['Goldman Sachs has one on Forage, free, under an hour.', '高盛在 Forage 上有一个，免费，不到一小时。'], ['For each case write: what can go wrong, how likely, how bad, what you would do.', '每个情况写四样：会出什么问题、多大可能、多严重、你怎么做。']],
-    r: [['Risk on Forage', 'Forage 上的 Risk', 'https://www.theforage.com/simulations/goldman-sachs/risk-ljdz']], o: ['One page of rated risks and the certificate', '一页风险分级和证书'],
-    q: [['Name a risk in payments and how you would reduce it.', '说一个支付里的风险，你怎么降低它？', 'Money sent to the wrong person: confirm the name before sending, hold unusual amounts for a second check, make it easy to report.', '钱转错人：转之前核对名字，不寻常的金额先压住再查一次，让人很容易报告。']]},
   simba: {g: 'real', h: 4, t: ['Job simulation: data science at an airline', '网上模拟：航空公司的数据分析'],
     s: [['British Airways has one on Forage, free, 3–4 hours.', '英国航空在 Forage 上有一个，免费，3–4 小时。'], ['Write down every assumption behind your numbers.', '把数字背后的每个假设都写下来。'], ['On the CV it is a job simulation, never an internship.', '简历上写 job simulation（模拟），不能写成实习。']],
     r: [['British Airways on Forage', '英国航空的模拟（Forage）', 'https://www.theforage.com/simulations/british-airways/data-science-yqoz']], o: ['Your table, the reasons behind it and the certificate', '你做的表、理由和证书'],
@@ -1904,7 +1920,7 @@ const CASE = ['case1', 'case2', 'case3', 'case4', 'case5', 'case6', 'case7', 'ca
 const LAST = ['app0', 'app1', 'app2', 'app3', 'int1', 'int2', 'int3', 'int4'];
 const PATHS = {
   dt: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'ppl1', 'fix1', 'fix2', 'fix3', 'auto1', 'ai1', 'sim1', 'pm1', 'pm2', 'pm3', 'help1', 'guide1', 'py1', 'py2', 'bk1', 'bk2', 'cert', ...LAST],
-  fta: ['story', 'logset', ...CASE, 'uni', 'xl1', 'trd1', 'rec1', 'frd1', 'kyc1', 'kyc2', 'pay1', 'xl2', 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'py1', 'py2', 'frd2', 'frd3', 'auto1', 'ai1', 'sim1', 'help1', 'guide1', 'pm1', 'rep1', 'cert', ...LAST],
+  fta: ['story', 'logset', ...CASE, 'uni', 'xl1', 'trd1', 'rec1', 'kyc1', 'kyc2', 'pay1', 'xl2', 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, 'aml1', ...CHART, ...DATA, 'py1', 'py2', 'aml2', 'aml3', 'aml4', 'rec2', 'rec3', 'crd1', 'crd2', 'crd3', 'auto1', 'ai1', 'sim1', 'help1', 'guide1', 'pm1', 'rep1', 'cert', ...LAST],
   dsa: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'py1', 'py2', 'st1', 'pd1', 'ml1', 'ml2', 'ml3', 'help1', 'guide1', 'la1', 'cert', ...LAST],
   ai: ['story', 'logset', ...CASE, 'uni', 'xl2', 'log1', 'py1', 'py2', 'git1', 'log2', ...SQL.slice(0, 3), 'sql4', ...DATA.slice(0, 3), ...CHART, 'dat4', 'alg1', 'mat1', 'ml1', 'ml2', 'nlp1', 'nlp2', 'nlp3', 'sim1', 'help1', 'guide1', 'cert', ...LAST],
   cyb: ['story', 'logset', ...CASE, 'uni', 'xl2', 'log1', 'kyc1', 'sec1', 'lin1', 'log2', 'lab1', 'lab2', 'lab3', ...SQL.slice(0, 3), 'sql4', 'py1', 'py2', 'net1', 'sim1', 'help1', 'guide1', 'pm3', 'cert', ...LAST],
@@ -1969,8 +1985,8 @@ const INTERN = {
     {rank: ['Backup', '备选'], en: 'Operations and compliance in payments or banking', zh: '支付公司、银行的运营和合规', q: ['Payment Operations Intern', 'KYC Intern'],
       ask: ['careful document checks, SQL, an eye for processes that can be simplified', '核对资料仔细、会 SQL、能看出哪里可以简化'], you: (av, biz) => (av && biz ? ['A business degree plus daily document checks.', '商科金融的底子，加上天天核对证件的经验。'] : av ? ['Daily document checks under time pressure.', '每天在时间压力下核对证件。'] : biz ? ['A business degree, and you work carefully by the rules.', '商科的底子，做事仔细、按规定来。'] : ['You work carefully and by the rules.', '做事仔细、按规定来。'])}],
   fta: [
-    {rank: ['First choice', '最该投'], en: 'Customer checks (KYC), anti-money laundering and payment operations', zh: '客户审查（KYC）、反洗钱、支付运营', q: ['KYC Intern', 'AML Intern', 'Payment Operations Intern'], ask: ['careful document checks, Excel, often SQL; some want automation tools', '核对资料仔细、会 Excel，常要 SQL；有的还要会自动化工具'], you: (av) => (av ? ['You checked identity documents under time pressure every day.', '你每天在时间压力下核对证件。'] : ['You work carefully, and your fraud project shows you know what to look for.', '你做事仔细，反欺诈项目也说明你知道该看什么。'])},
-    {rank: ['Apply too', '同时投'], en: 'Risk and fraud analytics', zh: '风险、反欺诈分析', q: ['Fraud Analyst Intern', 'Risk Analyst Intern'], ask: ['SQL and Python, and a clear view of the cost of each mistake', 'SQL 和 Python 都要，能说清每种错误的代价'], you: ['Your fraud project is exactly this work.', '你的反欺诈项目做的就是这件事。']},
+    {rank: ['First choice', '最该投'], en: 'Customer checks (KYC), anti-money laundering and payment operations', zh: '客户审查（KYC）、反洗钱、支付运营', q: ['KYC Intern', 'AML Intern', 'Payment Operations Intern'], ask: ['careful document checks, Excel, often SQL; some want automation tools', '核对资料仔细、会 Excel，常要 SQL；有的还要会自动化工具'], you: (av) => (av ? ['You checked identity documents under time pressure every day, and you have built a monitoring system and a reconciliation tool yourself.', '你每天在时间压力下核对证件，又自己做过一套反洗钱监控和一个对账程序。'] : ['You have built a monitoring system and a reconciliation tool yourself, and can explain every number in them.', '你自己做过一套反洗钱监控和一个对账程序，里面每个数字都讲得清。'])},
+    {rank: ['Apply too', '同时投'], en: 'Credit risk and fraud analytics', zh: '信贷风险、反欺诈分析', q: ['Risk Analyst Intern', 'Fraud Analyst Intern'], ask: ['SQL and Python, and a clear view of the cost of each mistake', 'SQL 和 Python 都要，能说清每种错误的代价'], you: ['Your credit card default model is exactly this work, down to the document a bank keeps.', '你的信用卡逾期模型做的就是这件事，连银行留档的那份说明书都写了。']},
     {rank: ['Backup', '备选'], en: 'Operations, data or business analysis in a bank', zh: '银行的运营、数据、业务分析', q: ['Operations Intern bank', 'Digital Banking Intern', 'Business Analyst Intern bank'], ask: ['Excel, SQL, writing requirements, talking to several teams', 'Excel、SQL、会写需求、能和几个部门沟通'], you: (av, biz) => (biz ? ['A business degree and real service experience.', '商科金融的底子，加上真实的服务经验。'] : ['Real service experience: you know what customers struggle with.', '真实的服务经验：知道客户卡在哪里。'])}],
   dsa: [
     {rank: ['First choice', '最该投'], en: 'Data analyst', zh: '数据分析', q: ['Data Analyst Intern', 'Business Intelligence Intern'], ask: ['SQL first, then Python and a chart tool', '先看 SQL，再看 Python 和做图工具'], you: ['You bring a question you know from work, not only tools.', '你带着工作里的真问题来，不只是会工具。']},
@@ -2006,7 +2022,8 @@ function cvS() {
   const c = A.cv = obj(A.cv);
   c.ed = Object.fromEntries(Object.entries(obj(c.ed)).filter(([, v]) => typeof v === 'string')); c.off = strs(c.off);
   c.add = (Array.isArray(c.add) ? c.add : []).filter((x) => x && typeof x.id === 'string' && SECS.some(([k]) => k === x.sec)).map((x) => Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v === 'string' || v === true)));
-  c.use = ['school', 'intern', 'job'].includes(c.use) ? c.use : 'school'; c.view = c.view === 'now' ? 'now' : 'full'; c.short = !!c.short; c.all = !!c.all; c.focus = cvFocus()[c.focus] ? c.focus : '';
+  if (c.v !== 2) { c.v = 2; c.use = 'intern'; }   // the CV starts as the one for internships
+  c.use = ['school', 'intern', 'job'].includes(c.use) ? c.use : 'intern'; c.view = c.view === 'now' ? 'now' : 'full'; c.short = !!c.short; c.all = !!c.all; c.focus = cvFocus()[c.focus] ? c.focus : '';
   return c;
 }
 // the sections, in the order an application in Singapore uses them
@@ -2017,10 +2034,10 @@ const CV_AIM = {fta: 'customer checks, payments or risk', dt: 'operations improv
 // what a reader can ask to bring forward: [label], words for the line at the top, order of the work lines, of the projects and of the skills
 const CV_FOCUS = {
   fta: {
-    kyc: {n: ['customer checks, anti-money laundering', '客户审查、反洗钱'], aim: 'customer checks (KYC) and anti-money laundering', e: ['e1', 'e2', 'e5', 'e3', 'e4'], p: ['pk', 'pf', 'pw', 'ci', 'cq'], s: ['kyc', 'rec'], re: /kyc|aml|反洗钱|客户审查|客户调查|尽职|合规|complian|money.?launder|due.?diligence/i},
-    pay: {n: ['payments, reconciliation', '支付、对账'], aim: 'payments and reconciliation', e: ['e2', 'e5', 'e1', 'e3', 'e4'], p: ['pr', 'pf', 'pk', 'pw', 'ci', 'cq'], s: ['rec', 'excel'], re: /支付|对账|结算|清算|payment|reconcil|settle/i},
-    risk: {n: ['risk, fraud', '风险、反欺诈'], aim: 'risk and fraud analysis', e: ['e1', 'e5', 'e2', 'e3', 'e4'], p: ['pf', 'cq', 'pk', 'pw', 'ci'], s: ['fraud', 'python', 'sql'], re: /风险|风控|欺诈|诈骗|fraud|\brisk/i},
-    data: {n: ['data analysis', '数据分析'], aim: 'data analysis in finance', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pf', 'cq', 'pw', 'pk', 'ci'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
+    kyc: {n: ['customer checks, anti-money laundering', '客户审查、反洗钱'], aim: 'customer checks (KYC) and anti-money laundering', e: ['e1', 'e2', 'e5', 'e3', 'e4'], p: ['pa', 'pr', 'pc', 'pw', 'ci', 'cq'], s: ['kyc', 'sql', 'rec'], re: /kyc|aml|反洗钱|客户审查|客户调查|尽职|合规|complian|money.?launder|due.?diligence/i},
+    pay: {n: ['payments, reconciliation', '支付、对账'], aim: 'payments and reconciliation', e: ['e2', 'e5', 'e1', 'e3', 'e4'], p: ['pr', 'pa', 'pc', 'pw', 'ci', 'cq'], s: ['rec', 'excel'], re: /支付|对账|结算|清算|payment|reconcil|settle/i},
+    risk: {n: ['risk, credit, fraud', '风险、信贷、反欺诈'], aim: 'risk analysis', e: ['e1', 'e5', 'e2', 'e3', 'e4'], p: ['pc', 'pa', 'cq', 'pr', 'pw', 'ci'], s: ['credit', 'python', 'sql'], re: /风险|风控|信贷|信用|欺诈|诈骗|fraud|credit|\brisk/i},
+    data: {n: ['data analysis', '数据分析'], aim: 'data analysis in finance', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pa', 'pc', 'cq', 'pr', 'pw', 'ci'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
   },
   '*': {
     ops: {n: ['process improvement', '流程改进、运营'], aim: 'operations and process improvement', e: ['e3', 'e2', 'e5', 'e4', 'e1'], p: [], s: [], re: /流程|运营|效率|process|operation|improv/i},
@@ -2040,8 +2057,6 @@ const CV_TRACK = {
 };
 // short online simulations by employers. They are named as what they are: not internships
 const CV_SIM = {
-  fta: [['s1', 'Herbert Smith Freehills Kramer (Forage)', 'Job Simulation, Financial Services Regulation', [['Regulatory Response', 'Prepared an urgent briefing for a financial regulator after an incident at a global fintech company, planned the internal investigation and set out the risks for senior leaders', 2]]],
-    ['s2', 'Goldman Sachs (Forage)', 'Job Simulation, Risk', [['Risk Assessment', 'Rated the risks in everyday and investment cases and proposed ways to reduce them', 6]]]],
   dsa: [['s1', 'British Airways (Forage)', 'Job Simulation, Data Science', [['Data Modelling', 'Modelled how many passengers could use an airport lounge and wrote down the assumptions behind the numbers', 2]]]],
   cyb: [['s1', 'Commonwealth Bank (Forage)', 'Job Simulation, Introduction to Cybersecurity', [['Fraud Data & Incidents', 'Analysed fraud data in Splunk and worked through the response to a security incident', 2]]]],
 };
@@ -2096,7 +2111,7 @@ function cvLines() {
       e2: av ? ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [300] delay, baggage and document cases a year with airline, immigration and ramp teams, and ${v('explain', 'explained')} each decision to passengers${inL}`, ['log'], 0]
         : ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [200] cases a year together with other teams, and ${v('explain', 'explained')} each decision to customers${inL}`, ['log'], 0],
       ...(av ? {e6: ['Boarding & Enquiries', `${v('Run', 'Ran')} boarding at the gate for about [10] flights a week, from the first call to the final count, and ${v('answer', 'answered')} passengers' questions at the enquiry counter${inL}`, ['log'], 2]} : {}),
-      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', 'excel'], 1],
+      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', ...(kind === 'fta' ? ['recon'] : ['excel'])], 1],
       e3: ['Process Improvement', `Timed ${av ? 'check-in' : 'a daily process'} step by step, found the slowest step and proposed a fix that the team tried, saving [2] minutes ${av ? 'per passenger' : 'each time'} without dropping a single check`, ['fix'], 0],
       e4: ['Training', `Wrote a one-page guide to the ${av ? 'check' : 'task'} that newcomers get wrong most often and trained [3] new colleagues with it`, ['train'], 1],
     };
@@ -2118,21 +2133,24 @@ function cvLines() {
   // projects
   const p = {}, put = (id, name, role, dates, todo, bs) => { p[id] = {name, role, dates, todo, bs}; };
   if (kind === 'fta') {
-    put('pf', 'Card Fraud Analysis', 'Independent Project (SQL, Python)', when('fraud'), ['fraud'], [['Data Analysis', 'Loaded 284,807 public card payments into a database and compared fraud with normal payments in SQL', 0],
-      ['Rule Against Model', 'Compared a simple rule with a logistic regression by fraud caught and honest customers blocked', 0], ['Recommendation', 'Put a price on both mistakes in a one-page note to a risk manager: what to block, review or approve', 2]]);
-    put('pk', 'Customer Due-Diligence Files (KYC)', 'Independent Project', when('kyc'), ['kyc'], [['Customer Risk Rating', 'Built files on five fictional customers under MAS Notice 626, Singapore\'s anti-money-laundering rules for banks: documents, true owner, source of funds, watch-list check and risk rating', 0],
-      ['Judgement', 'Decided whom to accept, whom to ask for more and whom to refuse, with written reasons', 3]]);
-    if (c.focus === 'pay') put('pr', 'Payment Reconciliation Exercise', 'Independent Project (Excel)', when('excel'), ['excel'], [['Matching', 'Built a check that finds missing, duplicate and mismatched entries between two lists of 100 test payments, with the likely cause of each', 0]]);
+    // [numbers in brackets] are examples until the reader has their own
+    put('pa', 'Anti-Money-Laundering Monitoring', 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
+      ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
+    put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
+      ['Findings', 'Explained all 3,882 differences by 11 causes, among them a missing payout of S$52,126, and turned them into a one-page daily report', 0], ['Reliability', 'Wrote automatic tests and an ageing list of what is still open after each day', 3]]);
+    put('pc', 'Credit Card Default Model', 'Independent Project (Python)', when('credit'), ['credit'], [['Modelling', 'Built a scorecard and two challenger models on 30,000 real, anonymous credit card customers and set the cut-off by expected loss', 0],
+      ['Validation', 'Checked separation, calibration, stability and fairness, and wrote the model document a bank would keep', 1]]);
+    if (done.quant) put('pv', 'Trading Strategy Test', 'Independent Project (Python)', mmyy(done.quant), [], [['Back-Testing', 'Tested a moving-average strategy on past prices with trading costs and showed why most of its profit was luck', 1]]);
   } else {
     if (CV_TRACK[kind]) put('pt', ...CV_TRACK[kind](av).slice(0, 2), when('track'), ['track'], CV_TRACK[kind](av)[2]);
     else for (const k of PT.proj.filter((x) => PROJ_CV[x]).slice(0, 1)) { const [n, bs] = PROJ_CV[k](); put('pt', n, 'Independent Project', when('track'), ['track'], bs.map((t) => ['', t.replace(/\.$/, ''), 0])); }
     if (have.has('data')) put('pd', av ? 'Airport Flight Punctuality Dashboard' : 'Data Dashboard on My Industry', `Independent Project (SQL, ${BI})`, when('data'), ['data'], [['Data Analysis', av ? 'Collected flight records from the airport\'s open data, cleaned them with SQL and compared delays by hour, weekday and airline' : 'Collected public data on the industry, cleaned it with SQL and compared it over time and by group', 0],
       ['Reporting', 'Built a one-page dashboard and wrote down in five lines what it shows and what to do about it', 2]]);
   }
-  if (planState().own === 'site') put('pw', 'Singapore Jobs & Master\'s Report', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', `Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and compares ${Math.floor(S.programmes.length / 10) * 10} master's programmes; code written with an AI assistant`, 0],
+  if (planState().own === 'site') put('pw', 'MITB Jobs in Singapore (Website)', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', 'Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and sorts them by the tracks of a master\'s programme; code written with an AI assistant', 0],
     ['Testing', 'Check every version against real adverts and official pages, and decide what the next one has to fix', 4]]);
   for (const x of P.courses || []) { const f = factOf(x); if (f && f.proj) put(f.proj.id, f.proj.n, 'Course Project', x.year || '', [], f.proj.b); }
-  const order = [...new Set([...(F ? F.p : []), ...(kind === 'dt' || kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pf', 'pk', 'pr', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
+  const order = [...new Set([...(F ? F.p : []), ...(kind === 'dt' || kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pa', 'pr', 'pc', 'pv', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
   for (const id of order) if (p[id]) { const x = p[id]; ent(id, 'proj', x.name, '', x.role, x.dates, x.todo); x.bs.forEach(([lead, text, opt], j) => add(id + (j + 1), 'proj', id, lead, text, x.todo, opt)); }
 
   // outside work and class
@@ -2142,16 +2160,16 @@ function cvLines() {
 
   // skills, one row for each kind
   out.push({id: 'lang', sec: 'sk', row: 'Languages', text: langLine().replace(/; /g, ', '), todo: []});
-  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['fraud', 'Python', 'Python'], ...(kind === 'dt' ? [['fix', 'process mapping'], ['tools', 'Power Automate']] : []), ['data', BI, BI]], seen = new Set(), rows = [];
+  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['aml', 'SQL', 'SQL'], ['recon', 'Python', 'Python'], ['recon', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ...(kind === 'dt' ? [['fix', 'process mapping'], ['tools', 'Power Automate']] : []), ['data', BI, BI]], seen = new Set(), rows = [];
   for (const [k, text, tool] of sk) { if (!have.has(k) || (tool && seen.has(tool))) continue; if (tool) seen.add(tool); rows.push([`s-${k}`, tool && real.includes(tool) && done[k] == null ? tool : text, tool && real.includes(tool) ? [] : [k], k]); }
   for (const x of real) if (!seen.has(x)) { seen.add(x); rows.push([`s-${x}`, x, [], '']); }
   // the skill most asked for in today's adverts for starters comes first (data/learn.json), after what the reader asked to bring forward
-  const ask = {excel: ['excel'], sql: ['sql'], python: ['python'], fraud: ['python'], data: ['dash', 'bitools', 'dataviz'], fix: ['process'], tools: ['rpa']};
+  const ask = {excel: ['excel'], sql: ['sql'], python: ['python'], aml: ['sql'], recon: ['python', 'excel'], data: ['dash', 'bitools', 'dataviz'], fix: ['process'], tools: ['rpa']};
   const rank = (k) => { const i = F ? F.s.indexOf(k) : -1; return i >= 0 ? i - 200 : needS(kind) && ask[k] ? -needPct(kind, ask[k])[1] : 50; };
   rows.sort((a, b) => rank(a[3]) - rank(b[3])).forEach(([id, text, todo]) => out.push({id, sec: 'sk', row: 'Technical Skills', inline: true, text, todo: wait(todo)}));
   if (kind === 'fta') {
     const val = (P.courses || []).some((x) => factOf(x) && factOf(x).proj && factOf(x).proj.id === 'ci');
-    for (const [id, text, todo] of [['s-kyc', 'customer due diligence', ['kyc']], ['s-aml', 'anti-money laundering', ['kyc']], ['s-rec', 'payment reconciliation', ['excel']], ...(val ? [['s-val', 'company valuation', []]] : [])].sort((a, b) => (F && F.s.includes('rec') && F.s[0] === 'rec' ? (a[0] === 's-rec' ? -1 : b[0] === 's-rec' ? 1 : 0) : 0))) out.push({id, sec: 'sk', row: 'Finance & Compliance', inline: true, text, todo: wait(todo)});
+    for (const [id, text, todo] of [['s-kyc', 'customer due diligence', ['aml']], ['s-aml', 'transaction monitoring (AML)', ['aml']], ['s-rec', 'payment reconciliation', ['recon']], ['s-crd', 'credit risk modelling', ['credit']], ...(val ? [['s-val', 'company valuation', []]] : [])].sort((a, b) => (F && F.s.includes('rec') && F.s[0] === 'rec' ? (a[0] === 's-rec' ? -1 : b[0] === 's-rec' ? 1 : 0) : 0))) out.push({id, sec: 'sk', row: 'Finance & Compliance', inline: true, text, todo: wait(todo)});
   }
   if (certNames().length) out.push({id: 'cert', sec: 'sk', row: 'Certifications', text: list(certNames()), todo: []});
   return out;
@@ -2238,6 +2256,7 @@ const EDVERB = /改|换|加|添|补|删|去掉|不要|移除|突出|强调|侧�
 const isQ = (s) => /[?？]\s*$|怎么(?:写|办|说|改|放)|为什么|要不要|能不能|需不需要|是不是|行不行|(?:需要|可以|应该|会|有).{0,14}[吗么]\s*$|^(?:how|why|what|should|do i|can i|is it|will)\b/i.test(s);
 const FAQ = [
   [/空档|空窗|空白期|\bgap\b/i, ['The months between graduating and your job don\'t need a line. If they ask, one sentence is enough: what you learned, what you built, and that you then chose this job.', '毕业到上班之间的空档不用写在简历上。面试问到，一句话说清楚：那段时间学了什么、做了什么，然后选了这份工作。']],
+  [/中介|代理|agent|agency/i, ['Let the agent hand it in, but read everything first: the list is under "Application documents" at the bottom.', '可以让中介去交，但每样都先自己看过：要核对什么，在最下面"申请材料"里。']],
   [/照片|相片|年龄|性别|婚|\bphoto|\bage\b|marital/i, ['Leave them out. A Singapore CV carries no photo, age or marital status.', '都不放。新加坡的简历不写照片、年龄、婚姻状况。']],
   [/gmat|gre\b|标化/i, ['Not on the CV. For the MITB you can take SMU\'s own admissions test instead of the GMAT or GRE.', '不用写在简历上。申请 MITB 可以考 SMU 自己的入学测试，代替 GMAT 或 GRE。']],
   [/雅思|托福|ielts|toefl/i, ['If your degree was taught in English, a letter from your university is enough and the score can stay off the CV. A high score, 7.5 or more, is worth a word next to English.', '本科是英文授课的话，学校开的证明就够了，简历上不用写分数。分数很高（7.5 以上）再写在 English 后面。']],
@@ -2245,7 +2264,7 @@ const FAQ = [
   [/几页|多长|一页|两页|how long|pages?/i, ['One page. Yours fits.', '一页。你这份正好一页。']],
   [/推荐人|推荐信|referee|reference/i, ['Referees don\'t go on the CV. Their letters are under "Application documents" below.', '推荐人不写在简历上。推荐信的样稿在下面"申请材料"里。']],
   [/编|假|造|夸大|包装|lie|fake|invent/i, ['Only what really happened. A false statement for an Employment Pass can mean a fine of up to S$20,000 or two years in prison. Better wording is fine; new facts are not.', '只能写真的做过的事。办 EP 时资料造假，最高罚 2 万新币或坐牢两年。换更好的说法可以，编经历不行。']],
-  [/没有?实习|没有?经验|no (?:internship|experience)/i, ['Your job at the front line is experience, and the projects show the skills. Until you study, an employer\'s online simulation can take that place, as long as it is called a simulation. Real internships: see "After you get in" below.', '一线工作就是经验，项目证明本事。入学前可以先放一个公司出的网上模拟，写明是模拟。真实习等入学后做，看下面"录取后"。']],
+  [/没有?实习|没有?经验|no (?:internship|experience)/i, ['Your job at the front line is experience, and a few deep projects show the skills. Never write an internship you did not do. Real ones come after you enrol: see "After you get in" below.', '一线工作就是经验，几个做得深的项目证明本事。没做过的实习不要写。真实习等入学后做，看下面"录取后"。']],
   [/紫|方括号|中括号|\[|purple|bracket/i, ['Purple is not true yet. Numbers in brackets are examples: replace them with your own once you have counted.', '紫色是还没做到的。方括号里的数字是示例，自己数过之后换成真的。']],
   [/网站|ai ?写|website|written with/i, ['Say it as it is: you set the requirements, checked every version against real data and decided what to change; an AI assistant wrote the code.', '照实说：要求是你定的，每一版你拿真数据检查、决定改什么，代码由 AI 助手写。']],
   [/英文|中文|语言|translate|language of/i, ['The CV stays in English: SMU and employers in Singapore read it in English.', '简历用英文，SMU 和新加坡的公司都看英文。']],
@@ -2258,7 +2277,7 @@ function setPart(x, f, v) { const c = cvS(), own = c.add.find((y) => y.id === x.
 function cvOne(s) {
   const c = cvS(), say = (en, zh) => L(en, zh), q = s.replace(/^(?:请|麻烦|帮我|把简历|简历|please)\s*/i, '').trim(), low = q.toLowerCase();
   let m;
-  if (/恢复原样|恢复|还原|重来|重新开始|start over|reset/i.test(q)) { A.cv = {use: c.use, view: c.view}; return say('Back to the original text.', '已恢复原样。'); }
+  if (/恢复原样|恢复|还原|重来|重新开始|start over|reset/i.test(q)) { A.cv = {v: 2, use: c.use, view: c.view}; return say('Back to the original text.', '已恢复原样。'); }
   // own details: "公司 Marriott", "名字改成 Tan Wei Ming"
   for (const [k, re] of FIELDS) {
     m = re.exec(q); if (!m) continue;
@@ -2269,7 +2288,7 @@ function cvOne(s) {
     A[k] = en || v;
     return /[\u3400-\u9fff]/.test(A[k]) ? say('Put in, but the CV is in English: please type it in English.', `${FNAME[k][1]}填好了，不过简历是英文的，请再用英文写一次。`) : say(`Your ${FNAME[k][0]} is in.`, `${FNAME[k][1]}填好了：${A[k]}`);
   }
-  // "Card Fraud Analysis 的时间 08/2027"
+  // "Credit Card Default Model 的时间 08/2027"
   const when = '((?:\\d{1,2}\\/)?\\d{4}(?:\\s*[-–—~至到]\\s*(?:(?:\\d{1,2}\\/)?\\d{4}|present|至今))?)$';
   m = new RegExp('^把?\\s*["“「]?(.+?)["”」]?\\s*的?(?:时间|日期)\\s*(?:改成|改为|换成|是|为|写|[:：])?\\s*' + when, 'i').exec(q) || new RegExp('^(?:change )?(?:the )?dates? of (.+?)(?: to|:)\\s*' + when, 'i').exec(q);
   if (m) {
@@ -2294,7 +2313,7 @@ function cvOne(s) {
     const what = q.replace(/把|请|去掉|删掉|删除|删了|不要|移除|拿掉|remove|delete|take out|drop|without|the\b|那?一?[句段条个](?:话)?/gi, ' ').trim(), xs = cvShown(), ps = xs.filter((x) => x.sec === 'proj' && x.ent);
     if (/成绩|分数|绩点|grade|cwa|gpa|mark/i.test(q)) { c.nograde = true; return say('Grade and marks taken out.', '成绩和分数去掉了。'); }
     const nth = /第\s*([一二三四五六\d])\s*个?\s*(?:个人|课程)?项目/.exec(q) || /(first|second|third) project/i.exec(q), last = /最后一/.test(q) || /last/i.test(q);
-    const map = [[/网站|website/i, ['pw']], [/欺诈|fraud/i, ['pf']], [/kyc|客户审查|反洗钱|due/i, ['pk']], [/对账|reconcil/i, ['pr']], [/看板|航班|dashboard/i, ['pd']], [/模拟|simulation|forage/i, ['s1', 's2']], [/志愿|义工|课外|活动|volunteer|extracurricular|activit/i, ['x1']], [/估值|投资案例|valuation|investment case/i, ['ci']], [/投资组合|portfolio/i, ['cq']], [/营销|marketing/i, ['cm']], [/课程项目|课程作业|大作业|course project/i, ['ci', 'cq', 'cm']],
+    const map = [[/网站|website/i, ['pw']], [/逾期|信用卡|信贷|default|credit/i, ['pc']], [/反洗钱|可疑|监控|\baml\b|launder|monitoring/i, ['pa']], [/量化|策略|strategy|trading/i, ['pv']], [/对账|reconcil/i, ['pr']], [/看板|航班|dashboard/i, ['pd']], [/模拟|simulation|forage/i, ['s1', 's2']], [/志愿|义工|课外|活动|volunteer|extracurricular|activit/i, ['x1']], [/估值|投资案例|valuation|investment case/i, ['ci']], [/投资组合|portfolio/i, ['cq']], [/营销|marketing/i, ['cm']], [/课程项目|课程作业|大作业|course project/i, ['ci', 'cq', 'cm']],
       [/语言|language/i, ['lang']], [/兴趣|爱好|interest/i, []], [/主修课|课程|coursework|course/i, ['c2']], [/带新人|培训|指南|train|guide/i, ['e4']], [/记录|报表|record|report/i, ['e5']], [/计时|流程|timed|process/i, ['e3']], [/登机|问询|gate|boarding|enquir/i, ['e6']]];
     let ids = [];
     if (nth) { const i = nth[1] in ZHN ? ZHN[nth[1]] : {first: 1, second: 2, third: 3}[String(nth[1]).toLowerCase()] || +nth[1]; if (ps[i - 1]) ids = [ps[i - 1].id]; }
@@ -2307,7 +2326,7 @@ function cvOne(s) {
   // adding something
   if (/^(?:再)?(?:加|添|补|写)(?:上|入|进|一|个|段|条|点)?|^add\b|\badd (?:an?|my)\b/i.test(q)) {
     const id = 'x' + Date.now().toString(36) + c.add.length, body = (/[:：]\s*(.+)$/.exec(q) || /["“「](.+)["”」]/.exec(q) || [])[1] || '';
-    const back = [[/网站|website/i, 'pw'], [/欺诈|fraud/i, 'pf'], [/kyc|客户审查|反洗钱/i, 'pk'], [/模拟|simulation/i, 's1'], [/志愿|课外|volunteer/i, 'x1'], [/估值|投资案例|valuation/i, 'ci'], [/投资组合|portfolio/i, 'cq'], [/营销|marketing/i, 'cm'], [/成绩|分数|grade|mark/i, 'cwa']].find(([re, k]) => re.test(q) && (c.off.includes(k) || k === 'cwa'));
+    const back = [[/网站|website/i, 'pw'], [/逾期|信用卡|信贷|default|credit/i, 'pc'], [/反洗钱|可疑|监控|\baml\b|launder|monitoring/i, 'pa'], [/对账|reconcil/i, 'pr'], [/模拟|simulation/i, 's1'], [/志愿|课外|volunteer/i, 'x1'], [/估值|投资案例|valuation/i, 'ci'], [/投资组合|portfolio/i, 'cq'], [/营销|marketing/i, 'cm'], [/成绩|分数|grade|mark/i, 'cwa']].find(([re, k]) => re.test(q) && (c.off.includes(k) || k === 'cwa'));
     if (back) { c.off = c.off.filter((x) => x !== back[1] && !(back[1] === 's1' && x === 's2')); if (back[1] === 'cwa') c.nograde = false; return say('Back on the CV.', '加回来了。'); }
     const lang = Object.entries(LANGN).find(([zh, en]) => q.includes(zh) || low.includes(en.toLowerCase()));
     if (/语言|language/i.test(q) || lang) { if (!lang) return say('Which language? For example "add Japanese".', '加哪种语言？比如"加日语"。'); A.langs = [...new Set([...arr('langs'), lang[1]])]; delete c.ed.lang; return say(`${lang[1]} added. Only list languages you can really use.`, `加上了${lang[0]}。真的会用才写。`); }
@@ -2377,13 +2396,13 @@ function cvAsk(text) {
 // PREP: the things that turn purple lines black. Each one is a handful of tasks from plan.js; ticking it off makes its lines true.
 const PNAME = {
   explain: ['Know what is already on it inside out', '把简历上已经有的讲熟'], excel: ['Excel', 'Excel'], sql: ['SQL: get the figures out of a database', 'SQL：从数据库里取数'],
-  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], fraud: ['Python, then the card fraud project', 'Python，然后做刷卡欺诈项目'], python: ['Python', 'Python'],
+  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], aml: ['Project 1: monitor 9.5 million payments for money laundering', '项目一：反洗钱监控，950 万笔付款'], recon: ['Project 2: a reconciliation tool', '项目二：自动对账程序'], credit: ['Project 3: a credit card default model', '项目三：信用卡逾期模型'], python: ['Python', 'Python'],
   data: ['A data project of your own', '做一个自己的数据项目'], tools: ['Automate one small job', '让一件小事自动完成'], track: ['The project of your track', '你这个方向的专业项目'],
   sim: ['Online job simulations by employers', '做一两个公司出的网上模拟'], act: ['Volunteer: teach older people to spot scams', '当几次志愿者，教老人防骗'],
   log: ['Keep a log at work: this is where the numbers come from', '上班记录：简历上的数字从这里来'], fix: ['Improve one small thing at work', '在公司改好一件小事'], train: ['Train a newcomer', '带一个新人'],
 };
 const PGROUPS = {
-  fta: [['explain'], ['act', ['vol1']], ['excel', ['xl1', 'xl2', 'rec1']], ['kyc', ['kyc1', 'kyc2']], ['sim', ['simhsf', 'simgs']], ['sql', SQL], ['fraud', ['py1', 'frd1', 'frd2', 'frd3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
+  fta: [['aml', ['kyc2', 'sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'aml4']], ['recon', ['xl1', 'rec1', 'rec2', 'rec3']], ['credit', ['crd1', 'crd2', 'crd3']], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
   dt: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['tools', ['auto1', 'ai1']], ['track', ['pm1', 'pm2']], ['data', [...CHART, ...DATA]], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix1', 'fix2', 'fix3']], ['train', ['guide1']]],
   dsa: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['sim', ['simba']], ['data', [...CHART, ...DATA]], ['python', ['py1', 'py2']], ['track', ['st1', 'ml1', 'ml2', 'ml3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
   ai: [['explain'], ['act', ['vol2']], ['python', ['py1', 'py2', 'git1']], ['sql', SQL], ['track', ['ml1', 'ml2', 'nlp1', 'nlp2', 'nlp3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
@@ -2392,11 +2411,15 @@ const PGROUPS = {
 };
 const pname = (k) => (k === 'act' && !['fta', 'cyb'].includes(planKind()) ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
 function prepS() { const p = A.prep = obj(A.prep); p.done = obj(p.done); p.did = obj(p.did); return p; }   // done: whole items; did: single tasks; pace: hours a week
+// The reader's own course page, if a link brought its address along (kept in this browser only): the first lesson of each group and
+// the hours its lessons take. The steps for learning alone are then folded away.
+const LESSONS = {aml: ['k1', 57], recon: ['r1', 31], credit: ['c1', 24]};
+const courseUrl = () => (planKind() === 'fta' ? logUrl(planState().n.course) : '');
 function prepList() {
-  const kind = planKind(), by = new Map(planTasks().map((t) => [t.id, t])), work = hasWork(), fact = pickCourses().find((x) => factOf(x) && factOf(x).line) || pickCourses()[0];
+  const course = courseUrl(), kind = planKind(), by = new Map(planTasks().map((t) => [t.id, t])), work = hasWork(), fact = pickCourses().find((x) => factOf(x) && factOf(x).line) || pickCourses()[0];
   const ids = (k, xs) => (k === 'explain' ? [...(fact ? [uniId(fact)] : []), ...(planState().own === 'site' ? ['case1', 'case4', 'case8'] : [])] : k === 'track' && !xs ? [...by.keys()].filter((x) => x.startsWith('pj:')).slice(0, 1) : xs || []);
   const task = (id) => by.get(id) || (id.startsWith('uni:') ? uniTask(id) : TASKS[id] ? {id, ...TASKS[id], r: Array.isArray(TASKS[id].r) ? TASKS[id].r : []} : null);
-  return PGROUPS[kind].filter(([k]) => work || !['log', 'fix', 'train'].includes(k)).map(([k, xs]) => { const ts = ids(k, xs).map(task).filter(Boolean); return {k, ts, h: ts.reduce((a, t) => a + t.h, 0)}; }).filter((g) => g.ts.length);
+  return PGROUPS[kind].filter(([k]) => work || !['log', 'fix', 'train'].includes(k)).map(([k, xs]) => { const own = ids(k, xs).map(task).filter(Boolean), l = course && own.length && LESSONS[k], ts = l ? [{id: `les-${k}`, h: l[1], lesson: l[0], t: [`Lessons: ${pname(k)[0]}`, `上课：${pname(k)[1]}`]}] : own; return {k, ts, alone: l ? own : null, h: ts.reduce((a, t) => a + t.h, 0)}; }).filter((g) => g.ts.length);
 }
 const prepHave = () => new Set(prepList().map((g) => g.k));
 // how much time there is
@@ -2425,18 +2448,18 @@ function prepPace() {
     ${weeks.length ? `<h3>${L('The next four weeks', '接下来四周做什么')}</h3><ol class="wk">${weeks.map((w) => `<li><b>${md(w.from)}–${md(w.to)}</b><ul>${w.row.map((x) => `<li>${esc(PL(x.t.t))} <span class="small mute">${hr(x.h)}${x.again ? L(', continued', '，接着做') : ''}</span></li>`).join('')}</ul></li>`).join('')}</ol><h3>${L('Everything, one by one', '全部，一件一件来')}</h3>` : ''}`;
 }
 function secPrep() {
-  const list = prepTimes(prepList()), lines = cvLines(), url = logUrl(planState().n.logUrl);
+  const list = prepTimes(prepList()), lines = cvLines(), url = logUrl(planState().n.logUrl), course = courseUrl();
   const task = (t) => `<div class="tkx"><h4>${esc(PL(t.t))} <span class="small mute">${esc(t.per ? PL(t.per) : hrs(t.h))}</span></h4><ol>${t.s.map((x) => `<li>${esc(PL(x))}</li>`).join('')}</ol>
     ${t.copy === 'log' ? `<div class="acts"><button type="button" class="btn sm" data-cv="logcols">${L('Copy the columns', '复制这几列')}</button>${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L('Open my log', '打开我的记录表')}</a>` : ''}</div>` : ''}
     ${(t.r || []).length ? `<p class="small"><b>${L('Go to: ', '去这里：')}</b>${t.r.map(([en, zh, u]) => `<a href="${esc(Array.isArray(u) ? u[ZH() ? 1 : 0] : u)}" target="_blank" rel="noopener">${esc(L(en, zh))}</a>`).join(' · ')}</p>` : ''}
     <p class="small"><b>${L('Done when you have: ', '做完手上有：')}</b>${esc(PL(t.o))}</p>
     <label class="tk small"><input type="checkbox" data-did="${esc(t.id)}" ${prepS().did[t.id] ? 'checked' : ''}><span>${L('Done', '这件做完了')}</span></label>
     ${(t.q || []).map((x) => `<details class="small"><summary>${L('They will ask: ', '面试会问：')}${esc(PL([x[0], x[1]]))}</summary><p>${esc(PL([x[2], x[3]]))}</p></details>`).join('')}</div>`;
-  return `<p>${L('Each one makes a purple part of the CV true. From top to bottom. Say how much time you have and the dates follow.', '每做完一件，简历上就有一处从紫色变黑。从上往下做。点一下你有多少时间，日期就跟着变。')}</p>
+  return `<p>${L('Each one makes a purple part of the CV true. From top to bottom. Say how much time you have and the dates follow.', '每做完一件，简历上就有一处从紫色变黑。从上往下做。点一下你有多少时间，日期就跟着变。')}${course ? L(' Pass the last lesson of a project, open the CV from the course page, and its part turns black by itself.', '一个项目的最后一课考过了，从训练页点“简历”过来，那一处自己就变黑。') : ''}</p>
     ${prepPace()}
     <ol class="steps2">${list.map((g) => { const ls = lines.filter((x) => x.todo.includes(g.k) && (x.ent || !x.of || !['sim', 'proj', 'act'].includes(x.sec))).slice(0, 3); return `<li class="${g.done ? 'dn' : ''}"><details ${ui.open === g.k ? 'open' : ''} data-group="${g.k}"><summary><b>${esc(L(...pname(g.k)))}</b> <span class="small mute">${g.done ? L('ready', '准备好了') : `${hrs(g.h)} · ${g.from ? L(`from ${ym(g.from)}`, `${ym(g.from)}开始`) : L(`done by ${ym(g.end)}`, `${ym(g.end)}能做完`)}`}</span></summary>
       ${ls.length ? `<p class="small"><b>${L('Makes this true: ', '对应简历上的：')}</b><span class="pp">${ls.map((x) => esc(x.lead || x.head || x.text)).join(L('; ', '；'))}</span></p>` : ''}
-      ${g.ts.map(task).join('')}<div class="acts"><button type="button" class="btn ${g.done ? '' : 'pri'}" data-cv="ready" data-k="${g.k}">${g.done ? L('Not ready after all', '其实还没好') : L('Ready: turn it black', '准备好了，变黑')}</button></div></details></li>`; }).join('')}</ol>`;
+      ${g.alone ? `<p class="acts"><a class="btn pri" href="${esc(course)}#lesson-${g.ts[0].lesson}" target="_blank" rel="noopener">${L('Open the lessons', '去上课')}</a></p><details class="dr"><summary>${L('Or learn it alone, step by step', '不上课，自己练的步骤')}</summary>${g.alone.map(task).join('')}</details>` : g.ts.map(task).join('')}<div class="acts"><button type="button" class="btn ${g.done || g.alone ? '' : 'pri'}" data-cv="ready" data-k="${g.k}">${g.done ? L('Not ready after all', '其实还没好') : L('Ready: turn it black', '准备好了，变黑')}</button></div></details></li>`; }).join('')}</ol>`;
 }
 
 // ---- application documents, matched to what is known about the reader ----
@@ -2445,8 +2468,8 @@ function drafted(fn) {
   const real = A, have = prepHave(), c = cvS(), ls = cvLines().filter((x) => !c.off.includes(x.id) && !c.off.includes(x.of)), on = new Set(ls.map((x) => x.id)), prog = isMitb() ? 'track:' + planKind() : PT.proj.find((x) => PROJ_CV[x]);
   // a number counts once it is no longer an example in brackets
   const num = (id) => { const x = ls.find((y) => y.id === id), t = x ? c.ed[id] ?? x.text : '', m = /(\[)?(\d[\d,.]*)/.exec(t); return m && !m[1] ? m[2] : ''; };
-  A = {...real, tools: [...new Set([...tools(), ...(have.has('excel') ? ['Excel'] : []), ...(have.has('sql') ? ['SQL'] : []), ...(have.has('python') || have.has('fraud') ? ['Python'] : [])])],
-    proj: [...new Set([...arr('proj'), ...((on.has('pf') || on.has('pt')) && prog ? [prog] : []), ...(on.has('pd') ? ['data'] : [])])],
+  A = {...real, tools: [...new Set([...tools(), ...(have.has('excel') || have.has('recon') ? ['Excel'] : []), ...(have.has('sql') || have.has('aml') ? ['SQL'] : []), ...(have.has('python') || have.has('aml') ? ['Python'] : [])])],
+    proj: [...new Set([...arr('proj'), ...((on.has('pa') || on.has('pt')) && prog ? [prog] : []), ...(on.has('pd') ? ['data'] : [])])],
     win: [...new Set([...arr('win'), ...(on.has('e3') ? ['fix'] : []), ...(on.has('e4') ? ['train'] : [])])], ...(on.has('e3') && !one('fixWhat') ? {fixWhat: 'steps', fixMin: num('e3')} : {}), vol: one('vol') || num('e1'),
     onCv: [...on], pend: ls.filter((x) => x.todo.length).map((x) => x.id)};
   try { return fn(); } finally { A = real; }
@@ -2471,7 +2494,14 @@ function secDocs() {
     eng: ['Proof of English', '英语证明', enMed ? L('Your degree was taught in English: ask your university for a letter that says so. Then IELTS is not needed.', '你本科是英文授课：请学校开一封证明信，就不用交雅思。') : L(DOCS.eng[2], DOCS.eng[3])],
     test: ['Admission test', '入学考试', SD && SD.test && (SD.test.en || SD.test.zh) ? L(SD.test.en, SD.test.zh) : L('GMAT or GRE as the programme asks.', '按项目要求考 GMAT 或 GRE。'), smu && !(SD && SD.test && SD.test.none) ? `<p class="small"><a href="test.html">${L('Practise for the SMU test: full mock exams, free', '练 SMU 内测：整套模拟题，免费')}</a></p>` : ''],
   };
-  return `<p>${SD && SD.src ? esc(L(`The list SMU admissions sent in December 2026.`, `SMU 招生处 2026 年 12 月给的清单。`)) : SD ? esc(L(`From SMU's official page (checked ${CHECKED[0]}).`, `来自 SMU 官网（${CHECKED[1]}核对）。`)) : L('The usual set in Singapore; check the official page for extras.', '新加坡硕士申请的常见材料，额外要求以官网为准。')}${SD && SD.mail ? ` ${L('Questions:', '有问题写信：')} <a href="mailto:${esc(SD.mail)}">${esc(SD.mail)}</a>` : ''}</p>${WT && WT.hash ? watchNote() : ''}
+  const agent = `<div class="box"><h3 style="margin-top:0">${L('If an agent hands it in for you: check these first', '中介替你交之前，先核对这几样')}</h3><ol>
+      <li>${L('Every job, internship and number on the CV is real. If a school finds false papers it cancels the place, and can take back the degree later.', '简历上每一份工作、每一段实习、每一个数字都是真的。学校查到假材料会取消录取，毕业了也能收回学位。')}</li>
+      <li>${L('Your marks and English scores are the ones on the certificates.', '成绩和英语分数，和证书上的一模一样。')}</li>
+      <li>${L('The referees fill in the form themselves, from their own email address, not from one the agent made.', '推荐表由推荐人自己填，用的是他们自己的邮箱，不是中介建的。')}</li>
+      <li>${L('The application account runs on your own email address, and you know the password.', '申请账号用你自己的邮箱注册，密码在你手里。')}</li>
+      <li>${L('You have a copy of everything, before and after it is handed in.', '交之前、交之后，全部材料你都有一份。')}</li></ol>
+    <p class="small mute">${L('Sources: ', '来源：')}<a href="https://masters.nus.edu.sg/advisory" target="_blank" rel="noopener">${L('NUS: there is no guaranteed way in, and a degree can be revoked', 'NUS：没有“保证录取”这条路，学位可以收回')}</a> · <a href="https://www.ntu.edu.sg/admissions/graduate/gfreshmenguide/incoming-graduate-student-guide/condition-of-offer" target="_blank" rel="noopener">${L('NTU: an offer can be taken back', 'NTU：录取可以取消')}</a></p></div>`;
+  return `${agent}<p>${SD && SD.src ? esc(L(`The list SMU admissions sent in December 2026.`, `SMU 招生处 2026 年 12 月给的清单。`)) : SD ? esc(L(`From SMU's official page (checked ${CHECKED[0]}).`, `来自 SMU 官网（${CHECKED[1]}核对）。`)) : L('The usual set in Singapore; check the official page for extras.', '新加坡硕士申请的常见材料，额外要求以官网为准。')}${SD && SD.mail ? ` ${L('Questions:', '有问题写信：')} <a href="mailto:${esc(SD.mail)}">${esc(SD.mail)}</a>` : ''}</p>${WT && WT.hash ? watchNote() : ''}
     <ul class="docs">${list.filter((k) => row[k]).map((k) => `<li>${tick('doc-' + k, `<b>${esc(L(row[k][0], row[k][1]))}</b>`)}<p class="small mute">${esc(row[k][2])}</p>${row[k][3] ? `<div class="sub">${row[k][3]}</div>` : ''}</li>`).join('')}</ul>`;
 }
 
@@ -2723,19 +2753,15 @@ function passGuide() {
 const ui = {reply: '', hist: [], can: false, open: '', focusLine: '', fresh: '', drop: 0, over: false};
 const PARTS = [
   ['prep', () => { const ls = prepTimes(prepList()), left = ls.filter((g) => !g.done), first = left.find((g) => !g.from); return [L('What to prepare, and how', '要准备什么，怎么准备'), left.length ? L(`${left.length} things${first ? `, start with: ${pname(first.k)[0]}` : ''}`, `${left.length} 件${first ? `，先做：${pname(first.k)[1]}` : ''}`) : L('all ready', '都准备好了')]; }, secPrep],
-  ['docs', () => { const w = windowFor(targetIntake().d); return [L('Application documents', '申请材料'), L(`drafts included, open from ${ymd(w.open)}`, `草稿都写好了，${ymd(w.open)}开始交`)]; }, secDocs],
   ['after', () => [L('After you get in: internship, job, pass', '录取后：找实习、找工作、用哪种准证'), L(`first applications: ${ym(internWindows(targetIntake().d)[0].from)}`, `${ym(internWindows(targetIntake().d)[0].from)}就开始投`)], secAfter],
   ['len', () => [L('One year or one and a half?', '读一年还是一年半？'), L('one and a half; and how to intern at two companies', '选一年半；怎么在两家公司实习')], () => secLen(), () => isMitb()],
+  ['docs', () => { const w = windowFor(targetIntake().d); return [L('Application documents: check them before they go in', '申请材料：交之前核对'), L(`with or without an agent; open from ${ymd(w.open)}`, `自己交、中介交都要看；${ymd(w.open)}开始收`)]; }, secDocs],
 ];
 const partsOn = () => PARTS.filter((p) => !p[3] || p[3]());
 function secHead() {
   const tk = trackFor(), d = targetIntake().d;
-  const groups = ['SMU', 'NUS', 'NTU', 'SUTD', 'SIT', 'SUSS'].concat([...new Set(S.programmes.map((p) => p.uni))].filter((u) => !['SMU', 'NUS', 'NTU', 'SUTD', 'SIT', 'SUSS'].includes(u)))
-    .map((u) => { const ps = S.programmes.filter((p) => p.uni === u); return ps.length ? `<optgroup label="${esc(u)}">${ps.map((p) => `<option value="${esc(p.id)}" ${p.id === PR.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : ''; }).join('');
-  return `<div class="phead"><h1>${tk ? `MITB · ${esc(L(tk.en, tk.zh))}` : esc(PR.name)}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
-    <details class="sw" ${ui.sw ? 'open' : ''} id="swbox"><summary>${L('Another direction or programme', '换方向或换项目')}</summary>
-      ${isMitb() ? `<div class="qcs">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}">${esc(L(t.en, t.zh))}</button>`).join('')}</div>` : ''}
-      <label class="f w"><span>${L('Programme', '项目')}</span><select id="progsel">${groups}</select></label></details></div>`;
+  return `<div class="phead"><h1>MITB · ${esc(L(tk.en, tk.zh))}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
+    <details class="sw" ${ui.sw ? 'open' : ''} id="swbox"><summary>${L('Another track', '换一个方向')}</summary><div class="qcs">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}">${esc(L(t.en, t.zh))}</button>`).join('')}</div></details></div>`;
 }
 const partHtml = (p) => { const [t, sub] = p[1](), on = ui.part === p[0]; return `<details class="part" id="s-${p[0]}" data-part="${p[0]}" ${on ? 'open' : ''}><summary><span class="pt">${esc(t)}</span><span class="small mute">${esc(sub)}</span></summary><div class="pb" id="b-${p[0]}">${on ? p[2]() : ''}</div></details>`; };
 function render() {
@@ -2833,7 +2859,6 @@ document.addEventListener('toggle', (e) => {
 }, true);
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.id === 'progsel') { PR = S.programmes.find((p) => p.id === t.value); history.replaceState(null, '', '?p=' + encodeURIComponent(PR.id)); ui.hist = []; ui.reply = ''; ui.part = ''; ui.open = ''; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.did) { const d = prepS().did; if (t.checked) d[t.dataset.did] = dayTxt(new Date()); else delete d[t.dataset.did]; saveA(); stay(); return; }
   if (t.dataset.tick) { TICKS[tickId(t.dataset.tick)] = t.checked; if (!t.checked) delete TICKS[tickId(t.dataset.tick)]; save(TKEY, TICKS); }
 });
@@ -2880,16 +2905,21 @@ async function boot() {
   // the day's figures: official pages, open internships, what adverts ask for. The page works without any of them
   [WATCH, INTERNS, LEARN] = await Promise.all(['watch', 'interns', 'learn'].map((f) => fetch(`data/${f}.json`, {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   try { const r = await fetch('data/static.json'); S = await r.json(); } catch (e) { $('main').innerHTML = `<p>${L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。')}</p>`; return; }
-  const usp = new URLSearchParams(location.search), q = usp.get('p');
-  PR = S.programmes.find((p) => p.id === q) || S.programmes.find((p) => p.id === P.plan) || S.programmes.find((p) => p.id === 'smu-master-of-it-in-business-mitb') || S.programmes[0];
+  const usp = new URLSearchParams(location.search);
+  S.programmes = S.programmes.filter((p) => p.id === TRK.MITB); PR = S.programmes[0];
   ansInit();
-  // set once by a link: "this site is my own project", and where the reader keeps the work log
-  if (usp.get('own') === 'site' || logUrl(usp.get('log'))) {
-    if (usp.get('own') === 'site') planState().own = 'site';
-    if (logUrl(usp.get('log'))) planState().n.logUrl = logUrl(usp.get('log'));
+  // set once by a link, after the # so that it never leaves the browser: "this site is my own project", where the reader keeps
+  // the work log and the course, hours a week, and which parts of the CV are learnt: #own=site&log=https://…&course=https://…&pace=17&done=aml:2027-01-31
+  const hp = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : ''), one1 = (k) => hp.get(k) || usp.get(k) || '';
+  if (['own', 'log', 'course', 'pace', 'done'].some(one1)) {
+    const n = planState().n, done = prepS().done;
+    if (one1('own') === 'site') planState().own = 'site';
+    for (const [k, f] of [['log', 'logUrl'], ['course', 'course']]) if (logUrl(one1(k))) n[f] = logUrl(one1(k));
+    if (PACES.some(([h]) => h === +one1('pace'))) prepS().pace = +one1('pace');
+    for (const x of one1('done').split(',')) { const m = /^(\w+):(\d{4}-\d{2}-\d{2})$/.exec(x); if (m && (PNAME[m[1]] || m[1] === 'quant') && !done[m[1]]) done[m[1]] = m[2]; }
     saveA();
-    const q2 = new URLSearchParams(location.search); q2.delete('own'); q2.delete('log');
-    history.replaceState(null, '', `${location.pathname}?${q2}${location.hash}`);
+    for (const k of ['own', 'log', 'course', 'pace', 'done']) usp.delete(k);
+    history.replaceState(null, '', `${location.pathname}${[...usp].length ? '?' + usp : ''}`);
   }
   // a link from the main page can carry the track to prepare for
   if (isMitb() && TRACK_PACK[normTrack(usp.get('t'))]) { qSet('track', normTrack(usp.get('t'))); saveA(); }

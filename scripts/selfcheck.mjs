@@ -13,20 +13,18 @@ import {salesTitle} from '../lib/sales.mjs';
 
 const ROOT = process.argv[2] || '_site';
 const MIME = {'.html': 'text/html; charset=utf-8', '.json': 'application/json', '.mjs': 'text/javascript', '.js': 'text/javascript'};
-const UNIS = ['NUS', 'NTU', 'SMU', 'SUTD', 'SIT', 'SUSS'];
 const MITB = 'smu-master-of-it-in-business-mitb';
 // made-up people, not real ones
 const BASE = {v: 3, birth: '2004-06', rtw: 'pass', edu: 'bachelor', school: '', major: 'Finance', score: '3.4/4.0', scale: 'auto', tier: 'auto', engmed: true, ielts: 7,
-  gmat: false, ownTest: true, exprel: 0, expother: 0, intern: 6, skills: ['Excel', 'Python'], langs: ['Mandarin'], kws: [], cats: [], unis: UNIS, cur: 'SGD', incCur: 'SGD',
+  gmat: false, ownTest: true, exprel: 0, expother: 0, intern: 6, skills: ['Excel', 'Python'], langs: ['Mandarin'], kws: [], cats: [], cur: 'SGD', incCur: 'SGD',
   wstart: '2027-01', wyears: 3, inc: 4000, spend: 1500, sav: 0, job: 'Operations', plan: MITB};
 const PEOPLE = [
-  {who: 'finance graduate, SMU MITB', lang: 'zh', w: 1280, show: true, p: {}},
-  {who: 'finance graduate, SMU MITB, permanent jobs only, phone', lang: 'zh', w: 390, quick: true, p: {perm: true}},
+  {who: 'finance graduate', lang: 'zh', w: 1280, show: true, p: {}},
+  {who: 'finance graduate, permanent jobs only, phone', lang: 'zh', w: 390, quick: true, p: {perm: true}},
   {who: 'the same, wants data analysis', lang: 'zh', w: 390, quick: true, p: {perm: true}, ans: {goalBy: {itbiz: ['finsvc', 'indus']}}},
-  {who: 'marketing graduate on a family pass, SMU MiM, phone', lang: 'zh', w: 390, p: {rtw: 'ltvp', major: 'Marketing', plan: 'smu-msc-in-management-mim'}},
-  {who: 'finance graduate, no programme picked', lang: 'zh', w: 1280, p: {plan: ''}},
-  {who: 'computing graduate, NUS Master of Computing', lang: 'en', w: 1280, tech: true, p: {major: 'Computer Science', plan: 'nus-master-of-computing-general-track', skills: ['Python', 'SQL']}},
-  {who: 'citizen, economics, no programme picked, phone', lang: 'en', w: 390, p: {rtw: 'citizen', major: 'Economics', plan: ''}},
+  {who: 'marketing graduate on a family pass, phone', lang: 'zh', w: 390, p: {rtw: 'ltvp', major: 'Marketing'}},
+  {who: 'computing graduate; the browser still remembers a programme this site no longer covers', lang: 'en', w: 1280, tech: true, p: {major: 'Computer Science', plan: 'nus-master-of-computing-general-track', unis: ['NUS'], skills: ['Python', 'SQL']}},
+  {who: 'citizen, economics, phone', lang: 'en', w: 390, quick: true, p: {rtw: 'citizen', major: 'Economics'}},
 ];
 const DEV = /\b(?:back[- ]?end|front[- ]?end|full[- ]?stack|devops|software (?:engineer|developer)|(?:ios|android|mobile|java|rust) (?:engineer|developer))\b/i;
 const DEV_NOT = /\b(?:data|analytics|ai|machine learning|ml|security|cyber\w*|quant\w*|test\w*|qa|support)\b/i;
@@ -55,7 +53,7 @@ const LOOK = () => {
   const g = document.querySelector('#dirlist > details.dir');
   const rows = g ? [...g.querySelectorAll('table tbody tr')].filter((r) => r.querySelector('.jt')).map((r) => ({t: r.querySelector('.jt').textContent, co: (r.querySelector('.small.mute') || {textContent: ''}).textContent, tag: (r.querySelector('.tag') || {textContent: ''}).textContent, site: !!r.querySelector('a[data-open]')})) : [];
   return {head: T('#headline'), tiles: [...document.querySelectorAll('#tiles .tile')].map((x) => x.innerText), key: g ? g.dataset.key : '', sum: g ? g.querySelector('summary').innerText : '', rows,
-    skills: T('#skills-lead'), progs: [...document.querySelectorAll('#proglist .prog')].slice(0, 10).map((x) => [x.querySelector('.hd'), ...x.querySelectorAll('.small')].slice(0, 3).map((e) => (e ? e.innerText : '')).join(' | ')), picks: [...document.querySelectorAll('#dirpick .dp')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
+    skills: T('#skills-lead'), picks: [...document.querySelectorAll('#dirpick .dp')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
     text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth, tk: (JSON.parse(localStorage.getItem('sg-report-ctx') || '{}') || {}).tk || null,
     links: [...document.querySelectorAll('#dirlist a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https:\/\/|#)/.test(h)).slice(0, 5)};
 };
@@ -75,7 +73,7 @@ async function cvPage(page, where, show) {
   if (short.cv === t.cv) bad(`${where}: asking for a shorter CV changes nothing`);
   if (!await press('[data-cv=undo]') || (await look()).cv !== t.cv) bad(`${where}: undo does not bring the CV back`);
   await press('[data-cv=focus]'); const foc = await look(); if (foc.cv === t.cv) warn(`${where}: the first focus changes nothing`); badText(`${where}, focus`, foc.text); await press('[data-cv=focus]');
-  for (const u of ['intern', 'job', 'school']) { await press(`[data-cv=use][data-v=${u}]`); const x = await look(); badText(`${where}, ${u}`, x.text); if (x.n < 8) bad(`${where}, ${u}: the CV is nearly empty`); const pages = ((await page.pdf({preferCSSPageSize: true})).toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length; if (pages !== 1) warn(`${where}, ${u}: the CV prints on ${pages} pages`); }
+  for (const u of ['school', 'job', 'intern']) { await press(`[data-cv=use][data-v=${u}]`); const x = await look(); badText(`${where}, ${u}`, x.text); if (x.n < 8) bad(`${where}, ${u}: the CV is nearly empty`); const pages = ((await page.pdf({preferCSSPageSize: true})).toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length; if (pages !== 1) warn(`${where}, ${u}: the CV prints on ${pages} pages`); }
   // only what is true today
   await press('[data-cv=view][data-v=now]'); const now = await look(); if (now.todo || /\[/.test(now.cv)) bad(`${where}: the version for today shows things that are not true yet`); await press('[data-cv=view][data-v=full]');
   for (const id of t.parts) {
@@ -113,7 +111,11 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
   console.log(`\n== ${who}: ${flat(a.head)}`);
   a.picks.forEach((x) => console.log('   ' + (x.on ? '* ' : '  ') + flat(x.t)));
 
-  if (p.plan === '') a.progs.forEach((x, i) => console.log(`   #${i + 1} ${flat(x).slice(0, 230)}`));
+  if (a.picks.length !== 5) bad(`${who}: ${a.picks.length} tracks to pick from instead of 5`);
+  // the parts that are folded away: work pass, money, programme, sources
+  const folds = await page.evaluate(() => [...document.querySelectorAll('#rep > details')].map((e) => { e.open = true; const t = {id: e.id, text: e.innerText, wide: document.documentElement.scrollWidth - innerWidth}; e.open = false; return t; }));
+  if (folds.length < 4) bad(`${who}: ${folds.length} folded parts instead of 4`);
+  for (const f of folds) { if (f.text.length < 120) bad(`${who}: ${f.id} is empty`); badText(`${who}, ${f.id}`, f.text); if (f.wide > 1) bad(`${who}, ${f.id}: ${f.wide}px wider than the screen`); }
 
   // every direction: the page has to follow the click
   const dirs = a.picks.filter((x) => x.k), seen = [];
@@ -127,7 +129,7 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
     if (b.wide > 1) bad(`${who}, ${d.k}: ${b.wide}px wider than the screen`);
     const flagged = b.rows.filter((r) => salesTitle(r.t, r.co)); if (flagged.length) warn(`${who}, ${d.k}: sales jobs in the list: ${flagged.map((r) => r.t).slice(0, 3).join('; ')}`);
     if (p.rtw !== 'citizen') { const loc = b.rows.filter((r) => LOCAL.test(r.t)); if (loc.length) warn(`${who}, ${d.k}: locals-only jobs in the list: ${loc.map((r) => r.t).slice(0, 3).join('; ')}`); }
-    if (!tech && p.plan !== '') { const dev = b.rows.filter((r) => DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${who}, ${d.k}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
+    if (!tech) { const dev = b.rows.filter((r) => DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${who}, ${d.k}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
     seen.push(JSON.stringify([b.head, b.tiles, b.sum, b.rows.map((r) => r.t)]));
     if (show) {
       console.log(`   -- ${flat(b.head)}`); console.log('      ' + b.tiles.map(flat).join(' ; ')); console.log('      ' + flat(b.sum));
@@ -137,24 +139,28 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
   }
   if (dirs.length > 1 && new Set(seen).size < dirs.length) bad(`${who}: ${dirs.length} directions but only ${new Set(seen).size} different pages`);
   // first suggestion: the chance of staying comes first, so it can't be the direction with the fewest realistic openings
-  if (a.tk && p.plan !== '' && dirs.length === 5) {
+  if (a.tk && dirs.length === 5) {
     const real = Object.fromEntries(Object.entries(a.tk).map(([k, v]) => ['t:' + k, v[3] || 0])), first = dirs[0].k, vals = Object.values(real);
     console.log('   realistic openings', JSON.stringify(real));
     if (Math.max(...vals) > 0 && real[first] === Math.min(...vals) && vals.filter((v) => v === real[first]).length < vals.length) warn(`${who}: the suggested direction ${first} has the fewest realistic openings`);
   }
 
   // the CV page follows the direction
-  if (!quick && (p.plan === undefined ? BASE.plan : p.plan) === MITB) {
+  if (!quick) {
     const seenCv = new Set();
     for (const d of dirs) {
       await page.goto(base + 'index.html?d=' + d.k); await page.waitForTimeout(1200);
       seenCv.add(await cvPage(page, `CV page, ${d.k}`, show));
     }
     if (seenCv.size < dirs.length) bad(`CV page: ${seenCv.size} of ${dirs.length} directions follow the main page`);
+    // a link from a course page marks what has been learnt: those lines turn black, and the address keeps nothing
+    await page.goto(base + 'prep.html?t=fta'); await page.waitForTimeout(900); const purple = () => page.evaluate(() => document.querySelectorAll('#cvpaper .todo').length), n0 = await purple();
+    await page.goto(base + 'prep.html?t=fta&from=course#done=aml:2027-01-31,recon:2027-02-28'); await page.waitForTimeout(900);
+    if (await purple() >= n0) bad(`${who}: what a course link marks as learnt stays purple`); if (await page.evaluate(() => location.hash)) bad(`${who}: the course link stays in the address`);
     await page.goto(base + 'test.html'); await page.waitForTimeout(800);
     const t = await page.evaluate(() => ({n: document.querySelectorAll('button').length, text: document.body.innerText}));
     if (!t.n || t.text.length < 300) bad('mock test: the page is empty'); badText('mock test', t.text);
-  } else if (!quick && p.plan) await cvPage(page, `CV page, ${p.plan}`, false);
+  }
   if (errs.length) bad(`${who}: script errors: ${[...new Set(errs)].slice(0, 3).join(' / ')}`);
   await ctx.close();
 }

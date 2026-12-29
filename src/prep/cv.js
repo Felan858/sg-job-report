@@ -7,7 +7,8 @@ function cvS() {
   const c = A.cv = obj(A.cv);
   c.ed = Object.fromEntries(Object.entries(obj(c.ed)).filter(([, v]) => typeof v === 'string')); c.off = strs(c.off);
   c.add = (Array.isArray(c.add) ? c.add : []).filter((x) => x && typeof x.id === 'string' && SECS.some(([k]) => k === x.sec)).map((x) => Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v === 'string' || v === true)));
-  c.use = ['school', 'intern', 'job'].includes(c.use) ? c.use : 'school'; c.view = c.view === 'now' ? 'now' : 'full'; c.short = !!c.short; c.all = !!c.all; c.focus = cvFocus()[c.focus] ? c.focus : '';
+  if (c.v !== 2) { c.v = 2; c.use = 'intern'; }   // the CV starts as the one for internships
+  c.use = ['school', 'intern', 'job'].includes(c.use) ? c.use : 'intern'; c.view = c.view === 'now' ? 'now' : 'full'; c.short = !!c.short; c.all = !!c.all; c.focus = cvFocus()[c.focus] ? c.focus : '';
   return c;
 }
 // the sections, in the order an application in Singapore uses them
@@ -18,10 +19,10 @@ const CV_AIM = {fta: 'customer checks, payments or risk', dt: 'operations improv
 // what a reader can ask to bring forward: [label], words for the line at the top, order of the work lines, of the projects and of the skills
 const CV_FOCUS = {
   fta: {
-    kyc: {n: ['customer checks, anti-money laundering', '客户审查、反洗钱'], aim: 'customer checks (KYC) and anti-money laundering', e: ['e1', 'e2', 'e5', 'e3', 'e4'], p: ['pk', 'pf', 'pw', 'ci', 'cq'], s: ['kyc', 'rec'], re: /kyc|aml|反洗钱|客户审查|客户调查|尽职|合规|complian|money.?launder|due.?diligence/i},
-    pay: {n: ['payments, reconciliation', '支付、对账'], aim: 'payments and reconciliation', e: ['e2', 'e5', 'e1', 'e3', 'e4'], p: ['pr', 'pf', 'pk', 'pw', 'ci', 'cq'], s: ['rec', 'excel'], re: /支付|对账|结算|清算|payment|reconcil|settle/i},
-    risk: {n: ['risk, fraud', '风险、反欺诈'], aim: 'risk and fraud analysis', e: ['e1', 'e5', 'e2', 'e3', 'e4'], p: ['pf', 'cq', 'pk', 'pw', 'ci'], s: ['fraud', 'python', 'sql'], re: /风险|风控|欺诈|诈骗|fraud|\brisk/i},
-    data: {n: ['data analysis', '数据分析'], aim: 'data analysis in finance', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pf', 'cq', 'pw', 'pk', 'ci'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
+    kyc: {n: ['customer checks, anti-money laundering', '客户审查、反洗钱'], aim: 'customer checks (KYC) and anti-money laundering', e: ['e1', 'e2', 'e5', 'e3', 'e4'], p: ['pa', 'pr', 'pc', 'pw', 'ci', 'cq'], s: ['kyc', 'sql', 'rec'], re: /kyc|aml|反洗钱|客户审查|客户调查|尽职|合规|complian|money.?launder|due.?diligence/i},
+    pay: {n: ['payments, reconciliation', '支付、对账'], aim: 'payments and reconciliation', e: ['e2', 'e5', 'e1', 'e3', 'e4'], p: ['pr', 'pa', 'pc', 'pw', 'ci', 'cq'], s: ['rec', 'excel'], re: /支付|对账|结算|清算|payment|reconcil|settle/i},
+    risk: {n: ['risk, credit, fraud', '风险、信贷、反欺诈'], aim: 'risk analysis', e: ['e1', 'e5', 'e2', 'e3', 'e4'], p: ['pc', 'pa', 'cq', 'pr', 'pw', 'ci'], s: ['credit', 'python', 'sql'], re: /风险|风控|信贷|信用|欺诈|诈骗|fraud|credit|\brisk/i},
+    data: {n: ['data analysis', '数据分析'], aim: 'data analysis in finance', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pa', 'pc', 'cq', 'pr', 'pw', 'ci'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
   },
   '*': {
     ops: {n: ['process improvement', '流程改进、运营'], aim: 'operations and process improvement', e: ['e3', 'e2', 'e5', 'e4', 'e1'], p: [], s: [], re: /流程|运营|效率|process|operation|improv/i},
@@ -41,8 +42,6 @@ const CV_TRACK = {
 };
 // short online simulations by employers. They are named as what they are: not internships
 const CV_SIM = {
-  fta: [['s1', 'Herbert Smith Freehills Kramer (Forage)', 'Job Simulation, Financial Services Regulation', [['Regulatory Response', 'Prepared an urgent briefing for a financial regulator after an incident at a global fintech company, planned the internal investigation and set out the risks for senior leaders', 2]]],
-    ['s2', 'Goldman Sachs (Forage)', 'Job Simulation, Risk', [['Risk Assessment', 'Rated the risks in everyday and investment cases and proposed ways to reduce them', 6]]]],
   dsa: [['s1', 'British Airways (Forage)', 'Job Simulation, Data Science', [['Data Modelling', 'Modelled how many passengers could use an airport lounge and wrote down the assumptions behind the numbers', 2]]]],
   cyb: [['s1', 'Commonwealth Bank (Forage)', 'Job Simulation, Introduction to Cybersecurity', [['Fraud Data & Incidents', 'Analysed fraud data in Splunk and worked through the response to a security incident', 2]]]],
 };
@@ -97,7 +96,7 @@ function cvLines() {
       e2: av ? ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [300] delay, baggage and document cases a year with airline, immigration and ramp teams, and ${v('explain', 'explained')} each decision to passengers${inL}`, ['log'], 0]
         : ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [200] cases a year together with other teams, and ${v('explain', 'explained')} each decision to customers${inL}`, ['log'], 0],
       ...(av ? {e6: ['Boarding & Enquiries', `${v('Run', 'Ran')} boarding at the gate for about [10] flights a week, from the first call to the final count, and ${v('answer', 'answered')} passengers' questions at the enquiry counter${inL}`, ['log'], 2]} : {}),
-      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', 'excel'], 1],
+      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', ...(kind === 'fta' ? ['recon'] : ['excel'])], 1],
       e3: ['Process Improvement', `Timed ${av ? 'check-in' : 'a daily process'} step by step, found the slowest step and proposed a fix that the team tried, saving [2] minutes ${av ? 'per passenger' : 'each time'} without dropping a single check`, ['fix'], 0],
       e4: ['Training', `Wrote a one-page guide to the ${av ? 'check' : 'task'} that newcomers get wrong most often and trained [3] new colleagues with it`, ['train'], 1],
     };
@@ -119,21 +118,24 @@ function cvLines() {
   // projects
   const p = {}, put = (id, name, role, dates, todo, bs) => { p[id] = {name, role, dates, todo, bs}; };
   if (kind === 'fta') {
-    put('pf', 'Card Fraud Analysis', 'Independent Project (SQL, Python)', when('fraud'), ['fraud'], [['Data Analysis', 'Loaded 284,807 public card payments into a database and compared fraud with normal payments in SQL', 0],
-      ['Rule Against Model', 'Compared a simple rule with a logistic regression by fraud caught and honest customers blocked', 0], ['Recommendation', 'Put a price on both mistakes in a one-page note to a risk manager: what to block, review or approve', 2]]);
-    put('pk', 'Customer Due-Diligence Files (KYC)', 'Independent Project', when('kyc'), ['kyc'], [['Customer Risk Rating', 'Built files on five fictional customers under MAS Notice 626, Singapore\'s anti-money-laundering rules for banks: documents, true owner, source of funds, watch-list check and risk rating', 0],
-      ['Judgement', 'Decided whom to accept, whom to ask for more and whom to refuse, with written reasons', 3]]);
-    if (c.focus === 'pay') put('pr', 'Payment Reconciliation Exercise', 'Independent Project (Excel)', when('excel'), ['excel'], [['Matching', 'Built a check that finds missing, duplicate and mismatched entries between two lists of 100 test payments, with the likely cause of each', 0]]);
+    // [numbers in brackets] are examples until the reader has their own
+    put('pa', 'Anti-Money-Laundering Monitoring', 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
+      ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
+    put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
+      ['Findings', 'Explained all 3,882 differences by 11 causes, among them a missing payout of S$52,126, and turned them into a one-page daily report', 0], ['Reliability', 'Wrote automatic tests and an ageing list of what is still open after each day', 3]]);
+    put('pc', 'Credit Card Default Model', 'Independent Project (Python)', when('credit'), ['credit'], [['Modelling', 'Built a scorecard and two challenger models on 30,000 real, anonymous credit card customers and set the cut-off by expected loss', 0],
+      ['Validation', 'Checked separation, calibration, stability and fairness, and wrote the model document a bank would keep', 1]]);
+    if (done.quant) put('pv', 'Trading Strategy Test', 'Independent Project (Python)', mmyy(done.quant), [], [['Back-Testing', 'Tested a moving-average strategy on past prices with trading costs and showed why most of its profit was luck', 1]]);
   } else {
     if (CV_TRACK[kind]) put('pt', ...CV_TRACK[kind](av).slice(0, 2), when('track'), ['track'], CV_TRACK[kind](av)[2]);
     else for (const k of PT.proj.filter((x) => PROJ_CV[x]).slice(0, 1)) { const [n, bs] = PROJ_CV[k](); put('pt', n, 'Independent Project', when('track'), ['track'], bs.map((t) => ['', t.replace(/\.$/, ''), 0])); }
     if (have.has('data')) put('pd', av ? 'Airport Flight Punctuality Dashboard' : 'Data Dashboard on My Industry', `Independent Project (SQL, ${BI})`, when('data'), ['data'], [['Data Analysis', av ? 'Collected flight records from the airport\'s open data, cleaned them with SQL and compared delays by hour, weekday and airline' : 'Collected public data on the industry, cleaned it with SQL and compared it over time and by group', 0],
       ['Reporting', 'Built a one-page dashboard and wrote down in five lines what it shows and what to do about it', 2]]);
   }
-  if (planState().own === 'site') put('pw', 'Singapore Jobs & Master\'s Report', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', `Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and compares ${Math.floor(S.programmes.length / 10) * 10} master's programmes; code written with an AI assistant`, 0],
+  if (planState().own === 'site') put('pw', 'MITB Jobs in Singapore (Website)', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', 'Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and sorts them by the tracks of a master\'s programme; code written with an AI assistant', 0],
     ['Testing', 'Check every version against real adverts and official pages, and decide what the next one has to fix', 4]]);
   for (const x of P.courses || []) { const f = factOf(x); if (f && f.proj) put(f.proj.id, f.proj.n, 'Course Project', x.year || '', [], f.proj.b); }
-  const order = [...new Set([...(F ? F.p : []), ...(kind === 'dt' || kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pf', 'pk', 'pr', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
+  const order = [...new Set([...(F ? F.p : []), ...(kind === 'dt' || kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pa', 'pr', 'pc', 'pv', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
   for (const id of order) if (p[id]) { const x = p[id]; ent(id, 'proj', x.name, '', x.role, x.dates, x.todo); x.bs.forEach(([lead, text, opt], j) => add(id + (j + 1), 'proj', id, lead, text, x.todo, opt)); }
 
   // outside work and class
@@ -143,16 +145,16 @@ function cvLines() {
 
   // skills, one row for each kind
   out.push({id: 'lang', sec: 'sk', row: 'Languages', text: langLine().replace(/; /g, ', '), todo: []});
-  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['fraud', 'Python', 'Python'], ...(kind === 'dt' ? [['fix', 'process mapping'], ['tools', 'Power Automate']] : []), ['data', BI, BI]], seen = new Set(), rows = [];
+  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['aml', 'SQL', 'SQL'], ['recon', 'Python', 'Python'], ['recon', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ...(kind === 'dt' ? [['fix', 'process mapping'], ['tools', 'Power Automate']] : []), ['data', BI, BI]], seen = new Set(), rows = [];
   for (const [k, text, tool] of sk) { if (!have.has(k) || (tool && seen.has(tool))) continue; if (tool) seen.add(tool); rows.push([`s-${k}`, tool && real.includes(tool) && done[k] == null ? tool : text, tool && real.includes(tool) ? [] : [k], k]); }
   for (const x of real) if (!seen.has(x)) { seen.add(x); rows.push([`s-${x}`, x, [], '']); }
   // the skill most asked for in today's adverts for starters comes first (data/learn.json), after what the reader asked to bring forward
-  const ask = {excel: ['excel'], sql: ['sql'], python: ['python'], fraud: ['python'], data: ['dash', 'bitools', 'dataviz'], fix: ['process'], tools: ['rpa']};
+  const ask = {excel: ['excel'], sql: ['sql'], python: ['python'], aml: ['sql'], recon: ['python', 'excel'], data: ['dash', 'bitools', 'dataviz'], fix: ['process'], tools: ['rpa']};
   const rank = (k) => { const i = F ? F.s.indexOf(k) : -1; return i >= 0 ? i - 200 : needS(kind) && ask[k] ? -needPct(kind, ask[k])[1] : 50; };
   rows.sort((a, b) => rank(a[3]) - rank(b[3])).forEach(([id, text, todo]) => out.push({id, sec: 'sk', row: 'Technical Skills', inline: true, text, todo: wait(todo)}));
   if (kind === 'fta') {
     const val = (P.courses || []).some((x) => factOf(x) && factOf(x).proj && factOf(x).proj.id === 'ci');
-    for (const [id, text, todo] of [['s-kyc', 'customer due diligence', ['kyc']], ['s-aml', 'anti-money laundering', ['kyc']], ['s-rec', 'payment reconciliation', ['excel']], ...(val ? [['s-val', 'company valuation', []]] : [])].sort((a, b) => (F && F.s.includes('rec') && F.s[0] === 'rec' ? (a[0] === 's-rec' ? -1 : b[0] === 's-rec' ? 1 : 0) : 0))) out.push({id, sec: 'sk', row: 'Finance & Compliance', inline: true, text, todo: wait(todo)});
+    for (const [id, text, todo] of [['s-kyc', 'customer due diligence', ['aml']], ['s-aml', 'transaction monitoring (AML)', ['aml']], ['s-rec', 'payment reconciliation', ['recon']], ['s-crd', 'credit risk modelling', ['credit']], ...(val ? [['s-val', 'company valuation', []]] : [])].sort((a, b) => (F && F.s.includes('rec') && F.s[0] === 'rec' ? (a[0] === 's-rec' ? -1 : b[0] === 's-rec' ? 1 : 0) : 0))) out.push({id, sec: 'sk', row: 'Finance & Compliance', inline: true, text, todo: wait(todo)});
   }
   if (certNames().length) out.push({id: 'cert', sec: 'sk', row: 'Certifications', text: list(certNames()), todo: []});
   return out;
@@ -239,6 +241,7 @@ const EDVERB = /改|换|加|添|补|删|去掉|不要|移除|突出|强调|侧�
 const isQ = (s) => /[?？]\s*$|怎么(?:写|办|说|改|放)|为什么|要不要|能不能|需不需要|是不是|行不行|(?:需要|可以|应该|会|有).{0,14}[吗么]\s*$|^(?:how|why|what|should|do i|can i|is it|will)\b/i.test(s);
 const FAQ = [
   [/空档|空窗|空白期|\bgap\b/i, ['The months between graduating and your job don\'t need a line. If they ask, one sentence is enough: what you learned, what you built, and that you then chose this job.', '毕业到上班之间的空档不用写在简历上。面试问到，一句话说清楚：那段时间学了什么、做了什么，然后选了这份工作。']],
+  [/中介|代理|agent|agency/i, ['Let the agent hand it in, but read everything first: the list is under "Application documents" at the bottom.', '可以让中介去交，但每样都先自己看过：要核对什么，在最下面"申请材料"里。']],
   [/照片|相片|年龄|性别|婚|\bphoto|\bage\b|marital/i, ['Leave them out. A Singapore CV carries no photo, age or marital status.', '都不放。新加坡的简历不写照片、年龄、婚姻状况。']],
   [/gmat|gre\b|标化/i, ['Not on the CV. For the MITB you can take SMU\'s own admissions test instead of the GMAT or GRE.', '不用写在简历上。申请 MITB 可以考 SMU 自己的入学测试，代替 GMAT 或 GRE。']],
   [/雅思|托福|ielts|toefl/i, ['If your degree was taught in English, a letter from your university is enough and the score can stay off the CV. A high score, 7.5 or more, is worth a word next to English.', '本科是英文授课的话，学校开的证明就够了，简历上不用写分数。分数很高（7.5 以上）再写在 English 后面。']],
@@ -246,7 +249,7 @@ const FAQ = [
   [/几页|多长|一页|两页|how long|pages?/i, ['One page. Yours fits.', '一页。你这份正好一页。']],
   [/推荐人|推荐信|referee|reference/i, ['Referees don\'t go on the CV. Their letters are under "Application documents" below.', '推荐人不写在简历上。推荐信的样稿在下面"申请材料"里。']],
   [/编|假|造|夸大|包装|lie|fake|invent/i, ['Only what really happened. A false statement for an Employment Pass can mean a fine of up to S$20,000 or two years in prison. Better wording is fine; new facts are not.', '只能写真的做过的事。办 EP 时资料造假，最高罚 2 万新币或坐牢两年。换更好的说法可以，编经历不行。']],
-  [/没有?实习|没有?经验|no (?:internship|experience)/i, ['Your job at the front line is experience, and the projects show the skills. Until you study, an employer\'s online simulation can take that place, as long as it is called a simulation. Real internships: see "After you get in" below.', '一线工作就是经验，项目证明本事。入学前可以先放一个公司出的网上模拟，写明是模拟。真实习等入学后做，看下面"录取后"。']],
+  [/没有?实习|没有?经验|no (?:internship|experience)/i, ['Your job at the front line is experience, and a few deep projects show the skills. Never write an internship you did not do. Real ones come after you enrol: see "After you get in" below.', '一线工作就是经验，几个做得深的项目证明本事。没做过的实习不要写。真实习等入学后做，看下面"录取后"。']],
   [/紫|方括号|中括号|\[|purple|bracket/i, ['Purple is not true yet. Numbers in brackets are examples: replace them with your own once you have counted.', '紫色是还没做到的。方括号里的数字是示例，自己数过之后换成真的。']],
   [/网站|ai ?写|website|written with/i, ['Say it as it is: you set the requirements, checked every version against real data and decided what to change; an AI assistant wrote the code.', '照实说：要求是你定的，每一版你拿真数据检查、决定改什么，代码由 AI 助手写。']],
   [/英文|中文|语言|translate|language of/i, ['The CV stays in English: SMU and employers in Singapore read it in English.', '简历用英文，SMU 和新加坡的公司都看英文。']],
@@ -259,7 +262,7 @@ function setPart(x, f, v) { const c = cvS(), own = c.add.find((y) => y.id === x.
 function cvOne(s) {
   const c = cvS(), say = (en, zh) => L(en, zh), q = s.replace(/^(?:请|麻烦|帮我|把简历|简历|please)\s*/i, '').trim(), low = q.toLowerCase();
   let m;
-  if (/恢复原样|恢复|还原|重来|重新开始|start over|reset/i.test(q)) { A.cv = {use: c.use, view: c.view}; return say('Back to the original text.', '已恢复原样。'); }
+  if (/恢复原样|恢复|还原|重来|重新开始|start over|reset/i.test(q)) { A.cv = {v: 2, use: c.use, view: c.view}; return say('Back to the original text.', '已恢复原样。'); }
   // own details: "公司 Marriott", "名字改成 Tan Wei Ming"
   for (const [k, re] of FIELDS) {
     m = re.exec(q); if (!m) continue;
@@ -270,7 +273,7 @@ function cvOne(s) {
     A[k] = en || v;
     return /[\u3400-\u9fff]/.test(A[k]) ? say('Put in, but the CV is in English: please type it in English.', `${FNAME[k][1]}填好了，不过简历是英文的，请再用英文写一次。`) : say(`Your ${FNAME[k][0]} is in.`, `${FNAME[k][1]}填好了：${A[k]}`);
   }
-  // "Card Fraud Analysis 的时间 08/2027"
+  // "Credit Card Default Model 的时间 08/2027"
   const when = '((?:\\d{1,2}\\/)?\\d{4}(?:\\s*[-–—~至到]\\s*(?:(?:\\d{1,2}\\/)?\\d{4}|present|至今))?)$';
   m = new RegExp('^把?\\s*["“「]?(.+?)["”」]?\\s*的?(?:时间|日期)\\s*(?:改成|改为|换成|是|为|写|[:：])?\\s*' + when, 'i').exec(q) || new RegExp('^(?:change )?(?:the )?dates? of (.+?)(?: to|:)\\s*' + when, 'i').exec(q);
   if (m) {
@@ -295,7 +298,7 @@ function cvOne(s) {
     const what = q.replace(/把|请|去掉|删掉|删除|删了|不要|移除|拿掉|remove|delete|take out|drop|without|the\b|那?一?[句段条个](?:话)?/gi, ' ').trim(), xs = cvShown(), ps = xs.filter((x) => x.sec === 'proj' && x.ent);
     if (/成绩|分数|绩点|grade|cwa|gpa|mark/i.test(q)) { c.nograde = true; return say('Grade and marks taken out.', '成绩和分数去掉了。'); }
     const nth = /第\s*([一二三四五六\d])\s*个?\s*(?:个人|课程)?项目/.exec(q) || /(first|second|third) project/i.exec(q), last = /最后一/.test(q) || /last/i.test(q);
-    const map = [[/网站|website/i, ['pw']], [/欺诈|fraud/i, ['pf']], [/kyc|客户审查|反洗钱|due/i, ['pk']], [/对账|reconcil/i, ['pr']], [/看板|航班|dashboard/i, ['pd']], [/模拟|simulation|forage/i, ['s1', 's2']], [/志愿|义工|课外|活动|volunteer|extracurricular|activit/i, ['x1']], [/估值|投资案例|valuation|investment case/i, ['ci']], [/投资组合|portfolio/i, ['cq']], [/营销|marketing/i, ['cm']], [/课程项目|课程作业|大作业|course project/i, ['ci', 'cq', 'cm']],
+    const map = [[/网站|website/i, ['pw']], [/逾期|信用卡|信贷|default|credit/i, ['pc']], [/反洗钱|可疑|监控|\baml\b|launder|monitoring/i, ['pa']], [/量化|策略|strategy|trading/i, ['pv']], [/对账|reconcil/i, ['pr']], [/看板|航班|dashboard/i, ['pd']], [/模拟|simulation|forage/i, ['s1', 's2']], [/志愿|义工|课外|活动|volunteer|extracurricular|activit/i, ['x1']], [/估值|投资案例|valuation|investment case/i, ['ci']], [/投资组合|portfolio/i, ['cq']], [/营销|marketing/i, ['cm']], [/课程项目|课程作业|大作业|course project/i, ['ci', 'cq', 'cm']],
       [/语言|language/i, ['lang']], [/兴趣|爱好|interest/i, []], [/主修课|课程|coursework|course/i, ['c2']], [/带新人|培训|指南|train|guide/i, ['e4']], [/记录|报表|record|report/i, ['e5']], [/计时|流程|timed|process/i, ['e3']], [/登机|问询|gate|boarding|enquir/i, ['e6']]];
     let ids = [];
     if (nth) { const i = nth[1] in ZHN ? ZHN[nth[1]] : {first: 1, second: 2, third: 3}[String(nth[1]).toLowerCase()] || +nth[1]; if (ps[i - 1]) ids = [ps[i - 1].id]; }
@@ -308,7 +311,7 @@ function cvOne(s) {
   // adding something
   if (/^(?:再)?(?:加|添|补|写)(?:上|入|进|一|个|段|条|点)?|^add\b|\badd (?:an?|my)\b/i.test(q)) {
     const id = 'x' + Date.now().toString(36) + c.add.length, body = (/[:：]\s*(.+)$/.exec(q) || /["“「](.+)["”」]/.exec(q) || [])[1] || '';
-    const back = [[/网站|website/i, 'pw'], [/欺诈|fraud/i, 'pf'], [/kyc|客户审查|反洗钱/i, 'pk'], [/模拟|simulation/i, 's1'], [/志愿|课外|volunteer/i, 'x1'], [/估值|投资案例|valuation/i, 'ci'], [/投资组合|portfolio/i, 'cq'], [/营销|marketing/i, 'cm'], [/成绩|分数|grade|mark/i, 'cwa']].find(([re, k]) => re.test(q) && (c.off.includes(k) || k === 'cwa'));
+    const back = [[/网站|website/i, 'pw'], [/逾期|信用卡|信贷|default|credit/i, 'pc'], [/反洗钱|可疑|监控|\baml\b|launder|monitoring/i, 'pa'], [/对账|reconcil/i, 'pr'], [/模拟|simulation/i, 's1'], [/志愿|课外|volunteer/i, 'x1'], [/估值|投资案例|valuation/i, 'ci'], [/投资组合|portfolio/i, 'cq'], [/营销|marketing/i, 'cm'], [/成绩|分数|grade|mark/i, 'cwa']].find(([re, k]) => re.test(q) && (c.off.includes(k) || k === 'cwa'));
     if (back) { c.off = c.off.filter((x) => x !== back[1] && !(back[1] === 's1' && x === 's2')); if (back[1] === 'cwa') c.nograde = false; return say('Back on the CV.', '加回来了。'); }
     const lang = Object.entries(LANGN).find(([zh, en]) => q.includes(zh) || low.includes(en.toLowerCase()));
     if (/语言|language/i.test(q) || lang) { if (!lang) return say('Which language? For example "add Japanese".', '加哪种语言？比如"加日语"。'); A.langs = [...new Set([...arr('langs'), lang[1]])]; delete c.ed.lang; return say(`${lang[1]} added. Only list languages you can really use.`, `加上了${lang[0]}。真的会用才写。`); }

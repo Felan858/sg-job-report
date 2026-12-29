@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       watch:
-        description: 'Check the official programme pages now (normally weekly)'
+        description: 'Check the official programme page now (normally weekly)'
         type: boolean
         default: false
   push:
@@ -50,8 +50,8 @@ jobs:
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           SHOW_LEARNED: '1'
 
-      - name: Check official programme pages (weekly)
-        # SMU "How to Apply" text, application periods and test rules; whether other programme pages still open (scripts/watch.mjs)
+      - name: Check the official programme page (weekly)
+        # the MITB's "How to Apply" text, application periods and test rules (scripts/watch.mjs)
         continue-on-error: true
         timeout-minutes: 15
         run: node scripts/watch.mjs
@@ -80,7 +80,7 @@ jobs:
           cp lib/boards.mjs lib/sales.mjs lib/adtext.mjs lib/mcf.mjs lib/skills.mjs _site/lib/
 
       - name: Check the site in a real browser before it goes live
-        # opens the pages with today's data as seven made-up people and clicks every direction (scripts/selfcheck.mjs);
+        # opens the pages with today's data as six made-up people and clicks every direction (scripts/selfcheck.mjs);
         # if something is broken the run stops here and the version that is already online stays
         timeout-minutes: 8
         run: |

@@ -1,0 +1,388 @@
+id,name,kind,job,country,opened,monthly_income,risk
+C001,Blue Kettle Cafe,company,restaurant,SG,2022-01-18,42000,low
+C002,Kampong Grocer,company,grocery shop,SG,2024-05-04,65000,low
+C003,Orchid Pharmacy,company,pharmacy,SG,2020-09-06,58000,low
+C004,Tiong Bahru Books,company,book shop,SG,2021-04-05,21000,low
+C005,Little Bus Transport,company,transport,SG,2020-02-11,90000,low
+C006,Sunny Tuition Centre,company,tuition centre,SG,2023-10-06,38000,low
+C007,Merah Phone Repair,company,repair shop,SG,2020-10-01,24000,low
+C008,East Coast Bikes,company,bicycle shop,SG,2023-07-21,27000,low
+C009,Paper Crane Stationery,company,stationery shop,SG,2024-04-19,16000,low
+C010,Harbour Dental,company,dental clinic,SG,2021-10-27,75000,low
+C011,Farid Chua,person,sales,SG,2024-12-11,3690,low
+C012,Rachel Ismail,person,domestic helper,ID,2025-11-19,910,low
+C013,Ming Tan,person,technician,CN,2024-09-03,3500,low
+C014,Ming Lau,person,retiree,MY,2023-01-16,830,low
+C015,Paolo Lau,person,accountant,SG,2022-02-08,4870,low
+C016,Nora Lim,person,accountant,CN,2021-01-21,6770,low
+C017,Yvonne Chen,person,clerk,CN,2023-10-05,2690,low
+C018,Daniel Wijaya,person,student,SG,2024-04-20,420,low
+C019,Joyce Nguyen,person,sales,SG,2024-10-23,4340,low
+C020,Rachel Ho,person,nurse,SG,2021-06-03,3990,low
+C021,Zack Goh,person,domestic helper,ID,2026-03-11,930,low
+C022,Hui Yeo,person,driver,SG,2021-12-10,2990,low
+C023,Fiona Lee,person,technician,SG,2025-10-19,3590,low
+C024,Paolo Rahman,person,teacher,SG,2022-01-11,5200,low
+C025,Dewi Ong,person,cleaner,SG,2024-10-20,1560,low
+C026,Linh Goh,person,student,SG,2021-12-16,470,low
+C027,Arun Kumar,person,technician,SG,2021-07-03,3250,low
+C028,Bryan Das,person,construction worker,IN,2024-08-23,1430,low
+C029,Jia Das,person,chef,SG,2023-02-09,2670,low
+C030,Hui Rahman,person,chef,SG,2022-12-21,3780,low
+C031,Alvin Lim,person,student,SG,2024-08-26,330,low
+C032,Nora Koh,person,student,SG,2024-04-04,340,low
+C033,Zack Reyes,person,engineer,IN,2023-11-19,6140,low
+C034,Linh Yeo,person,sales,SG,2022-07-23,3940,low
+C035,Hui Lee,person,clerk,SG,2021-08-23,2870,low
+C036,Hafiz Das,person,technician,SG,2025-01-14,3180,low
+C037,Jia Reyes,person,engineer,SG,2025-06-08,5820,low
+C038,Dewi Reyes,person,driver,SG,2024-09-11,3150,low
+C039,Hui Ng,person,technician,SG,2023-04-11,3780,low
+C040,Aisha Ismail,person,clerk,SG,2022-03-02,3390,low
+C041,Linh Chen,person,engineer,IN,2025-03-21,7120,low
+C042,Marcus Wong,person,accountant,SG,2024-07-05,5010,low
+C043,Farid Rahman,person,domestic helper,ID,2025-12-25,750,low
+C044,Grace Nair,person,engineer,SG,2024-01-01,5820,low
+C045,Hui Yap,person,student,SG,2025-09-27,480,low
+C046,Wei Wong,person,sales,SG,2021-12-23,2900,low
+C047,Joyce Ong,person,clerk,SG,2024-08-19,2810,low
+C048,Sam Nair,person,sales,SG,2022-01-28,4350,low
+C049,Arun Rahman,person,domestic helper,PH,2024-08-01,770,low
+C050,Jia Chua,person,student,SG,2023-12-11,390,low
+C051,Arun Ismail,person,retiree,SG,2024-04-27,800,low
+C052,Priya Teo,person,engineer,SG,2023-08-18,6780,low
+C053,Tricia Reyes,person,student,CN,2024-11-24,480,low
+C054,Ming Singh,person,construction worker,BD,2025-02-05,1370,low
+C055,Fiona Koh,person,technician,IN,2023-05-08,3010,low
+C056,Wei Kumar,person,clerk,SG,2021-03-30,2820,low
+C057,Daniel Santos,person,chef,SG,2022-09-21,3720,low
+C058,Daniel Ho,person,engineer,SG,2021-01-27,7680,low
+C059,Joyce Lau,person,accountant,SG,2023-05-05,5780,low
+C060,Alvin Koh,person,engineer,CN,2022-12-14,5010,low
+C061,Meera Koh,person,chef,SG,2023-10-03,3800,low
+C062,Joyce Nair,person,designer,SG,2024-09-24,4620,low
+C063,Linh Kumar,person,driver,MY,2021-05-30,2590,low
+C064,Sam Wijaya,person,driver,SG,2022-01-25,2760,low
+C065,Marcus Das,person,technician,SG,2026-02-04,2490,low
+C066,Ivy Das,person,engineer,SG,2021-05-31,7430,low
+C067,Yvonne Lee,person,driver,IN,2026-03-07,2530,low
+C068,Yvonne Nair,person,teacher,IN,2023-09-24,4990,low
+C069,Marcus Lau,person,accountant,MY,2024-08-31,6690,low
+C070,Kelvin Santos,person,student,SG,2021-10-08,450,low
+C071,Zack Yap,person,teacher,SG,2022-08-12,5960,low
+C072,Dewi Das,person,domestic helper,ID,2021-06-09,1000,low
+C073,Ivy Reyes,person,retiree,IN,2025-09-10,850,low
+C074,Paolo Reyes,person,accountant,IN,2024-06-05,4860,low
+C075,Arun Das,person,student,IN,2021-10-26,490,low
+C076,Ken Goh,person,construction worker,IN,2025-05-10,1600,low
+C077,Yvonne Yeo,person,technician,SG,2026-01-06,3690,low
+C078,Bryan Yap,person,teacher,SG,2022-08-29,4310,low
+C079,Bryan Goh,person,clerk,SG,2025-12-21,3070,low
+C080,Tricia Kumar,person,nurse,SG,2025-07-22,4290,low
+C081,Rachel Lee,person,student,MY,2025-12-14,470,low
+C082,Priya Ismail,person,domestic helper,PH,2021-01-08,640,low
+C083,Siti Reyes,person,nurse,SG,2025-08-17,3160,low
+C084,Ming Koh,person,domestic helper,MM,2022-08-10,700,low
+C085,Hafiz Ho,person,construction worker,BD,2024-07-27,1370,low
+C086,Wei Yeo,person,domestic helper,ID,2023-12-12,880,low
+C087,Dewi Chua,person,clerk,IN,2022-05-04,3240,low
+C088,Kelvin Chen,person,engineer,SG,2022-09-09,7310,low
+C089,Yvonne Santos,person,cleaner,SG,2025-10-04,1640,low
+C090,Zack Rahman,person,cleaner,SG,2025-05-15,1510,low
+C091,Kelvin Ismail,person,designer,SG,2022-03-18,4930,low
+C092,Siti Santos,person,domestic helper,PH,2023-08-14,820,low
+C093,Bryan Lim,person,student,SG,2024-04-12,490,low
+C094,Yvonne Ismail,person,technician,IN,2026-01-18,3000,low
+C095,Farid Kumar,person,cleaner,MY,2022-05-30,1830,low
+C096,Nora Ong,person,student,SG,2025-02-19,340,low
+C097,Arun Chua,person,retiree,IN,2023-06-08,900,low
+C098,Siti Ho,person,technician,SG,2023-11-14,3670,low
+C099,Siti Wijaya,person,teacher,IN,2023-04-20,4400,low
+C100,Sam Lee,person,construction worker,BD,2022-03-16,1210,low
+C101,Nora Rahman,person,retiree,SG,2021-03-30,860,low
+C102,Marcus Ong,person,technician,SG,2021-08-09,3660,low
+C103,Daniel Teo,person,engineer,SG,2021-11-02,6220,low
+C104,Arun Lau,person,construction worker,BD,2021-05-17,1310,low
+C105,Aisha Lau,person,nurse,SG,2024-05-08,3590,low
+C106,Zack Lee,person,teacher,IN,2022-04-29,6380,low
+C107,Farid Yeo,person,accountant,MY,2021-11-18,4900,low
+C108,Ivy Ong,person,engineer,SG,2022-03-12,5980,low
+C109,Hafiz Nguyen,person,student,CN,2025-03-26,330,low
+C110,Bryan Ng,person,retiree,IN,2024-07-26,870,low
+C111,Farid Wijaya,person,designer,CN,2024-01-24,4510,low
+C112,Grace Ismail,person,clerk,SG,2025-12-23,3470,low
+C113,Hui Chua,person,teacher,MY,2021-03-20,5390,low
+C114,Dewi Ismail,person,sales,CN,2024-12-28,3440,low
+C115,Sam Reyes,person,retiree,SG,2023-02-02,1040,low
+C116,Farid Lee,person,domestic helper,ID,2022-06-28,700,low
+C117,Tricia Wijaya,person,cleaner,SG,2022-03-05,1610,low
+C118,Hui Goh,person,designer,SG,2021-06-05,3920,low
+C119,Priya Chen,person,technician,SG,2025-09-07,3570,low
+C120,Hafiz Rahman,person,construction worker,IN,2025-11-07,1060,low
+C121,Meera Reyes,person,engineer,MY,2024-04-04,5280,low
+C122,Siti Lee,person,construction worker,IN,2025-07-09,1540,low
+C123,Alvin Santos,person,technician,CN,2021-03-15,3000,low
+C124,Sam Singh,person,engineer,SG,2021-02-07,6250,low
+C125,Priya Goh,person,construction worker,BD,2023-02-24,1610,low
+C126,Alvin Chen,person,domestic helper,PH,2023-03-30,790,low
+C127,Yvonne Goh,person,technician,SG,2026-02-19,3660,low
+C128,Paolo Teo,person,domestic helper,ID,2024-06-01,800,low
+C129,Hafiz Yap,person,driver,MY,2021-03-28,2820,low
+C130,Zack Teo,person,accountant,SG,2022-03-24,6300,low
+C131,Linh Wong,person,driver,MY,2024-08-24,2090,low
+C132,Linh Rahman,person,domestic helper,ID,2023-09-03,810,low
+C133,Nora Ho,person,nurse,SG,2024-01-31,4410,low
+C134,Marcus Teo,person,clerk,SG,2023-06-15,3170,low
+C135,Fiona Lim,person,domestic helper,ID,2024-05-09,650,low
+C136,Arun Goh,person,student,SG,2024-01-25,420,low
+C137,Paolo Koh,person,student,CN,2026-07-06,0,low
+C138,Ken Chua,person,sales,CN,2023-12-27,3080,low
+C139,Marcus Rahman,person,retiree,CN,2024-10-03,990,low
+C140,Ivy Singh,person,driver,CN,2025-05-11,2520,low
+C141,Dewi Yap,person,nurse,SG,2024-10-28,4660,low
+C142,Yvonne Tan,person,driver,SG,2025-09-13,2570,low
+C143,Ken Yeo,person,retiree,SG,2023-06-16,830,low
+C144,Siti Koh,person,nurse,SG,2025-06-29,4450,low
+C145,Grace Chua,person,teacher,SG,2021-02-21,6460,low
+C146,Aisha Yeo,person,domestic helper,PH,2025-12-17,810,low
+C147,Linh Ong,person,clerk,SG,2022-08-01,2530,low
+C148,Dewi Lim,person,engineer,SG,2023-08-20,5270,low
+C149,Hafiz Nair,person,domestic helper,ID,2023-08-15,800,low
+C150,Zack Kumar,person,sales,CN,2021-01-17,4280,low
+C151,Meera Goh,person,engineer,CN,2023-05-28,7070,low
+C152,Rachel Chen,person,clerk,IN,2021-07-09,3250,low
+C153,Zack Koh,person,retiree,SG,2023-04-14,1010,low
+C154,Siti Yeo,person,retiree,SG,2021-10-28,970,low
+C155,Jia Lau,person,driver,IN,2021-08-23,2730,low
+C156,Ivy Nguyen,person,driver,CN,2024-05-28,2640,low
+C157,Jia Tan,person,nurse,SG,2023-04-13,3360,low
+C158,Marcus Reyes,person,clerk,IN,2024-11-19,2480,low
+C159,Nora Lee,person,construction worker,BD,2021-05-10,1260,low
+C160,Farid Ismail,person,sales,SG,2021-12-27,3930,low
+C161,Tricia Wong,person,retiree,SG,2025-07-12,800,low
+C162,Aisha Reyes,person,teacher,IN,2023-06-18,5290,low
+C163,Kelvin Yap,person,designer,SG,2023-09-05,5030,low
+C164,Hafiz Teo,person,domestic helper,ID,2025-01-24,930,low
+C165,Aisha Yap,person,domestic helper,MM,2025-07-09,780,low
+C166,Joyce Reyes,person,technician,MY,2022-09-23,3730,low
+C167,Hafiz Singh,person,teacher,SG,2022-05-12,6010,low
+C168,Farid Das,person,teacher,SG,2021-07-25,5370,low
+C169,Dewi Tan,person,accountant,SG,2022-03-31,6960,low
+C170,Arun Singh,person,nurse,SG,2025-06-12,4020,low
+C171,Rachel Wong,person,cleaner,MY,2021-11-16,1290,low
+C172,Yvonne Wijaya,person,driver,SG,2021-01-23,2770,low
+C173,Dewi Wijaya,person,retiree,SG,2025-09-04,1040,low
+C174,Ken Nair,person,cleaner,SG,2021-01-31,1300,low
+C175,Nora Teo,person,technician,MY,2022-05-01,2600,low
+C176,Ken Koh,person,technician,SG,2021-12-26,2920,low
+C177,Siti Rahman,person,technician,MY,2026-01-15,3100,low
+C178,Hui Wijaya,person,driver,SG,2025-05-18,2180,low
+C179,Nora Singh,person,accountant,SG,2025-12-14,5850,low
+C180,Meera Lim,person,cleaner,SG,2025-11-03,1600,low
+C181,Alvin Kumar,person,student,SG,2025-06-10,380,low
+C182,Linh Das,person,clerk,IN,2022-04-16,3090,low
+C183,Paolo Lee,person,teacher,SG,2023-11-07,5450,low
+C184,Linh Reyes,person,clerk,IN,2021-12-26,3100,low
+C185,Rachel Lau,person,designer,SG,2022-07-03,4180,low
+C186,Meera Teo,person,sales,IN,2025-02-14,3670,low
+C187,Rachel Rahman,person,clerk,MY,2021-01-31,3380,low
+C188,Paolo Ho,person,designer,SG,2025-08-11,3510,low
+C189,Tricia Koh,person,sales,CN,2026-02-18,4170,low
+C190,Wei Chua,person,nurse,SG,2025-06-24,3900,low
+C191,Alvin Wong,person,student,SG,2025-09-17,380,low
+C192,Ming Santos,person,driver,SG,2022-07-04,3120,low
+C193,Farid Singh,person,driver,SG,2023-11-21,2320,low
+C194,Alvin Das,person,accountant,SG,2021-01-29,4910,low
+C195,Priya Wijaya,person,driver,SG,2026-03-11,2900,low
+C196,Nora Santos,person,nurse,SG,2022-01-07,3910,low
+C197,Daniel Yap,person,engineer,SG,2021-09-20,5730,low
+C198,Ken Kumar,person,retiree,CN,2024-09-15,1100,low
+C199,Kelvin Das,person,retiree,SG,2024-01-30,1050,low
+C200,Rachel Kumar,person,student,SG,2022-12-04,440,low
+C201,Meera Nguyen,person,sales,SG,2021-07-12,3630,low
+C202,Marcus Tan,person,technician,SG,2023-09-10,2750,low
+C203,Ivy Ho,person,engineer,SG,2024-10-07,5530,low
+C204,Priya Santos,person,construction worker,IN,2023-03-22,1380,low
+C205,Wei Lim,person,sales,CN,2026-08-02,3200,low
+C206,Paolo Chua,person,nurse,CN,2025-02-14,4550,low
+C207,Priya Reyes,person,nurse,CN,2021-11-28,4460,low
+C208,Hui Ismail,person,clerk,SG,2023-05-03,2870,low
+C209,Rachel Wijaya,person,engineer,SG,2021-10-02,6800,low
+C210,Nora Tan,person,cleaner,SG,2021-05-05,1930,low
+C211,Linh Chua,person,driver,SG,2023-01-27,2680,low
+C212,Farid Ng,person,nurse,SG,2022-12-18,3880,low
+C213,Hui Chen,person,accountant,SG,2024-09-04,5190,low
+C214,Daniel Lim,person,nurse,SG,2023-07-21,3810,low
+C215,Ivy Teo,person,driver,CN,2021-03-03,2660,low
+C216,Ken Ong,person,nurse,MY,2026-03-15,4670,low
+C217,Nora Yeo,person,clerk,SG,2022-07-28,2790,low
+C218,Grace Wong,person,driver,SG,2021-04-06,3000,low
+C219,Dewi Wong,person,nurse,CN,2025-10-20,4150,low
+C220,Priya Nguyen,person,sales,SG,2021-02-13,3350,low
+C221,Joyce Rahman,person,chef,IN,2023-12-15,4080,low
+C222,Priya Rahman,person,nurse,SG,2026-01-31,3540,low
+C223,Tricia Singh,person,clerk,SG,2023-12-18,2760,low
+C224,Ming Lim,person,sales,SG,2025-08-04,3090,low
+C225,Alvin Lau,person,nurse,SG,2025-04-16,3090,low
+C226,Ming Nguyen,person,driver,SG,2022-01-31,2090,low
+C227,Grace Teo,person,technician,SG,2021-08-11,2510,low
+C228,Siti Tan,person,accountant,SG,2024-07-25,5220,low
+C229,Jia Singh,person,cleaner,SG,2023-04-09,1980,low
+C230,Kelvin Ng,person,clerk,SG,2025-08-09,3590,low
+C231,Bryan Reyes,person,construction worker,BD,2022-01-05,1570,low
+C232,Grace Rahman,person,engineer,SG,2024-10-06,7400,low
+C233,Meera Nair,person,retiree,SG,2025-03-21,940,low
+C234,Joyce Singh,person,driver,SG,2026-01-28,2300,low
+C235,Jia Ng,person,accountant,SG,2023-01-15,6190,low
+C236,Daniel Goh,person,accountant,IN,2023-04-14,4970,low
+C237,Rachel Reyes,person,accountant,SG,2021-05-13,6710,low
+C238,Marcus Singh,person,student,SG,2025-02-25,480,low
+C239,Tricia Goh,person,teacher,MY,2021-09-13,4550,low
+C240,Aisha Ho,person,chef,SG,2025-01-08,2660,low
+C241,Marcus Ismail,person,chef,SG,2024-02-09,3380,low
+C242,Jia Nguyen,person,designer,CN,2023-09-22,4060,low
+C243,Marcus Ng,person,accountant,CN,2022-10-11,5700,low
+C244,Zack Wijaya,person,teacher,SG,2025-04-23,6490,low
+C245,Ken Ismail,person,chef,SG,2021-01-15,3890,low
+C246,Farid Lim,person,engineer,SG,2025-08-14,7730,low
+C247,Zack Ismail,person,teacher,SG,2022-05-06,5370,low
+C248,Dewi Nguyen,person,accountant,MY,2021-03-21,6260,low
+C249,Ken Teo,person,designer,SG,2026-01-02,5030,low
+C250,Wei Rahman,person,nurse,IN,2026-01-03,3570,low
+C251,Wei Koh,person,domestic helper,MM,2024-01-23,780,low
+C252,Hafiz Lau,person,chef,CN,2021-09-01,3310,low
+C253,Paolo Lim,person,driver,SG,2025-05-12,2900,low
+C254,Meera Ismail,person,sales,MY,2023-11-16,2880,low
+C255,Tricia Ong,person,engineer,SG,2025-11-18,5200,low
+C256,Siti Teo,person,student,IN,2024-05-02,350,low
+C257,Fiona Kumar,person,nurse,SG,2022-09-08,3520,low
+C258,Nora Das,person,sales,SG,2023-05-04,4400,low
+C259,Ming Yap,person,teacher,SG,2021-02-12,4310,low
+C260,Ken Rahman,person,sales,SG,2023-05-13,3340,low
+C261,Tricia Santos,person,student,SG,2024-05-28,350,low
+C262,Yvonne Lim,person,nurse,SG,2024-02-11,4380,low
+C263,Jia Yap,person,designer,SG,2024-10-04,4490,low
+C264,Tricia Ho,person,retiree,SG,2021-07-30,1090,low
+C265,Yvonne Koh,person,accountant,SG,2025-09-04,5790,low
+C266,Aisha Nair,person,technician,SG,2023-07-08,3110,low
+C267,Alvin Tan,person,teacher,SG,2022-06-06,4610,low
+C268,Ivy Ismail,person,construction worker,IN,2024-12-27,1490,low
+C269,Priya Yap,person,construction worker,BD,2021-02-22,1580,low
+C270,Wei Reyes,person,designer,SG,2022-12-25,4760,low
+C271,Farid Chen,person,technician,SG,2024-09-29,3340,low
+C272,Yvonne Rahman,person,chef,SG,2022-12-23,3380,low
+C273,Arun Chen,person,designer,IN,2025-01-29,4700,low
+C274,Marcus Nguyen,person,teacher,SG,2021-12-31,4770,low
+C275,Arun Teo,person,construction worker,IN,2022-07-21,1080,low
+C276,Zack Ng,person,technician,SG,2022-06-25,2620,low
+C277,Wei Goh,person,sales,IN,2024-09-11,3610,low
+C278,Kelvin Nguyen,person,teacher,CN,2023-05-14,4670,low
+C279,Jia Kumar,person,driver,SG,2024-01-11,3110,low
+C280,Ming Teo,person,teacher,SG,2023-03-09,4240,low
+C281,Siti Ong,person,domestic helper,MM,2025-09-02,850,low
+C282,Bryan Wong,person,chef,SG,2023-07-11,3480,low
+C283,Tricia Yeo,person,student,SG,2026-05-19,300,low
+C284,Grace Chen,person,nurse,SG,2022-02-14,3250,low
+C285,Grace Lim,person,driver,SG,2022-01-25,2290,low
+C286,Paolo Wong,person,accountant,SG,2022-03-24,5910,low
+C287,Arun Yeo,person,technician,SG,2022-07-21,2910,low
+C288,Dewi Singh,person,designer,SG,2021-10-06,3900,low
+C289,Ken Ng,person,domestic helper,MM,2024-09-26,930,low
+C290,Daniel Ong,person,designer,SG,2024-01-17,5250,low
+C291,Arun Yap,person,teacher,SG,2024-01-19,4530,low
+C292,Wei Nguyen,person,hawker,SG,2021-08-20,9000,low
+C293,Hafiz Santos,person,student,SG,2022-09-26,390,low
+C294,Linh Lau,person,clerk,SG,2022-09-30,2900,low
+C295,Priya Yeo,person,engineer,SG,2024-06-21,6950,low
+C296,Zack Chua,person,clerk,SG,2024-07-01,3580,low
+C297,Aisha Das,person,construction worker,IN,2026-02-14,1600,low
+C298,Bryan Lau,person,teacher,CN,2025-03-27,5470,low
+C299,Fiona Santos,person,designer,SG,2023-10-20,4410,low
+C300,Bryan Wijaya,person,driver,SG,2026-02-23,2550,low
+C301,Farid Koh,person,construction worker,BD,2023-09-28,1470,low
+C302,Linh Teo,person,engineer,SG,2025-12-12,6070,low
+C303,Hui Tan,person,domestic helper,MM,2024-02-26,750,low
+C304,Dewi Nair,person,teacher,CN,2022-09-21,4970,low
+C305,Daniel Lau,person,technician,SG,2022-11-11,3350,low
+C306,Zack Singh,person,engineer,SG,2024-07-14,6860,low
+C307,Tricia Rahman,person,sales,SG,2022-05-18,2960,low
+C308,Paolo Das,person,clerk,SG,2021-11-15,3280,low
+C309,Siti Lim,person,student,SG,2024-12-14,350,low
+C310,Paolo Chen,person,engineer,CN,2023-06-17,6620,low
+C311,Yvonne Chua,person,construction worker,BD,2023-12-05,1260,low
+C312,Aisha Wijaya,person,student,SG,2022-02-11,490,low
+C313,Arun Ng,person,clerk,MY,2023-12-18,3010,low
+C314,Aisha Nguyen,person,technician,SG,2025-06-14,2540,low
+C315,Aisha Santos,person,designer,CN,2022-05-26,4540,low
+C316,Hafiz Ismail,person,driver,SG,2023-09-27,3200,low
+C317,Fiona Wijaya,person,cleaner,SG,2021-02-25,1990,low
+C318,Ken Wijaya,person,nurse,MY,2022-10-07,3330,low
+C319,Joyce Lim,person,student,SG,2023-08-04,360,low
+C320,Daniel Rahman,person,nurse,SG,2023-06-22,3300,low
+C321,Marcus Koh,person,teacher,MY,2021-06-27,6280,low
+C322,Meera Lee,person,driver,SG,2026-02-15,2180,low
+C323,Arun Nguyen,person,domestic helper,ID,2023-01-16,720,low
+C324,Ming Ismail,person,construction worker,BD,2025-08-27,1150,low
+C325,Ming Reyes,person,designer,IN,2025-03-19,5090,low
+C326,Grace Das,person,domestic helper,MM,2023-03-08,980,low
+C327,Ivy Chua,person,retiree,SG,2022-06-17,780,low
+C328,Siti Ng,person,accountant,SG,2025-01-19,6700,low
+C329,Aisha Singh,person,retiree,MY,2025-06-18,910,low
+C330,Meera Rahman,person,nurse,SG,2024-10-06,3340,low
+C331,Dewi Kumar,person,technician,SG,2025-02-01,3670,low
+C332,Linh Wijaya,person,retiree,SG,2022-07-20,870,low
+C333,Ming Chen,person,domestic helper,ID,2023-02-04,660,low
+C334,Farid Nguyen,person,sales,SG,2024-12-09,4460,low
+C335,Alvin Nguyen,person,nurse,SG,2022-03-25,3500,low
+C336,Ming Chua,person,engineer,SG,2023-04-09,6990,low
+C337,Bryan Ismail,person,construction worker,IN,2021-06-21,1510,low
+C338,Hui Reyes,person,clerk,IN,2025-11-28,2890,low
+C339,Marcus Wijaya,person,engineer,CN,2023-01-05,7620,low
+C340,Nora Nguyen,person,teacher,SG,2023-01-20,4950,low
+C341,Jia Goh,person,nurse,SG,2021-04-09,3490,low
+C342,Marcus Goh,person,technician,SG,2025-09-16,3490,low
+C343,Ming Wijaya,person,engineer,SG,2023-04-03,7220,low
+C344,Siti Goh,person,clerk,SG,2025-03-28,2500,low
+C345,Fiona Teo,person,nurse,IN,2024-07-02,4470,low
+C346,Bryan Ong,person,construction worker,IN,2025-12-09,1290,low
+C347,Ming Ng,person,teacher,SG,2025-09-14,5350,low
+C348,Bryan Nair,person,student,MY,2021-03-12,440,low
+C349,Linh Santos,person,technician,SG,2026-03-02,3090,low
+C350,Ivy Tan,person,accountant,MY,2025-11-26,5730,low
+C351,Yvonne Das,person,domestic helper,MM,2021-12-08,640,low
+C352,Tricia Lim,person,cleaner,MY,2025-08-27,1630,low
+C353,Arun Ho,person,nurse,SG,2025-02-11,3150,low
+C354,Aisha Lee,person,clerk,IN,2021-12-04,2510,low
+C355,Aisha Chen,person,student,SG,2022-01-17,430,low
+C356,Arun Nair,person,construction worker,BD,2023-06-15,1320,low
+C357,Grace Goh,person,chef,SG,2026-02-04,2760,low
+C358,Fiona Nguyen,person,domestic helper,MM,2022-09-09,780,low
+C359,Ivy Yeo,person,teacher,MY,2024-05-24,5770,low
+C360,Wei Yap,person,nurse,SG,2024-04-11,3480,low
+C361,Grace Reyes,person,driver,SG,2024-01-18,2920,low
+C362,Hui Lau,person,retiree,SG,2025-05-21,770,low
+C363,Goldleaf Trading,company,trading company,SG,2026-04-06,30000,medium
+C364,Silver Reed Supplies,company,trading company,SG,2026-04-09,30000,medium
+C365,Bright Anchor Import,company,trading company,SG,2026-04-14,30000,medium
+C366,Quickstaff Services,company,staffing company,SG,2026-09-01,50000,medium
+C367,Fiona Das,person,retiree,SG,2026-09-07,750,low
+C368,Yvonne Nguyen,person,cleaner,SG,2026-09-11,1400,low
+C369,Marcus Santos,person,driver,SG,2026-09-12,2400,low
+C370,Aisha Lim,person,cleaner,SG,2026-09-10,1620,low
+C371,Farid Wong,person,driver,CN,2026-09-08,2980,low
+C372,Zack Tan,person,driver,SG,2026-09-15,2360,low
+C373,Meera Wijaya,person,driver,SG,2026-09-10,2460,low
+C374,Hui Das,person,driver,CN,2026-09-14,2960,low
+C375,Marcus Lee,person,driver,SG,2026-09-17,2230,low
+C376,Arun Koh,person,retiree,SG,2026-09-12,1090,low
+C377,Alvin Teo,person,student,IN,2026-09-17,450,low
+C378,Joyce Kumar,person,student,SG,2026-09-14,380,low
+C379,Jia Lim,person,student,SG,2026-09-07,340,low
+C380,Fiona Tan,person,retiree,SG,2026-09-08,800,low
+C381,Bryan Chua,person,cleaner,SG,2026-09-15,1760,low
+C382,Ivy Wong,person,driver,IN,2026-09-09,2660,low
+C383,Kelvin Koh,person,driver,SG,2026-09-14,2280,low
+C384,Fiona Lau,person,student,MY,2026-09-10,450,low
+C385,Evergreen Payroll,company,payroll company,SG,2020-06-01,160000,low
+C386,Lucky Star Money Changer,company,money changer,SG,2020-02-03,120000,medium
+C387,Kent Hill University,company,university,SG,2020-01-15,9000000,low

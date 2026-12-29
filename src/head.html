@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Singapore job and master's planner</title>
-<meta name="description" content="Enter your background, skills and savings; the page matches you against live MyCareersFuture jobs, Singapore work pass rules and master's programmes at NUS, NTU, SMU, SUTD, SIT and SUSS. Job data updates daily and on demand.">
+<title>MITB jobs in Singapore</title>
+<meta name="description" content="What the five tracks of SMU's Master of IT in Business lead to: today's jobs in Singapore for each track, what the adverts ask for, and whether you could get a work pass. Updated every day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff4f0,#271c18);--ink:light-dark(#1a1817,#f5ece7);--mute:light-dark(#62574f,#bcada6);--line:light-dark(#efc4b9,#43322c);--teal:light-dark(#0d7680,#5bbac2);--tealsoft:light-dark(#bfe0df,#1d4245);--claret:light-dark(#990f3d,#ee7aa0);--claretsoft:light-dark(#f6cdd6,#4a2230);--amber:light-dark(#8a5a00,#e3b45a);--field:light-dark(#fff,#1f1613)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf4f1,#1a1513);--panel:light-dark(#fff,#241d1a);--ink:light-dark(#1a1817,#f5ece7);--mute:light-dark(#62574f,#bcada6);--line:light-dark(#eadbd4,#43352f);--teal:light-dark(#0d7680,#5bbac2);--tealsoft:light-dark(#d9eceb,#1d4245);--claret:light-dark(#990f3d,#ee7aa0);--claretsoft:light-dark(#f6cdd6,#4a2230);--amber:light-dark(#8a5a00,#e3b45a);--field:light-dark(#fff,#1f1613)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin','PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.12;margin:0;font-weight:800}
@@ -18,7 +18,7 @@ p{margin:0 0 10px}
 a{color:var(--teal)}
 .mute{color:var(--mute)}
 .small{font-size:13px}
-.wrap{max-width:1320px;margin:0 auto;padding:0 18px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -53,8 +53,6 @@ details.mk{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}de
 .fb{display:flex;gap:6px;margin-top:6px}.fb button{min-height:28px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12px;white-space:nowrap}.fb button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}.fb button[data-fb="-1"][aria-pressed=true]{background:var(--claret);border-color:var(--claret)}
 .lnk{border:0;background:none;color:var(--teal);text-decoration:underline;padding:0;min-height:24px;font-size:13px}.ask .tch{color:var(--ink)}.ask .have,.ask .need{font-size:13px;font-weight:500}details.gone{margin:8px 0}details.gone summary{cursor:pointer;color:var(--mute)}
 details.rest{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}details.rest>summary{cursor:pointer;font-weight:700;font-size:15px;min-height:36px}
-.trks{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.trks h4{margin:0 0 8px;font-size:16px}
-.trk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;gap:3px}.trk.best{border-color:var(--teal);border-width:2px}.trk .th{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.trk .th b{font-size:16px}.trk .tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 #dirtable td.small a{color:inherit;text-decoration:underline dotted}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid currentColor;background:transparent;font-weight:600}
@@ -63,9 +61,11 @@ details.rest{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}de
 .top .btn.pri{color:#fff}
 .btn[disabled]{opacity:.55;cursor:progress}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-top:22px;padding-bottom:48px}
-@media(min-width:1000px){.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
-.side details.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 16px 16px}
-.side summary{font-weight:800;font-size:18px;padding:12px 0;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.fcols{columns:3 270px;column-gap:28px}.fcols fieldset{break-inside:avoid}
+.side details.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 16px}.side details.box[open]{padding-bottom:16px}
+.side details.box>summary{padding:12px 0;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;list-style:none}.side details.box>summary::-webkit-details-marker{display:none}.side summary b{font-weight:800}.side summary .go{margin-left:auto;color:var(--teal);font-weight:600}
+.fold{border-bottom:1px solid var(--line)}.fold>summary{cursor:pointer;padding:16px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}.fold>summary::-webkit-details-marker{display:none}.fold>summary h2{font-size:19px;margin:0}.fold>summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}.fold[open]>summary::after{transform:rotate(-135deg)}.fold>.in{padding-bottom:22px}
+.kv2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0 0 12px}.kv2 dt{color:var(--mute)}.kv2 dd{margin:0}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px}
 legend{font-weight:600;font-size:14px;color:var(--teal);padding:0 6px 0 0}
 .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,132px);gap:8px;align-items:center;margin:8px 0;font-size:14px}
@@ -73,7 +73,6 @@ legend{font-weight:600;font-size:14px;color:var(--teal);padding:0 6px 0 0}
 .f input[type=number],.f input[type=month],.f input[type=text],.f select{width:100%;min-height:40px;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 .ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;min-height:32px}
 .ck input{width:20px;height:20px;accent-color:var(--teal);flex:none}
-.cks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .hint{font-size:13px;color:var(--mute);margin:2px 0 6px}
 .hint.ok{color:var(--teal)}.hint.warn{color:var(--claret)}
 .reset{margin-top:12px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:14px}
@@ -83,10 +82,7 @@ legend{font-weight:600;font-size:14px;color:var(--teal);padding:0 6px 0 0}
 .tg button{border:0;background:transparent;font-size:16px;line-height:1;padding:0 6px;color:inherit;min-height:24px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .quick button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:2px 10px;font-size:12px;min-height:28px}
-.catg{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:2px 10px}
-.catg summary{font-size:14px;font-weight:600;padding:6px 0}
-.catg .cks{grid-template-columns:minmax(0,1fr)}
-.band{padding-bottom:22px;border-bottom:3px solid var(--ink)}
+.band{padding-bottom:22px;border-bottom:1px solid var(--line)}
 .kicker{font-size:13px;font-weight:600;color:var(--claret);margin:0 0 6px}
 #headline{font-size:clamp(26px,3.6vw,40px);line-height:1.12;margin-bottom:12px}
 #lede{font-size:17px;max-width:72ch}
@@ -102,7 +98,6 @@ legend{font-weight:600;font-size:14px;color:var(--teal);padding:0 6px 0 0}
 @media(max-width:640px){.drow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.drow .bar{grid-column:1/-1;order:3}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
-.spark{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mute);margin-top:12px}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:18px;margin:14px 0}
 .sec{padding:26px 0 22px;border-bottom:1px solid var(--line)}
 .lead{max-width:74ch}
@@ -129,13 +124,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .card h3{margin-top:0}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px;margin:0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600;text-align:right}
-.prog{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
-.prog .hd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
-.prog .hd b{font-size:18px;font-weight:800}
-.prog .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
-.prog .meta strong{color:var(--ink)}
-.prog .admline{font-size:14px;color:var(--ink)}
-.prog.chosen{border:2px solid var(--teal);border-radius:12px;padding:14px 12px;background:var(--panel)}
 .prepgo{min-height:34px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:700;font-size:14px;text-decoration:none}.prepgo:hover{background:var(--tealsoft)}
 .top a.btn{display:inline-flex;align-items:center;color:var(--bg);text-decoration:none}
 button.prepgo{background:transparent;cursor:pointer}
@@ -151,14 +139,9 @@ details.dir .dm strong{color:var(--ink)}
 details.dir .body{margin-top:10px}
 h3.sub{font-size:15px;margin:14px 0 6px}
 ul.oth{margin:0;padding-left:18px;font-size:14px}ul.oth li{margin:3px 0}
-.tl.plan li b{display:block;font-size:16px}.tl.plan .pl{margin-top:8px}
-details.reach{margin-top:18px;border-top:2px solid var(--line);padding-top:6px}
-details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 0}
 .chk{display:flex;flex-wrap:wrap;gap:6px}
 .chk span{font-size:13px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);background:var(--panel)}
 .chk .y{border-color:var(--teal);color:var(--teal)}.chk .x{border-color:var(--claret);color:var(--claret)}.chk .m{border-color:var(--amber);color:var(--amber)}
-.rank{display:inline-block;min-width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;font-weight:800;font-size:14px;line-height:26px}
-.uni{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--claret)}
 #fundchart{width:100%;height:240px;display:block}
 #fundchart text{font-size:12px;fill:var(--mute)}
 .tl{list-style:none;margin:14px 0 0;padding:0;border-left:3px solid var(--teal)}
@@ -172,8 +155,6 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
 .planrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
 #palRow[hidden]{display:none}
 .planrow select,.planrow input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:4px 8px;font-size:15px;max-width:100%}
-#s-notes{padding:22px 0}
-#s-notes summary{cursor:pointer;font-weight:600}
 #s-notes li{font-size:14px;margin:6px 0;max-width:84ch}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -189,8 +170,6 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
     </div>
     <div class="acts">
       <button class="btn pri" id="refresh" type="button" data-i="refresh"></button>
-      <button class="btn" id="dl" type="button" data-i="download"></button>
-      <button class="btn" id="copy" type="button" data-i="copy"></button>
       <a class="btn" id="preplink" href="prep.html" data-i="prepLink"></a>
       <button class="btn" id="lang" type="button" lang="zh">中文</button>
     </div>
@@ -200,8 +179,9 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
 <main class="wrap grid">
 <aside class="side">
 <details class="box" id="formbox" open>
-<summary><span data-i="formTitle"></span> <span id="saved" class="mute small"></span></summary>
+<summary><b data-i="formTitle"></b> <span id="formsum" class="mute small"></span> <span id="saved" class="mute small" hidden></span><span class="go small" data-i="edit"></span></summary>
 <form id="pf" autocomplete="off" onsubmit="return false">
+  <div class="fcols">
   <fieldset><legend data-i="lgAbout"></legend>
     <label class="f"><span data-i="birth"></span> <input type="month" id="birth"></label>
     <p class="hint warn" id="birthHint" hidden></p>
@@ -255,15 +235,7 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
     <datalist id="kwList"></datalist>
     <div class="quick" data-quick="kws"></div>
     <p class="hint" data-i="dirHint"></p>
-    <p class="small" style="margin:8px 0 2px"><b data-i="cats"></b> <button type="button" class="quick" id="catClear" style="display:inline;border:0;background:none;color:var(--teal);text-decoration:underline;padding:0" data-i="clear"></button></p>
-    <div id="catbox"></div>
     <label class="ck"><input type="checkbox" id="perm"> <span data-i="perm"></span></label>
-  </fieldset>
-  <fieldset><legend data-i="lgMasters"></legend>
-    <p class="small" style="margin:4px 0" data-i="unis"></p>
-    <div class="cks" id="unibox"></div>
-    <p class="small" style="margin:10px 0 4px" data-i="unisOpt"></p>
-    <div class="cks" id="unibox2"></div>
   </fieldset>
   <fieldset><legend data-i="lgMoney"></legend>
     <label class="f"><span data-i="cur"></span> <select id="cur"></select></label>
@@ -286,6 +258,7 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
     <label class="f" id="fxIncRow"><span id="fxIncLbl"></span> <input type="number" id="fxInc" min="0" step="0.0001"></label>
     <p class="hint" id="fxHint"></p>
   </fieldset>
+  </div>
   <button class="reset" type="button" id="share" data-i="share"></button>
   <button class="reset" type="button" id="reset" data-i="reset"></button>
 </form>
@@ -301,16 +274,6 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
   <p class="hint ok" id="dirmsg" role="status" hidden></p>
   <p id="lede"></p>
   <div class="tiles" id="tiles"></div>
-  <div class="spark" id="spark"></div>
-</section>
-
-<section class="sec" id="s-prog">
-  <h2 data-i="progH"></h2>
-  <p class="lead mute" id="prog-lead"></p>
-  <p class="hint ok" id="progpicked" hidden></p>
-  <div id="proglist"></div>
-  <button class="more" type="button" id="progmore" hidden></button>
-  <details class="reach" id="progreach" hidden><summary><span data-i="progReach"></span> <span id="progreachN" class="mute small"></span></summary><div id="progreachlist"></div></details>
 </section>
 
 <section class="sec" id="s-jobs">
@@ -333,34 +296,24 @@ details.reach>summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 
   <div id="gaps"></div>
 </section>
 
-<section class="sec" id="s-plan">
-  <h2 data-i="planH"></h2>
-  <p class="lead mute" id="plan-lead"></p>
-  <ol class="tl plan" id="planlist"></ol>
-</section>
-
-<section class="sec" id="s-visa">
-  <h2 data-i="visaH"></h2>
+<details class="fold" id="s-visa"><summary><h2 data-i="visaH"></h2></summary><div class="in">
   <p class="lead mute" id="visa-lead"></p>
   <div class="cmp" id="visacmp"></div>
   <div id="visanotes" class="lead" style="margin-top:14px"></div>
-</section>
+</div></details>
 
-<section class="sec" id="s-money">
-  <h2 id="money-h"></h2>
-  <div class="planrow"><label id="feeRow" hidden><span data-i="feeOwn"></span> <input type="number" id="planfee" min="0" step="500" style="width:130px"></label></div>
+<details class="fold" id="s-money"><summary><h2 id="money-h"></h2></summary><div class="in">
   <p class="lead mute" id="money-lead"></p>
   <div class="planrow" id="palRow" hidden><button class="btn pri" id="palSend" type="button"></button> <span class="small mute" id="palSay" role="status"></span></div>
   <div class="sum3" id="moneytiles"></div>
   <div id="whatif" class="small"></div>
   <svg id="fundchart" role="img"></svg>
   <ol class="tl" id="timeline"></ol>
-</section>
+</div></details>
 
-<details id="s-notes">
-  <summary data-i="notesH"></summary>
-  <ul id="notes"></ul>
-</details>
+<details class="fold" id="s-prog"><summary><h2 data-i="progH"></h2></summary><div class="in" id="proglist"></div></details>
+
+<details class="fold" id="s-notes"><summary><h2 data-i="notesH"></h2></summary><div class="in"><ul id="notes"></ul></div></details>
 </article>
 </main>
 

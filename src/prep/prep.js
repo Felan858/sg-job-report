@@ -195,19 +195,15 @@ function passGuide() {
 const ui = {reply: '', hist: [], can: false, open: '', focusLine: '', fresh: '', drop: 0, over: false};
 const PARTS = [
   ['prep', () => { const ls = prepTimes(prepList()), left = ls.filter((g) => !g.done), first = left.find((g) => !g.from); return [L('What to prepare, and how', '要准备什么，怎么准备'), left.length ? L(`${left.length} things${first ? `, start with: ${pname(first.k)[0]}` : ''}`, `${left.length} 件${first ? `，先做：${pname(first.k)[1]}` : ''}`) : L('all ready', '都准备好了')]; }, secPrep],
-  ['docs', () => { const w = windowFor(targetIntake().d); return [L('Application documents', '申请材料'), L(`drafts included, open from ${ymd(w.open)}`, `草稿都写好了，${ymd(w.open)}开始交`)]; }, secDocs],
   ['after', () => [L('After you get in: internship, job, pass', '录取后：找实习、找工作、用哪种准证'), L(`first applications: ${ym(internWindows(targetIntake().d)[0].from)}`, `${ym(internWindows(targetIntake().d)[0].from)}就开始投`)], secAfter],
   ['len', () => [L('One year or one and a half?', '读一年还是一年半？'), L('one and a half; and how to intern at two companies', '选一年半；怎么在两家公司实习')], () => secLen(), () => isMitb()],
+  ['docs', () => { const w = windowFor(targetIntake().d); return [L('Application documents: check them before they go in', '申请材料：交之前核对'), L(`with or without an agent; open from ${ymd(w.open)}`, `自己交、中介交都要看；${ymd(w.open)}开始收`)]; }, secDocs],
 ];
 const partsOn = () => PARTS.filter((p) => !p[3] || p[3]());
 function secHead() {
   const tk = trackFor(), d = targetIntake().d;
-  const groups = ['SMU', 'NUS', 'NTU', 'SUTD', 'SIT', 'SUSS'].concat([...new Set(S.programmes.map((p) => p.uni))].filter((u) => !['SMU', 'NUS', 'NTU', 'SUTD', 'SIT', 'SUSS'].includes(u)))
-    .map((u) => { const ps = S.programmes.filter((p) => p.uni === u); return ps.length ? `<optgroup label="${esc(u)}">${ps.map((p) => `<option value="${esc(p.id)}" ${p.id === PR.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : ''; }).join('');
-  return `<div class="phead"><h1>${tk ? `MITB · ${esc(L(tk.en, tk.zh))}` : esc(PR.name)}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
-    <details class="sw" ${ui.sw ? 'open' : ''} id="swbox"><summary>${L('Another direction or programme', '换方向或换项目')}</summary>
-      ${isMitb() ? `<div class="qcs">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}">${esc(L(t.en, t.zh))}</button>`).join('')}</div>` : ''}
-      <label class="f w"><span>${L('Programme', '项目')}</span><select id="progsel">${groups}</select></label></details></div>`;
+  return `<div class="phead"><h1>MITB · ${esc(L(tk.en, tk.zh))}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
+    <details class="sw" ${ui.sw ? 'open' : ''} id="swbox"><summary>${L('Another track', '换一个方向')}</summary><div class="qcs">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}">${esc(L(t.en, t.zh))}</button>`).join('')}</div></details></div>`;
 }
 const partHtml = (p) => { const [t, sub] = p[1](), on = ui.part === p[0]; return `<details class="part" id="s-${p[0]}" data-part="${p[0]}" ${on ? 'open' : ''}><summary><span class="pt">${esc(t)}</span><span class="small mute">${esc(sub)}</span></summary><div class="pb" id="b-${p[0]}">${on ? p[2]() : ''}</div></details>`; };
 function render() {
@@ -305,7 +301,6 @@ document.addEventListener('toggle', (e) => {
 }, true);
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.id === 'progsel') { PR = S.programmes.find((p) => p.id === t.value); history.replaceState(null, '', '?p=' + encodeURIComponent(PR.id)); ui.hist = []; ui.reply = ''; ui.part = ''; ui.open = ''; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.did) { const d = prepS().did; if (t.checked) d[t.dataset.did] = dayTxt(new Date()); else delete d[t.dataset.did]; saveA(); stay(); return; }
   if (t.dataset.tick) { TICKS[tickId(t.dataset.tick)] = t.checked; if (!t.checked) delete TICKS[tickId(t.dataset.tick)]; save(TKEY, TICKS); }
 });
@@ -352,16 +347,21 @@ async function boot() {
   // the day's figures: official pages, open internships, what adverts ask for. The page works without any of them
   [WATCH, INTERNS, LEARN] = await Promise.all(['watch', 'interns', 'learn'].map((f) => fetch(`data/${f}.json`, {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   try { const r = await fetch('data/static.json'); S = await r.json(); } catch (e) { $('main').innerHTML = `<p>${L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。')}</p>`; return; }
-  const usp = new URLSearchParams(location.search), q = usp.get('p');
-  PR = S.programmes.find((p) => p.id === q) || S.programmes.find((p) => p.id === P.plan) || S.programmes.find((p) => p.id === 'smu-master-of-it-in-business-mitb') || S.programmes[0];
+  const usp = new URLSearchParams(location.search);
+  S.programmes = S.programmes.filter((p) => p.id === TRK.MITB); PR = S.programmes[0];
   ansInit();
-  // set once by a link: "this site is my own project", and where the reader keeps the work log
-  if (usp.get('own') === 'site' || logUrl(usp.get('log'))) {
-    if (usp.get('own') === 'site') planState().own = 'site';
-    if (logUrl(usp.get('log'))) planState().n.logUrl = logUrl(usp.get('log'));
+  // set once by a link, after the # so that it never leaves the browser: "this site is my own project", where the reader keeps
+  // the work log and the course, hours a week, and which parts of the CV are learnt: #own=site&log=https://…&course=https://…&pace=17&done=aml:2027-01-31
+  const hp = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : ''), one1 = (k) => hp.get(k) || usp.get(k) || '';
+  if (['own', 'log', 'course', 'pace', 'done'].some(one1)) {
+    const n = planState().n, done = prepS().done;
+    if (one1('own') === 'site') planState().own = 'site';
+    for (const [k, f] of [['log', 'logUrl'], ['course', 'course']]) if (logUrl(one1(k))) n[f] = logUrl(one1(k));
+    if (PACES.some(([h]) => h === +one1('pace'))) prepS().pace = +one1('pace');
+    for (const x of one1('done').split(',')) { const m = /^(\w+):(\d{4}-\d{2}-\d{2})$/.exec(x); if (m && (PNAME[m[1]] || m[1] === 'quant') && !done[m[1]]) done[m[1]] = m[2]; }
     saveA();
-    const q2 = new URLSearchParams(location.search); q2.delete('own'); q2.delete('log');
-    history.replaceState(null, '', `${location.pathname}?${q2}${location.hash}`);
+    for (const k of ['own', 'log', 'course', 'pace', 'done']) usp.delete(k);
+    history.replaceState(null, '', `${location.pathname}${[...usp].length ? '?' + usp : ''}`);
   }
   // a link from the main page can carry the track to prepare for
   if (isMitb() && TRACK_PACK[normTrack(usp.get('t'))]) { qSet('track', normTrack(usp.get('t'))); saveA(); }

@@ -244,7 +244,7 @@ def ntu():
 SMU_B = 'https://masters.smu.edu.sg/programme/'
 # (code, name, months, fee, ielts, test, work, url, note, emp, sg_share)  emp/sg_share: SMU 2025 postgraduate employment survey
 SMU = [
-    ('MITB', 'Master of IT in Business', 12, 56680, 6.5, 'own', 0, SMU_B + 'master-of-it-in-business', 'Tracks: AI, data science and analytics, fintech, cybersecurity, digital transformation; 12–18 months', 80.0, 77.78),
+    ('MITB', 'Master of IT in Business', 16, 56680, 6.5, 'own', 0, SMU_B + 'master-of-it-in-business', 'Tracks: AI, data science and analytics, fintech, cybersecurity, digital transformation; 12–18 months', 80.0, 77.78),
     ('MPA', 'Master of Professional Accounting', 12, 58860, 6.5, 'req', 0, SMU_B + 'master-of-professional-accounting', 'For non-accounting graduates; 12–18 months', 80.0, 68.57),
     ('MSA', 'MSc in Accounting (Data & Analytics)', 12, 63220, 6.5, 'req', 0, SMU_B + 'master-in-accounting', '12–18 months', 85.0, 55.17),
     ('MBA', 'Master of Business Administration', 12, 82840, None, 'own', 2, SMU_B + 'master-of-business-administration', '10–15 months', None, None),

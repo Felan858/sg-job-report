@@ -338,7 +338,7 @@ const PROJECTS = {
   track: {weeks: '6–10', en: 'A small project in your track + one online certificate', zh: '按你想读的方向做个小项目＋一个网课证书',
     why: ['Shows you chose the track on purpose and have started learning it.', '证明你是想清楚才选这个方向，而且已经开始学了。'],
     steps: [['AI or data science: build a simple prediction model with scikit-learn on your project data and explain its accuracy honestly.', '人工智能或数据方向：用 scikit-learn 在你的项目数据上做个简单预测模型，老实说明准确率。'],
-      ['FinTech: analyse a public fraud or payments dataset, e.g. the credit-card fraud data on Kaggle.', '金融科技：分析公开的欺诈或支付数据，比如 Kaggle 上的信用卡欺诈数据。'],
+      ['FinTech: analyse a public credit or payments dataset, e.g. the credit card default data at UCI.', '金融科技：分析公开的信贷或支付数据，比如 UCI 的信用卡逾期数据。'],
       ['Cybersecurity: do an entry certificate (e.g. Google Cybersecurity) and write up a home-lab exercise.', '网络安全：考一个入门证书（比如 Google 网络安全证书），写一份自己搭环境做实验的记录。'],
       ['Digital transformation: map one process end to end, propose the digital version, estimate time and money saved.', '数字化转型：把一个流程从头到尾画出来，设计数字化方案，估算省下的时间和钱。'],
       ['Add one recognised certificate, e.g. Google Data Analytics, IBM Data Analyst or Microsoft PL-300 (Power BI).', '再加一个认可度高的证书，比如 Google Data Analytics、IBM Data Analyst 或微软 PL-300（Power BI）。']],

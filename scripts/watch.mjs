@@ -118,7 +118,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   }
   const S = JSON.parse(fs.readFileSync(path.join(dataDir, 'static.json'), 'utf8'));
   const today = sgDate(), progs = {}, alive = {};
-  const smu = S.programmes.filter((p) => p.uni === 'SMU' && p.url), others = S.programmes.filter((p) => p.uni !== 'SMU' && p.url);
+  const smu = S.programmes.filter((p) => p.id === 'smu-master-of-it-in-business-mitb' && p.url), others = [];   // the site covers the MITB only; put other programmes back here if it covers them again
   await pool(smu, 2, async (p) => {
     const r = await get(p.url, 45000), was = prev && prev.progs && prev.progs[p.id];
     const text = howToApply(r.html);

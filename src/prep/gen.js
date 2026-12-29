@@ -327,10 +327,10 @@ function trackSentence() {
 function donePara() {
   const out = [], fx = fixOn(), certs = certNames();
   if (fx) out.push([jobEN() ? 'At work I began to use these skills on real problems.' : '', 2], [pend('e3', FIX[one('fixWhat')].ps(TOOLN[one('fixTool')] || 'a simple tool', isAv()) + fixRes('ps') + '.'), 1]);
-  for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pf', 'pt'], trackSentence()), 1]); }
-  const more = ['pk', 'pr', 'pw'].filter(onCv);
-  if (onCv('pk')) out.push([pend('pk', 'I also wrote practice due-diligence files on five fictional customers under Singapore\'s rules for banks, which taught me to ask whose money it is before asking how much.'), 2]);
-  if (onCv('pr')) out.push([pend('pr', 'I also built a check in Excel that finds missing, duplicate and mismatched payments between two lists.'), 2]);
+  for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pa', 'pt'], trackSentence()), 1]); }
+  const more = ['pr', 'pc', 'pw'].filter(onCv);
+  if (onCv('pr')) out.push([pend('pr', 'I also built a tool in Python that matches the orders of a simulated online shop with its payment processor and its bank, and traces every difference to a cause.'), 2]);
+  if (onCv('pc')) out.push([pend('pc', 'A third project, a credit card default model on 30,000 real customers, taught me that a model is only finished when someone else can check it.'), 3]);
   if (onCv('pw')) out.push(['To compare jobs and master\'s programmes for myself, I designed a free website that checks tens of thousands of adverts every day; an AI assistant wrote the code, and I set the rules and tested them against real data.', 3]);
   for (const k of projOptions()) if (k !== 'data' && k !== 'track' && PROJ_PS[k] && projDone(k)) out.push([pend('pt', PROJ_PS[k]), 2]);
   if (certs.length) out.push([`I also completed the ${list(certs)}.`, 2]);
@@ -408,7 +408,7 @@ const ABIL = {
 };
 const FOCUS = {itbiz: 'analysis', tech: 'technology', fin: 'finance', quant: 'quantitative work', econ: 'economics', acct: 'accounting', ops: 'operations', mgmt: 'business', other: 'this field'};
 // what the reader taught themselves for the project of their track
-const SELF_ON = {fta: ['find out how card fraud is caught', 'compare a simple rule with a statistical model on 284,807 payments'], dsa: ['predict which cases would be late', 'test a model on data it had never seen'], ai: ['sort customers\' messages by what they complain about', 'explain where my model was still wrong'], cyb: ['see what an attack looks like in the logs', 'write it up as an incident report']};
+const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments'], dsa: ['predict which cases would be late', 'test a model on data it had never seen'], ai: ['sort customers\' messages by what they complain about', 'explain where my model was still wrong'], cyb: ['see what an attack looks like in the logs', 'write it up as an incident report']};
 const selfOn = () => (isMitb() && !projDone('data') && projDone('track') && SELF_ON[trackFor().k]) || null;
 function abilities() {
   const pick = arr('abil').filter((k) => ABIL[k]).slice(0, 2);
@@ -424,8 +424,8 @@ function abilPara(k, ord) {
     ['It sounds basic, but it stops me from promising what I cannot deliver.', 2], ['I have also learned to say clearly what I do not know yet, and to come back with an answer rather than guess.', 3], [has('win', 'commend') ? `${av ? 'Passengers' : 'Customers'} have written to thank me for this kind of help.` : '', 2],
     [didDisrupt() ? `On days of ${av ? 'delays and cancellations' : 'peaks and disruptions'}, the same routine keeps me steady through a long queue.` : '', 3], ['Calm, for me, is not the absence of pressure; it is having a method when the pressure arrives.', 3]];
   if (k === 'self') return [[`The ${ord} ability is learning on my own.`, 1],
-    [selfOn() ? pend(['pf', 'pt'], `When I decided to ${selfOn()[0]}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.`) : '', 1],
-    [selfOn() ? pend(['pf', 'pt'], `I worked through online courses and documentation, and fixed my own errors, until I could ${selfOn()[1]}.`) : '', 1],
+    [selfOn() ? pend(['pa', 'pt'], `When I decided to ${selfOn()[0]}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.`) : '', 1],
+    [selfOn() ? pend(['pa', 'pt'], `I worked through online courses and documentation, and fixed my own errors, until I could ${selfOn()[1]}.`) : '', 1],
     [projDone('data') ? `When I decided to analyse ${av ? 'flight delays' : `${IND.k === 'general' ? 'public' : IND.en} data`}, I had to learn the tools myself${pt.length ? `, starting with ${list(pt)}` : ''}.` : '', 1],
     [projDone('data') ? `I worked through online courses and documentation, and fixed my own errors, until I could collect, clean and chart real records from ${av ? 'the airport\'s open data' : 'public sources'}.` : '', 1],
     [certNames().length ? `I also completed the ${list(certNames())} in my own time.` : '', 2],

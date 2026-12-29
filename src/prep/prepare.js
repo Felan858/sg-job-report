@@ -2,13 +2,13 @@
 // PREP: the things that turn purple lines black. Each one is a handful of tasks from plan.js; ticking it off makes its lines true.
 const PNAME = {
   explain: ['Know what is already on it inside out', '把简历上已经有的讲熟'], excel: ['Excel', 'Excel'], sql: ['SQL: get the figures out of a database', 'SQL：从数据库里取数'],
-  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], fraud: ['Python, then the card fraud project', 'Python，然后做刷卡欺诈项目'], python: ['Python', 'Python'],
+  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], aml: ['Project 1: monitor 9.5 million payments for money laundering', '项目一：反洗钱监控，950 万笔付款'], recon: ['Project 2: a reconciliation tool', '项目二：自动对账程序'], credit: ['Project 3: a credit card default model', '项目三：信用卡逾期模型'], python: ['Python', 'Python'],
   data: ['A data project of your own', '做一个自己的数据项目'], tools: ['Automate one small job', '让一件小事自动完成'], track: ['The project of your track', '你这个方向的专业项目'],
   sim: ['Online job simulations by employers', '做一两个公司出的网上模拟'], act: ['Volunteer: teach older people to spot scams', '当几次志愿者，教老人防骗'],
   log: ['Keep a log at work: this is where the numbers come from', '上班记录：简历上的数字从这里来'], fix: ['Improve one small thing at work', '在公司改好一件小事'], train: ['Train a newcomer', '带一个新人'],
 };
 const PGROUPS = {
-  fta: [['explain'], ['act', ['vol1']], ['excel', ['xl1', 'xl2', 'rec1']], ['kyc', ['kyc1', 'kyc2']], ['sim', ['simhsf', 'simgs']], ['sql', SQL], ['fraud', ['py1', 'frd1', 'frd2', 'frd3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
+  fta: [['aml', ['kyc2', 'sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'aml4']], ['recon', ['xl1', 'rec1', 'rec2', 'rec3']], ['credit', ['crd1', 'crd2', 'crd3']], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
   dt: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['tools', ['auto1', 'ai1']], ['track', ['pm1', 'pm2']], ['data', [...CHART, ...DATA]], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix1', 'fix2', 'fix3']], ['train', ['guide1']]],
   dsa: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['sim', ['simba']], ['data', [...CHART, ...DATA]], ['python', ['py1', 'py2']], ['track', ['st1', 'ml1', 'ml2', 'ml3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
   ai: [['explain'], ['act', ['vol2']], ['python', ['py1', 'py2', 'git1']], ['sql', SQL], ['track', ['ml1', 'ml2', 'nlp1', 'nlp2', 'nlp3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
@@ -17,11 +17,15 @@ const PGROUPS = {
 };
 const pname = (k) => (k === 'act' && !['fta', 'cyb'].includes(planKind()) ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
 function prepS() { const p = A.prep = obj(A.prep); p.done = obj(p.done); p.did = obj(p.did); return p; }   // done: whole items; did: single tasks; pace: hours a week
+// The reader's own course page, if a link brought its address along (kept in this browser only): the first lesson of each group and
+// the hours its lessons take. The steps for learning alone are then folded away.
+const LESSONS = {aml: ['k1', 57], recon: ['r1', 31], credit: ['c1', 24]};
+const courseUrl = () => (planKind() === 'fta' ? logUrl(planState().n.course) : '');
 function prepList() {
-  const kind = planKind(), by = new Map(planTasks().map((t) => [t.id, t])), work = hasWork(), fact = pickCourses().find((x) => factOf(x) && factOf(x).line) || pickCourses()[0];
+  const course = courseUrl(), kind = planKind(), by = new Map(planTasks().map((t) => [t.id, t])), work = hasWork(), fact = pickCourses().find((x) => factOf(x) && factOf(x).line) || pickCourses()[0];
   const ids = (k, xs) => (k === 'explain' ? [...(fact ? [uniId(fact)] : []), ...(planState().own === 'site' ? ['case1', 'case4', 'case8'] : [])] : k === 'track' && !xs ? [...by.keys()].filter((x) => x.startsWith('pj:')).slice(0, 1) : xs || []);
   const task = (id) => by.get(id) || (id.startsWith('uni:') ? uniTask(id) : TASKS[id] ? {id, ...TASKS[id], r: Array.isArray(TASKS[id].r) ? TASKS[id].r : []} : null);
-  return PGROUPS[kind].filter(([k]) => work || !['log', 'fix', 'train'].includes(k)).map(([k, xs]) => { const ts = ids(k, xs).map(task).filter(Boolean); return {k, ts, h: ts.reduce((a, t) => a + t.h, 0)}; }).filter((g) => g.ts.length);
+  return PGROUPS[kind].filter(([k]) => work || !['log', 'fix', 'train'].includes(k)).map(([k, xs]) => { const own = ids(k, xs).map(task).filter(Boolean), l = course && own.length && LESSONS[k], ts = l ? [{id: `les-${k}`, h: l[1], lesson: l[0], t: [`Lessons: ${pname(k)[0]}`, `上课：${pname(k)[1]}`]}] : own; return {k, ts, alone: l ? own : null, h: ts.reduce((a, t) => a + t.h, 0)}; }).filter((g) => g.ts.length);
 }
 const prepHave = () => new Set(prepList().map((g) => g.k));
 // how much time there is
@@ -50,18 +54,18 @@ function prepPace() {
     ${weeks.length ? `<h3>${L('The next four weeks', '接下来四周做什么')}</h3><ol class="wk">${weeks.map((w) => `<li><b>${md(w.from)}–${md(w.to)}</b><ul>${w.row.map((x) => `<li>${esc(PL(x.t.t))} <span class="small mute">${hr(x.h)}${x.again ? L(', continued', '，接着做') : ''}</span></li>`).join('')}</ul></li>`).join('')}</ol><h3>${L('Everything, one by one', '全部，一件一件来')}</h3>` : ''}`;
 }
 function secPrep() {
-  const list = prepTimes(prepList()), lines = cvLines(), url = logUrl(planState().n.logUrl);
+  const list = prepTimes(prepList()), lines = cvLines(), url = logUrl(planState().n.logUrl), course = courseUrl();
   const task = (t) => `<div class="tkx"><h4>${esc(PL(t.t))} <span class="small mute">${esc(t.per ? PL(t.per) : hrs(t.h))}</span></h4><ol>${t.s.map((x) => `<li>${esc(PL(x))}</li>`).join('')}</ol>
     ${t.copy === 'log' ? `<div class="acts"><button type="button" class="btn sm" data-cv="logcols">${L('Copy the columns', '复制这几列')}</button>${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L('Open my log', '打开我的记录表')}</a>` : ''}</div>` : ''}
     ${(t.r || []).length ? `<p class="small"><b>${L('Go to: ', '去这里：')}</b>${t.r.map(([en, zh, u]) => `<a href="${esc(Array.isArray(u) ? u[ZH() ? 1 : 0] : u)}" target="_blank" rel="noopener">${esc(L(en, zh))}</a>`).join(' · ')}</p>` : ''}
     <p class="small"><b>${L('Done when you have: ', '做完手上有：')}</b>${esc(PL(t.o))}</p>
     <label class="tk small"><input type="checkbox" data-did="${esc(t.id)}" ${prepS().did[t.id] ? 'checked' : ''}><span>${L('Done', '这件做完了')}</span></label>
     ${(t.q || []).map((x) => `<details class="small"><summary>${L('They will ask: ', '面试会问：')}${esc(PL([x[0], x[1]]))}</summary><p>${esc(PL([x[2], x[3]]))}</p></details>`).join('')}</div>`;
-  return `<p>${L('Each one makes a purple part of the CV true. From top to bottom. Say how much time you have and the dates follow.', '每做完一件，简历上就有一处从紫色变黑。从上往下做。点一下你有多少时间，日期就跟着变。')}</p>
+  return `<p>${L('Each one makes a purple part of the CV true. From top to bottom. Say how much time you have and the dates follow.', '每做完一件，简历上就有一处从紫色变黑。从上往下做。点一下你有多少时间，日期就跟着变。')}${course ? L(' Pass the last lesson of a project, open the CV from the course page, and its part turns black by itself.', '一个项目的最后一课考过了，从训练页点“简历”过来，那一处自己就变黑。') : ''}</p>
     ${prepPace()}
     <ol class="steps2">${list.map((g) => { const ls = lines.filter((x) => x.todo.includes(g.k) && (x.ent || !x.of || !['sim', 'proj', 'act'].includes(x.sec))).slice(0, 3); return `<li class="${g.done ? 'dn' : ''}"><details ${ui.open === g.k ? 'open' : ''} data-group="${g.k}"><summary><b>${esc(L(...pname(g.k)))}</b> <span class="small mute">${g.done ? L('ready', '准备好了') : `${hrs(g.h)} · ${g.from ? L(`from ${ym(g.from)}`, `${ym(g.from)}开始`) : L(`done by ${ym(g.end)}`, `${ym(g.end)}能做完`)}`}</span></summary>
       ${ls.length ? `<p class="small"><b>${L('Makes this true: ', '对应简历上的：')}</b><span class="pp">${ls.map((x) => esc(x.lead || x.head || x.text)).join(L('; ', '；'))}</span></p>` : ''}
-      ${g.ts.map(task).join('')}<div class="acts"><button type="button" class="btn ${g.done ? '' : 'pri'}" data-cv="ready" data-k="${g.k}">${g.done ? L('Not ready after all', '其实还没好') : L('Ready: turn it black', '准备好了，变黑')}</button></div></details></li>`; }).join('')}</ol>`;
+      ${g.alone ? `<p class="acts"><a class="btn pri" href="${esc(course)}#lesson-${g.ts[0].lesson}" target="_blank" rel="noopener">${L('Open the lessons', '去上课')}</a></p><details class="dr"><summary>${L('Or learn it alone, step by step', '不上课，自己练的步骤')}</summary>${g.alone.map(task).join('')}</details>` : g.ts.map(task).join('')}<div class="acts"><button type="button" class="btn ${g.done || g.alone ? '' : 'pri'}" data-cv="ready" data-k="${g.k}">${g.done ? L('Not ready after all', '其实还没好') : L('Ready: turn it black', '准备好了，变黑')}</button></div></details></li>`; }).join('')}</ol>`;
 }
 
 // ---- application documents, matched to what is known about the reader ----
@@ -70,8 +74,8 @@ function drafted(fn) {
   const real = A, have = prepHave(), c = cvS(), ls = cvLines().filter((x) => !c.off.includes(x.id) && !c.off.includes(x.of)), on = new Set(ls.map((x) => x.id)), prog = isMitb() ? 'track:' + planKind() : PT.proj.find((x) => PROJ_CV[x]);
   // a number counts once it is no longer an example in brackets
   const num = (id) => { const x = ls.find((y) => y.id === id), t = x ? c.ed[id] ?? x.text : '', m = /(\[)?(\d[\d,.]*)/.exec(t); return m && !m[1] ? m[2] : ''; };
-  A = {...real, tools: [...new Set([...tools(), ...(have.has('excel') ? ['Excel'] : []), ...(have.has('sql') ? ['SQL'] : []), ...(have.has('python') || have.has('fraud') ? ['Python'] : [])])],
-    proj: [...new Set([...arr('proj'), ...((on.has('pf') || on.has('pt')) && prog ? [prog] : []), ...(on.has('pd') ? ['data'] : [])])],
+  A = {...real, tools: [...new Set([...tools(), ...(have.has('excel') || have.has('recon') ? ['Excel'] : []), ...(have.has('sql') || have.has('aml') ? ['SQL'] : []), ...(have.has('python') || have.has('aml') ? ['Python'] : [])])],
+    proj: [...new Set([...arr('proj'), ...((on.has('pa') || on.has('pt')) && prog ? [prog] : []), ...(on.has('pd') ? ['data'] : [])])],
     win: [...new Set([...arr('win'), ...(on.has('e3') ? ['fix'] : []), ...(on.has('e4') ? ['train'] : [])])], ...(on.has('e3') && !one('fixWhat') ? {fixWhat: 'steps', fixMin: num('e3')} : {}), vol: one('vol') || num('e1'),
     onCv: [...on], pend: ls.filter((x) => x.todo.length).map((x) => x.id)};
   try { return fn(); } finally { A = real; }
@@ -96,7 +100,14 @@ function secDocs() {
     eng: ['Proof of English', '英语证明', enMed ? L('Your degree was taught in English: ask your university for a letter that says so. Then IELTS is not needed.', '你本科是英文授课：请学校开一封证明信，就不用交雅思。') : L(DOCS.eng[2], DOCS.eng[3])],
     test: ['Admission test', '入学考试', SD && SD.test && (SD.test.en || SD.test.zh) ? L(SD.test.en, SD.test.zh) : L('GMAT or GRE as the programme asks.', '按项目要求考 GMAT 或 GRE。'), smu && !(SD && SD.test && SD.test.none) ? `<p class="small"><a href="test.html">${L('Practise for the SMU test: full mock exams, free', '练 SMU 内测：整套模拟题，免费')}</a></p>` : ''],
   };
-  return `<p>${SD && SD.src ? esc(L(`The list SMU admissions sent in December 2026.`, `SMU 招生处 2026 年 12 月给的清单。`)) : SD ? esc(L(`From SMU's official page (checked ${CHECKED[0]}).`, `来自 SMU 官网（${CHECKED[1]}核对）。`)) : L('The usual set in Singapore; check the official page for extras.', '新加坡硕士申请的常见材料，额外要求以官网为准。')}${SD && SD.mail ? ` ${L('Questions:', '有问题写信：')} <a href="mailto:${esc(SD.mail)}">${esc(SD.mail)}</a>` : ''}</p>${WT && WT.hash ? watchNote() : ''}
+  const agent = `<div class="box"><h3 style="margin-top:0">${L('If an agent hands it in for you: check these first', '中介替你交之前，先核对这几样')}</h3><ol>
+      <li>${L('Every job, internship and number on the CV is real. If a school finds false papers it cancels the place, and can take back the degree later.', '简历上每一份工作、每一段实习、每一个数字都是真的。学校查到假材料会取消录取，毕业了也能收回学位。')}</li>
+      <li>${L('Your marks and English scores are the ones on the certificates.', '成绩和英语分数，和证书上的一模一样。')}</li>
+      <li>${L('The referees fill in the form themselves, from their own email address, not from one the agent made.', '推荐表由推荐人自己填，用的是他们自己的邮箱，不是中介建的。')}</li>
+      <li>${L('The application account runs on your own email address, and you know the password.', '申请账号用你自己的邮箱注册，密码在你手里。')}</li>
+      <li>${L('You have a copy of everything, before and after it is handed in.', '交之前、交之后，全部材料你都有一份。')}</li></ol>
+    <p class="small mute">${L('Sources: ', '来源：')}<a href="https://masters.nus.edu.sg/advisory" target="_blank" rel="noopener">${L('NUS: there is no guaranteed way in, and a degree can be revoked', 'NUS：没有“保证录取”这条路，学位可以收回')}</a> · <a href="https://www.ntu.edu.sg/admissions/graduate/gfreshmenguide/incoming-graduate-student-guide/condition-of-offer" target="_blank" rel="noopener">${L('NTU: an offer can be taken back', 'NTU：录取可以取消')}</a></p></div>`;
+  return `${agent}<p>${SD && SD.src ? esc(L(`The list SMU admissions sent in December 2026.`, `SMU 招生处 2026 年 12 月给的清单。`)) : SD ? esc(L(`From SMU's official page (checked ${CHECKED[0]}).`, `来自 SMU 官网（${CHECKED[1]}核对）。`)) : L('The usual set in Singapore; check the official page for extras.', '新加坡硕士申请的常见材料，额外要求以官网为准。')}${SD && SD.mail ? ` ${L('Questions:', '有问题写信：')} <a href="mailto:${esc(SD.mail)}">${esc(SD.mail)}</a>` : ''}</p>${WT && WT.hash ? watchNote() : ''}
     <ul class="docs">${list.filter((k) => row[k]).map((k) => `<li>${tick('doc-' + k, `<b>${esc(L(row[k][0], row[k][1]))}</b>`)}<p class="small mute">${esc(row[k][2])}</p>${row[k][3] ? `<div class="sub">${row[k][3]}</div>` : ''}</li>`).join('')}</ul>`;
 }
 
