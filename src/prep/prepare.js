@@ -17,15 +17,15 @@ const PGROUPS = {
 };
 const pname = (k) => (k === 'act' && !['fta', 'cyb'].includes(planKind()) ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
 function prepS() { const p = A.prep = obj(A.prep); p.done = obj(p.done); p.did = obj(p.did); return p; }   // done: whole items; did: single tasks; pace: hours a week
-// The reader's own course page, if a link brought its address along (kept in this browser only): the first lesson of each group and
-// the hours its lessons take. The steps for learning alone are then folded away.
-const LESSONS = {aml: ['k1', 57], recon: ['r1', 31], credit: ['c1', 24]};
+// The reader's own course page, if a link brought its address along (kept in this browser only): the hours its lessons take for each group.
+// The page opens the next lesson of a group at #go-<group>. The steps for learning alone are then folded away.
+const LESSONS = {aml: 57, recon: 31, credit: 24};
 const courseUrl = () => (planKind() === 'fta' ? logUrl(planState().n.course) : '');
 function prepList() {
   const course = courseUrl(), kind = planKind(), by = new Map(planTasks().map((t) => [t.id, t])), work = hasWork(), fact = pickCourses().find((x) => factOf(x) && factOf(x).line) || pickCourses()[0];
   const ids = (k, xs) => (k === 'explain' ? [...(fact ? [uniId(fact)] : []), ...(planState().own === 'site' ? ['case1', 'case4', 'case8'] : [])] : k === 'track' && !xs ? [...by.keys()].filter((x) => x.startsWith('pj:')).slice(0, 1) : xs || []);
   const task = (id) => by.get(id) || (id.startsWith('uni:') ? uniTask(id) : TASKS[id] ? {id, ...TASKS[id], r: Array.isArray(TASKS[id].r) ? TASKS[id].r : []} : null);
-  return PGROUPS[kind].filter(([k]) => work || !['log', 'fix', 'train'].includes(k)).map(([k, xs]) => { const own = ids(k, xs).map(task).filter(Boolean), l = course && own.length && LESSONS[k], ts = l ? [{id: `les-${k}`, h: l[1], lesson: l[0], t: [`Lessons: ${pname(k)[0]}`, `上课：${pname(k)[1]}`]}] : own; return {k, ts, alone: l ? own : null, h: ts.reduce((a, t) => a + t.h, 0)}; }).filter((g) => g.ts.length);
+  return PGROUPS[kind].filter(([k]) => work || !['log', 'fix', 'train'].includes(k)).map(([k, xs]) => { const own = ids(k, xs).map(task).filter(Boolean), l = course && own.length && LESSONS[k], ts = l ? [{id: `les-${k}`, h: l, t: [`Lessons: ${pname(k)[0]}`, `上课：${pname(k)[1]}`]}] : own; return {k, ts, alone: l ? own : null, h: ts.reduce((a, t) => a + t.h, 0)}; }).filter((g) => g.ts.length);
 }
 const prepHave = () => new Set(prepList().map((g) => g.k));
 // how much time there is
@@ -49,9 +49,11 @@ function prepWeeks(n = 4) {
   }).filter((w) => w.row.length);
 }
 function prepPace() {
-  const v = paceH(), weeks = prepWeeks(), md = (d) => (ZH() ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${MON[d.getMonth() + 1]}`), hr = (h) => { const r = Math.max(0.5, Math.round(h * 2) / 2); return L(`${r} h`, `${r} 小时`); };
+  // weeks that hold one and the same thing are one row
+  const weeks = []; for (const w of prepWeeks()) { const p = weeks[weeks.length - 1]; if (p && p.row.length === 1 && w.row.length === 1 && p.row[0].t === w.row[0].t && p.row[0].h === w.row[0].h) { p.to = w.to; p.n++; } else weeks.push({...w, n: 1}); }
+  const v = paceH(), md = (d) => (ZH() ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${MON[d.getMonth() + 1]}`), hr = (h) => { const r = Math.max(0.5, Math.round(h * 2) / 2); return L(`${r} h`, `${r} 小时`); };
   return `<div class="qrow"><span class="small mute">${L('Time', '时间')}</span><div class="qcs">${PACES.map(([h, en, zh]) => `<button type="button" class="qc${h === v ? ' on' : ''}" data-cv="pace" data-v="${h}" aria-pressed="${h === v}">${L(en, zh)}</button>`).join('')}</div></div>
-    ${weeks.length ? `<h3>${L('The next four weeks', '接下来四周做什么')}</h3><ol class="wk">${weeks.map((w) => `<li><b>${md(w.from)}–${md(w.to)}</b><ul>${w.row.map((x) => `<li>${esc(PL(x.t.t))} <span class="small mute">${hr(x.h)}${x.again ? L(', continued', '，接着做') : ''}</span></li>`).join('')}</ul></li>`).join('')}</ol><h3>${L('Everything, one by one', '全部，一件一件来')}</h3>` : ''}`;
+    ${weeks.length ? `<h3>${L('The next four weeks', '接下来四周做什么')}</h3><ol class="wk">${weeks.map((w) => `<li><b>${md(w.from)}–${md(w.to)}</b><ul>${w.row.map((x) => `<li>${esc(PL(x.t.t))} <span class="small mute">${w.n > 1 ? L(`${hr(x.h)} a week`, `每周 ${hr(x.h)}`) : hr(x.h)}${x.again && w.n < 2 ? L(', continued', '，接着做') : ''}</span></li>`).join('')}</ul></li>`).join('')}</ol><h3>${L('Everything, one by one', '全部，一件一件来')}</h3>` : ''}`;
 }
 function secPrep() {
   const list = prepTimes(prepList()), lines = cvLines(), url = logUrl(planState().n.logUrl), course = courseUrl();
@@ -65,7 +67,7 @@ function secPrep() {
     ${prepPace()}
     <ol class="steps2">${list.map((g) => { const ls = lines.filter((x) => x.todo.includes(g.k) && (x.ent || !x.of || !['sim', 'proj', 'act'].includes(x.sec))).slice(0, 3); return `<li class="${g.done ? 'dn' : ''}"><details ${ui.open === g.k ? 'open' : ''} data-group="${g.k}"><summary><b>${esc(L(...pname(g.k)))}</b> <span class="small mute">${g.done ? L('ready', '准备好了') : `${hrs(g.h)} · ${g.from ? L(`from ${ym(g.from)}`, `${ym(g.from)}开始`) : L(`done by ${ym(g.end)}`, `${ym(g.end)}能做完`)}`}</span></summary>
       ${ls.length ? `<p class="small"><b>${L('Makes this true: ', '对应简历上的：')}</b><span class="pp">${ls.map((x) => esc(x.lead || x.head || x.text)).join(L('; ', '；'))}</span></p>` : ''}
-      ${g.alone ? `<p class="acts"><a class="btn pri" href="${esc(course)}#lesson-${g.ts[0].lesson}" target="_blank" rel="noopener">${L('Open the lessons', '去上课')}</a></p><details class="dr"><summary>${L('Or learn it alone, step by step', '不上课，自己练的步骤')}</summary>${g.alone.map(task).join('')}</details>` : g.ts.map(task).join('')}<div class="acts"><button type="button" class="btn ${g.done || g.alone ? '' : 'pri'}" data-cv="ready" data-k="${g.k}">${g.done ? L('Not ready after all', '其实还没好') : L('Ready: turn it black', '准备好了，变黑')}</button></div></details></li>`; }).join('')}</ol>`;
+      ${g.alone ? `<p class="acts"><a class="btn pri" href="${esc(course)}#go-${g.k}" target="_blank" rel="noopener">${L('Open the lessons', '去上课')}</a></p><details class="dr"><summary>${L('Or learn it alone, step by step', '不上课，自己练的步骤')}</summary>${g.alone.map(task).join('')}</details>` : g.ts.map(task).join('')}<div class="acts"><button type="button" class="btn ${g.done || g.alone ? '' : 'pri'}" data-cv="ready" data-k="${g.k}">${g.done ? L('Not ready after all', '其实还没好') : L('Ready: turn it black', '准备好了，变黑')}</button></div></details></li>`; }).join('')}</ol>`;
 }
 
 // ---- application documents, matched to what is known about the reader ----
