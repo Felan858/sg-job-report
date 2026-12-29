@@ -2243,7 +2243,7 @@ async function boot() {
   applyWatch(await watchP);
   buildLookups(); buildForm(); moneyLabels(); setStatus('');
   await loadLive(false);
-  if (dirKey && location.hash === '#s-jobs') $('s-jobs').scrollIntoView({block: 'start'});
+  if (location.hash === '#s-jobs') $('s-jobs').scrollIntoView({block: 'start'});
   checkRunning();
 }
 boot();
