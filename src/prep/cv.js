@@ -15,7 +15,7 @@ function cvS() {
 const SECS = [['edu', 'Education'], ['exp', 'Work Experience'], ['intern', 'Internship Experience'], ['sim', 'Job Simulations (Online)'], ['proj', 'Projects'], ['act', 'Extracurricular Activities'], ['sk', 'Skills & Interests']];
 
 // what the reader is looking for, in one line at the top of a CV for internships and jobs
-const CV_AIM = {fta: 'customer checks, payments or risk', dt: 'operations improvement or digital projects', dsa: 'data analytics', ai: 'applied AI or data', cyb: 'security or technology risk', gen: 'data or business analysis'};
+const CV_AIM = {fta: 'customer checks, payments or risk', dsa: 'data analytics', gen: 'data or business analysis'};
 // what a reader can ask to bring forward: [label], words for the line at the top, order of the work lines, of the projects and of the skills
 const CV_FOCUS = {
   fta: {
@@ -26,33 +26,21 @@ const CV_FOCUS = {
   },
   '*': {
     ops: {n: ['process improvement', '流程改进、运营'], aim: 'operations and process improvement', e: ['e3', 'e2', 'e5', 'e4', 'e1'], p: [], s: [], re: /流程|运营|效率|process|operation|improv/i},
-    data: {n: ['data analysis', '数据分析'], aim: 'data analysis', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pd', 'pt', 'cq', 'pw'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
+    data: {n: ['data analysis', '数据分析'], aim: 'data analysis', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pd', 'pa', 'pc', 'pt', 'cq', 'pw'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
     svc: {n: ['service, working with people', '服务、和人打交道'], aim: 'client-facing roles', e: ['e1', 'e2', 'e4', 'e5', 'e3'], p: [], s: [], re: /服务|沟通|客户|service|communicat|client|people/i},
   },
 };
 const cvFocus = () => CV_FOCUS[planKind()] || CV_FOCUS['*'];
 const USES = {school: ['Applying to the programme', '申请学校'], intern: ['Internship', '投实习'], job: ['Full-time job', '投正职']};
 
-// the projects of each track: name, role, lines [heading, text, how early it may give way when the page is full]
-const CV_TRACK = {
-  dt: () => ['Process Digitalisation Proposal', 'Independent Project', [['Process Mapping', 'Mapped one work process from start to finish, timed every stage and marked where people wait or type the same data twice', 0], ['Business Case', 'Designed a digital version that removes the slowest steps, with its costs, savings and risks on one page', 0]]],
-  dsa: (av) => ['Delay Prediction Model', 'Independent Project (Python)', [['Modelling', `Predicted which ${av ? 'flights' : 'cases'} would be late from past records and tested the model on weeks it had not seen`, 0], ['Evaluation', 'Compared it with a simple baseline and explained which mistakes it still makes and what they would cost', 1]]],
-  ai: (av) => [`${av ? 'Airline' : 'Customer'} Feedback Classifier`, 'Independent Project (Python)', [['Modelling', `Sorted ${av ? 'airline passengers\'' : 'customers\''} messages by topic of complaint, from a simple baseline to a stronger model, and measured the difference`, 0], ['Error Analysis', 'Read the messages it still got wrong, grouped them by cause and wrote down when a person has to decide', 1]]],
-  cyb: () => ['Security Home Lab', 'Independent Project', [['Monitoring', 'Built a small home lab and reviewed its logs for suspicious activity', 0], ['Incident Report', 'Wrote an incident report with a timeline, the cause and the controls that would have stopped it', 1]]],
-};
 // short online simulations by employers. They are named as what they are: not internships
 const CV_SIM = {
-  dsa: [['s1', 'British Airways (Forage)', 'Job Simulation, Data Science', [['Data Modelling', 'Modelled how many passengers could use an airport lounge and wrote down the assumptions behind the numbers', 2]]]],
-  cyb: [['s1', 'Commonwealth Bank (Forage)', 'Job Simulation, Introduction to Cybersecurity', [['Fraud Data & Incidents', 'Analysed fraud data in Splunk and worked through the response to a security incident', 2]]]],
 };
 // what the two internships of a longer programme could look like once they are done: the numbers are examples
 const CV_INTERN = {
   fta: [['Compliance Intern (KYC and Transaction Monitoring)', [['Customer Due Diligence', 'Reviewed [10] new business customers a week: documents, owners, source of funds, risk rating', 0], ['Transaction Monitoring', 'Checked [20] alerts a day, closed the harmless ones with written reasons and passed on the rest', 0], ['Reporting', 'Replaced a manual weekly report with SQL and Excel, saving the team [3] hours a week', 0]]],
     ['Operations Intern (part-time)', [['Payments & Reconciliation', 'Matched [200] payments a day between two systems and found the cause of every difference', 0]]]],
-  dt: [['Digital Transformation Intern', [['Process Mapping', 'Interviewed [8] users, mapped how [2] processes really run and wrote the requirements for a new system', 0], ['Testing & Rollout', 'Tested the new version against [30] cases, trained [20] users and collected what still had to be fixed', 0]]], ['Operations Intern (part-time)', [['Automation', 'Automated a weekly report, saving the team [3] hours a week', 0]]]],
   dsa: [['Data Analyst Intern', [['Analysis', 'Answered [10] business questions with SQL and Python and presented the results to managers', 0], ['Dashboards', 'Built a dashboard that [15] colleagues use every week instead of a manual report', 0]]], ['Data Intern (part-time)', [['Data Quality', 'Cleaned [5] data sources and wrote checks that catch missing and duplicate records', 0]]]],
-  ai: [['AI Engineer Intern', [['Modelling', 'Built and tested a model that sorts [1,000] customer messages a day by topic', 0], ['Going Live', 'Added tests and monitoring, and agreed with users when a person has to check the result', 0]]], ['Data Intern (part-time)', [['Data Preparation', 'Labelled and cleaned [2,000] examples and measured how often people agree on the label', 0]]]],
-  cyb: [['Technology Risk Intern', [['Controls Testing', 'Tested [12] access and change controls and wrote up the gaps with a suggested fix for each', 0], ['Monitoring', 'Reviewed [20] security alerts a day and passed real incidents on with a clear summary', 0]]], ['IT Support Intern (part-time)', [['Access Management', 'Handled [15] access requests a day and removed accounts that nobody used', 0]]]],
   gen: [['[Role] Intern', [['[Main Task]', '[What you did, with which tool, and what came out of it, with a number]', 0]]]],
 };
 const mmyy = (s) => (/^\d{4}-\d{2}/.test(s || '') ? `${s.slice(5, 7)}/${s.slice(0, 4)}` : ''), dmy = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`, upTo = (a, b) => [a, b].filter(Boolean).join('–');
@@ -96,11 +84,11 @@ function cvLines() {
       e2: av ? ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [300] delay, baggage and document cases a year with airline, immigration and ramp teams, and ${v('explain', 'explained')} each decision to passengers${inL}`, ['log'], 0]
         : ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [200] cases a year together with other teams, and ${v('explain', 'explained')} each decision to customers${inL}`, ['log'], 0],
       ...(av ? {e6: ['Boarding & Enquiries', `${v('Run', 'Ran')} boarding at the gate for about [10] flights a week, from the first call to the final count, and ${v('answer', 'answered')} passengers' questions at the enquiry counter${inL}`, ['log'], 2]} : {}),
-      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', ...(kind === 'fta' ? ['recon'] : ['excel'])], 1],
+      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', ...(kind === 'fta' ? ['recon'] : ['data'])], 1],
       e3: ['Process Improvement', `Timed ${av ? 'check-in' : 'a daily process'} step by step, found the slowest step and proposed a fix that the team tried, saving [2] minutes ${av ? 'per passenger' : 'each time'} without dropping a single check`, ['fix'], 0],
       e4: ['Training', `Wrote a one-page guide to the ${av ? 'check' : 'task'} that newcomers get wrong most often and trained [3] new colleagues with it`, ['train'], 1],
     };
-    const order1 = F && F.e.length ? F.e : kind === 'dt' ? ['e3', 'e5', 'e2', 'e4', 'e1'] : kind === 'dsa' || kind === 'ai' ? ['e5', 'e3', 'e1', 'e2', 'e4'] : ['e1', 'e2', 'e5', 'e3', 'e4'];
+    const order1 = F && F.e.length ? F.e : kind === 'dsa' ? ['e5', 'e3', 'e1', 'e2', 'e4'] : ['e1', 'e2', 'e5', 'e3', 'e4'];
     for (const k of order1.flatMap((x) => (x === 'e2' && e.e6 ? ['e2', 'e6'] : [x]))) add(k, 'exp', 'job', e[k][0], e[k][1], ['start', ...e[k][2]], e[k][3]);
   }
 
@@ -117,35 +105,32 @@ function cvLines() {
 
   // projects
   const p = {}, put = (id, name, role, dates, todo, bs) => { p[id] = {name, role, dates, todo, bs}; };
-  if (kind === 'fta') {
+  if (kind === 'fta' || kind === 'dsa') {
     // [numbers in brackets] are examples until the reader has their own
-    put('pa', 'Anti-Money-Laundering Monitoring', 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
-      ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
-    put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
+    put('pa', 'Anti-Money-Laundering Monitoring', kind === 'dsa' ? `Independent Project (SQL, Python, ${BI})` : 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
+      kind === 'dsa' ? ['Dashboard', 'Put the alerts, the accounts found and the false alarms on one page that a head of compliance can read', 0] : ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
+    if (kind === 'fta') put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
       ['Findings', 'Explained all 3,882 differences by 11 causes, among them a missing payout of S$52,126, and turned them into a one-page daily report', 0], ['Reliability', 'Wrote automatic tests and an ageing list of what is still open after each day', 3]]);
     put('pc', 'Credit Card Default Model', 'Independent Project (Python)', when('credit'), ['credit'], [['Modelling', 'Built a scorecard and two challenger models on 30,000 real, anonymous credit card customers and set the cut-off by expected loss', 0],
       ['Validation', 'Checked separation, calibration, stability and fairness, and wrote the model document a bank would keep', 1]]);
     if (done.quant) put('pv', 'Trading Strategy Test', 'Independent Project (Python)', mmyy(done.quant), [], [['Back-Testing', 'Tested a moving-average strategy on past prices with trading costs and showed why most of its profit was luck', 1]]);
-  } else {
-    if (CV_TRACK[kind]) put('pt', ...CV_TRACK[kind](av).slice(0, 2), when('track'), ['track'], CV_TRACK[kind](av)[2]);
-    else for (const k of PT.proj.filter((x) => PROJ_CV[x]).slice(0, 1)) { const [n, bs] = PROJ_CV[k](); put('pt', n, 'Independent Project', when('track'), ['track'], bs.map((t) => ['', t.replace(/\.$/, ''), 0])); }
-    if (have.has('data')) put('pd', av ? 'Airport Flight Punctuality Dashboard' : 'Data Dashboard on My Industry', `Independent Project (SQL, ${BI})`, when('data'), ['data'], [['Data Analysis', av ? 'Collected flight records from the airport\'s open data, cleaned them with SQL and compared delays by hour, weekday and airline' : 'Collected public data on the industry, cleaned it with SQL and compared it over time and by group', 0],
-      ['Reporting', 'Built a one-page dashboard and wrote down in five lines what it shows and what to do about it', 2]]);
   }
+  if (have.has('data')) put('pd', av ? 'Airport Flight Punctuality Dashboard' : 'Data Dashboard on My Industry', `Independent Project (SQL, ${BI})`, when('data'), ['data'], [['Data Analysis', av ? 'Collected flight records from the airport\'s open data, cleaned them with SQL and compared delays by hour, weekday and airline' : 'Collected public data on the industry, cleaned it with SQL and compared it over time and by group', 0],
+    ['Reporting', 'Built a one-page dashboard and wrote down in five lines what it shows and what to do about it', 2]]);
   if (planState().own === 'site') put('pw', 'MITB Jobs in Singapore (Website)', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', 'Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and sorts them by the tracks of a master\'s programme; code written with an AI assistant', 0],
     ['Testing', 'Check every version against real adverts and official pages, and decide what the next one has to fix', 4]]);
   for (const x of P.courses || []) { const f = factOf(x); if (f && f.proj) put(f.proj.id, f.proj.n, 'Course Project', x.year || '', [], f.proj.b); }
-  const order = [...new Set([...(F ? F.p : []), ...(kind === 'dt' || kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pa', 'pr', 'pc', 'pv', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
+  const order = [...new Set([...(F ? F.p : []), ...(kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pa', 'pr', 'pc', 'pv', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
   for (const id of order) if (p[id]) { const x = p[id]; ent(id, 'proj', x.name, '', x.role, x.dates, x.todo); x.bs.forEach(([lead, text, opt], j) => add(id + (j + 1), 'proj', id, lead, text, x.todo, opt)); }
 
   // outside work and class
-  const spoken = langsAll().filter((x) => x !== 'English'), scam = kind === 'fta' || kind === 'cyb';
+  const spoken = langsAll().filter((x) => x !== 'English'), scam = kind !== 'gen';
   ent('x1', 'act', scam ? 'Anti-Scam Education' : 'Digital Skills for Older People', '', 'Volunteer', when('act'), ['act']);
   add('x1a', 'act', 'x1', '', `${scam ? 'Showed [30] older residents in [3] sessions how to spot scam calls and fake payment links' : 'Showed [30] older residents in [3] sessions how to pay, book and message safely on a phone'}${spoken.length ? `, in ${list(spoken.slice(0, 2))}` : ''}`, ['act'], 1);
 
   // skills, one row for each kind
   out.push({id: 'lang', sec: 'sk', row: 'Languages', text: langLine().replace(/; /g, ', '), todo: []});
-  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['aml', 'SQL', 'SQL'], ['recon', 'Python', 'Python'], ['recon', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ...(kind === 'dt' ? [['fix', 'process mapping'], ['tools', 'Power Automate']] : []), ['data', BI, BI]], seen = new Set(), rows = [];
+  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['aml', 'SQL', 'SQL'], ['recon', 'Python', 'Python'], ['recon', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['credit', 'Python', 'Python'], ['data', BI, BI], ['data', 'Excel (pivot tables, XLOOKUP)', 'Excel']], seen = new Set(), rows = [];
   for (const [k, text, tool] of sk) { if (!have.has(k) || (tool && seen.has(tool))) continue; if (tool) seen.add(tool); rows.push([`s-${k}`, tool && real.includes(tool) && done[k] == null ? tool : text, tool && real.includes(tool) ? [] : [k], k]); }
   for (const x of real) if (!seen.has(x)) { seen.add(x); rows.push([`s-${x}`, x, [], '']); }
   // the skill most asked for in today's adverts for starters comes first (data/learn.json), after what the reader asked to bring forward
@@ -156,6 +141,7 @@ function cvLines() {
     const val = (P.courses || []).some((x) => factOf(x) && factOf(x).proj && factOf(x).proj.id === 'ci');
     for (const [id, text, todo] of [['s-kyc', 'customer due diligence', ['aml']], ['s-aml', 'transaction monitoring (AML)', ['aml']], ['s-rec', 'payment reconciliation', ['recon']], ['s-crd', 'credit risk modelling', ['credit']], ...(val ? [['s-val', 'company valuation', []]] : [])].sort((a, b) => (F && F.s.includes('rec') && F.s[0] === 'rec' ? (a[0] === 's-rec' ? -1 : b[0] === 's-rec' ? 1 : 0) : 0))) out.push({id, sec: 'sk', row: 'Finance & Compliance', inline: true, text, todo: wait(todo)});
   }
+  if (kind === 'dsa') for (const [id, text, todo] of [['s-clean', 'data cleaning', ['aml']], ['s-dash', 'dashboard design', ['data']], ['s-model', 'predictive modelling', ['credit']], ['s-val2', 'model validation', ['credit']]]) out.push({id, sec: 'sk', row: 'Analytics', inline: true, text, todo: wait(todo)});
   if (certNames().length) out.push({id: 'cert', sec: 'sk', row: 'Certifications', text: list(certNames()), todo: []});
   return out;
 }

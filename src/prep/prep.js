@@ -106,7 +106,7 @@ function parseCourses(text) {
 const courseKey = (c) => (c.code || c.title);
 const courseKind = (c) => COURSE_KINDS.find((k) => k.re.test(c.title)) || COURSE_KINDS[COURSE_KINDS.length - 1];
 function courseScore(c) {
-  const w = ((isMitb() && TRACK_KW[trackFor().k]) || COURSE_KW[PTK] || COURSE_KW.other).reduce((a, [re, x]) => (re.test(c.title) ? Math.max(a, x) : a), 0);
+  const w = ((isMitb() && TRACK_KW[trackFor().k]) || COURSE_KW).reduce((a, [re, x]) => (re.test(c.title) ? Math.max(a, x) : a), 0);
   return w * (c.mark != null ? (0.5 + c.mark / 200) * (c.mark < 65 ? 0.75 : 1) : 0.45);   // a weak mark is not worth pointing at
 }
 // which courses were picked by hand: kept per programme, and per track for MITB (the first track keeps the older choice)
@@ -195,15 +195,15 @@ function passGuide() {
 const ui = {reply: '', hist: [], can: false, open: '', focusLine: '', fresh: '', drop: 0, over: false};
 const PARTS = [
   ['prep', () => { const ls = prepTimes(prepList()), left = ls.filter((g) => !g.done), first = left.find((g) => !g.from); return [L('What to prepare, and how', '要准备什么，怎么准备'), left.length ? L(`${left.length} things${first ? `, start with: ${pname(first.k)[0]}` : ''}`, `${left.length} 件${first ? `，先做：${pname(first.k)[1]}` : ''}`) : L('all ready', '都准备好了')]; }, secPrep],
-  ['after', () => [L('After you get in: internship, job, pass', '录取后：找实习、找工作、用哪种准证'), L(`first applications: ${ym(internWindows(targetIntake().d)[0].from)}`, `${ym(internWindows(targetIntake().d)[0].from)}就开始投`)], secAfter],
+  ['after', () => [L('After you get in: internship, job, pass', '录取后：找实习、找工作、用哪种准证'), L(`first applications: ${ym(lenPlan(targetIntake().d).apply || internWindows(targetIntake().d)[0].from)}`, `${ym(lenPlan(targetIntake().d).apply || internWindows(targetIntake().d)[0].from)}就开始投`)], secAfter],
   ['len', () => [L('One year or one and a half?', '读一年还是一年半？'), L('one and a half; and how to intern at two companies', '选一年半；怎么在两家公司实习')], () => secLen(), () => isMitb()],
   ['docs', () => { const w = windowFor(targetIntake().d); return [L('Application documents: check them before they go in', '申请材料：交之前核对'), L(`with or without an agent; open from ${ymd(w.open)}`, `自己交、中介交都要看；${ymd(w.open)}开始收`)]; }, secDocs],
 ];
 const partsOn = () => PARTS.filter((p) => !p[3] || p[3]());
 function secHead() {
   const tk = trackFor(), d = targetIntake().d;
-  return `<div class="phead"><h1>MITB · ${esc(L(tk.en, tk.zh))}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
-    <details class="sw" ${ui.sw ? 'open' : ''} id="swbox"><summary>${L('Another track', '换一个方向')}</summary><div class="qcs">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}">${esc(L(t.en, t.zh))}</button>`).join('')}</div></details></div>`;
+  return `<div class="phead"><h1>${L(`CV for ${tk.s}`, `简历：${tk.s}`)}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
+    <div class="qcs" id="swbox" role="group" aria-label="${L('Track', '方向')}">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}"><b>${t.s}</b> ${esc(L(t.en, t.zh))}</button>`).join('')}</div></div>`;
 }
 const partHtml = (p) => { const [t, sub] = p[1](), on = ui.part === p[0]; return `<details class="part" id="s-${p[0]}" data-part="${p[0]}" ${on ? 'open' : ''}><summary><span class="pt">${esc(t)}</span><span class="small mute">${esc(sub)}</span></summary><div class="pb" id="b-${p[0]}">${on ? p[2]() : ''}</div></details>`; };
 function render() {
@@ -292,7 +292,6 @@ function cvWord() {
 
 document.addEventListener('toggle', (e) => {
   const t = e.target;
-  if (t.id === 'swbox') { ui.sw = t.open; return; }
   if (t.dataset && t.dataset.group) { if (t.open) { ui.open = t.dataset.group; document.querySelectorAll('[data-group][open]').forEach((x) => { if (x !== t) x.open = false; }); } else if (ui.open === t.dataset.group) ui.open = ''; return; }
   const p = t.dataset && t.dataset.part && PARTS.find((x) => x[0] === t.dataset.part);
   if (!p) return;
@@ -345,7 +344,7 @@ async function boot() {
   P = load(PKEY, {}) || {}; CTX = load(CKEY, null); TICKS = load(TKEY, {}) || {}; CVC = load(CVCKEY, null) || {}; A = obj(load(AKEY, {}));
   for (const k of OWN) if (A[k] != null && typeof A[k] !== 'string') delete A[k];
   // the day's figures: official pages, open internships, what adverts ask for. The page works without any of them
-  [WATCH, INTERNS, LEARN] = await Promise.all(['watch', 'interns', 'learn'].map((f) => fetch(`data/${f}.json`, {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+  [WATCH, LEARN] = await Promise.all(['watch', 'learn'].map((f) => fetch(`data/${f}.json`, {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   try { const r = await fetch('data/static.json'); S = await r.json(); } catch (e) { $('main').innerHTML = `<p>${L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。')}</p>`; return; }
   const usp = new URLSearchParams(location.search);
   S.programmes = S.programmes.filter((p) => p.id === TRK.MITB); PR = S.programmes[0];
@@ -364,7 +363,7 @@ async function boot() {
     history.replaceState(null, '', `${location.pathname}${[...usp].length ? '?' + usp : ''}`);
   }
   // a link from the main page can carry the track to prepare for
-  if (isMitb() && TRACK_PACK[normTrack(usp.get('t'))]) { qSet('track', normTrack(usp.get('t'))); saveA(); }
+  if (isMitb() && TRACK_PACK[usp.get('t')]) { qSet('track', usp.get('t')); saveA(); }
   const want = {'#s-docs': 'docs', '#s-ps': 'docs', '#s-ref': 'docs', '#s-prep': 'prep', '#s-plan': 'prep', '#s-after': 'after', '#s-jobs': 'after', '#interns': 'after', '#passes': 'after', '#s-len': 'len'}[location.hash];
   if (want) ui.part = want;
   render();

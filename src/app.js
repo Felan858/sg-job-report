@@ -4,7 +4,6 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = (n) => (n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('en-US');
 const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
-const safeUrl = (u) => /^https:\/\//.test(String(u || '')) ? String(u) : null;
 // relay: the Vercel deployment of api/live.js that fetches live data for the Refresh button ('' = not set up)
 const CONFIG = {repo: 'Felan858/sg-job-report', relay: 'https://sg-job-report.vercel.app'};
 const MCF_JOB = 'https://www.mycareersfuture.gov.sg/job/';
@@ -18,18 +17,14 @@ const ZH = () => LANG === 'zh';
 const L = (en, zh) => (ZH() ? zh : en);
 
 const T = {
-  title: ['MITB jobs in Singapore', 'MITB 职位'],
-  othH: ['More jobs: employers\' own career sites', '更多职位：公司官网招聘页'], othSen: ['Show senior titles', '显示高职级'],
-  srcNote: ['Job counts come from MyCareersFuture: MOM requires employers to advertise there for at least 14 days before applying for an EP or S Pass, so it holds almost every job that can hire a foreigner on a pass. LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed and their terms forbid automatic collection, so the links under each direction open their live results for the same search. Jobs from employers\' own career sites are listed under the job list.',
-    '职位数来自 MyCareersFuture：MOM 规定雇主申请 EP 或 S Pass 前必须先在上面登满 14 天，所以能给外国人办准证的职位几乎都在上面。LinkedIn、JobStreet、Indeed、Glassdoor 没有公开的职位数据接口，条款也禁止自动抓取，所以每个方向下面的链接直接打开它们同一搜索的实时结果。公司官网招聘页的职位列在职位清单下面。'],
-  srcNotePass: ['A company that wants to get a foreigner a pass must first advertise on the government portal, so most jobs open to foreigners are there. Internships need no such advert, and many banks put theirs only on their own site, JobStreet or LinkedIn. What kind of firm it is comes from its official industry code. LinkedIn, JobStreet, Indeed and Glassdoor do not let programs copy their ads, so the page opens their results instead.',
-    '公司想给外国人办准证，得先在政府招聘网登广告，所以招外国人的正职大多在那里。实习不用先登，很多银行只登在自己官网、JobStreet、LinkedIn。是哪一类公司，按它登记的行业代码分。LinkedIn、JobStreet、Indeed、Glassdoor 不让程序复制它们的广告，所以这里直接替你打开它们的搜索结果。'],
+  title: ['SMU MITB: FTA or DA', 'SMU MITB：选 FTA 还是 DA'],
+ othSen: ['Show senior titles', '显示高职级'],
   prepLink: ['My CV', '我的简历'],
   refresh: ['Refresh data', '刷新数据'], refreshing: ['Refreshing…', '刷新中…'],
   copied: ['Copied', '已复制'],
   formTitle: ['Your situation', '你的情况'], edit: ['Change', '改'], saved: ['Saved in this browser', '已保存在本机'],
   lgAbout: ['About you', '基本情况'], lgEdu: ['Education', '学历'], lgTests: ['English and tests', '英语和考试'], lgExp: ['Experience', '经验'],
-  lgSkills: ['Skills, certificates and languages', '技能、证书和语言'], lgDir: ['What you want to do', '想找的方向'],
+  lgSkills: ['Skills, certificates and languages', '技能、证书和语言'],
   lgMoney: ['Work and savings before the master\'s', '读研前的工作和存钱'], lgStudy: ['While studying', '读书期间'], lgFx: ['Exchange rates', '汇率'],
   birth: ['Birth month', '出生年月'], rtw: ['Right to work in Singapore', '在新加坡的工作身份'],
   edu: ['Highest qualification', '最高学历'],
@@ -46,22 +41,18 @@ const T = {
   intern: ['Internship during the master\'s (months)', '读硕士期间实习（月）'],
   skills: ['Skills and certificates you have', '已会的技能和证书'], skillsPh: ['Type and press Enter, e.g. Excel, SQL, Python', '输入后按回车，如 Excel、SQL、Python'],
   langs: ['Languages besides English', '除英语外会的语言'], langsPh: ['e.g. Mandarin, Cantonese, Japanese', '如 中文、粤语、日语'],
-  kws: ['Job titles you want', '想做的岗位'], kwsPh: ['e.g. KYC analyst, payment operations', '如 KYC analyst、支付运营'],
-  dirHint: ['Leave this empty to go by the MITB track alone. Titles are matched against job titles; Chinese words are translated for the search.', '留空就只按 MITB 的方向找。填了岗位会和职位名称对照，中文会先翻成英文再找。'],
+ kwsPh: ['e.g. KYC analyst, payment operations', '如 KYC analyst、支付运营'],
   perm: ['Only permanent roles (no contracts)', '只看长期职位（不要合同工）'],
   cur: ['Currency of your savings', '存款用什么货币'], incCur: ['Currency of your pay', '工资是什么货币'],
   wstart: ['Start work (blank = this month)', '开始工作（空着＝从这个月算）'], wyears: ['Years of work before the master\'s', '读研前打算工作几年'],
   wrel: ['This work is related to my target roles', '这份工作和目标岗位相关'],
   sgliv: ['Living cost in Singapore (S$/month)', '新加坡每月生活费（新元）'], ptime: ['Part-time income (S$/month)', '兼职收入（新元/月）'],
   share: ['Copy a link with my answers', '复制带我信息的链接'], reset: ['Reset to the example', '恢复示例'],
-  chartTitle: ['Your directions: jobs open today vs. what you can apply for', '各方向：今天在招的职位 vs 你能投的'],
-  legAll: ['Jobs on MyCareersFuture in this direction', 'MyCareersFuture 上这个方向的职位'],
-  legRight: ['Right: strong matches now / after your master\'s', '右侧：你现在／读完硕士后能稳投的职位数'],
-  jobsH: ['Directions and jobs you can apply for', '各方向和可投职位'], jobListH: ['Job list (your situation today)', '职位清单（按你现在的条件）'],
-  skillsH: ['What employers ask for', '要掌握什么：从职位里提取'], gapsH: ['What to learn first', '你最该补的'],
-  visaH: ['Work pass: can you get one?', '能不能办下工作准证'], progH: ['The programme: tuition, dates, admission', 'MITB 项目资料：学费、申请时间、录取把握'],
+ jobListH: ['Job list (your situation today)', '职位清单（按你现在的条件）'],
+  visaH: ['Work pass: can you get one?', '能不能办下工作准证'],
+  planH: ['Your plan', '你的规划'], applyH: ['What SMU asks for', '申请要求'], coursesH: ['Courses, side by side', '课程：两边一门一门对照'],
   notesH: ['Sources and how the numbers are worked out', '数据来源和计算方法'],
-  more30: ['Show 30 more', '再显示 30 个'], open: ['Open', '打开'],
+ open: ['Open', '打开'],
 };
 const t = (k) => { const v = T[k]; return v ? v[ZH() ? 1 : 0] : k; };
 const OPTS = {
@@ -69,7 +60,6 @@ const OPTS = {
   edu: [['bachelor', 'Bachelor\'s degree', '本科'], ['master', 'Master\'s degree', '硕士'], ['phd', 'PhD or doctorate', '博士'], ['diploma', 'Diploma (e.g. polytechnic)', '大专/文凭（如理工学院）'],
     ['other', 'No degree or diploma (e.g. high school, A-level)', '没有学位或文凭（如高中、A-level）']],
   c2: [['auto', 'Work it out from the school', '按学校自动判断'], ['20', '20: on MOM\'s top-tier list', '20 分：在 MOM 名校名单上'], ['10', '10: other recognised degree', '10 分：其他认可学位'], ['0', '0: no degree', '0 分：没有学位']],
-  jobsort: [['match', 'Sort: skills you have', '按技能匹配排序'], ['pay', 'Sort: pay', '按薪资排序'], ['new', 'Sort: newest', '按最新排序']],
   scale: [['auto', 'Work it out', '自动判断'], ['cn100', 'Average mark out of 100 (China, Taiwan)', '百分制均分（国内、台湾等）'],
     ['wam', 'Weighted average out of 100 (Australia WAM/CWA, NZ, Malaysia)', '百分制加权平均（澳洲 WAM/CWA、新西兰、马来西亚等）'],
     ['ukpct', 'UK-style percentage: 70+ is a First (also India)', '英式百分制：70 分以上为一等（印度百分比也选这个）'],
@@ -116,8 +106,7 @@ const MAJOR_OLD = {business: 'Business', computing: 'Computing / IT', engineerin
 const CURS = ['CNY', 'HKD', 'SGD', 'USD', 'MYR', 'INR', 'IDR', 'PHP', 'VND', 'THB', 'KRW', 'JPY', 'TWD', 'EUR', 'GBP', 'AUD'];
 const CUR_SYM = {CNY: '¥', HKD: 'HK$', SGD: 'S$', USD: 'US$', MYR: 'RM', INR: '₹', IDR: 'Rp', PHP: '₱', VND: '₫', THB: '฿', KRW: '₩', JPY: 'JP¥', TWD: 'NT$', EUR: '€', GBP: '£', AUD: 'A$'};
 const QUICK = {skills: ['Excel', 'SQL', 'Python', 'Power BI', 'Tableau', 'PowerPoint', 'KYC', 'Data Analysis', 'Project Management', 'Accounting', 'CAMS', 'CFA'],
-  langs: ['Mandarin', 'Cantonese', 'Malay', 'Japanese', 'Korean', 'Bahasa Indonesia'],
-  kws: ['KYC analyst', 'payment operations', 'compliance', 'risk analyst', 'data analyst', 'business analyst', 'product manager']};
+  langs: ['Mandarin', 'Cantonese', 'Malay', 'Japanese', 'Korean', 'Bahasa Indonesia']};
 
 // example defaults; each visitor fills in their own, which stays in their browser
 const DEF = {v: 3, birth: '2003-01', rtw: 'pass', edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
@@ -159,9 +148,6 @@ const CAT = new Map();
 let R = null;
 const ui = {scen: 'after', open: new Set(), dirN: new Map(), siteN: new Map(), skillT: null, progAll: false, grp: ''};
 const FL = {LOCAL: 1, LOCALISH: 2, PASSOK: 4, NOSPONSOR: 8, PERM: 16, CONTRACT: 32, FRESH: 64, AGENCY: 128, HIDDENCO: 256, SALES: 512, LTVPOK: 1024, CONTACT: 2048};
-// ministries, statutory boards, town councils and other public bodies hire citizens (some also PRs); A*STAR, public
-// hospitals, universities and polytechnics also hire foreigners, so they are not on this list
-const GOV_CO = /^(?:ministry (?:of|for) (?:education|health|manpower|finance|defence|home affairs|foreign affairs|law|trade|national development|social|sustainability|transport|culture|digital|communications)|mindef\b)|singapore (?:civil defence|police) force|land transport authority|singapore land authority|central provident fund board|housing (?:&|and) development board|economic development board|inland revenue authority|monetary authority of singapore|maritime and port authority|civil aviation authority|urban redevelopment authority|national environment agency|skills and workforce development agency|workforce singapore|skillsfuture singapore|enterprise singapore|government technology agency|defence science and technology agency|home team science|cyber security agency|immigration (?:&|and) checkpoints|singapore tourism board|health promotion board|national parks board|public utilities board|sport singapore|infocomm media development authority|energy market authority|accounting and corporate regulatory authority|singapore food agency|national library board|people'?s association|institute of technical education|\btown council\b|judiciary|supreme court|state courts|attorney-general|auditor-general|public service division|prime minister'?s office/i;
 // an agency's ad that says in its title that the client is a public body: treated the same way
 const GOV_T = /\*\s*gov\w*\s*\*|\bgov(?:t|tech)?\b(?!-)|\bgovernment (?:agency|agencies|sector|bod(?:y|ies)|projects?|clients?|contract|dept|department|ministry|statutory)|\bministry\b|\bstat(?:utory)?\.? ?boards?\b|\bpublic sector\b(?! (?:sales|account|business|solutions?))|\bcivil service\b/i;
 const FINCO = /bank|capital|securities|asset management|fund|financ|invest|wealth|trust|insurance|exchange|brokin|payment/i;
@@ -177,13 +163,6 @@ const SK_ZH = {'数据分析': 'data analysis', '项目管理': 'project managem
   '英语': 'english', '风险管理': 'risk management', '合规': 'compliance', '反洗钱': 'anti money laundering', '尽职调查': 'due diligence', '财务建模': 'financial modelling',
   '估值': 'valuation', '数据可视化': 'data visualization', '统计': 'statistics', '护理': 'nursing', '病人护理': 'patient care', '教学': 'teaching', '设计': 'design', '摄影': 'photography',
   '剪辑': 'video editing', '文案': 'copywriting', '社交媒体': 'social media', '运营': 'operations', '质量控制': 'quality control', '质量管理': 'quality management', '机械设计': 'mechanical design'};
-const GENERIC = new Set(['interpersonal skills', 'interpersonal', 'communication skills', 'communication', 'good communication skills', 'written communication', 'verbal communication',
-  'team player', 'teamwork', 'team work', 'leadership', 'team leadership', 'people management', 'team management', 'problem solving', 'problemsolving', 'time management',
-  'attention to detail', 'self motivated', 'independent', 'adaptability', 'critical thinking', 'organisational skills', 'organizational skills', 'multitasking', 'analytical skills',
-  'analytical thinking', 'decision making', 'english', 'computer science', 'information technology', 'business', 'management', 'operations', 'customer service',
-  'presentation skills', 'negotiation', 'stakeholder management', 'strategic planning', 'planning', 'coordination', 'microsoft office', 'interpersonal communication',
-  'able to work independently', 'ability to work independently', 'work independently', 'independent worker', 'fast learner', 'willingness to learn', 'positive attitude', 'customer focus',
-  'banking', 'finance', 'logistics', 'sales', 'marketing', 'engineering', 'manufacturing', 'retail', 'hospitality', 'healthcare', 'education', 'administration', 'business development']);
 const skNorm = (s) => { const raw = String(s || '').trim(); const n = SK_ZH[raw] || norm(raw); return SYN[n] || n; };
 const wordIn = (hay, needle) => needle.length >= 2 && (hay === needle || hay.startsWith(needle + ' ') || hay.endsWith(' ' + needle) || hay.includes(' ' + needle + ' '));
 
@@ -288,27 +267,45 @@ let WIDE = new Set();
 // the employer's skill tags of an ad, turned into the site's own skill list (lib/skills.mjs), so that portal ads and the
 // adverts on company sites can be counted together
 let TAGV = [];
-const vocOf = (j) => { const out = new Set(); for (const s of j.sk) { const v = TAGV[s] || (TAGV[s] = SKILLS.skillsIn(J.skills[s])); for (const x of v) out.add(x); } return [...out]; };
+// The kinds of work an advert is about (lib/mitb.mjs, ROLES). The daily run reads the whole advert (lib/work.mjs) and stores them; for
+// adverts fetched since then the title has to do. "grad": a bank's or fund's programme for new graduates.
+const KINDN = ['x', 'kyc', 'ops', 'risk', 'bi', 'ds', 'de'], KTRK = Object.fromEntries(MITBX.ROLES.map((r) => [r.k, r.t]));
+function kindsOf(wk, title, cats, g) {
+  const out = [];
+  if (Array.isArray(wk)) for (const x of wk) out.push(Array.isArray(x) ? x[0] : KINDN[Math.floor(x / 100)]);
+  const w = FIRMS.workOf(title);
+  if (w === 'grad' && g && g !== 'big' && g !== 'corp' && !/investment|trader|trading|sales|relationship/i.test(title)) out.push('grad');
+  if (!Array.isArray(wk)) {
+    if (['kyc', 'ops', 'risk'].includes(w) && g && g !== 'corp') out.push(w);
+    if (TRK.tracksOf(title, cats).includes('dsa')) out.push(/scien|machine learning|\bml\b|\bai\b/i.test(title) ? 'ds' : /engineer|\betl\b|pipeline|warehouse|architect/i.test(title) ? 'de' : 'bi');
+  }
+  return out;
+}
+// the tracks these kinds belong to; a graduate programme counts for DA only when its name says data
+const trkOf = (kd, title) => [...new Set(kd.flatMap((k) => (k === 'grad' ? (/data|analytics|digital|technolog/i.test(title) ? ['dsa', 'fta'] : ['fta']) : KTRK[k] ? [KTRK[k]] : [])))];
+const kindIn = (kd, trk) => kd.find((k) => KTRK[k] === trk) || (kd.includes('grad') ? 'grad' : '');
+// "other firms": any industry, when the work itself is of one of these kinds; not agencies, outsourcers or contract posts (too short for a pass)
+const OUTS = /consult|outsourc|staff|personnel|persol|recruit|manpower|human resource|\bhr\b|talent|workforce/i;
+const placeIn = (co, ssic, kd, flags) => FIRMS.groupOf(co, ssic) || (kd.length && !/^78/.test(ssic) && !OUTS.test(co) && !(flags & (FL.AGENCY | FL.CONTRACT)) ? 'other' : '');
+const vocOf = (j) => { if (j.sv) return j.sv; const out = new Set(); for (const s of j.sk) { const v = TAGV[s] || (TAGV[s] = SKILLS.skillsIn(J.skills[s])); for (const x of v) out.add(x); } return [...out]; };
 function decodeJobs() {
   const d = J;
   const per = new Map();
   for (const r of d.rows) { const o = per.get(r[2]) || {n: 0, c: new Set()}; o.n++; for (const c of r[8]) o.c.add(c); per.set(r[2], o); }
   TAGV = [];
-  const extra = (LEARN && LEARN.extra) || {};
   WIDE = new Set([...per].filter(([, o]) => o.n >= 20 && o.c.size >= 12).map(([i]) => d.cos[i] || ''));
   SKN = d.skills.map(skNorm);
   SKFREQ = new Array(d.skills.length).fill(0);
   JOBS = d.rows.map((r, i) => {
     for (const s of r[9]) SKFREQ[s]++;
-    const co = d.cos[r[2]] || '', about = (d.about || [])[r[2]] || ['', 0, ''], g = FIRMS.placeOf(co, about[0], r[1]), w = FIRMS.workOf(r[1]);
+    const co = d.cos[r[2]] || '', about = (d.about || [])[r[2]] || ['', 0, ''], kd = kindsOf(r[20] || null, r[1], r[8], FIRMS.groupOf(co, about[0]));
     const eqa = r[6] || 0;
     if (AGENCY_NAME.test(co)) r[7] |= 128;
+    const g = placeIn(co, about[0], kd, r[7]);
     return {i, uuid: r[0], t: r[1], tl: ' ' + r[1].toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ', co, mn: r[3], mx: r[4], mid: (r[3] + r[4]) / 2, exp: r[5], eqa,
       edu: !eqa ? 0 : eqa < 50 ? 1 : eqa < 70 ? 2 : eqa < 80 ? 3 : 4, flags: r[7], cats: r[8], sk: r[9], posted: r[10], expiry: r[11], sen: senFloor(r[1], r[7]), tutor: TUTOR_T.test(r[1]),
-      langs: r[12] ? r[12].split(',') : [], certs: r[13] ? r[13].split(',') : [], fs: r[8].includes(5) || r[8].includes(22) || FINCO.test(co), gov: GOV_CO.test(co) || GOV_T.test(r[1]), apps: r[14] || 0,
-      need: needOf(r[1]), lt: extra[r[0]] || null, g, w, staff: about[1], web: about[2],
-      // a bank's or payment firm's checks, payments, risk and graduate jobs belong to the fintech track whatever the rules for titles say
-      trk: [...new Set([...TRK.tracksOf(r[1], r[8]), ...(extra[r[0]] || []), ...(g && w ? ['fta'] : [])])]};
+      langs: r[12] ? r[12].split(',') : [], certs: r[13] ? r[13].split(',') : [], fs: r[8].includes(5) || r[8].includes(22) || FINCO.test(co), gov: FIRMS.isPublic(co) || GOV_T.test(r[1]), apps: r[14] || 0,
+      need: needOf(r[1]), g, kd, trk: trkOf(kd, r[1]), sv: r[21] ? r[21].split(' ').map((k) => SKILLS.VIDX.get(k)).filter((x) => x != null) : null, staff: about[1], web: about[2]};
   });
 }
 
@@ -348,10 +345,10 @@ const langName = (code) => { const l = LANGIDX.find((x) => x.code === code); ret
 const certName = (code) => { const c = CERTIDX.find((x) => x.code === code); return c ? c.name : code.toUpperCase(); };
 
 // ---------- profile <-> form ----------
-const TAGF = ['skills', 'langs', 'kws'];
+const TAGF = ['skills', 'langs'];
 function fillSelect(id, opts) { const e = $(id); const v = e.value; e.innerHTML = opts.map(([val, en, zh]) => `<option value="${esc(val)}">${esc(ZH() ? zh : en)}</option>`).join(''); if (v) e.value = v; }
 function buildForm() {
-  fillSelect('rtw', OPTS.rtw); fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('jobsort', OPTS.jobsort); fillSelect('scale', OPTS.scale);
+  fillSelect('rtw', OPTS.rtw); fillSelect('edu', OPTS.edu); fillSelect('c2', OPTS.c2); fillSelect('scale', OPTS.scale);
   fillSelect('tier', [['auto', 'Work it out from the school', '按学校自动判断'], ...(S && S.tiers ? TIER_ORDER.map((k) => [k, ...S.tiers.label[k]]) : [])]);
   const curs = [...new Set([...CURS, ...Object.keys((FX && FX.rates) || {}).sort()])];
   for (const id of ['cur', 'incCur']) { const e = $(id); const v = e.value || P[id]; e.innerHTML = curs.map((c) => `<option value="${c}">${c}</option>`).join(''); if (v && !curs.includes(v)) e.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}</option>`); if (v) e.value = v; }
@@ -401,7 +398,7 @@ function writeForm(p) {
   for (const f of TAGF) renderTags(f);
 }
 // whatever an older version of this page saved, what is left is the MITB and its tracks
-const onlyMitb = (p) => Object.assign(p, {plan: TRK.MITB, unis: ['SMU'], cats: []});
+const onlyMitb = (p) => Object.assign(p, {plan: TRK.MITB, unis: ['SMU'], cats: [], kws: []});
 // old profiles (v2, finance-only version) -> v3
 function migrate(o) {
   if (!o || typeof o !== 'object') return {};
@@ -569,7 +566,8 @@ function realOpening(j, sc) {
   if (j.edu > sc.edu || (sc.cls && !bgOk(j, sc.cls)) || !qualOk(j, sc) || (ex != null && ex - sc.exp > 1 + 1e-9)) return {step: 2, wPay};
   const wLang = j.langs.some((l) => !sc.u.langs.has(l)) ? 0.5 : 1;
   // a technical job that only the master's opens (the bachelor's is in another field): many employers pick graduates with both
-  const wBg = HALF_BY_MASTER.has(j.need) && sc.base && !sc.base.has(j.need) ? 0.5 : 1;
+  // (a quarter for data science and data engineering, where most adverts want people who already program for a living)
+  const wBg = HALF_BY_MASTER.has(j.need) && sc.base && !sc.base.has(j.need) ? (j.kd.length && j.kd.every((k) => (roleOf(k) || {}).hard) ? 0.25 : 0.5) : 1;
   return {step: 3, wPay, w: wPay * wOpen * wLang * wBg * crowdW(j)};
 }
 const cntOf = (res, idx) => {
@@ -891,9 +889,6 @@ function applyWatch(w) {
     pr.applyWin = {ps, seen: x.seen};
   }
 }
-const dayMon = (m, d) => ZH() ? `${m} 月 ${d} 日` : `${d} ${MON[m - 1]}`;
-const applyLine = (pr) => !pr.applyWin ? applyText(pr.apply) : pr.applyWin.ps.map((q) => ZH() ? `${q.intake} 月入学：${dayMon(q.o[0], q.o[1])}–${dayMon(q.c[0], q.c[1])}` : `${MON[q.intake - 1]} intake ${dayMon(q.o[0], q.o[1])} – ${dayMon(q.c[0], q.c[1])}`).join(ZH() ? '；' : '; ')
-  + (ZH() ? `（官网，${pr.applyWin.seen} 核对）` : ` (official page, checked ${pr.applyWin.seen})`);
 const dmy = (d) => ZH() ? `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日` : `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
 
 // ---------- compute ----------
@@ -920,13 +915,13 @@ const MAJOR_CATS = [
 ];
 const majorCats = (s0) => { const t0 = String(s0 || '').toLowerCase(), out = []; for (const [rx, cs] of MAJOR_CATS) if (rx.test(t0)) for (const c of cs) if (!out.includes(c)) out.push(c); return out; };
 // ---- the direction you picked ----
-// One direction of the chosen programme can be picked (for SMU's MITB: one of its five tracks) and the whole page follows
+// One direction of the chosen programme can be picked (for SMU's MITB: FTA or DA) and the whole page follows
 // it: official figures, jobs, realistic openings, skills, plan and pass figures. The MITB choice is shared with the prep
 // page, which keeps it among its own answers.
 const ANSWERS = 'sg-answers';
 const readAns = () => { try { return JSON.parse(localStorage.getItem(ANSWERS) || '{}') || {}; } catch (e) { return {}; } };
 function savedDir(id) {
-  if (id === TRK.MITB) { const k = (readAns().trackBy || {})[id] || ''; if (k) return 't:' + (k === 'cyber' ? 'cyb' : k); }
+  if (id === TRK.MITB) { const k = (readAns().trackBy || {})[id] || ''; if (k) return 't:' + k; }
   return (P.dirBy || {})[id] || '';
 }
 function saveDir(id, key) {
@@ -934,11 +929,10 @@ function saveDir(id, key) {
   if (id === TRK.MITB && /^t:/.test(key)) { const a = readAns(); a.trackBy = {...(a.trackBy || {}), [id]: key.slice(2)}; try { localStorage.setItem(ANSWERS, JSON.stringify(a)); } catch (e) { /* private mode */ } }
   queueSave();
 }
-// what the MITB track suggestion looks at: the bachelor's field, tools, the work before the master's and, when answered
-// on the prep page, the job they want
+// what the MITB track suggestion looks at: the bachelor's field, tools and the work before the master's
 function suitCtx(p) {
-  const a = readAns(), goals = (a.goalBy || {}).itbiz;
-  return {mk: TRK.majorKindOf(p.major), tools: [...new Set([...(p.skills || []), ...(Array.isArray(a.tools) ? a.tools : [])])], goals: Array.isArray(goals) ? goals : [], ind: TRK.workKind(p.job)};
+  const a = readAns();
+  return {mk: TRK.majorKindOf(p.major), tools: [...new Set([...(p.skills || []), ...(Array.isArray(a.tools) ? a.tools : [])])], ind: TRK.workKind(p.job)};
 }
 // A job on an employer's own career site for someone in that situation. The daily run reads the advert for the years asked
 // for and for "citizens/PRs only" or "no visa" (lib/adtext.mjs); jobs fetched since then have only a title.
@@ -1038,16 +1032,11 @@ function compute() {
   // openings), then by fit, pay and admission chance when two are level
   progs.sort((a, b) => (a.fold - b.fold) || (b.real - a.real) || (b.rec - a.rec));
   const plan = progs.find((x) => x.prog.id === p.plan) || progs.find((x) => !x.fold) || progs[0] || null;
-  // the jobs part follows the chosen programme: its industries, plus the job titles you typed, inside those industries.
-  // SMU's MITB has five tracks that lead to different jobs, so it is split by track instead, the best fit first
+  // MITB's two tracks lead to different jobs, so the jobs are split by track
   const F = plan ? fieldsOf(plan.prog) : [];
   SKIP_TUTOR = !!plan && !eduProg(plan.prog) && !mc.includes('education');
   const suitC = suitCtx(p), isM = !!plan && plan.prog.id === TRK.MITB;
-  const targets = !F.length ? userTargets : [
-    ...(isM ? TRK.MITB_TRACKS.map((tk) => ({key: 't:' + tk.k, type: 'trk', id: tk.k, label: L(tk.en, tk.zh), prog: true, tk})) : []),
-    ...userTargets.filter((tg) => tg.type === 'kw' && !(isM && (TRK.tracksOf(tg.toks.join(' '), [21, 5]).length || tg.toks.every((w) => /^(?:data|analytics|analysis|analyst|digital|fintech|tech|it|ai|cyber)$/.test(w))))).map((tg) => ({...tg, inF: F})),
-    ...(isM ? [] : F.map((id) => ({key: 'c:' + id, type: 'cat', id, label: catName(id), prog: true}))),
-  ];
+  const targets = TRK.MITB_TRACKS.map((tk) => ({key: 't:' + tk.k, type: 'trk', id: tk.k, label: L(tk.en, tk.zh), prog: true, tk}));
   const P0 = buildPool(targets);
   const grad = plan && plan.grad ? plan.grad : addM(THIS_MONTH, 24);
   const gradAge = ageAt(birth, grad);
@@ -1055,14 +1044,10 @@ function compute() {
   const now = runScenario({age: ageNow, exp: p.exprel || 0, edu: eduNow, citizen: cit, ltvp, perm: p.perm, u, cls: mc, epFolk: adm.sgPublic && isDegree(p.edu), quals: qualsOf(major, mc, null)}, P0);
   // jobs from employers' own career sites (and Adzuna): anyone can apply there, so for people who are not citizens or PRs
   // this is the list to apply from; the pay is usually not stated, so they are kept apart from the market counts
-  const srcCats = new Map(((OTHER && OTHER.sources) || []).map((x) => [x.name, x.cats || []]));
-  const other = ((OTHER && OTHER.jobs) || []).map((j) => ({...j, g: FIRMS.groupOf(j.co), w: FIRMS.workOf(j.title)})).filter((j) => j.g && j.g !== 'big' && !SALES.salesTitle(j.title, j.co)).map((j) => {
-    const tl = ' ' + String(j.title).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ') + ' ', cs = j.cats || [];
-    const trk = isM ? [...new Set([...TRK.tracksOf(j.title, [...cs, ...(srcCats.get(j.co) || [])]).filter((k) => k !== 'fta' || j.w), ...(j.tk || []).filter((k) => k !== 'fta' || j.w), ...(j.w ? ['fta'] : [])])] : [];
-    const keys = targets.filter((tg) => tg.type === 'trk' ? trk.includes(tg.id) : tg.type === 'cat' ? cs.includes(tg.id) : tg.rx.every((rx) => rx.test(tl)) && (!tg.inF || cs.some((c) => tg.inF.includes(c)))).map((tg) => tg.key);
-    const row = {...j, keys, trk, v: j.sk || [], sen: j.level === 'entry_level' || j.level === 'internship' ? 0 : siteSen(j), need: needOf(j.title)};
+  const other = ((OTHER && OTHER.jobs) || []).map((j) => { const kd = kindsOf(j.wk || null, j.title, j.cats || [], FIRMS.groupOf(j.co) || 'pay'); return {...j, g: FIRMS.groupOf(j.co) || 'pay', kd, trk: trkOf(kd, j.title)}; }).filter((j) => j.g !== 'big' && j.trk.length && !SALES.salesTitle(j.title, j.co)).map((j) => {
+    const row = {...j, keys: j.trk.map((k) => 't:' + k), v: j.sk || [], sen: j.level === 'entry_level' || j.level === 'internship' ? 0 : siteSen(j), need: needOf(j.title)};
     return {...row, k: {after: siteK(row, after.sc), now: siteK(row, now.sc)}};
-  }).filter((j) => j.keys.length);
+  });
   const lists = {other, now, after, u}, openN = (d, scen) => openList(d, scen, lists).rows.filter((r) => SITE_OK.includes(r.k)).length;
   const site = {after: 0, now: 0}, allCnt = after.cnt.fit + after.cnt.stretch, allMid = [...P0.pool.keys()].map((i) => JOBS[i]).filter((j) => !closedTo(j, {citizen: cit, ltvp})).map((j) => j.mid).sort((x, y) => x - y), allMed = allMid.length ? allMid[allMid.length >> 1] : null;
   const scS = {citizen: cit, ltvp};   // who you are, for which ads are open to you
@@ -1103,8 +1088,7 @@ function compute() {
     else d.label = ['t-mute', L('Hard for you', '暂时难投')];
   });
   const missing = dirs.filter((d) => !d.idx.length && d.tg.type === 'kw').map((d) => d.tg.label);
-  // the directions that can be picked: MITB's five tracks, or every direction of another programme. MITB starts from the
-  // track that suits you best until you pick one; other programmes start from all directions together
+  // the page starts from the track that suits you better until you pick one
   const picks = suit ? ranked.filter((d) => d.tg.type === 'trk') : ranked.length > 1 ? ranked : [];
   const want = plan ? savedDir(plan.prog.id) : '', chosen = picks.find((d) => d.tg.key === want) || null, focus = chosen || (suit ? picks.find((d) => d.tg.key === ui.hold) || picks[0] : null) || null;
   [...picks].sort((x, y) => y.real - x.real).forEach((d, i) => { d.place = i + 1; });
@@ -1122,91 +1106,15 @@ function compute() {
 // the steps behind the chance of staying in Singapore, in words
 
 // ---------- render: the direction picker ----------
-const CODE_TXT = {1: ['little programming', '编程少'], 2: ['some programming', '编程中等'], 3: ['a lot of programming', '编程多']};
-const dirName = (d) => (d ? d.tg.label : L('All directions', '全部方向'));
 // how one direction compares with the others, by realistic openings
-const placeTxt = (d) => { const n = R.picks.length; return n < 2 ? '' : L(d.place === 1 ? `the most of the ${n} directions` : d.place === n ? `the fewest of the ${n} directions` : `number ${d.place} of the ${n} directions`, d.place === 1 ? `${n} 个方向里最多` : d.place === n ? `${n} 个方向里最少` : `${n} 个方向里第 ${d.place} 多`); };
-function pickCols(d) {
-  const tk = d && d.tg.tk;
-  return [
-    ...(R.suit ? [[L('Employed within 6 months', '半年内就业率'), tk.emp == null ? '—' : tk.emp + '%'], [L('Average pay a year', '平均年薪'), tk.pay == null ? '—' : 'S$' + fmt(tk.pay)]]
-      : [[L('Median pay a month', '中位月薪'), (d ? d.med : R.allMed) ? 'S$' + fmt(d ? d.med : R.allMed) : '—'], [L('Ads on the market', '市场上的广告'), fmt(d ? d.idx.length : R.P0.pool.size)]]),
-    [L('Open at banks and small firms', '银行和中小公司你能投'), fmt(d ? d.oth.after : R.allCnt)],
-    [L('Realistic openings', '真实机会'), fmt(d ? d.real : R.plan.real)],
-  ];
-}
-function renderPick() {
-  const {picks, focus, chosen, plan, suit} = R, box = $('dirpick'), bar = $('dirbar');
-  box.hidden = bar.hidden = !plan || picks.length < 2;
-  if (box.hidden) { box.innerHTML = bar.innerHTML = ''; return; }
-  const list = suit ? picks : [null, ...picks], keyOf = (d) => (d ? d.tg.key : 'all');
-  const row = (d) => {
-    const on = d === focus, cs = pickCols(d);
-    return `<button type="button" class="dp${on ? ' on' : ''}" data-dir="${esc(keyOf(d))}" aria-pressed="${on}"><i class="dot" aria-hidden="true"></i><span class="nm"><b>${esc(dirName(d))}</b>${d ? ` <span class="tag ${d.label[0]}">${esc(d.label[1])}</span>` : ''}</span>${cs.map(([k, v]) => `<span class="c"><em>${esc(k)}</em>${esc(v)}</span>`).join('')}</button>`;
-  };
-  const tk = focus && focus.tg.tk, why = tk ? TRK.trackWhy(focus.tg.suit, R.suitC) : ['', ''];
-  const detail = !tk ? '' : `<div class="dpd"><p><b>${esc(chosen ? L(`Picked: ${dirName(focus)}. `, `已选：${dirName(focus)}。`) : L(`Not picked yet, so the page starts from ${dirName(focus)}. `, `还没选，先按「${dirName(focus)}」算。`))}</b>${esc(L(tk.gist[0], tk.gist[1]))}${esc(L(` (${CODE_TXT[tk.code][0]})`, `（${CODE_TXT[tk.code][1]}）`))}${why[0] ? ` ${esc(L('Why this rating: ' + why[0] + '.', '理由：' + why[1] + '。'))}` : ''}</p>
-    <p class="small mute">${esc(L(`Core courses: ${tk.core.join(', ')}.`, `核心课：${tk.core.join('、')}。`))}</p>
-    ${trendTxt(tk.k)}
-    <div class="tb"><button type="button" class="pick" data-gotrk="${esc(focus.tg.key)}">${L('See its jobs', '看这个方向的职位')}</button> <a class="prepgo" href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${tk.k}">${L('CV for this track →', '按这个方向写简历 →')}</a></div></div>`;
-  const gs = R.suitC ? R.suitC.goals : [], goals = !suit ? '' : `<div class="goals"><span class="small">${esc(L('Work you want (up to 2, changes the suggested order):', '想做的工作（最多选 2 个，推荐顺序会跟着变）：'))}</span>${TRK.GOALS.map(([k, en, zh]) => `<button type="button" class="chip sm" data-goal="${k}" aria-pressed="${gs.includes(k)}">${esc(L(en, zh))}</button>`).join('')}</div>`;
-  box.innerHTML = `<h3 id="dirpick-h">${esc(suit ? L('Pick one of the five tracks: the whole page follows it', '选一个方向，整页跟着换') : L('Pick a direction: the whole page follows it', '选一个方向，整页跟着换'))}</h3>
-    <div class="dps" role="group" aria-labelledby="dirpick-h"><div class="dph" aria-hidden="true"><span></span><span></span>${pickCols(focus || picks[0]).map(([k]) => `<span>${esc(k)}</span>`).join('')}</div>${list.map(row).join('')}</div>${detail}${goals}
-    <p class="small mute">${suit ? L(`Employment and pay: SMU's report on the Class of 2024. The other two columns are today's jobs, worked out for you; "realistic openings" leaves out ads you can't get (${R.cit ? 'too much experience, another degree' : 'locals only, pay too low for a pass, too much experience'}) and counts crowded ones less. <a href="${TRK.TRACK_FACTS.report}" target="_blank" rel="noopener">Report</a>`, `就业率和年薪是 SMU 官方 2024 届的数字；后两列是按你的条件、用今天的职位算的。「真实机会」去掉了${R.cit ? '经验或专业够不着的' : '只招本地人的、工资办不了准证的、经验够不着的'}，投的人多的再打折。<a href="${TRK.TRACK_FACTS.report}" target="_blank" rel="noopener">就业报告</a>`) : esc(L(`Worked out from today's jobs for your situation. "Realistic openings" leaves out ads you can't get and counts crowded ones less.`, '用今天的职位、按你的条件算的。「真实机会」去掉了你拿不到的职位，投的人多的再打折。'))}</p>`;
-  bar.innerHTML = `<div class="in"><span class="small">${esc(suit ? L('MITB track', 'MITB 方向') : L('Direction', '方向'))}</span>${list.map((d) => `<button type="button" class="chip" data-dir="${esc(keyOf(d))}" aria-pressed="${d === focus}">${esc(dirName(d))}</button>`).join('')}</div>`;
-}
 // how a track moved since the daily figures began (lib/learn.mjs keeps one line a day)
-function trendTxt(k) {
-  const h = ((LEARN && LEARN.hist) || []).filter((x) => x[k]);
-  if (!h.length) return '';
-  const last = h[h.length - 1], from = h.length > 7 ? h[h.length - 8] : h[0];
-  if (h.length < 4) return `<p class="small mute">${esc(L(`Figures for each track are kept every day since ${h[0].d}; how they move shows here after a few days.`, `从 ${h[0].d} 起每天记录每个方向的数字，几天后这里会显示涨跌。`))}</p>`;
-  const a = from[k], b = last[k], s0 = (n) => (n > 0 ? '+' + fmt(n) : n < 0 ? '−' + fmt(-n) : L('no change', '没变'));
-  return `<p class="small mute">${esc(L(`Since ${from.d}: ads on the market ${s0(b[0] - a[0])}, median pay ${s0(b[2] - a[2])}.`, `和 ${from.d} 比：市场广告 ${s0(b[0] - a[0])}，中位月薪 ${s0(b[2] - a[2])}。`))}</p>`;
-}
 // after a pick: say what changed, in numbers
-function pickNote(was) {
-  const d = R.focus, a = pickCols(was), b = pickCols(d), n = $('dirmsg');
-  n.hidden = false;
-  n.textContent = L(`Now showing ${dirName(d)}. `, `已换成「${dirName(d)}」。`) + b.map(([k, v], i) => `${k} ${a[i][1] !== v ? `${a[i][1]} → ${v}` : v}`).join(ZH() ? '，' : ', ') + L('. Everything below follows it.', '。下面都已跟着换。');
-}
 // keep the part of the page being read in place while its content changes
-function holdPlace(fn) {
-  const secs = [...document.querySelectorAll('#rep > section, #rep > details')], top = secs.filter((e) => e.getBoundingClientRect().top <= 130).pop(), y = top ? top.getBoundingClientRect().top : 0;
-  fn();
-  if (top) scrollBy(0, top.getBoundingClientRect().top - y);
-}
-function pickDir(key, from) {
-  if (!R || !R.plan) return;
-  const was = R.focus, cur = was ? was.tg.key : 'all';
-  if (key === cur && (R.chosen || key === 'all')) return;
-  holdPlace(() => {
-    saveDir(R.plan.prog.id, key);
-    ui.open.clear(); ui.dirN.clear(); ui.siteN.clear(); ui.skillT = null; ui.focusSeen = null;
-    render();
-    pickNote(was);
-  });
-  const b = from && document.querySelector(`${from} [data-dir="${key}"]`);
-  if (b) b.focus({preventScroll: true});
-}
 
 // ---------- render: summary ----------
 function tile(v, label, cls) { return `<div class="tile ${cls || ''}"><span>${esc(label[0])}</span><b>${esc(v)}</b><span>${esc(label[1] || '')}</span></div>`; }
-function renderSummary() {
-  const {after, gradAge} = R, a = after.cnt, foc = R.focus, tk = foc && foc.tg.tk, dn = foc ? dirName(foc) : '', n = R.site.after, ni = foc ? internRows(foc).length : 0;
-  $('kicker').textContent = L(`Job data of ${J ? J.date : '—'}, matched to your situation`, `职位数据 ${J ? J.date : '—'}，按你的情况算`);
-  $('headline').textContent = L(`${dn}: ${fmt(ni)} internship${ni === 1 ? '' : 's'} and ${fmt(n)} job${n === 1 ? '' : 's'} at banks and small firms are open to you today`, `${dn}：今天银行和中小公司有 ${fmt(ni)} 个实习、${fmt(n)} 个正职你能投`);
-  $('lede').textContent = foc ? L(`About ${fmt(foc.real)} realistic openings in Singapore (${placeTxt(foc)}). Worked out for graduating in ${ym(R.grad)}, aged ${gradAge}.`, `留新加坡的真实机会约 ${fmt(foc.real)} 个（${placeTxt(foc)}）。按 ${ym(R.grad)}毕业、那时 ${gradAge} 岁算。`) : '';
-  const q = (d) => (d && d.q1 && d.q3 && d.idx.length >= 12 ? L(`half of them S$${fmt(d.q1)}–${fmt(d.q3)}`, `一半在 S$${fmt(d.q1)}–${fmt(d.q3)}`) : '');
-  $('tiles').innerHTML = [
-    ...(foc && foc.med ? [tile('S$' + fmt(foc.med), [L('Median pay a month in this track\'s ads', '这个方向广告的中位月薪'), q(foc)], 'ok')] : []),
-    tile(fmt(a.fit + a.stretch), [L('Ads on the market that fit you', '市场上对得上你的广告'), L(`${fmt(a.fit)} strong, ${fmt(a.stretch)} to try`, `稳投 ${fmt(a.fit)} 个，可以试 ${fmt(a.stretch)} 个`)], 'ok'),
-    ...(tk ? [tile(tk.emp == null ? '—' : tk.emp + '%', [L('SMU: employed within 6 months', 'SMU 官方：半年内就业率'), tk.pay == null ? L('opened in 2026, no figures yet', '2026 年新开，还没有数据') : L(`average pay S$${fmt(tk.pay)} a year`, `平均年薪 S$${fmt(tk.pay)}`)], tk.emp == null ? 'warn' : 'ok')] : []),
-  ].join('');
-}
 
 // ---------- links to the same search on other job sites ----------
-const FIN_RX = /financ|bank|kyc|aml|complian|fund|invest|account|audit|risk|treasur|trading|wealth|insur|actuar/i;
 const slugOf = (q) => q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 // inCat: JobStreet's own category for the search (part of the address, as the site writes it)
 const JS_BANK = '-in-banking-financial-services';
@@ -1220,19 +1128,13 @@ const siteLinks = (q0, intern, inCat = '') => {
   ];
 };
 const linkRow = (ls) => ls.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
-// what to type into a job site for this direction
-function searchTitles(d) {
-  const tg = d.tg, out = tg.type === 'trk' ? tg.tk.q.slice() : tg.type === 'kw' ? [(tg.toks || []).join(' ') || tg.label] : [...new Set([...titlesOf(d, R.after, 3), (CAT.get(tg.id) || [])[1] || tg.label])].slice(0, 3);
-  return out.map((x) => x.replace(/\b[a-z]/g, (c) => c.toUpperCase()));
-}
 // every internship in banking and finance on the job sites: most banks don't put theirs on the government portal
 const bankInterns = () => { const l = siteLinks('bank operations or compliance intern', true), any = siteLinks('intern', true, JS_BANK), b = siteLinks('bank intern', true); return [any[1], l[0], b[2], b[3]]; };
 function extLinks(d) {
-  const ts = searchTitles(d), zh = R.u.langs.has('zh') || R.u.langs.has('yue'), its = (d.tg.tk && d.tg.tk.qi) || [], fta = d.tg.id === 'fta', rows = [...(fta ? [[L('All internships in banking and finance', '银行、金融业的全部实习'), bankInterns()]] : []), ...its.map((x) => [x, siteLinks(x, true, fta ? JS_BANK : '')]), ...ts.map((x) => [x, siteLinks(x)])].filter(([, l]) => l.length);
-  if (!rows.length) return '';
-  if (zh) rows.push([L(`${ts[0]}, Mandarin needed`, `${ts[0]}（要会中文的）`), siteLinks('mandarin ' + ts[0]).slice(0, 3)]);
-  const q = ts[0], more = [[L('Google Jobs (gathers many sites)', 'Google 职位（汇总各网站）'), `https://www.google.com/search?q=${encodeURIComponent(q + ' jobs Singapore')}&ibp=htl;jobs`]];
-  if ((d.tg.type === 'cat' && [1, 5, 22, 34].includes(d.tg.id)) || d.tg.id === 'fta' || (d.tg.type === 'kw' && FIN_RX.test(q))) more.push(['eFinancialCareers', `https://www.efinancialcareers.sg/jobs/${slugOf(q)}/in-singapore`]);
+  const fta = d.tg.id === 'fta', ts = d.tg.tk.q, rows = ts.map((x) => [x, siteLinks(x)]), q = ts[0];
+  if (R.u.langs.has('zh') || R.u.langs.has('yue')) rows.push([L(`${q}, Mandarin needed`, `${q}（要会中文的）`), siteLinks('mandarin ' + q).slice(0, 3)]);
+  const more = [[L('Google Jobs (gathers many sites)', 'Google 职位（汇总各网站）'), `https://www.google.com/search?q=${encodeURIComponent(q + ' jobs Singapore')}&ibp=htl;jobs`]];
+  if (fta) more.push(['eFinancialCareers', `https://www.efinancialcareers.sg/jobs/${slugOf(q)}/in-singapore`]);
   if (R.cit) more.push(['MyCareersFuture', `https://www.mycareersfuture.gov.sg/search?search=${encodeURIComponent(q)}&sortBy=new_posting_date&page=0`]);
   return `<h3 class="sub">${esc(L('Search the job sites (one click opens the results)', '去招聘网站搜（点开就是结果）'))}</h3><div class="find">${rows.map(([x, l]) => `<div class="fr"><b>${esc(x)}</b><span class="lk">${linkRow(l)}</span></div>`).join('')}<div class="fr"><b class="mute">${esc(L('Also', '还有'))}</b><span class="lk">${linkRow(more)}</span></div></div>${R.cit ? '' : `<p class="small mute">${esc(L('Some ads there are for locals too: skip the ones that say "Singaporeans only", "citizens/PR only" or "no sponsorship". To have new ads emailed to you, turn on the job alert on the results page.', '这些网站上也有只招本地人的：看到 Singaporean only、SC/PR only、no sponsorship 就跳过。想让新职位自动发到邮箱，在结果页打开 Job alert（职位提醒）。'))}</p>`}`;
 }
@@ -1242,11 +1144,6 @@ const coShow = (s) => FIRMS.shortName(s) || String(s || '').replace(/\((?:s|pte\
 const coName = (s) => FIRMS.shortName(s) || String(s || '').replace(/\((?:s|singapore)\)/gi, ' ').replace(/[.,]/g, ' ')
   .replace(/\b(pte|private|ltd|limited|llp|inc|incorporated|corp|corporation|plc|co|company|bhd|sdn|holdings?|group|singapore branch|branch|singapore)\b/gi, ' ')
   .replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) || String(s || '');
-function reviewLinks(co) {
-  const n = coName(co); if (!n) return '';
-  const e = encodeURIComponent(n), p = e.replace(/%20/g, '+');
-  return `<span class="ext rv">${L('Reviews', '公司评价')}: <a href="https://www.glassdoor.sg/Search/results.htm?keyword=${e}" target="_blank" rel="noopener">Glassdoor</a> · <a href="https://sg.jobstreet.com/companies/search?searchTerm=${p}" target="_blank" rel="noopener">JobStreet</a> · <a href="https://sg.indeed.com/companies/search?q=${e}" target="_blank" rel="noopener">Indeed</a></span>`;
-}
 
 // ---------- learning from your marks ----------
 // "Suits me" and "Not for me" on a job teach the page what you like, and so does opening a job's page (a little). Each word
@@ -1292,17 +1189,7 @@ const goneList = (l) => (l.length ? `<details class="gone"><summary class="small
 const fbBtns = (id) => { const m = markOf(id); return `<span class="fb"><button type="button" data-fb="1" data-id="${esc(id)}" aria-pressed="${m === 1}">${L('Suits me', '合适')}</button><button type="button" data-fb="-1" data-id="${esc(id)}" aria-pressed="${m === -1}">${L('Not for me', '不合适')}</button></span>`; };
 
 // ---------- render: jobs after the chosen programme (directions open into their job lists) ----------
-const agoDay = (d) => { const n = Math.round((TODAY - fromDay(d)) / 864e5); return n <= 0 ? L('today', '今天') : L(n + 'd ago', n + ' 天前'); };
 const agoMs = (ms) => { if (!ms) return '—'; const n = Math.round((Date.now() - ms) / 864e5); if (n > 365) return L(`over ${Math.floor(n / 365)} yr ago`, `${Math.floor(n / 365)} 年多前`); return n <= 0 ? L('today', '今天') : L(n + 'd ago', n + ' 天前'); };
-const KIND = {fit: ['t-ok', 'Strong match', '稳投'], stretch: ['t-amb', 'Worth a try', '可以试'], check: ['t-mute', 'Experience not stated', '没写经验']};
-function jobRows(d, sc) {
-  const sort = $('jobsort').value || 'match';
-  const rows = (R.P0.per.get(d.tg.key) || []).map((i) => [i, sc.res.get(i)]).filter(([i, r]) => r && (r.k === 'fit' || r.k === 'stretch' || r.k === 'check') && markOf(JOBS[i].uuid) !== -1);
-  // for citizens and PRs this is the list to apply from, so it follows their marks too
-  const kr = {fit: 0, stretch: 1, check: 2}, at = new Map(rows.map(([i, r]) => { const j = JOBS[i]; return [i, kr[r.k] - (R.cit && TW ? Math.max(-1.2, Math.min(1.2, 1.6 * tasteOf(featsOf(j.t, j.co, j.trk, vocOf(j))))) + (markOf(j.uuid) === 1 ? 1.5 : 0) : 0)]; }));
-  rows.sort((x, y) => (Math.abs(at.get(x[0]) - at.get(y[0])) > 0.05 ? at.get(x[0]) - at.get(y[0]) : 0) || (sort === 'new' ? (JOBS[y[0]].posted - JOBS[x[0]].posted) : sort === 'pay' ? (JOBS[y[0]].mid - JOBS[x[0]].mid) : ((y[1].m || 0) - (x[1].m || 0) || JOBS[y[0]].mid - JOBS[x[0]].mid)));
-  return rows;
-}
 // which skills a job asks for, in words: the ones that set the picked direction apart first; what everyone writes is left out
 const SOFT = new Set(['stake', 'ppt', 'custsvc', 'sales', 'mkt', 'hr', 'admin', 'logi', 'engr', 'health', 'teach', 'hosp', 'consult', 'vendor', 'aviation']), TOPIC = new Set(['crypto', 'trading', 'treasury', 'recon']);
 // what you know: the skills you typed or picked, and what a degree in the field has covered
@@ -1321,41 +1208,41 @@ function askTxt(v, trk) {
   if (!ks.length) return '';
   return `<br><span class="small ask">${L('Asks for: ', '要会：')}${ks.map((k) => `<span class="${have.has(k) ? 'have' : teach.has(k) ? 'tch' : 'need'}">${esc(skName(k))}${have.has(k) ? ' ✓' : ''}</span>`).join(' · ')}</span>`;
 }
-// ---------- what is open: banks and the smaller firms around them ----------
-// One list from two sources: the adverts of those employers on the government portal, and the own career sites of payment and
-// trading firms. What kind of employer and what kind of work: lib/firms.mjs. Agencies that hide the employer are left out.
+// ---------- what is open: banks, the smaller firms around them, and small and middle-sized firms of other industries ----------
+// One list from two sources: the employers' own adverts on the government portal, and the own career sites of payment and trading
+// firms. What kind of employer: lib/firms.mjs. What kind of work: read from the advert (kindsOf). Agencies are left out.
 const SITE_KIND = {fit: ['t-ok', 'You meet the years asked', '经验够'], stretch: ['t-amb', 'One year short, try', '差一年内，可以试'], half: ['t-amb', 'One of the languages is missing', '还差一门语言，可以试'], ltvp: ['t-amb', 'Asks for citizens/PRs, ask them', '写着只招本地人，先问'], lang: ['t-mute', 'Needs a language you lack', '要会别的语言'], old: ['t-mute', 'Up for over a year', '挂了一年多'], check: ['t-mute', 'Years not stated', '没写要几年经验'], more: ['t-mute', '1–3 more years needed', '还差 1–3 年经验']};
-const WORK_ORDER = ['kyc', 'ops', 'grad', 'risk', 'data', ''];
 const grpName = (k) => { const g = FIRMS.GROUPS.find((x) => x.k === k); return g ? L(g.en, g.zh) : ''; };
-const workName = (w) => (FIRMS.WORK[w] ? L(FIRMS.WORK[w][0], FIRMS.WORK[w][1]) : '');
-const sameJob = (co, title) => `${coName(co)}|${qTitle(title)}`.toLowerCase();
+// "other firms" are any industry: only their own adverts, never an agency's
 const listable = (j) => !!j.g && !(j.flags & FL.HIDDENCO) && !(j.g === 'other' && (j.flags & FL.AGENCY));
-/** Everything open in one direction. X: the lists while they are still being worked out (compute), otherwise R */
+const KIND_ORDER = ['kyc', 'ops', 'risk', 'bi', 'grad', 'ds', 'de', ''];
+const sameJob = (co, title) => `${coName(co)}|${qTitle(title)}`.toLowerCase();
+/** Everything open in one track. X: the lists while they are still being worked out (compute), otherwise R. w: the kind of work */
 function openList(d, scen, X = R) {
-  const S0 = X[scen], fta = d.tg.id === 'fta', rows = [], seen = new Set(), left = {local: 0, exp: 0, low: 0, bg: 0};
+  const S0 = X[scen], trk = d.tg.id, rows = [], seen = new Set(), left = {local: 0, exp: 0, low: 0, bg: 0};
   // a language you don't speak: out of reach when the title names it or you speak none of those asked for
   const lang = (r) => { const no = r.lg.filter((l) => !me.langs.has(l)); if (!no.length || !['fit', 'stretch', 'check'].includes(r.k)) return r.k; return no.length === r.lg.length || no.some((l) => new RegExp('\\b' + (LANGIDX.find((x) => x.code === l) || {en: '~'}).en.split(/[ (]/)[0], 'i').test(r.t)) ? 'lang' : r.k === 'stretch' ? 'stretch' : 'half'; };
   const me = X.u || R.u, put = (r) => { const k = sameJob(r.co, r.t); if (!seen.has(k)) { seen.add(k); rows.push({...r, k: lang(r)}); } };
   for (const j of X.other) {
-    if (!j.keys.includes(d.tg.key)) continue;
+    if (!j.trk.includes(trk)) continue;
     const k = j.k[scen] === 'far' ? 'exp' : j.k[scen];
     if (k in left) { left[k]++; continue; }
-    put({id: j.id, t: j.title, co: j.co, g: j.g, w: j.w, k, x: j.x == null ? null : j.x, mn: j.mn, mx: j.mx, at: j.posted, url: j.url, fl: j.fl || 0, lg: j.lg || [], v: j.v, trk: j.trk, tk: j.tk || []});
+    put({id: j.id, t: j.title, co: j.co, g: j.g, w: kindIn(j.kd, trk), k, x: j.x == null ? null : j.x, mn: j.mn, mx: j.mx, at: j.posted, url: j.url, fl: j.fl || 0, lg: j.lg || [], v: j.v, trk: j.trk});
   }
   for (const i of d.idx) {
-    const j = JOBS[i], r = listable(j) && (!fta || j.w) ? S0.res.get(i) : null;
+    const j = JOBS[i], r = listable(j) ? S0.res.get(i) : null;
     if (!r) continue;
     const short = (j.exp == null ? j.sen || 0 : Math.max(j.exp, j.sen)) - S0.sc.exp, k = r.k === 'exp' && short <= 3 + 1e-9 ? 'more' : r.k === 'edu' ? 'bg' : r.k === 'stretch' && short <= 1e-9 ? (r.maybe ? 'ltvp' : 'fit') : r.k;
     if (k in left) { left[k]++; continue; }
-    put({id: j.uuid, portal: true, t: j.t, co: coShow(j.co), g: j.g, w: j.w, k, x: j.exp, mn: j.mn, mx: j.mx, at: +fromDay(j.posted), url: MCF_JOB + j.uuid, web: j.web, staff: j.staff, fl: j.flags, lg: j.langs, v: vocOf(j), trk: j.trk, tk: j.lt || [], ep: r.epOk});
+    put({id: j.uuid, portal: true, t: j.t, co: coShow(j.co), g: j.g, w: kindIn(j.kd, trk), k, x: j.exp, mn: j.mn, mx: j.mx, at: +fromDay(j.posted), url: MCF_JOB + j.uuid, web: j.web, staff: j.staff, fl: j.flags, lg: j.langs, v: vocOf(j), trk: j.trk, ep: r.epOk});
   }
   return {rows, left};
 }
 // internships open today for a track (which ones and in what order: pickInterns in lib/firms.mjs)
 function internRows(d) {
-  if (!INTERNS || d.tg.type !== 'trk') return [];
-  return FIRMS.pickInterns(INTERNS.list, d.tg.id, {hard: ['cs', 'math', 'eng'].includes(R.suitC && R.suitC.mk), cit: R.cit, langs: R.u.langs})
-    .map((x) => { const portal = /mycareersfuture\.gov\.sg/.test(x.u); return {id: 'i:' + x.u, intern: true, portal, t: x.t, co: portal ? coShow(x.co) : x.co, g: x.g, w: x.wk, n: x.n, mo: x.mo || null, mn: x.pay ? x.pay[0] : null, mx: x.pay ? x.pay[1] : null, at: Date.parse(x.p) || null, url: x.u, web: x.w || '', fl: x.fl || 0, lg: x.lg || []}; });
+  if (!INTERNS) return [];
+  return FIRMS.pickInterns(INTERNS.list, d.tg.id, {cit: R.cit, langs: R.u.langs, order: KIND_ORDER, of: (w) => kindIn(w, d.tg.id)})
+    .map((x) => { const portal = /mycareersfuture\.gov\.sg/.test(x.u); return {id: 'i:' + x.u, intern: true, portal, t: x.t, co: portal ? coShow(x.co) : x.co, g: x.g, w: x.wk, n: x.n, mo: x.mo || null, pt: x.pt, cr: x.cr, mn: x.pay ? x.pay[0] : null, mx: x.pay ? x.pay[1] : null, at: Date.parse(x.p) || null, url: x.u, web: x.w3 || '', fl: x.fl || 0, lg: x.lg || []}; });
 }
 const zhU = (l) => (l === 'zh' || l === 'yue') && R.u.langs.has(l);
 // where to send the application. Only citizens and PRs can press Apply on the government portal
@@ -1378,22 +1265,6 @@ const adWords = (r) => {
   const t = r.intern ? r.t.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^\w\s&+#.]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 7).join(' ') : qTitle(r.t), co = coName(r.co);
   return ` ${t} `.toLowerCase().includes(` ${co} `.toLowerCase()) ? t : `${t} ${co}`;
 };
-function internTable(d, all) {
-  const on = chosenGrp(all.both), rows = all.ints.filter((r) => !on || r.g === on), key = 'i:' + d.tg.key, n = ui.siteN.get(key) || 8, shown = rows.slice(0, n);
-  const head = `<h3 class="sub">${esc(L(`Internships open today: ${fmt(rows.length)}`, `实习：今天开着 ${fmt(rows.length)} 个`))}</h3>`;
-  const more = d.tg.id === 'fta' ? (([js, li]) => `<p class="small">${esc(L('Most banks don\'t put their internships on the portal. See all of them here:', '多数银行的实习不登政府网，全部的在这里看：'))} <a href="${esc(js[1])}" target="_blank" rel="noopener">${L('JobStreet, banking and finance', 'JobStreet 银行金融业实习')}</a> · <a href="${esc(li[1])}" target="_blank" rel="noopener">${L('LinkedIn, bank operations and compliance', 'LinkedIn 银行运营和合规实习')}</a></p>`)(bankInterns()) : '';
-  if (!rows.length) return head + `<p class="small mute">${esc(L('None today among these employers. The banks\' yearly programmes are below.', '这些公司今天没有。银行每年固定招的在下面。'))}</p>` + more;
-  return head + `<div class="scroll"><table class="stack"><thead><tr><th>${L('Internship', '实习')}</th><th class="n">${L('How long', '多久')}</th><th class="n">${L('Pay a month', '月薪')}</th><th>${L('Posted', '发布')}</th><th>${L('Where to apply', '去哪投')}</th></tr></thead><tbody>${shown.map((r) => `<tr><td><span class="tag t-mute">${esc(grpName(r.g))}</span> <span class="jt">${esc(r.t)}</span><br><span class="small mute">${esc(r.co)}${r.n > 1 ? esc(L(` · ${r.n} ads with this name`, ` · 同名的有 ${r.n} 个`)) : ''}</span>${r.lg.some(zhU) ? `<br><span class="tag t-main">${L('Chinese needed: you have it', '要会中文，你有优势')}</span>` : ''}</td><td class="n">${r.mo ? `${r.mo[0] === r.mo[1] ? r.mo[0] : r.mo.join('–')} ${L('months', '个月')}${r.mo[1] >= 6 ? `<br><span class="tag t-ok">${L('long enough for MITB', '够 MITB 要的半年')}</span>` : ''}` : L('not stated', '没写')}</td><td class="n">${payTxt(r)}</td><td class="small nw">${esc(agoMs(r.at))}</td><td>${applyLinks(r)}</td></tr>`).join('')}</tbody></table></div>`
-    + (rows.length > n ? `<button class="more" type="button" data-moresite="${esc(key)}">${esc(L(`Show more (${fmt(rows.length - n)} left)`, `再显示一些（还有 ${fmt(rows.length - n)} 个）`))}</button>` : '') + more;
-}
-// the programmes banks run every year (lib/banks.mjs)
-function programmes() {
-  const row = (p) => { const u = p.url || `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(p.q || p.en + ' intern')}&location=Singapore&geoId=102454443`, ps = BANKS.PASS[p.pass], a = (href, tx) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(tx)}</a>`; return `<tr><td><b>${esc(L(p.en, p.zh))}</b>${p.note[0] ? `<br><span class="small mute">${esc(L(...p.note))}</span>` : ''}</td><td>${esc(L(...p.when))}</td><td>${p.apply[0] ? esc(L(...p.apply)) : '—'}</td><td>${R.cit ? '' : `<span class="tag ${ps[2]}">${esc(L(ps[0], ps[1]))}</span><br>`}<span class="small">${a(u, L('Openings', '看职位'))} · ${a(p.src[1], L('source', '出处'))}</span></td></tr>`; };
-  const table = (l) => `<div class="scroll"><table class="stack"><thead><tr><th>${L('Bank', '银行')}</th><th>${L('When', '什么时候做')}</th><th>${L('Apply', '几月投')}</th><th>${R.cit ? L('Links', '链接') : L('Work pass for foreigners', '外国人的准证')}</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table></div>`;
-  const l = BANKS.PROGRAMMES, first = l.slice(0, 6), rest = l.slice(6), pt = BANKS.PARTNERS, open = ui.open.has('mk:banks');
-  return `<h3 class="sub">${esc(L('Internships banks offer every year', '银行每年固定招的实习'))}</h3><p class="small">${esc(L('MITB asks for one internship of six months, so the half-year ones come first. If you start in August, your time for it is May to November of the next year: go for the July to December round (OCBC, DBS); January to June clashes with classes. Summer programmes last 10 to 12 weeks: ask SMU first whether one counts.', 'MITB 要一段 6 个月的实习，所以半年的排在前面。8 月入学的，第二年 5–11 月才空得出来：投 7–12 月那一批（华侨、星展），1–6 月的和上课撞。暑期项目只有 10–12 周，先问学校算不算学分。'))}</p>${table(first)}<details class="mk" data-mk="banks"${open ? ' open' : ''}><summary>${esc(L(`${rest.length} more banks`, `再看 ${rest.length} 家银行`))}</summary>${table(rest)}</details>
-    <p class="small mute">${esc(L(`Dates are those of the 2027 round, read on ${BANKS.READ_ON[0]}. SMU's own page names these places where MITB students did their internship: ${[...pt.bank, ...pt.small].join(', ')}.`, `时间是 2027 年这一轮的，${BANKS.READ_ON[1]}看的。SMU 官网列过的 MITB 学生实习单位：${[...pt.bank, ...pt.small].join('、')}。`))} <a href="${esc(pt.url)}" target="_blank" rel="noopener">SMU</a></p>`;
-}
 // one job: what it is, whether you qualify, pay, years, where to send the application
 function jobRow(r, trk, like) {
   const k = SITE_KIND[r.k], tags = [];
@@ -1404,104 +1275,36 @@ function jobRow(r, trk, like) {
   const needL = r.lg.filter((l) => !R.u.langs.has(l)); if (needL.length) tags.push(`<span class="need">${esc(needL.map((l) => L('needs ', '要') + langName(l)).join(', '))}</span>`);
   if ((r.fl & FL.LOCALISH) && !R.cit) tags.push(`<span class="tag t-amb">${L('prefers people who can already work in Singapore', '优先要已有工作资格的人')}</span>`);
   if (r.fl & FL.CONTRACT) tags.push(`<span class="tag t-mute">${L('contract', '合同工')}</span>`);
-  if (trk && r.tk.includes(trk) && !r.w) tags.push(`<span class="tag t-mute" title="${esc(L('The title does not show it: the daily learning step recognised it by the skills the advert asks for', '职位名称看不出来，是每天自动学习时按广告要的技能认出来的'))}">${L('recognised by its skills', '按技能认出来的')}</span>`);
   if (like >= 0.35 && markOf(r.id) !== 1) tags.push(`<span class="tag t-ok">${L('like the ones you marked', '像你标了合适的')}</span>`);
-  return `<tr><td><span class="tag ${k[0]}">${esc(L(k[1], k[2]))}</span> <span class="jt">${esc(r.t)}</span><br><span class="small mute">${esc([r.co, grpName(r.g), r.w && r.w !== 'grad' ? workName(r.w) : '', r.staff ? L(`about ${fmt(r.staff)} people`, `约 ${fmt(r.staff)} 人`) : ''].filter(Boolean).join(' · '))}</span>${tags.length ? '<br>' + tags.join(' ') : ''}${askTxt(r.v, trk)}</td><td class="n">${payTxt(r)}${r.ep ? `<br><span class="tag t-ok">${L('enough for an EP', '够办 EP')}</span>` : ''}</td><td class="n">${r.x == null ? '—' : r.x === 0 ? L('none', '不要求') : L(`${r.x}+ yr`, `${r.x} 年以上`)}</td><td class="small nw">${esc(agoMs(r.at))}</td><td>${applyLinks(r)}${fbBtns(r.id)}</td></tr>`;
+  return `<tr><td><span class="tag ${k[0]}">${esc(L(k[1], k[2]))}</span> <span class="jt">${esc(r.t)}</span><br><span class="small mute">${esc([r.co, grpName(r.g), r.w !== 'grad' ? roleName(r.w) : '', r.staff ? L(`about ${fmt(r.staff)} people`, `约 ${fmt(r.staff)} 人`) : ''].filter(Boolean).join(' · '))}</span>${tags.length ? '<br>' + tags.join(' ') : ''}${askTxt(r.v, trk)}</td><td class="n">${payTxt(r)}${r.ep ? `<br><span class="tag t-ok">${L('enough for an EP', '够办 EP')}</span>` : ''}</td><td class="n">${r.x == null ? '—' : r.x === 0 ? L('none', '不要求') : L(`${r.x}+ yr`, `${r.x} 年以上`)}</td><td class="small nw">${esc(agoMs(r.at))}</td><td>${applyLinks(r)}${fbBtns(r.id)}</td></tr>`;
 }
-function jobTable(d, all, scen) {
-  const on = chosenGrp(all.both), trk = d.tg.type === 'trk' ? d.tg.id : '', kr = {fit: 0, stretch: 1, half: 1, ltvp: 1, check: 2, lang: 3, more: 3, old: 4}, mine = all.jobs.filter((r) => !on || r.g === on), rows = mine.filter((r) => markOf(r.id) !== -1), gone = mine.filter((r) => markOf(r.id) === -1);
-  // your marks move a job up or down, by up to a little more than one step (for example from "try" to "meets the years")
-  const like = new Map(rows.map((r) => [r.id, tasteOf(featsOf(r.t, r.co, r.trk, r.v))])), at = (r) => kr[r.k] - Math.max(-1.2, Math.min(1.2, 1.6 * like.get(r.id))) - (markOf(r.id) === 1 ? 1.5 : 0);
-  rows.sort((x, y) => (Math.abs(at(x) - at(y)) > 0.05 ? at(x) - at(y) : 0) || WORK_ORDER.indexOf(x.w) - WORK_ORDER.indexOf(y.w) || (R.cit ? 0 : (x.fl & FL.LOCALISH) - (y.fl & FL.LOCALISH)) || (y.lg.some(zhU) - x.lg.some(zhU)) || (y.at || 0) - (x.at || 0));
-  const near = rows.filter((r) => SITE_OK.includes(r.k)), far = rows.filter((r) => !SITE_OK.includes(r.k)), lf = all.left;
+function jobTable(d, all) {
+  const on = chosenGrp(easy(all.rows.filter((r) => SITE_OK.includes(r.k)))), trk = d.tg.id, kr = {fit: 0, stretch: 1, half: 1, ltvp: 1, check: 2, lang: 3, more: 3, old: 4}, mine = all.rows.filter((r) => !on || r.g === on), rows = mine.filter((r) => markOf(r.id) !== -1), gone = mine.filter((r) => markOf(r.id) === -1);
+  // banks and financial firms first, then other industries; your marks move a job up or down, by up to a little more than one step
+  const like = new Map(rows.map((r) => [r.id, tasteOf(featsOf(r.t, r.co, r.trk, r.v))])), at = (r) => kr[r.k] + (r.g === 'other' ? 0.6 : 0) - Math.max(-1.2, Math.min(1.2, 1.6 * like.get(r.id))) - (markOf(r.id) === 1 ? 1.5 : 0);
+  rows.sort((x, y) => (Math.abs(at(x) - at(y)) > 0.05 ? at(x) - at(y) : 0) || KIND_ORDER.indexOf(x.w) - KIND_ORDER.indexOf(y.w) || (R.cit ? 0 : (x.fl & FL.LOCALISH) - (y.fl & FL.LOCALISH)) || (y.lg.some(zhU) - x.lg.some(zhU)) || (y.at || 0) - (x.at || 0));
+  const isHard = (r) => !!(roleOf(r.w) || {}).hard, ok = rows.filter((r) => SITE_OK.includes(r.k)), near = ok.filter((r) => !isHard(r)), hard = ok.filter(isHard), far = rows.filter((r) => !SITE_OK.includes(r.k) && !isHard(r)), lf = all.left;
   const left = on ? [] : [lf.local ? L(`${fmt(lf.local)} for citizens/PRs only or without visa sponsorship`, `${fmt(lf.local)} 个写明只招本地人或不办准证`) : '', lf.exp ? L(`${fmt(lf.exp)} asking for much more experience`, `${fmt(lf.exp)} 个要很多年经验`) : '', lf.low ? L(`${fmt(lf.low)} paying too little for a pass`, `${fmt(lf.low)} 个工资不够办准证`) : '', lf.bg ? L(`${fmt(lf.bg)} needing another degree`, `${fmt(lf.bg)} 个要别的专业`) : ''].filter(Boolean);
   const table = (l, key, n0) => { const n = ui.siteN.get(key) || n0; return `<div class="scroll"><table class="stack"><thead><tr><th>${L('Job', '职位')}</th><th class="n">${L('Pay a month', '月薪')}</th><th class="n">${L('Experience asked', '要求经验')}</th><th>${L('Posted', '发布')}</th><th>${L('Where to apply', '去哪投')}</th></tr></thead><tbody>${l.slice(0, n).map((r) => jobRow(r, trk, like.get(r.id))).join('')}</tbody></table></div>` + (l.length > n ? `<button class="more" type="button" data-moresite="${esc(key)}">${esc(L(`Show more (${fmt(l.length - n)} left)`, `再显示一些（还有 ${fmt(l.length - n)} 个）`))}</button>` : ''); };
-  const tip = near.length ? markTip() + (trk ? `<p class="small mute">${L('Skills: <span class="have">green ✓</span> you have, black the track teaches, <span class="need">red</span> learn yourself.', '"要会"里：<span class="have">绿的 ✓</span> 你已经会，黑的课上会教，<span class="need">红的</span>要自己补。')}</p>` : '') : `<p class="small mute">${esc(L('None today. Use the searches below.', '今天没有合适的，用下面的搜索。'))}</p>`;
-  return `<h3 class="sub">${esc(L(`Jobs: ${fmt(near.length)} you could apply to`, `正职：你能投 ${fmt(near.length)} 个`))}</h3>` + tip + (near.length ? table(near, d.tg.key, 12) : '')
-    + (far.length ? `<details class="mk" data-mk="far"${ui.open.has('mk:far') ? ' open' : ''}><summary>${esc(L(`Not yet: ${fmt(far.length)} more. They ask for 1–3 more years or another language, or have been up for over a year`, `还差一点的：${fmt(far.length)} 个。要多 1–3 年经验、要会别的语言，或者挂了一年多`))}</summary>${table(far, 'far:' + d.tg.key, 12)}</details>` : '')
+  const fold = (key, title, l, n0) => (l.length ? `<details class="mk" data-mk="${key}"${ui.open.has('mk:' + key) ? ' open' : ''}><summary>${esc(title)}</summary>${table(l, key + ':' + d.tg.key, n0)}</details>` : '');
+  const tip = near.length ? markTip() + `<p class="small mute">${L('Skills: <span class="have">green ✓</span> you have, black the courses teach, <span class="need">red</span> learn yourself.', '"要会"里：<span class="have">绿的 ✓</span> 你已经会，黑的课上会教，<span class="need">红的</span>要自己补。')}</p>` : `<p class="small mute">${esc(L('None today. Use the searches below.', '今天没有合适的，用下面的搜索。'))}</p>`;
+  return tip + (near.length ? table(near, d.tg.key, 10) : '')
+    + fold('hard', L(`${fmt(hard.length)} more that want strong programming (data science, data engineering)`, `另有 ${fmt(hard.length)} 个，要很强的编程（数据科学、数据工程）`), hard, 10)
+    + fold('far', L(`Not yet: ${fmt(far.length)} more. They ask for 1–3 more years or another language, or have been up for over a year`, `还差一点的：${fmt(far.length)} 个。要多 1–3 年经验、要会别的语言，或者挂了一年多`), far, 10)
     + goneList(gone.map((r) => [r.id, r.t, r.co])) + (left.length ? `<p class="small mute">${esc(L(`Left out: ${left.join('; ')}.`, `没列出来的：${left.join('；')}。`))}</p>` : '');
 }
 // every employer of these kinds that has any advert today, with a search for its jobs
 function firmList() {
   const by = new Map(), add = (co, g, w) => { const o = by.get(co) || {co, g, n: 0, f: 0}; o.n++; if (w) o.f++; by.set(co, o); };
-  for (const j of JOBS) if (j.g && j.g !== 'other' && !(j.flags & FL.HIDDENCO)) add(coShow(j.co), j.g, j.w);
-  for (const j of R.other) add(j.co, j.g, j.w);
+  for (const j of JOBS) if (j.g && j.g !== 'other' && !(j.flags & FL.HIDDENCO)) add(coShow(j.co), j.g, j.kd.length);
+  for (const j of R.other) add(j.co, j.g, j.kd.length);
   const l = [...by.values()].filter((x) => x.g !== 'corp' || x.f), of = (g) => l.filter((x) => x.g === g).sort((a, b) => b.f - a.f || b.n - a.n || a.co.localeCompare(b.co)), nb = of('bank').length + of('branch').length, open = ui.open.has('mk:firms');
   if (!l.length) return '';
   return `<details class="mk" data-mk="firms"${open ? ' open' : ''}><summary>${esc(L(`All of them: ${nb} banks and ${l.length - nb} smaller firms are hiring today`, `名单：今天有 ${nb} 家银行、${l.length - nb} 家中小公司在招人`))}</summary><p class="small mute">${esc(L('Any job, not only this direction. A click searches for that employer on LinkedIn.', '什么岗位都算，不只这个方向。点名字，去 LinkedIn 搜这家公司的职位。'))}</p>${FIRMS.GROUPS.filter((g) => g.k !== 'other').map((g) => { const x = of(g.k); return x.length ? `<h4>${esc(grpName(g.k))} <span class="small mute">${fmt(x.length)}</span></h4><div class="lk sm">${linkRow(x.slice(0, 60).map((c) => [c.co, `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(coName(c.co))}&location=Singapore&geoId=102454443`]))}</div>` : ''; }).join('')}</details>`;
 }
 // where else to look for a job that is advertised on MyCareersFuture, for people who can't press Apply there
 const qTitle = (t0) => String(t0 || '').replace(/\(.*?\)|\[.*?\]|【.*?】/g, ' ').split(/\s[-–|:]\s|\s\/\s|\|/)[0].replace(/[^\w\s&+#.-]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 6).join(' ');
-function elsewhere(j) {
-  const hid = j.flags & FL.HIDDENCO, q = `${qTitle(j.t)}${hid ? '' : ' ' + coName(j.co)}`.trim(), l = siteLinks(q);
-  return l.length ? `<span class="lk sm">${linkRow([l[0], l[1], ['Google', `https://www.google.com/search?q=${encodeURIComponent(q + ' Singapore careers')}`]])}</span>` : '';
-}
-// the government portal's ads: the list to apply from for citizens and PRs, market figures for everyone else
-// for people who can't apply there, the marks say how well an ad fits, not whether to apply
-const KIND_MK = {fit: ['t-ok', 'Fits you', '对得上'], stretch: ['t-amb', 'Nearly fits', '差一点'], check: ['t-mute', 'Experience not stated', '没写经验']};
-function marketTable(d, sc) {
-  const rows = jobRows(d, sc), n = ui.dirN.get(d.tg.key) || 20, shown = rows.slice(0, n);
-  return `<div class="scroll"><table class="stack"><thead><tr><th>${L('Job', '职位')}</th><th class="n">${L('Pay (S$/month)', '月薪（新元）')}</th><th class="n">${L('Experience', '经验')}</th><th>${L('Your skills / needs', '你会的／要求')}</th><th>${L('Posted', '发布')}</th><th>${R.cit ? L('Link', '链接') : L('Find it elsewhere', '去别处找它投')}</th></tr></thead><tbody>` +
-    (shown.length ? shown.map(([i, r]) => {
-      const j = JOBS[i], tags = [], k = (R.cit ? KIND : KIND_MK)[r.k];
-      if (j.flags & FL.AGENCY) tags.push(L('via agency', '中介代招'));
-      if (j.flags & FL.CONTRACT) tags.push(L('contract', '合同工'));
-      if (j.flags & FL.PASSOK) tags.push(L('passes welcome', '写明欢迎外国人'));
-      if (j.flags & FL.NOSPONSOR) tags.push(L('no sponsorship', '写明不办签证'));
-      if (j.flags & FL.LOCALISH) tags.push(L('mentions SC/PR', '提到公民/PR'));
-      if ((j.flags & FL.CONTACT) && !R.cit) tags.push(L('the ad gives an e-mail or web page to apply to', '广告里写了投递邮箱或网址'));
-      if (r.maybe) tags.push(L('citizens/PRs only: may not take LTVP holders', '只招公民/PR，LTVP 不一定收'));
-      if (d.tg.type === 'trk' && (j.lt || []).includes(d.tg.id)) tags.push(L('recognised by its skills', '按技能认出来的'));
-      if (j.sen && (j.exp == null || j.sen > j.exp)) tags.push(L('senior title: counted as ' + j.sen + '+ yr', '职级偏高：按 ' + j.sen + ' 年以上经验算'));
-      const needs = [...(r.needL || []).map((l) => L('needs ', '要') + langName(l)), ...j.certs.slice(0, 2).map(certName)];
-      const sk = j.sk.length ? `${r.m || 0}/${j.sk.length} ${L('tags', '项')}` : '', ad = `<a href="${esc(MCF_JOB + j.uuid)}" target="_blank" rel="noopener">${R.cit ? t('open') : L('the ad', '看原广告')}</a>`;
-      return `<tr><td><span class="tag ${k[0]}">${esc(L(k[1], k[2]))}</span> <span class="jt">${esc(j.t)}</span><br><span class="small mute">${esc(j.co)}${tags.length ? ' · ' + esc(tags.join(' · ')) : ''}</span>${j.flags & FL.HIDDENCO ? '' : '<br>' + reviewLinks(j.co)}</td><td class="n">${fmt(j.mn)}–${fmt(j.mx)}${r.epOk ? `<br><span class="tag t-ok">${L('enough for an EP', '够办 EP')}</span>` : R.ltvp && (j.flags & FL.LTVPOK) ? `<br><span class="tag t-ok">${L('takes LTVP', '接受 LTVP')}</span>` : ''}</td><td class="n">${j.exp == null ? '—' : j.exp + L(' yr', ' 年')}</td><td class="small">${esc(sk)}${needs.length ? '<br><span class="need">' + esc(needs.join(', ')) + '</span>' : ''}</td><td class="small">${esc(agoDay(j.posted))}</td><td>${R.cit ? ad + fbBtns(j.uuid) : elsewhere(j) + `<br><span class="small">${ad}</span>`}</td></tr>`;
-    }).join('') : `<tr><td colspan="6">${L('None you could apply for in this direction.', '这个方向暂时没有你能投的职位。')}</td></tr>`) + '</tbody></table></div>' +
-    (rows.length > shown.length ? `<button class="more" type="button" data-more="${esc(d.tg.key)}">${esc(L(`Show 30 more (${fmt(rows.length - shown.length)} left)`, `再显示 30 个（还有 ${fmt(rows.length - shown.length)} 个）`))}</button>` : '');
-}
-function dirBody(d, sc) {
-  const scen = sc === R.now ? 'now' : 'after', mitb = d.tg.type === 'trk';
-  // a direction that can be picked but isn't: offer to switch the whole page to it
-  const sw = R.focus && d !== R.focus && R.picks.includes(d) ? `<p><button type="button" class="pick" data-dir="${esc(d.tg.key)}">${esc(L(`Switch the page to ${dirName(d)}`, `整页换成「${dirName(d)}」`))}</button></p>` : '';
-  const {rows: jobs, left} = openList(d, scen), ints = internRows(d), all = {jobs, ints, left, both: [...ints, ...jobs.filter((r) => SITE_OK.includes(r.k))]}, c = scen === 'now' ? d.n : d.a;
-  const how = R.cit ? '' : `<p class="small mute">${esc(L('Most of these come from the government portal, where only citizens and PRs can press Apply. Use the links in each row to find the same job on JobStreet, LinkedIn or the company\'s site. If it is on none of them, it was only put on the portal: write to the company, or to the e-mail address in the advert.', '名单里大部分来自政府招聘网，那边的"申请"按钮只有公民和 PR 能用。点每行的链接，在 JobStreet、LinkedIn 或公司官网找同一个岗位投。都搜不到，就是它只登了政府网：直接写邮件给公司，广告里写了邮箱的就发到那里。'))}</p>`;
-  return sw + grpChips(all.both) + how + (mitb ? internTable(d, all) + programmes() : '') + jobTable(d, all, scen) + extLinks(d) + firmList()
-    + `<details class="mk" data-mk="${esc(d.tg.key)}"${ui.open.has('mk:' + d.tg.key) ? ' open' : ''}><summary>${esc(L(`The whole market: ${fmt(d.idx.length)} ads of any employer${d.med ? `, median pay S$${fmt(d.med)}` : ''}; ${fmt(c.fit + c.stretch)} within your reach`, `看行情：什么公司都算，同类广告 ${fmt(d.idx.length)} 个${d.med ? `，中位月薪 S$${fmt(d.med)}` : ''}，对得上你的 ${fmt(c.fit + c.stretch)} 个`))}</summary><p class="small mute">${esc(L('Agencies and other industries included. Use it to see what this work pays.', '猎头和别的行业也在里面，用来看工资。'))}</p>${marketTable(d, sc)}</details>`;
-}
-function renderJobs() {
-  const {plan, ranked, now, after, auto, missing} = R;
-  const sc = ui.scen === 'now' ? now : after;
-  const foc = R.focus, dn = foc ? dirName(foc) : '';
-  $('jobs-h').textContent = L('Open today', '今天在招的') + (foc ? L(`: ${dn}`, `：${dn}`) : '');
-  $('jobs-lead').textContent = !plan ? '' : L('Only banks, branches of foreign banks, payment firms, securities and fund houses, and corporate-service firms. Technology giants, the Big Four, agencies and jobs paid by sales are left out.', '只列银行、外国银行分行、支付、证券基金和公司服务。科技大厂、四大、猎头，还有背业绩、拿提成的岗位都去掉了。');
-  $('jobscen').hidden = true;
-  $('jobmiss').hidden = !missing.length;
-  if (missing.length) $('jobmiss').textContent = L(`Not found among the jobs MITB leads to: ${missing.join(', ')}. Check the links under each direction.`, `MITB 对口的行业里没找到：${missing.join('、')}。可以点每个方向下面的链接去搜。`);
-  // the picked direction is open; the others wait in a fold
-  if (foc && ui.focusSeen !== foc.tg.key) { ui.open.add(foc.tg.key); ui.focusSeen = foc.tg.key; }
-  const rest = foc ? ranked.filter((d) => d !== foc) : [];
-  const dirRow = (d) => {
-    const c = sc === now ? d.n : d.a, open = ui.open.has(d.tg.key), oth = d.oth[sc === now ? 'now' : 'after'];
-    const ni = internRows(d).length, meta = [
-      L('Internships ', '实习 ') + `<strong>${fmt(ni)}</strong>`, L('Jobs open to you ', '你能投的正职 ') + `<strong>${fmt(oth)}</strong>`,
-      d.med ? L('Median pay in all ads ', '全部广告的中位月薪 ') + `<strong>S$${fmt(d.med)}</strong>` : '',
-      d.tops.length ? L('Hiring now: ', '正在招的有：') + esc(d.tops.join(ZH() ? '、' : ', ')) : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
-    return `<details class="dir" data-key="${esc(d.tg.key)}"${open ? ' open' : ''}><summary><span class="nm">${esc(d.tg.label)}</span><span class="tag ${d.label[0]}">${esc(d.label[1])}</span><span class="dm">${meta}</span></summary><div class="body">${open ? dirBody(d, sc) : ''}</div></details>`;
-  };
-  $('dirlist').innerHTML = !ranked.length ? `<p class="mute">${L('No jobs found in this programme\'s industries today.', '今天这个项目对口的行业里没有找到职位。')}</p>`
-    : (foc ? [foc] : ranked).map(dirRow).join('') + (rest.length ? `<details class="rest"${ui.open.has('rest') ? ' open' : ''}><summary>${esc(L(`Other directions (${rest.length})`, `别的方向（${rest.length} 个）`))}</summary>${rest.map(dirRow).join('')}</details>` : '');
-  const restEl = document.querySelector('#dirlist details.rest');
-  if (restEl) restEl.addEventListener('toggle', () => { if (restEl.open) ui.open.add('rest'); else ui.open.delete('rest'); });
-  document.querySelectorAll('#dirlist details.dir').forEach((el) => el.addEventListener('toggle', () => {
-    const key = el.dataset.key, d = R.ranked.find((x) => x.tg.key === key);
-    if (el.open) { ui.open.add(key); const b = el.querySelector('.body'); if (d && !b.innerHTML) b.innerHTML = dirBody(d, ui.scen === 'now' ? R.now : R.after); } else ui.open.delete(key);
-  }));
-  document.querySelectorAll('#dirlist details.mk').forEach((el) => el.addEventListener('toggle', () => { if (el.open) ui.open.add('mk:' + el.dataset.mk); else ui.open.delete('mk:' + el.dataset.mk); }));
-  $('jobsort').hidden = true;
-  $('srcnote').textContent = R.cit ? t('srcNote') : t('srcNotePass');
-  const sites = OTHER ? (OTHER.sources || []).filter((x) => x.n > 0).length : 0;
-  $('othlead').innerHTML = esc(L(`Read by itself every day: the government portal (${hm(J.updated)}) and the own sites of ${sites} payment and trading firms.`, `每天自动读：政府招聘网（${hm(J.updated)}），和 ${sites} 家支付、交易公司的官网。`));
-}
+//@@ mitb.js goes here
 
 // ---------- render: skills ----------
 function skillStats(key) {
@@ -1525,60 +1328,20 @@ function vocStats(d) {
 function trackSkills(d) {
   const k = d.tg.id, have = R.have || (R.have = haveSkills()), teach = new Set(SKILLS.TEACH[k] || []), st = vocStats(d), base = new Map(((LEARN && LEARN.tops && LEARN.tops[k]) || []).map((x) => [x[0], x[2] / 100]));
   // the skills that set this track's ads apart from all other ads (worked out every day), and what you already have
-  const ok = (key, w) => !SOFT.has(key) && (k === 'fta' || !TOPIC.has(key)) && (k === 'fta' || k === 'cyb' || !['risk', 'comp'].includes(key)) && (base.size ? base.has(key) || (have.has(key) && w >= 0.1) : w >= 0.06);
+  const ok = (key, w) => !SOFT.has(key) && (k === 'fta' || (!TOPIC.has(key) && !['risk', 'comp'].includes(key))) && (base.size ? base.has(key) || (have.has(key) && w >= 0.1) : w >= 0.06);
   const list = st.list.filter(([key, w]) => w >= 0.03 && ok(key, w)).map(([key, w]) => ({key, w, sets: base.has(key), kind: have.has(key) ? 'have' : teach.has(key) ? 'teach' : 'self'}));
   return {...st, list, gaps: list.filter((x) => x.kind !== 'have' && x.w >= 0.08).sort((a, b) => (b.w * (b.sets ? 1.5 : 1)) - (a.w * (a.sets ? 1.5 : 1)))};
 }
-function renderTrackSkills(d) {
-  const tk = d.tg.tk, x = trackSkills(d), st = skillStats(d.tg.key), {u} = R, chip = {have: `<span class="have">${L('have', '已具备')}</span>`, teach: `<span class="tag t-mute">${L('taught in the track', '课上会教')}</span>`, self: `<span class="need">${L('learn it yourself', '要自己补')}</span>`};
-  $('skillchips').innerHTML = '';
-  $('core').innerHTML = `<p>${esc(L(`What this track teaches (SMU core courses): ${tk.core.join(', ')}. Every track also starts with ${TRK.TRACK_FACTS.common.join(', ')}.`, `这个方向会教你的（SMU 官网的核心课）：${tk.core.join('、')}。五个方向都要先上：${TRK.TRACK_FACTS.common.join('、')}。`))}</p>`;
-  $('skills-lead').textContent = L(`${dirName(d)}: how many of today's adverts ask for each skill (${fmt(x.nm)} on the market, ${fmt(x.nc)} on company sites).`, `${dirName(d)}：今天的广告里，要每样技能的占多少（市场广告 ${fmt(x.nm)} 个，公司官网 ${fmt(x.nc)} 个）。`);
-  const row = (name, share, mark) => `<div class="skr"><span>${esc(name)} ${mark}</span><div class="bar"><i style="width:${Math.round(share * 100)}%"></i></div><span class="small n">${Math.round(share * 100)}%</span></div>`;
-  const certs = st.ce.slice(0, 8).filter(([, c]) => c / Math.max(1, st.n) >= 0.01), langs = st.la.slice(0, 6);
-  $('skillbody').innerHTML = x.list.length ? `<div class="sk"><div><h3>${L('Skills', '技能')}</h3>${x.list.slice(0, 18).map((r) => row(skName(r.key), r.w, chip[r.kind])).join('')}</div>
-    <div><h3>${L('Certificates mentioned', '提到的证书')}</h3>${certs.map(([c, n]) => row(certName(c), n / st.n, u.certs.has(c) ? chip.have : '')).join('') || `<p class="mute small">${L('Few jobs here mention certificates.', '这个方向很少提到证书。')}</p>`}
-    <h3>${L('Languages asked for', '要求的语言')}</h3>${langs.map(([l, n]) => row(langName(l), n / st.n, u.langs.has(l) ? chip.have : `<span class="need">${L('to learn', '要补')}</span>`)).join('') || `<p class="mute small">${L('No other language asked for beyond English.', '除英语外没有特别要求其他语言。')}</p>`}</div></div>` : `<p class="mute">${L('No open jobs in this direction today.', '这个方向今天没有开放职位。')}</p>`;
-  const self = x.gaps.filter((g) => g.kind === 'self').slice(0, 5), teach = x.gaps.filter((g) => g.kind === 'teach').slice(0, 5), pcw = (g) => Math.round(g.w * 100);
-  const cg = certs.filter(([c, n]) => !u.certs.has(c) && n / st.n >= 0.05).slice(0, 2);
-  R.gaps = [...self.map((g) => ({name: skName(g.key), where: [L(`asked for by ${pcw(g)}% of the ads`, `${pcw(g)}% 的广告要`)]})), ...cg.map(([c, n]) => ({name: certName(c), where: [L(`mentioned by ${pc(n, st.n)}% of the ads`, `${pc(n, st.n)}% 的广告提到`)], cert: true})), ...teach.map((g) => ({name: skName(g.key), where: [L(`asked for by ${pcw(g)}% of the ads`, `${pcw(g)}% 的广告要`)], taught: true}))];
-  const li = (g, i) => `<div class="gap"><b class="nm">${i + 1}</b><div><b>${esc(g.name)}</b>${g.cert ? ` <span class="tag t-amb">${L('certificate', '证书')}</span>` : ''} <span class="small mute">${esc(g.where.join(ZH() ? '，' : ', '))}</span></div></div>`;
-  const own = R.gaps.filter((g) => !g.taught), inC = R.gaps.filter((g) => g.taught);
-  $('gaps').innerHTML = (own.length ? `<p class="small"><b>${L('The courses don\'t focus on these: learn them yourself before you start', '课上不专门教，入学前自己先补')}</b></p>${own.map(li).join('')}` : `<p class="mute">${L('You already list what these jobs ask for most, apart from what the courses teach.', '除了课上会教的，这些职位最常要的技能你都有了。')}</p>`)
-    + (inC.length ? `<p class="small" style="margin-top:12px"><b>${L('The track teaches these: a head start makes the first term easier', '这个方向课上会教，先学一点第一学期会轻松些')}</b></p>${inC.map(li).join('')}` : '');
-}
 function renderSkills() {
-  const {u, ranked} = R;
-  if (R.focus && R.focus.tg.type === 'trk') { renderTrackSkills(R.focus); return; }
-  $('core').innerHTML = '';
-  if (!ranked.length) { $('skillchips').innerHTML = ''; $('skillbody').innerHTML = ''; $('gaps').innerHTML = ''; $('skills-lead').textContent = L('Add a direction to see what employers ask for.', '加了方向后，这里显示雇主要求的技能。'); return; }
-  const foc = R.focus;
-  if (foc) ui.skillT = foc.tg.key;
-  if (!ui.skillT || !ranked.some((d) => d.tg.key === ui.skillT)) ui.skillT = ranked[0].tg.key;
-  $('skillchips').innerHTML = foc ? '' : ranked.map((d) => `<button type="button" class="chip" data-t="${esc(d.tg.key)}" aria-pressed="${ui.skillT === d.tg.key}">${esc(d.tg.label)}</button>`).join('');
-  const st = skillStats(ui.skillT);
-  const lab = ranked.find((d) => d.tg.key === ui.skillT).tg.label;
-  $('skills-lead').textContent = L(`${lab}: share of the ${fmt(st.n)} open jobs that list each skill (employer tags), certificate or language (from the job descriptions). Ticked ones are yours.`,
-    `${lab}：统计了 ${fmt(st.n)} 个开放职位，下面是各项技能（雇主勾选的标签）、证书和语言（从职位描述识别）出现的比例。标了"已具备"的是你会的。`);
-  const row = (name, share, mark, red) => `<div class="skr"><span>${esc(name)} ${mark}</span><div class="bar"><i style="width:${Math.round(share * 100)}%;${red ? 'background:var(--claret)' : ''}"></i></div><span class="small n">${Math.round(share * 100)}%</span></div>`;
-  const haveM = `<span class="have">${L('have', '已具备')}</span>`, needM = `<span class="need">${L('to learn', '要补')}</span>`;
-  const skills = st.sk.slice(0, 24).filter(([, c]) => c / Math.max(1, st.n) >= 0.02);
-  const certs = st.ce.slice(0, 8).filter(([, c]) => c / Math.max(1, st.n) >= 0.01);
-  const langs = st.la.slice(0, 6);
-  $('skillbody').innerHTML = st.n ? `<div class="sk"><div><h3>${L('Skills (employer tags)', '技能（雇主勾选的标签）')}</h3>${skills.map(([s, c]) => row(J.skills[s], c / st.n, u.have[s] ? haveM : needM)).join('') || `<p class="mute">—</p>`}</div>
-    <div><h3>${L('Certificates mentioned', '提到的证书')}</h3>${certs.map(([c, n]) => row(certName(c), n / st.n, u.certs.has(c) ? haveM : '')).join('') || `<p class="mute small">${L('Few jobs here mention certificates.', '这个方向很少提到证书。')}</p>`}
-    <h3>${L('Languages asked for', '要求的语言')}</h3>${langs.map(([l, n]) => row(langName(l), n / st.n, u.langs.has(l) ? haveM : needM, !u.langs.has(l))).join('') || `<p class="mute small">${L('No other language asked for beyond English.', '除英语外没有特别要求其他语言。')}</p>`}</div></div>` : `<p class="mute">${L('No open jobs in this direction today.', '这个方向今天没有开放职位。')}</p>`;
-  // what to learn first: in the picked direction, or across the top three, weighted by their size
-  const top = (foc ? [foc] : ranked.slice(0, 3)).map((d) => [d, skillStats(d.tg.key)]);
-  const tot = top.reduce((s, [, x]) => s + x.n, 0) || 1;
-  const agg = new Map();
-  for (const [d, x] of top) for (const [s, c] of x.sk.slice(0, 80)) { if (u.have[s] || GENERIC.has(SKN[s])) continue; const a = agg.get(s) || {w: 0, where: []}; a.w += c / tot; if (c / x.n >= 0.08) a.where.push(`${d.tg.label} ${pc(c, x.n)}%`); agg.set(s, a); }
-  const gaps = [...agg].sort((a, b) => b[1].w - a[1].w).slice(0, 8).filter(([, a]) => a.w >= 0.03);
-  const cg = new Map();
-  for (const [d, x] of top) for (const [c, n] of x.ce) { if (u.certs.has(c)) continue; const a = cg.get(c) || {w: 0, where: []}; a.w += n / tot; if (n / x.n >= 0.05) a.where.push(`${d.tg.label} ${pc(n, x.n)}%`); cg.set(c, a); }
-  const certGaps = [...cg].sort((a, b) => b[1].w - a[1].w).slice(0, 3).filter(([, a]) => a.w >= 0.03);
-  R.gaps = [...gaps.map(([s, a]) => ({name: J.skills[s], where: a.where})), ...certGaps.map(([c, a]) => ({name: certName(c), where: a.where, cert: true}))];
-  $('gaps').innerHTML = R.gaps.length ? R.gaps.map((g, i) => `<div class="gap"><b class="nm">${i + 1}</b><div><b>${esc(g.name)}</b>${g.cert ? ` <span class="tag t-amb">${L('certificate', '证书')}</span>` : ''} <span class="small mute">${g.where.length ? esc(L('Asked in: ', '出现在：') + g.where.join(ZH() ? '，' : ', ')) : ''}</span></div></div>`).join('') : `<p class="mute">${L('You already list the skills these jobs ask for most.', '这些方向最常要求的技能你都填了。')}</p>`;
+  const d = R.focus, x = trackSkills(d), st = skillStats(d.tg.key), {u} = R, chip = {have: `<span class="have">${L('have', '已会')}</span>`, teach: `<span class="tag t-mute">${L('taught', '课上教')}</span>`, self: `<span class="need">${L('learn it yourself', '要自己补')}</span>`};
+  $('skills-h').textContent = L(`What employers ask for: ${sName(d)}`, `要会什么：${sName(d)}`);
+  $('skills-lead').textContent = L(`The share of today's adverts that ask for each skill (${fmt(x.nm)} on the market, ${fmt(x.nc)} on company sites), read from the advert's text.`, `今天的广告里，要每样技能的占多少（市场广告 ${fmt(x.nm)} 个，公司官网 ${fmt(x.nc)} 个），是读广告正文数出来的。`);
+  const row = (name, share, mark) => `<div class="skr"><span>${esc(name)} ${mark}</span><div class="bar"><i style="width:${Math.round(share * 100)}%"></i></div><span class="small n">${Math.round(share * 100)}%</span></div>`;
+  const certs = st.ce.slice(0, 6).filter(([, c]) => c / Math.max(1, st.n) >= 0.01), langs = st.la.slice(0, 4).filter(([, c]) => c / Math.max(1, st.n) >= 0.01);
+  $('skillbody').innerHTML = x.list.length ? `<div class="sk"><div><h3>${L('Skills', '技能')}</h3>${x.list.slice(0, 14).map((r) => row(skName(r.key), r.w, chip[r.kind])).join('')}</div>
+    <div><h3>${L('Certificates mentioned', '提到的证书')}</h3>${certs.map(([c, n]) => row(certName(c), n / st.n, u.certs.has(c) ? chip.have : '')).join('') || `<p class="mute small">${L('Few jobs here mention certificates.', '很少提到证书。')}</p>`}
+    <h3>${L('Languages asked for', '要求的语言')}</h3>${langs.map(([l, n]) => row(langName(l), n / st.n, u.langs.has(l) ? chip.have : '')).join('') || `<p class="mute small">${L('No other language asked for beyond English.', '除英语外没有特别要求其他语言。')}</p>`}</div></div>` : `<p class="mute">${L('No open jobs in this track today.', '这个方向今天没有开放职位。')}</p>`;
+  R.gaps = x.gaps.filter((g) => g.kind === 'self').slice(0, 4).map((g) => ({name: skName(g.key)}));
 }
 
 // ---------- render: visa ----------
@@ -1623,7 +1386,7 @@ function renderVisa() {
   $('visacmp').innerHTML = card(L('Applying now', '现在直接找'), ageNow, c2.pts, now, ltvpNow ? L('One-year job-search LTVP possible if you just graduated here (no work on it)', '刚在这里毕业的话可申请一年找工作的 LTVP（不能用它工作）') : L('No job-search LTVP: short visits or remote search', '没有找工作的 LTVP，只能短期访问或在国外远程找')) +
     (plan ? card(L(`After ${plan.prog.uni} ${plan.prog.code || L('master\'s', '硕士')} (${ym(R.grad)})`, `读完 ${plan.prog.uni} ${plan.prog.code || '硕士'}（${ym(R.grad)}）`), gradAge, afterPts, after, L('Up to 1 year job-search LTVP (no work on it)', '可申请最长一年找工作的 LTVP（不能用它工作）')) : '');
   const epShare = after.cnt.ok ? pc(after.cnt.epOk, after.cnt.ok) : 0, foc = R.focus;
-  if (foc) $('visa-lead').textContent += L(` The job counts below are for ${dirName(foc)} only.`, `下面的职位数只算「${dirName(foc)}」方向。`);
+  if (foc) $('visa-lead').textContent += L(` The job counts below are for ${sName(foc)} only.`, `下面的职位数只算「${sName(foc)}」方向。`);
   const folk = after.sc.epFolk;
   $('visanotes').innerHTML = isLtvp(p) ? `<p>${esc(L('With an LOC the pass rules don\'t apply, so the job counts include every job open to LTVP holders, whatever it pays. A master\'s still helps through the degree itself, internships and being here for interviews.', '凭 LOC 上班不受准证规则限制，所以职位数包括所有对 LTVP 开放的职位，不看工资。读硕士的作用主要是学历本身、实习和人在新加坡方便面试。'))}</p>` : `<p>${esc(folk ? L(`A master's from any of Singapore's six public universities is on MOM's 20-point list (Group A), so the degree score goes from ${c2.pts} to 20. With today's jobs, ${epShare}% of what you could apply for after the master's pays S$${fmt(EP_FOLK)} or more, which is enough for an EP if you find the job within a year of graduating. Later, or for other jobs, an S Pass is the usual route.`,
     `新加坡六所公立大学的硕士都在 MOM 20 分名单上（A 组），读完后学历分从 ${c2.pts} 分升到 20 分。按今天的职位，读完后你能投的职位里有 ${epShare}% 月薪在 S$${fmt(EP_FOLK)} 以上，毕业一年内找到这样的工作就能办 EP；之后再找或其他工作，一般走 S Pass。`)
@@ -1686,14 +1449,6 @@ function saveCtx(progs) {
     const tk = R.suit ? Object.fromEntries(R.dirs.filter((d) => d.tg.type === 'trk').map((d) => [d.tg.id, [d.oth.after, d.idx.length, d.med, Math.round(d.real * 10) / 10]])) : null;
     localStorage.setItem('sg-report-ctx', JSON.stringify({at: Date.now(), progs: out, tk, taste: R.suit ? tasteTracks() : null, rtw: P.rtw}));
   } catch (e) { /* storage full or private mode */ }
-}
-function renderProgs() {
-  const x = R.plan; renderAdm(); saveCtx(R.progs); if (!x) { $('proglist').innerHTML = ''; return; }
-  const pr = x.prog, ch = x.chance ? CHANCE[x.chance] : null, u = safeUrl(pr.url), row = (k, v) => (v ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : '');
-  $('proglist').innerHTML = `<dl class="kv2">${[row(L('Tuition', '学费'), `S$${fmt(pr.fee)}${pr.fee_year ? ` <span class="mute small">(${esc(pr.fee_year)})</span>` : ''}`), row(L('Length', '时长'), esc(L('12 or 16 months full-time, at the same tuition. This page plans with 16', '全日制 12 或 16 个月，学费一样。这里按 16 个月算')) + ` · <a href="prep.html#s-len">${L('why', '为什么')}</a>`),
-    row(L('Applications', '申请时间'), esc(applyLine(pr))), row(L('Test', '考试'), esc(L('GMAT, GRE or the SMU Admissions Test', 'GMAT、GRE 或 SMU 自己的入学考试')) + ` · <a href="test.html">${L('practise for it', '练习')}</a>`),
-    row(L('Admission chance', '录取把握'), `${ch ? `<span class="tag ${ch[0]}">${esc(L(ch[1], ch[2]))}</span> ` : ''}${esc(needText(x) || L('enter your grades above', '在上面填成绩后显示'))}`), row(L('Graduates', '毕业生'), pr.emp == null ? '' : esc(L(`Class of 2025: ${pr.emp}% employed, ${pr.sg_share}% of them in Singapore`, `2025 届：就业率 ${pr.emp}%，其中 ${pr.sg_share}% 在新加坡工作`)))].join('')}</dl>
-    <p class="small">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${L('Programme page', '项目官网')}</a> · ` : ''}<a href="${TRK.TRACK_FACTS.report}" target="_blank" rel="noopener">${L('Employment report', '就业报告')}</a></p>`;
 }
 
 // ---------- render: money ----------
@@ -1778,54 +1533,43 @@ function renderMoney() {
 
 // ---------- notes ----------
 // what the daily learning step did today, with its own check
+// what the site's own machine learning did, with its exam
 function learnNote() {
-  const c = LEARN && LEARN.checks, tracks = TRK.MITB_TRACKS, sum = (s) => tracks.reduce((n, t0) => n + ((c[t0.k] || {})[s] || {add: 0}).add, 0), rs = c ? tracks.flatMap((t0) => ['m', 'c'].map((s) => ((c[t0.k] || {})[s] || {}).right)).filter((x) => x != null) : [];
-  const today = !c || !rs.length ? '' : L(` Today (${LEARN.date}) ${Math.min(...rs)}–${Math.max(...rs)}% of the ads it pointed at in the check were known jobs of that track, and it added ${fmt(sum('m'))} portal ads and ${fmt(sum('c'))} company-site jobs whose titles don't show the track.`, `今天（${LEARN.date}）自测，它指出来的广告里有 ${Math.min(...rs)}–${Math.max(...rs)}% 是已知的那个方向；另外认出了 ${fmt(sum('m'))} 个市场广告和 ${fmt(sum('c'))} 个官网职位，名称上看不出方向。`);
-  return L(`What the page learns by itself (plain code on GitHub, no AI service and no cost): (1) every day it trains small statistical models from scratch on all the day's adverts: titles are hidden, and from the skills asked for they learn what each MITB track's jobs look like, then find such jobs under titles that don't show it. The models are tested on adverts they have never seen, and one that is right less than 70% of the time is not used that day.${today} (2) It writes down each track's figures every day and shows how they move. (3) It learns from the jobs you mark "Suits me" or "Not for me" and the ones you open, and re-sorts the list and the suggested tracks; this stays in your browser. (4) Before each update goes online a program opens the site in a real browser as seven made-up people and clicks every direction; if a page doesn't open, a click changes nothing or a figure is missing, the update is held back and the previous version stays. It does not invent new functions by itself.`,
-    `网站自己会学的（都是 GitHub 上的普通代码，不用 AI 服务，不花钱）：①每天用当天全部广告从头训练一组小模型：先把职位名称藏起来，只看广告要什么技能，学会每个 MITB 方向的职位长什么样，再去找名称上看不出来、但要的技能一样的职位。模型先拿没见过的广告考试，对的不到 70%，当天就不用。${today}②每天记录每个方向的数字，显示涨跌。③你标"合适""不合适"、点开过哪些职位，它会学你的口味，重排清单和推荐的方向；这部分只存在你的浏览器里。④每次更新上线前先自己检查：程序用真的浏览器打开网页，假扮七个不同的人，把每个方向都点一遍；打不开、点了没变化、数字缺了，就不上线，继续用上一版。新的功能它不会自己发明，要改代码。`);
+  const e = LEARN && LEARN.exam, m = (d) => (e && e[d]) || null, f = m('fta'), a = m('dsa');
+  const now = !f || !a ? '' : L(` In the exam it was right about ${f.right}% of the adverts it called FTA work and found ${f.found}% of them all; for DA ${a.right}% and ${a.found}%. Going by the titles alone gives ${f.title[0]}% and ${f.title[1]}%, and ${a.title[0]}% and ${a.title[1]}%.`, `考试成绩：它说是 FTA 的，${f.right}% 真的是；真是 FTA 的，它找出了 ${f.found}%。DA 是 ${a.right}% 和 ${a.found}%。只看职位名称的话，FTA 是 ${f.title[0]}% 和 ${f.title[1]}%，DA 是 ${a.title[0]}% 和 ${a.title[1]}%。`);
+  return L(`The site's own machine learning (plain code on GitHub, no AI service, no cost): ${LEARN && LEARN.n ? fmt(LEARN.n) : 'about 3,400'} adverts were read and labelled by hand. Every day a statistical model is trained on them from scratch, reads the text of every new advert and says what kind of work it is.${now} It is always examined on adverts it has never seen. It also tries to learn from the new adverts it is sure about${LEARN && LEARN.more ? ` (${fmt(LEARN.more)} so far)` : ''}, and keeps what it learned only when the exam goes at least as well. Your marks "Suits me" and "Not for me" re-sort the lists in your browser only. Before an update goes online, a program opens the site in a real browser as several made-up people and clicks through it; if something is broken, the previous version stays.`,
+    `网站自己的机器学习（GitHub 上的普通代码，不用 AI 服务，不花钱）：先人工读了 ${LEARN && LEARN.n ? fmt(LEARN.n) : '约 3,400'} 条广告，一条条标好是什么工作。每天用它们从头训练一个统计模型，再让模型读完每条新广告的正文，判断是哪种工作。${now}考的都是它没见过的广告。它还会拿有把握的新广告继续学${LEARN && LEARN.more ? `（已经学了 ${fmt(LEARN.more)} 条）` : ''}，考试不比原来差才留下。你标的"合适""不合适"只在你的浏览器里重排清单。每次更新上线前，程序会用真的浏览器假扮几个不同的人点一遍，坏了就不上线，继续用上一版。`);
 }
 function renderNotes() {
-  const gone = J && J.salesGone ? J.salesGone.size : 0;
-  const a = (u, tx) => `<a href="${u}" target="_blank" rel="noopener">${tx}</a>`;
+  const gone = J && J.salesGone ? J.salesGone.size : 0, dg = J && J.dupGone ? J.dupGone.size : 0, gg = J && J.ghostGone ? J.ghostGone.size : 0, a = (u, tx) => `<a href="${u}" target="_blank" rel="noopener">${tx}</a>`;
+  const MOM = 'https://www.mom.gov.sg/passes-and-permits/';
   const items = ZH() ? [
-    `职位：MyCareersFuture（新加坡政府招聘网）。GitHub Actions 每天完整扫描一次；网站主人点"刷新数据"会马上抓一次新职位，抓取所有 Fresh/entry level、Junior Executive、Executive、Professional 级别、月薪上限至少 3,600 新元、经验要求不超过 3 年的全职/长期/合同职位；去掉实习、兼职和佣金制代理岗位。技能来自雇主勾选的标签，语言、证书、"只招公民/PR"、是否接受 LTVP、是否办签证从职位描述按关键词识别。`,
-    `去掉的销售岗位：卖理财、投资、保险产品的岗位（包括银行的理财经理、个人银行客户经理和财务顾问公司的各种"顾问"），房贷和房产销售，以及靠佣金、"活动推广/路演"批量招人的直销岗位。按职位名称、职位描述（比如"做自己的老板""佣金制""客户资源提供"、理财顾问执照考试 RES5/M9）和公司判断：一家公司有 4 个以上广告，其中 40% 以上是这类岗位，或 60% 以上是这类岗位加上"入门级、包培训、不要经验"的销售/市场广告，或（8 个以上广告时）75% 以上是销售/市场、90% 以上不要经验，就当作直销公司，它的其他广告也一起去掉（招聘中介只去掉它的销售类广告）。现在去掉 ${fmt(gone)} 个。银行的企业/商业客户经理、私人银行、保险公司的运营、理赔、核保，以及普通的 B2B 销售岗位都保留。`,
-    `为什么政府网站 MyCareersFuture 只用来看行情：在那里点"申请"要用 Singpass，只有公民和 PR 能申请，那里的广告多数最后也招了本地人（金融业八成以上员工是本地人，${a('https://www.mas.gov.sg/news/parliamentary-replies/2025/oral-reply-to-parliamentary-question-on-talent-shortage-in-the-financial-sector', '金管局 2025 年 3 月')}）。但它对外国人仍有参考价值：公司要给外国人办 EP 或 S Pass，必须先在那里登满 14 天广告，招新加坡大学的外国毕业生也一样（${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/consider-all-candidates-fairly', 'MOM 公平考量框架')}；10 人以下公司、月薪 22,500 新元以上等可豁免）。所以各方向职位多不多、工资多少、哪些公司在招，看它最全；投简历要去别处。你选了公民/PR 身份的话，它就是主要的职位清单。`,
-    `公司官网的职位：每天自动读一次各公司公开的招聘接口（Greenhouse、Lever、Ashby、SmartRecruiters、Workable），连广告正文一起读，认出要求几年经验、是不是只招公民/PR、写没写不办准证或可以办准证、要不要会中文等。写明只招本地人或不办准证的，对需要准证的人不显示。没写清楚的认不出来，投之前自己再看一眼广告。DBS、渣打、汇丰、TikTok、Shopee、四大这些公司没有公开接口，所以给的是它们官网的搜索链接。`,
-    `LinkedIn、JobStreet、Indeed、Glassdoor：没有公开的职位数据接口，条款禁止程序复制它们的广告，也会拦截，所以不抓它们的内容，直接替你打开搜索结果。它们和政府网站的职位不完全一样：2026 年 12 月 26 日在 JobStreet 上抽查 120 个数据、风控、商业分析、AI、网络安全职位，约四成多在政府网站上有同一条广告。每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。`,
-    `MITB 五个方向：按职位名称把职位分到数据、金融科技、数字化转型、人工智能、网络安全，一个职位可以同时属于两个方向（比如数据科学家）。推荐顺序先看留新机会：今天你真能拿到的职位多一倍，加一分半（用最近一周的平均，免得某一天的波动把顺序翻过来），编程差一级，机会只按不到一半算；再看你的本科专业、现在的工作、你选的目标、你在清单上标的"合适／不合适"，最后是 SMU 官方的就业率和年薪。各方向的核心课、就业率和起薪来自 SMU 官网和就业报告。`,
+    `职位从哪来：MyCareersFuture（新加坡政府招聘网），每天完整读一遍，只留要求 3 年以内经验、月薪上限至少 3,600 新元的全职工作；再加支付、交易公司自己官网上的职位。公司要给外国人办准证，必须先在政府网登满 14 天广告（${a(MOM + 'employment-pass/consider-all-candidates-fairly', '人力部')}），所以那里最全；但在那里点"申请"要用 Singpass，只有公民和 PR 能用，外国人要去 JobStreet、LinkedIn 或公司官网投。`,
+    `LinkedIn、JobStreet、Indeed、Glassdoor：没有公开的职位接口，条款禁止程序复制，所以直接替你打开搜索结果。`,
     learnNote(),
-    `"稳投"＝经验要求不超过你的相关经验、学历要求你满足、月薪区间中点不低于你那时年龄的 S Pass 门槛（LTVP 和公民/PR 不看工资）、对你开放（不是只招公民/PR、不是政府部门或法定机构、也不是中介替政府部门招的、没写不担保签证；LTVP 身份：政府部门不算，写"只招公民/PR"、没提 LTVP 的最多算"可以试"；公民/PR 都能投）；只属于工程、建筑、医疗、法律、科研这类行业的职位，要本科是对口专业才算；要专门学历或执照的岗位（按职位名称认），只算给有对应背景的人：程序员、工程师、运维、网络安全、技术支持、测试、数据科学这类技术岗，要理工科或计算机本科，或读计算机、数据科学、人工智能、网络安全、分析、信息系统、工程这类技术硕士；其中专门写软件的（软件工程师、前后端、手机开发、DevOps）要理工科或计算机本科，或读会系统教编程的硕士（计算机、软件、AI、网络安全这类），MITB、商业分析、数据科学、信息系统不算；量化研究、量化交易、量化建模这类要理工科或计算机本科，或读量化金融、金融工程、数学、统计、计算机、AI 这类硕士；实验室、质检、技术员要理科、工科、医科本科或理工科硕士；护士、药剂师、治疗师、医生这类要医科本科；幼儿园老师要教育/幼教背景；社工要社工专业或社工硕士；心理咨询师、心理学家要心理学本科或心理、咨询类硕士；律师要法律学位。商业分析、数据分析、项目、产品、销售、行政、补习老师这类不限背景；"可以试"＝经验差 1 年以内，或要求一门你没填的语言；这些都按关键词识别，点开职位确认。`,
-    `"真实机会"：一个方向的职位里，你毕业后真能投、真能办下工作许可的。一步一步筛：①对你开放：需要准证的，去掉只招公民/PR 的（包括"公民/PR/LTVP"这种名单）、政府部门和法定机构的（基本只招公民/PR；A*STAR、公立医院、大学和理工学院不算在内）、写明不担保签证的；LTVP 只去掉政府机构的，写"只招公民/PR"、没提 LTVP 的算半个；公民/PR 一条都不去掉；②工资够办准证：六所公立大学的硕士按 S$4,000 能办 EP 算，只够 S Pass 的算半个（S Pass 占公司的外籍名额、要交外劳税，很多公司不愿意）；LTVP 和公民/PR 不看工资；③读完后学历、本科背景、经验要求都够得着（要专门学历或执照的岗位只算给有对应背景的人：技术岗要理工科/计算机本科或技术类硕士，本科不对口、只靠硕士够得上的算半个；护士、幼儿园老师、社工、心理咨询师、律师这类要对应专业）；④再打折：写"公民/PR 优先"的，需要准证的算半个、LTVP 算 3/4 个（写了接受 LTVP 的不打折）；要求你不会的语言的算半个；投的人越多分量越低（按每月大约多少人投算，30 人的算半个；人数是 MyCareersFuture 上投的，别的渠道投的看不到）。这是按今天的招聘广告估的，不是被录用的概率。`,
-    `LTVP/LTVP+（配偶是新加坡公民或 PR）：雇主帮你申请 LOC（同意书）就能上班，一般一周左右批，不用 EP 或 S Pass，没有工资门槛，雇主不占外籍名额、不交外劳税；申请或续签 LTVP 时可以一起申请 PLOC（预先批准的 LOC），有了它找到工作直接上班、换工作也不用再申请（记者、编辑等少数职业除外）。选了这个身份：政府机构的职位算不能投；写"只招公民/PR"、没提 LTVP 的算半个（凭 LOC 不占名额、不交外劳税，有的公司会收；也有公司因为拿本地员工补贴、或招聘系统只能选公民/PR 而不收），在职位清单里最多算"可以试"；写"公民/PR 优先"的算 3/4 个；写了接受 LTVP 的不打折。留学生毕业后那一年找工作用的 LTVP 是另一种，不能用来工作。${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM：LTVP 持有人工作')}`,
-    `EP：按在新加坡工作过的人的经验，六所公立大学毕业一年内找到月薪 S$4,000 以上的工作一般能办 EP，网站默认这样算；其他情况按 MOM 门槛算。MOM 官网写的 EP 最低月薪是 2027 年 1 月起 S$6,000（金融业 S$6,600），按年龄递增。${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
-    `签证门槛：2027 年 1 月起新申请的 S Pass 和 EP 最低月薪，23 岁以下为起点，之后按年龄递增；金融业更高。职位分类是"银行与金融"或"保险"、或雇主名字像金融机构的按金融业算，这是近似。${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}、${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP 和 COMPASS')}`,
-    `COMPASS 学历分：MOM 2026 年 11 月发布、2027 年 1 月 1 日起适用的 20 分名单（A 组所有专业、B 组指定专业），其他认可学位 10 分。页面按你输入的校名匹配，分校、其他写法可能匹配不上，可以手动改。${a(S.toptier.src, 'MOM 20 分名单')}`,
-    `毕业后找工作：ICA 批准的高等院校（NUS、NTU、SMU、SUTD、SIT、SUSS、五所理工学院等）毕业生可申请最长一年的 LTVP，不能用它工作。${a('https://www.ica.gov.sg/visitor/studentpass/ihl', 'ICA 院校名单')}`,
-    `资金：存款＝现有存款＋家里支持－一次性费用＋（月收入－月开销）× 汇率 × 工作月数，假设一直工作到入学前一个月；所需资金＝学费＋（生活费－兼职收入）× 月数，换算成你的货币后再加 10% 预留。奖学金、贷款和汇率变化没有算进来。汇率每天从 open.er-api.com 更新，可以自己改。`,
-    `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把你的情况编码进链接，方便在别的设备打开。`,
+    `哪些公司：银行、外国银行分行、支付、证券基金、公司服务排在前面，按公司登记的行业代码分；别的行业只要做的是这几种工作也列出来，标"其他公司"。科技大厂、加密货币大平台、四大、大咨询公司、中介、外包公司不列。`,
+    `去掉的广告：卖理财、保险、房产和拿佣金的销售 ${fmt(gone)} 个，重复的 ${fmt(dg)} 个，长期反复挂的 ${fmt(gg)} 个。规则都在 GitHub 上，每天重算。`,
+    `"你能投"：对你开放（需要准证的人，去掉写明只招公民/PR、不办准证的，也去掉政府部门）、工资够办准证、经验最多差一年、专业对得上。看的是广告上写的字，投之前自己再读一遍。`,
+    `推荐哪个方向：先看今天你真能拿到的职位有多少（投的人多的打折，要很强编程的打更多折），再看你的本科、现在的工作和你标的"合适"，最后才是 SMU 的就业率和年薪。`,
+    `EP：按在新加坡工作过的人的经验，六所公立大学毕业一年内找到月薪 S$4,000 以上的工作就能办，网站按这个算。人力部官网另有自己的最低工资，按年龄递增（${a(MOM + 'employment-pass/eligibility', 'EP')}、${a(MOM + 's-pass/eligibility', 'S Pass')}）。学历分按人力部名单算（${a(S.toptier.src, '名单')}）。`,
+    `LTVP（配偶是公民或 PR）：雇主申请同意书（LOC）就能上班，没有工资门槛。毕业生找工作的那种 LTVP 最长一年，不能用来工作。${a(MOM + 'work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', '人力部')}`,
+    `课程、申请要求、实习规则：SMU 官网和 2026 年课程手册，${MITBX.READ[1]}看的。官网每周自动查一次，内容变了会在"我的简历"那页提醒。`,
+    `钱：存款＋家里支持－一次性费用＋每月结余 × 工作月数，对比学费＋生活费，再加 10% 预留。汇率每天更新，可以自己改。`,
+    `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把它写进链接，方便换设备打开。`,
   ] : [
-    `Jobs: MyCareersFuture, the Singapore government job portal. A GitHub Actions job re-reads everything once a day, and the site owner's Refresh button fetches new postings on demand and keeps every full-time, permanent or contract posting at Fresh/entry, Junior Executive, Executive or Professional level that pays up to at least S$3,600 a month and asks for at most 3 years' experience; internships, part-time and commission-based agent roles are dropped. Skills are the employer's own tags; languages, certificates, "Singaporeans/PR only", LTVP holders welcome and sponsorship are read from the description by keywords.`,
-    `Sales jobs left out: jobs selling wealth, investment or insurance products (including banks' wealth managers and personal bankers and the many "advisers" of financial advisory firms), mortgage and property sales, and direct-sales recruitment that pays by commission or hires in bulk for "events marketing" and roadshows. They are found by title, by the description (e.g. "be your own boss", "commission-based", "leads provided", the RES5 and M9 adviser exams) and by employer: an employer with 4 or more ads counts as a direct-sales outfit when 40% or more of them are such jobs, 60% or more are such jobs or entry-level "training provided, no experience" sales and marketing ads, or (with 8 or more ads) 75% or more are sales or marketing ads and 90% or more ask for no experience; its other ads go too (only the sales-type ads of a recruitment agency). ${fmt(gone)} ads are left out now. Corporate and commercial relationship managers, private banking, insurance operations, claims and underwriting, and ordinary B2B sales jobs stay.`,
-    `Why the government portal MyCareersFuture is used only for market figures: applying there needs Singpass and is open only to citizens and PRs, and most of its ads end up with local hires (over 80% of the financial sector's staff are local, ${a('https://www.mas.gov.sg/news/parliamentary-replies/2025/oral-reply-to-parliamentary-question-on-talent-shortage-in-the-financial-sector', 'MAS, March 2025')}). It still tells a foreigner a lot: an employer must advertise a job there for 14 days before applying for an EP or S Pass, also for foreign graduates of Singapore universities (${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/consider-all-candidates-fairly', 'MOM Fair Consideration Framework')}; firms with fewer than 10 employees and pay of S$22,500 a month or more are exempt). So it is the fullest picture of how many such jobs there are, what they pay and who is hiring, while applications go elsewhere. If you choose citizen or PR, it becomes the main job list.`,
-    `Jobs on company sites: read once a day from the job feeds employers publish (Greenhouse, Lever, Ashby, SmartRecruiters, Workable), including each advert's text: years of experience asked for, citizens/PRs only, no visa sponsorship or sponsorship offered, languages. Ads that say citizens/PRs only or no visa are hidden from people who need a pass. Unclear wording can be missed, so read the advert before applying. DBS, Standard Chartered, HSBC, TikTok, Shopee, the Big Four and others publish no feed, so the page links to the search on their own sites.`,
-    `LinkedIn, JobStreet, Indeed and Glassdoor: they have no public job feed, their terms forbid programs from copying their ads and they block them, so the page opens their live results instead. Their jobs are not all on the government portal: of 120 data, risk, business analysis, AI and cybersecurity jobs checked on JobStreet on 26 December 2026, a little over four in ten had the same ad there. Each employer links to its reviews on Glassdoor, JobStreet and Indeed.`,
-    `MITB's five tracks: jobs are sorted by title into data science, fintech, digital transformation, AI and cybersecurity; a job can belong to two (a data scientist, for example). The suggested order starts from the chance of staying in Singapore: twice as many openings you could really get today are worth a point and a half (averaged over the last week, so one odd day does not turn it around), and each missing level of programming leaves less than half of them; then come your bachelor's field, your work, the goals you picked, the jobs you marked and, as a smaller part, SMU's employment rate and pay. Core courses, employment rates and pay come from SMU's programme page and employment report.`,
+    `Where the jobs come from: MyCareersFuture, the government's job portal, read from end to end every day; kept are full-time jobs that ask for three years of experience or less and pay up to at least S$3,600 a month. Added to them are the jobs on the own sites of payment and trading firms. An employer has to advertise on the portal for 14 days before asking for a foreigner's pass (${a(MOM + 'employment-pass/consider-all-candidates-fairly', 'Manpower Ministry')}), so it is the fullest list; but its Apply button needs a Singpass and is for citizens and PRs, so everyone else applies through JobStreet, LinkedIn or the company's site.`,
+    `LinkedIn, JobStreet, Indeed and Glassdoor have no public job feed and forbid programs from copying their adverts, so the page opens their search results for you.`,
     learnNote(),
-    `"Strong match" = the experience asked for is within your related experience, you meet the education level, the pay midpoint is at least your S Pass minimum at that age (no minimum with an LTVP or as a citizen/PR), and the ad is open to you (not citizens/PRs only, not a ministry or statutory board, no "no visa sponsorship"; with an LTVP, public bodies are not, and ads for citizens/PRs only that don't mention LTVP are "worth a try" at best; citizens and PRs can apply to all); jobs only in engineering, construction, healthcare, legal or laboratory industries count only if your bachelor's is in a matching field; jobs that need a particular degree or licence (read from the title) count only for people with it: technical jobs (programmers, engineers, IT operations, security, support, testing, data science) need a computing, engineering, maths or science bachelor's or a technical master's (computing, data science, AI, cyber security, analytics, information systems, engineering); those that are writing software for a living (software, back-end, front-end and mobile developers, DevOps) need such a bachelor's or a master's that trains programmers (computing, software, AI, cyber security), not MITB, business analytics, data science or information systems; quantitative research, trading and modelling jobs need such a bachelor's or a master's in quantitative finance, financial engineering, mathematics, statistics, computing or AI; lab, quality and technician jobs a science, engineering or health bachelor's or a science or engineering master's; nurses, pharmacists, therapists and doctors a health degree; preschool teachers an education or early-childhood background; social workers a social work degree or master's; counsellors and psychologists a psychology bachelor's or a psychology or counselling master's; lawyers a law degree. Business analyst, data analyst, project, product, sales, admin and tuition jobs are open to any background. "Worth a try" = up to one year short of experience, or the ad asks for a language you didn't list. These are found by keywords; open the ad to check.`,
-    `"Realistic openings": the jobs in a track that a graduate in your situation could really take and get permission to work for. Step by step: (1) open to you: for a work-pass seeker, leaving out ads for citizens/PRs only (including lists like "citizens, PRs and LTVP holders"), government ministries and statutory boards (they hire citizens and PRs; A*STAR, public hospitals, universities and polytechnics are not left out) and ads that say they won't sponsor a pass; with an LTVP only public bodies are left out and ads for citizens/PRs only that don't mention LTVP count half; citizens and PRs keep every ad; (2) pay enough for your pass: S$4,000 for an EP after a master's at one of the six public universities, with S Pass-only pay counted as half (it uses the employer's foreign-worker quota and levy, so many won't); no minimum with an LTVP or as a citizen/PR; (3) within reach after the master's: education, bachelor's background and experience (a technical job that only the master's opens, with a bachelor's in another field, counts half) (jobs that need a particular degree or licence count only for people with it: technical jobs need a computing, engineering, maths or science bachelor's or a technical master's; nurses, preschool teachers, social workers, counsellors and lawyers their own field); (4) weighted: ads that prefer citizens/PRs count half for a work-pass seeker and three quarters with an LTVP (fully if they take LTVP holders), ads in a language you don't have count half, and ads many people apply to count less (about 30 applicants a month counts half; MyCareersFuture only shows applications made through it). It is an estimate from today's ads, not a probability of being hired.`,
-    `LTVP/LTVP+ married to a Singapore citizen or PR: you can work once the employer gets a Letter of Consent (LOC), usually within a week: no EP or S Pass, no salary minimum, and no foreign-worker quota or levy for the employer. When applying for or renewing the LTVP you can also ask for a Pre-approved LOC, which lets you start or change jobs without a new application (a few occupations such as journalist or editor still need an LOC). With this status public bodies count as closed; ads for citizens/PRs only that don't mention LTVP count half (an LOC uses no quota or levy, so some of those employers take LTVP holders, while others need locals for hiring grants or can only pick citizen/PR in their system) and are "worth a try" at best in the job lists; ads that prefer citizens/PRs count three quarters; ads that take LTVP holders count fully. The one-year LTVP graduates can get to look for work is a different pass and does not allow work. ${a('https://www.mom.gov.sg/passes-and-permits/work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'MOM: working on an LTVP')}`,
-    `EP: by default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. Other cases use MOM's minimum. MOM's published EP minimum is S$6,000 from 1 January 2027 (S$6,600 in financial services), rising with age. ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP')}`,
-    `Pass salaries: the S Pass and EP minimums for new applications from 1 January 2027, flat to age 23 and rising with age; financial services is higher. A job counts as financial services when its category is Banking and Finance or Insurance, or the employer looks like a financial firm, which is an approximation. ${a('https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility', 'MOM S Pass')}, ${a('https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility', 'MOM EP and COMPASS')}`,
-    `COMPASS degree points: MOM's list of institutions awarded 20 points (released November 2026, for applications from 1 January 2027): Group A for all faculties, Group B for listed faculties only. Other recognised degrees score 10. The page matches the school name you type; branch campuses and other spellings may not match, so you can override it. ${a(S.toptier.src, 'MOM 20-point list')}`,
-    `Staying after graduation: graduates of ICA-approved institutes of higher learning (NUS, NTU, SMU, SUTD, SIT, SUSS, the five polytechnics and a few others) can apply for a Long-Term Visit Pass of up to a year to look for work; it does not allow work. ${a('https://www.ica.gov.sg/visitor/studentpass/ihl', 'ICA list')}`,
-    `Money: funds = savings + family support − one-off costs + (pay − spending) × exchange rate × months worked, assuming you work until the month before the intake; cost = tuition + (living cost − part-time income) × months, converted to your currency, plus a 10% buffer. Scholarships, loans and exchange-rate moves are not included. Rates update daily from open.er-api.com and you can change them.`,
-    `What you type stays in your browser and is never uploaded. "Copy a link with my answers" puts your situation into a link so you can open it on another device.`,
+    `Which employers: banks, branches of foreign banks, payment firms, securities and funds, and corporate services come first, told apart by their registered industry code; firms of other industries are listed as "other firms" when the work is of one of these kinds. Technology giants, the big crypto platforms, the Big Four, large consultancies, agencies and outsourcers are left out.`,
+    `Adverts left out: ${fmt(gone)} for selling investments, insurance or property or paid by commission, ${fmt(dg)} duplicates and ${fmt(gg)} that are reposted for ever. The rules are on GitHub and are worked out again every day.`,
+    `"Open to you" means: open to people in your situation (for those who need a pass, not citizens/PRs only, not "no sponsorship", not a public body), pay high enough for the pass, at most a year short of experience, and a field that fits. It goes by the words in the advert, so read it before you apply.`,
+    `Which track is suggested: first how many of today's jobs you could really get (crowded ones count less, those for strong programmers much less), then your degree, your work and the jobs you marked, and last SMU's employment rate and pay.`,
+    `EP: the site follows people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year gets one. The Manpower Ministry publishes its own minimum salaries, which rise with age (${a(MOM + 'employment-pass/eligibility', 'EP')}, ${a(MOM + 's-pass/eligibility', 'S Pass')}). Points for the degree follow its list of institutions (${a(S.toptier.src, 'list')}).`,
+    `LTVP, married to a citizen or PR: you can work once the employer has a Letter of Consent, with no salary minimum. The LTVP for graduates looking for work lasts up to a year and does not allow work. ${a(MOM + 'work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'Manpower Ministry')}`,
+    `Courses, entry requirements and internship rules: SMU's website and 2026 course book, read on ${MITBX.READ[0]}. A program checks the page once a week and the CV page says when it has changed.`,
+    `Money: savings plus family support minus one-off costs plus what is left each month, against tuition and living costs with 10% to spare. Exchange rates update daily and you can change them.`,
+    `What you type stays in your browser and is never uploaded. "Copy a link with my answers" puts it into a link so you can open it on another device.`,
   ];
-  const dl = (J && J.dedupeLim) || {rep: 3, age: 120}, dg = J && J.dupGone ? J.dupGone.size : 0, gg = J && J.ghostGone ? J.ghostGone.size : 0;
-  items.splice(2, 0, ZH()
-    ? `去掉的重复广告和长期反复挂的广告（每天自动重算，规则见 lib/dedupe.mjs）：同一段职位描述配同一个职位名称（复制贴、或同一中介替几家客户贴）只算一个；同一家公司同一个职位、工资区间重叠的（重复刊登、或几家中介贴同一个职位）只算一个；同一个发布账号用同一段描述换不同职位名称贴 3 条以上的只留一条。每组保留最新的一条。职位名称括号里的内容会保留（常常是具体方向，比如不同实验室的研究员是不同的职位）。"长期反复挂"＝重新刊登次数超过 95% 的广告、而且至少 ${dl.rep} 次，或者第一次刊登已经超过 95% 的广告、至少 ${dl.age} 天、又重新刊登过 2 次以上：这类多半是常年挂着收简历的广告，不一定真有空缺。这两个门槛每天按当天的数据重新算。现在去掉了 ${fmt(dg)} 个重复广告、${fmt(gg)} 个长期反复挂的广告。`
-    : `Duplicates and long-reposted ads left out (worked out again every day; rules in lib/dedupe.mjs): the same ad text under the same job title (copies, or one agency posting it for several clients) counts once; the same job title at the same employer with overlapping pay (reposts, or several agencies with one role) counts once; three or more ads from one posting account with one text under different titles keep only one. The newest ad of each group stays. Words in brackets in a title are kept (they often name the specialisation, e.g. research fellow posts in different labs are different jobs). "Long-reposted" = reposted more often than 95% of ads and at least ${dl.rep} times, or first posted longer ago than 95% of ads and at least ${dl.age} days ago, and reposted at least twice: these are mostly always-open ads that collect CVs and may not be a real vacancy. Both limits are worked out from each day's data. ${fmt(dg)} duplicates and ${fmt(gg)} long-reposted ads are left out now.`);
   $('notes').innerHTML = items.map((x) => `<li>${x}</li>`).join('');
 }
 
@@ -1875,7 +1619,7 @@ function formSum() { const {p} = R, y = (p.exprel || 0) + (p.expother || 0) + (p
 function render() {
   if (!S || !J) return;
   compute();
-  renderPick(); renderSummary(); renderProgs(); renderJobs(); renderSkills(); renderVisa(); renderMoney(); palRow(); renderNotes(); formSum();
+  renderAdm(); saveCtx(R.progs); renderPick(); renderSummary(); renderPlan(); renderApply(); renderCourses(); renderInterns(); renderJobs(); renderSkills(); renderVisa(); renderMoney(); palRow(); renderNotes(); formSum();
 }
 
 // ---------- hand the money numbers to the owner's own companion page ----------
@@ -1947,9 +1691,6 @@ function fillDatalists() {
   if (!J) return;
   const order = SKFREQ.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]).slice(0, 2500);
   $('skillList').innerHTML = [...order.map(([, i]) => J.skills[i]), ...S.certs.map((c) => c[1])].map((s) => `<option value="${esc(s)}">`).join('');
-  const tc = new Map();
-  for (const j of JOBS) { const k = j.t.toLowerCase().replace(/\s*[-–(|/].*$/, '').trim(); if (k.length > 3 && k.length < 40) tc.set(k, (tc.get(k) || 0) + 1); }
-  $('kwList').innerHTML = [...tc].sort((a, b) => b[1] - a[1]).slice(0, 300).map(([k]) => `<option value="${esc(k)}">`).join('');
 }
 // ---------- Refresh: live data ----------
 const utcDay = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(2020, 0, 1)) / 864e5) : 0; };
@@ -2114,7 +1855,7 @@ async function loadLive(manual) {
   const before = J && J.updated;
   try {
     const [jobs, market, fx, other, learned, interns] = await Promise.all([loadJson('data/jobs.json', true), loadJson('data/market.json', true).catch(() => null), loadJson('data/fx.json', true).catch(() => null), loadJson('data/other.json', true).catch(() => null), loadJson('data/learn.json', true).catch(() => null), loadJson('data/interns.json', true).catch(() => null)]);
-    J = jobs; INTERNS = interns && Array.isArray(interns.list) ? interns : null; MK = market; FX = fx; if (other) OTHER = other; LEARN = learned && learned.v === 2 ? learned : null;
+    J = jobs; INTERNS = interns && interns.v === 2 && Array.isArray(interns.list) ? interns : null; MK = market; FX = fx; if (other) OTHER = other; LEARN = learned && learned.v === 3 ? learned : null;
     J.base = J.updated;
     applyDelta();
     dropSales(); dropBig(); dropDupes();
@@ -2161,16 +1902,10 @@ $('share').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(url); $('share').textContent = t('copied'); } catch (e) { prompt('', url); }
   setTimeout(() => { $('share').textContent = t('share'); }, 1800);
 });
-$('jobscen').addEventListener('click', (e) => { const b = e.target.closest('[data-scen]'); if (!b) return; ui.scen = b.dataset.scen; ui.dirN.clear(); renderJobs(); });
-$('jobsort').addEventListener('change', () => { ui.dirN.clear(); renderJobs(); });
 // picking a direction, from the picker, the bar that stays on top, a programme card or a folded direction
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dir]');
-  if (b) { pickDir(b.dataset.dir, b.closest('#dirbar') ? '#dirbar' : b.closest('#dirpick') ? '#dirpick' : ''); return; }
-  const g = e.target.closest('[data-gotrk]');
-  if (!g) return;
-  if (!R.focus || R.focus.tg.key !== g.dataset.gotrk) pickDir(g.dataset.gotrk, '');
-  $('s-jobs').scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (b) pickDir(b.dataset.dir, b.closest('#dirbar') ? '#dirbar' : b.closest('#dirpick') ? '#dirpick' : b.closest('#internbody') ? '#internbody' : '#dirlist');
 });
 // marks on jobs, opening a job's page, goals
 const siteFeats = (id) => {
@@ -2185,28 +1920,21 @@ document.addEventListener('click', (e) => {
   if (b && R) { if (R.focus) ui.hold = R.focus.tg.key; setMark(b.dataset.id, +b.dataset.fb, siteFeats(b.dataset.id)); holdPlace(render); return; }
   if (e.target.closest('[data-fbclear]')) { TASTE = {m: {}}; try { localStorage.removeItem(TASTE_KEY); } catch (err) { /* private mode */ } learnTaste(); holdPlace(render); return; }
   if (o && R) setMark(o.dataset.open, 0.4, siteFeats(o.dataset.open));
-  const g = e.target.closest('[data-goal]');
-  if (g && R) {
-    const a = readAns(), cur = ((a.goalBy || {}).itbiz || []).filter((x) => x !== g.dataset.goal), on = cur.length !== ((a.goalBy || {}).itbiz || []).length;
-    a.goalBy = {...(a.goalBy || {}), itbiz: on ? cur : [...cur, g.dataset.goal].slice(-2)};
-    try { localStorage.setItem(ANSWERS, JSON.stringify(a)); } catch (err) { /* private mode */ }
-    ui.hold = null;
-    holdPlace(render);
-  }
 });
 // the choice made on the prep page in another tab
 addEventListener('storage', (e) => { if (e.key === ANSWERS && R && R.suit) { const k = savedDir(TRK.MITB); if (k && (!R.chosen || R.chosen.tg.key !== k)) holdPlace(render); } });
 // the bar with the directions appears once the picker is out of view
 if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver((es) => { const x = es[es.length - 1]; $('dirbar').classList.toggle('on', !x.isIntersecting && x.boundingClientRect.top < 0); }).observe($('dirpick'));
-$('dirlist').addEventListener('click', (e) => {
+$('rep').addEventListener('click', (e) => {
   const gb = e.target.closest('[data-grp]');
   if (gb) { ui.grp = ui.grp === gb.dataset.grp ? '' : gb.dataset.grp; ui.siteN.clear(); holdPlace(renderJobs); return; }
-  const b = e.target.closest('[data-more],[data-moresite]');
+  const b = e.target.closest('[data-moresite]');
   if (!b) return;
-  if (b.dataset.more) ui.dirN.set(b.dataset.more, (ui.dirN.get(b.dataset.more) || 20) + 30); else ui.siteN.set(b.dataset.moresite, (ui.siteN.get(b.dataset.moresite) || 12) + 24);
-  renderJobs();
+  const k = b.dataset.moresite; ui.siteN.set(k, (ui.siteN.get(k) || 10) + 20);
+  if (/^i:/.test(k)) renderInterns(); else renderJobs();
 });
-$('skillchips').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; ui.skillT = b.dataset.t; renderSkills(); });
+// folds stay as they are when the page is drawn again
+$('rep').addEventListener('toggle', (e) => { const k = e.target.dataset && e.target.dataset.mk; if (!k) return; if (e.target.open) ui.open.add('mk:' + k); else ui.open.delete('mk:' + k); }, true);
 $('refresh').addEventListener('click', () => refreshNow());
 document.addEventListener('click', (e) => { if (e.target.closest('[data-run]')) waitForNewRun(); });
 $('lang').addEventListener('click', () => { LANG = ZH() ? 'en' : 'zh'; try { localStorage.setItem('sg-lang', LANG); } catch (e) { /* private mode */ } applyLang(); render(); });
@@ -2239,11 +1967,11 @@ async function boot() {
   } else if (m && (P.dirBy || {})[TRK.MITB]) saveDir(TRK.MITB, P.dirBy[TRK.MITB]);
   const watchP = Promise.race([loadJson('data/watch.json', true).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 4000))]);
   try { S = await loadJson('data/static.json', true); } catch (e) { $('headline').textContent = L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。'); return; }
-  S.programmes = S.programmes.filter((x) => x.id === TRK.MITB);   // this site is about one programme and its five tracks
+  S.programmes = S.programmes.filter((x) => x.id === TRK.MITB);   // this site is about one programme and two of its tracks
   applyWatch(await watchP);
   buildLookups(); buildForm(); moneyLabels(); setStatus('');
   await loadLive(false);
-  if (location.hash === '#s-jobs') $('s-jobs').scrollIntoView({block: 'start'});
+  const at = location.hash.length > 1 && $(location.hash.slice(1)); if (at && at.closest('#rep')) at.scrollIntoView({block: 'start'});   // the sections were empty until now
   checkRunning();
 }
 boot();

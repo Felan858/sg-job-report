@@ -77,10 +77,10 @@ jobs:
           mkdir -p _site/data _site/lib
           cp index.html prep.html test.html .nojekyll _site/
           cp data/*.json _site/data/
-          cp lib/boards.mjs lib/sales.mjs lib/adtext.mjs lib/mcf.mjs lib/skills.mjs _site/lib/
+          cp lib/*.mjs _site/lib/
 
       - name: Check the site in a real browser before it goes live
-        # opens the pages with today's data as six made-up people and clicks every direction (scripts/selfcheck.mjs);
+        # opens the pages with today's data as seven made-up people and clicks both tracks (scripts/selfcheck.mjs);
         # if something is broken the run stops here and the version that is already online stays
         timeout-minutes: 8
         run: |

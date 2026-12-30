@@ -1,9 +1,9 @@
 // Opens the finished site in a real browser with the day's data, before it goes live, and uses it the way a reader would:
-// loads the main page for a few made-up people, clicks every direction, opens the CV page (prep.html) and the mock test.
+// loads the main page for a few made-up people, clicks both tracks, opens the CV page (prep.html) and the mock test.
 //   broken  -> a script error, an empty page, "undefined" or "NaN" in the text, a click that changes nothing:
 //              the run stops and the version that is already online stays
-//   odd     -> something breaks one of the site's own rules (a sales job or a technology giant in the list, a suggested direction with the fewest
-//              openings...): written to the log as a warning
+//   odd     -> something breaks one of the site's own rules (a sales job or a technology giant in the list, a job of another trade, the
+//              suggested track has fewer openings...): written to the log as a warning
 // Usage: node scripts/selfcheck.mjs _site      (needs playwright-core and Chrome; CHROME=/path/to/chrome)
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -11,6 +11,7 @@ import {extname, join, normalize} from 'node:path';
 import {chromium} from 'playwright-core';
 import {salesTitle} from '../lib/sales.mjs';
 import {groupOf} from '../lib/firms.mjs';
+import {COURSES, PLAN} from '../lib/mitb.mjs';
 
 const ROOT = process.argv[2] || '_site';
 const MIME = {'.html': 'text/html; charset=utf-8', '.json': 'application/json', '.mjs': 'text/javascript', '.js': 'text/javascript'};
@@ -22,7 +23,8 @@ const BASE = {v: 3, birth: '2004-06', rtw: 'pass', edu: 'bachelor', school: '', 
 const PEOPLE = [
   {who: 'finance graduate', lang: 'zh', w: 1280, show: true, p: {}},
   {who: 'finance graduate, permanent jobs only, phone', lang: 'zh', w: 390, quick: true, p: {perm: true}},
-  {who: 'the same, wants data analysis', lang: 'zh', w: 390, quick: true, p: {perm: true}, ans: {goalBy: {itbiz: ['finsvc', 'indus']}}},
+  {who: 'the same, had picked data analytics before', lang: 'zh', w: 390, quick: true, p: {perm: true}, ans: {trackBy: {[MITB]: 'dsa'}}},
+  {who: 'the other start month, chose a track this site no longer covers', lang: 'zh', w: 1280, quick: true, p: {wyears: 2.5}, ans: {trackBy: {[MITB]: 'cyb'}, goalBy: {itbiz: ['cyber']}}},
   {who: 'marketing graduate on a family pass, phone', lang: 'zh', w: 390, p: {rtw: 'ltvp', major: 'Marketing'}},
   {who: 'computing graduate; the browser still remembers a programme this site no longer covers', lang: 'en', w: 1280, tech: true, p: {major: 'Computer Science', plan: 'nus-master-of-computing-general-track', unis: ['NUS'], skills: ['Python', 'SQL']}},
   {who: 'citizen, economics, phone', lang: 'en', w: 390, quick: true, p: {rtw: 'citizen', major: 'Economics'}},
@@ -30,6 +32,8 @@ const PEOPLE = [
 const DEV = /\b(?:back[- ]?end|front[- ]?end|full[- ]?stack|devops|software (?:engineer|developer)|(?:ios|android|mobile|java|rust) (?:engineer|developer))\b/i;
 const DEV_NOT = /\b(?:data|analytics|ai|machine learning|ml|security|cyber\w*|quant\w*|test\w*|qa|support)\b/i;
 const LOCAL = /\b(?:singaporeans? only|sc\/?pr only|singapore citizens? only|locals? only)\b/i;
+// other trades: what a wrong reading of an advert would let in
+const OTHER_TRADE = /\b(?:chef|cook|nurse|driver|cleaner|waiter|waitress|barista|teacher|tutor|warehouse|storekeeper|electrician|plumber|beautician|receptionist|recruit\w*|property agent)\b/i;
 const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object |\bInfinity\b|\bnull\b/;
 
 const broken = [], odd = [];
@@ -48,16 +52,18 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
 
+// the parts of the main page
+const PARTS = ['s-plan', 's-apply', 's-courses', 's-intern', 's-jobs', 's-skills'];
 // what is on the page now
-const LOOK = () => {
-  const T = (q) => { const e = document.querySelector(q); return e && !e.hidden ? e.innerText : ''; };
-  const g = document.querySelector('#dirlist > details.dir');
-  const rows = g ? [...g.querySelectorAll('table tbody tr')].filter((r) => r.querySelector('.jt')).map((r) => ({t: r.querySelector('.jt').textContent, co: (r.querySelector('.small.mute') || {textContent: ''}).textContent, tag: (r.querySelector('.tag') || {textContent: ''}).textContent, site: !r.closest('details.mk[data-mk]:not([data-mk=far])') && !!r.querySelector('a[data-open]')})) : [];
-  return {head: T('#headline'), tiles: [...document.querySelectorAll('#tiles .tile')].map((x) => x.innerText), key: g ? g.dataset.key : '', sum: g ? g.querySelector('summary').innerText : '', rows,
-    skills: T('#skills-lead'), picks: [...document.querySelectorAll('#dirpick .dp')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
+const LOOK = (parts) => {
+  const T = (q) => { const e = document.querySelector(q); return e && !e.hidden ? e.innerText : ''; }, first = (e, q) => { const x = e.querySelector(q); return x ? x.textContent : ''; };
+  const rowsOf = (q) => [...document.querySelectorAll(q + ' table.stack tbody tr')].filter((r) => r.querySelector('.jt')).map((r) => ({t: first(r, '.jt'), co: first(r, '.small.mute'), tag: first(r, '.tag'), fold: (r.closest('details.mk[data-mk]') || {dataset: {}}).dataset.mk || '', links: r.querySelectorAll('a[href]').length}));
+  return {head: T('#headline'), lede: T('#lede'), cols: document.querySelectorAll('#dirpick .cmp2 > .ch').length, cells: [...document.querySelectorAll('#dirpick .cmp2 > .cv')].map((x) => x.innerText.trim()), big: [...document.querySelectorAll('#dirpick .cmp2 .big')].map((x) => +x.textContent.replace(/\D/g, '')),
+    picks: [...document.querySelectorAll('#dirpick [data-dir]')].map((x) => ({k: x.dataset.dir, on: x.getAttribute('aria-pressed') === 'true', t: x.innerText})),
+    parts: Object.fromEntries(parts.map((id) => [id, T('#' + id)])), steps: document.querySelectorAll('#planbody > ol > li').length, courses: document.querySelectorAll('#coursebody .cc li b').length, banks: document.querySelectorAll('#internbody table.stack tbody tr').length,
+    interns: rowsOf('#internbody'), jobs: rowsOf('#dirlist'), chips: [...document.querySelectorAll('#dirlist [data-grp]')].map((x) => x.dataset.grp),
     text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth, tk: (JSON.parse(localStorage.getItem('sg-report-ctx') || '{}') || {}).tk || null,
-    banks: g ? [...g.querySelectorAll('h3.sub')].filter((h) => /every year|每年/.test(h.innerText)).length : 0, chips: g ? [...g.querySelectorAll('[data-grp]')].map((x) => x.dataset.grp) : [], pass: g ? g.querySelectorAll('[data-mk=banks] tr').length : 0,
-    links: [...document.querySelectorAll('#dirlist a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https?:\/\/|#)/.test(h)).slice(0, 5)};
+    links: [...document.querySelectorAll('#rep a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https?:\/\/|mailto:)/.test(h)).filter((h) => (h[0] === '#' ? !document.getElementById(h.slice(1)) : !/^(prep|test)\.html(\?|#|$)/.test(h))).slice(0, 5)};
 };
 const badText = (where, text) => { const m = BAD_TEXT.exec(text); if (m) bad(`${where}: "${flat(text.slice(Math.max(0, m.index - 60), m.index + 40))}"`); };
 
@@ -67,7 +73,7 @@ async function cvPage(page, where, show) {
   const look = () => page.evaluate(() => { const c = document.getElementById('cvpaper'); return {h: (document.querySelector('h1') || {innerText: ''}).innerText, cv: c ? c.innerText : '', n: c ? c.querySelectorAll('li').length : 0, todo: c ? c.querySelectorAll('.todo').length : 0, parts: [...document.querySelectorAll('.part')].map((x) => x.id), live: typeof LEARN !== 'undefined' && !!(LEARN && LEARN.need), text: document.body.innerText, wide: document.documentElement.scrollWidth - innerWidth}; });
   const press = (q) => page.evaluate((x) => { const e = document.querySelector(x); if (e) e.click(); return !!e; }, q);
   const t = await look();
-  if (!t.h || t.n < 8 || t.parts.length < 3) bad(`${where}: the CV or the parts below it are missing (${t.n} lines, ${t.parts.length} parts)`);
+  if (!t.h || t.n < 8 || t.parts.length < 4) bad(`${where}: the CV or the parts below it are missing (${t.n} lines, ${t.parts.length} parts)`);
   badText(where, t.text); if (t.wide > 1) bad(`${where}: ${t.wide}px wider than the screen`);
   if (!t.live) warn(`${where}: the order of the skills does not use the day's adverts`);
   // a request in plain words, and back
@@ -103,62 +109,60 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await page.goto(base + 'index.html');
-  await page.waitForFunction(() => document.querySelector('#dirlist > details.dir') && (document.getElementById('headline').innerText || '').length > 4, null, {timeout: 30000}).catch(() => bad(`${who}: the main page stays empty`));
+  await page.waitForFunction(() => document.querySelectorAll('#dirpick [data-dir]').length && (document.getElementById('headline').innerText || '').length > 4, null, {timeout: 30000}).catch(() => bad(`${who}: the main page stays empty`));
   await page.waitForTimeout(1500);
-  const a = await page.evaluate(LOOK);
+  const look = () => page.evaluate(LOOK, PARTS), a = await look();
   badText(`${who}, main page`, a.text);
   if (a.wide > 1) bad(`${who}: the main page is ${a.wide}px wider than the screen`);
-  if (a.links.length) bad(`${who}: links that lead nowhere: ${a.links.join(' ')}`);
-  if (!a.tiles.length) bad(`${who}: no figures under the headline`);
-  console.log(`\n== ${who}: ${flat(a.head)}`);
-  a.picks.forEach((x) => console.log('   ' + (x.on ? '* ' : '  ') + flat(x.t)));
-
-  if (a.picks.length !== 5) bad(`${who}: ${a.picks.length} tracks to pick from instead of 5`);
-  // the parts that are folded away: work pass, money, programme, sources
+  console.log(`\n== ${who}: ${flat(a.head)}`); console.log('   ' + flat(a.lede));
+  // the two tracks side by side: two columns, and every row filled in for both
+  if (a.picks.length !== 2 || a.cols !== 2) bad(`${who}: ${a.picks.length} tracks to pick from instead of 2`);
+  if (a.cells.length < 16 || a.cells.length % 2 || a.cells.some((x) => !x)) bad(`${who}: the comparison has ${a.cells.length} cells, ${a.cells.filter((x) => !x).length} of them empty`);
+  console.log(`   ${a.picks.map((x) => (x.on ? '* ' : '  ') + flat(x.t)).join('  ')}  internships ${a.big.slice(0, 2).join(' / ')}, jobs ${a.big.slice(2, 4).join(' / ')}`);
+  // the parts that are folded away: work pass, money, sources
   const folds = await page.evaluate(() => [...document.querySelectorAll('#rep > details')].map((e) => { e.open = true; const t = {id: e.id, text: e.innerText, wide: document.documentElement.scrollWidth - innerWidth}; e.open = false; return t; }));
-  if (folds.length < 4) bad(`${who}: ${folds.length} folded parts instead of 4`);
+  if (folds.length < 3) bad(`${who}: ${folds.length} folded parts instead of 3`);
   for (const f of folds) { if (f.text.length < 120) bad(`${who}: ${f.id} is empty`); badText(`${who}, ${f.id}`, f.text); if (f.wide > 1) bad(`${who}, ${f.id}: ${f.wide}px wider than the screen`); }
 
-  // every direction: the page has to follow the click
-  const dirs = a.picks.filter((x) => x.k), seen = [];
-  for (const d of dirs) {
-    await page.evaluate((k) => document.querySelector(`#dirpick [data-dir="${k}"]`).click(), d.k);
-    await page.waitForTimeout(500);
-    const b = await page.evaluate(LOOK), on = b.picks.find((x) => x.on);
+  // both tracks: the page has to follow the click
+  const dirs = a.picks.filter((x) => x.k), seen = [], show1 = (l, n) => l.slice(0, n).forEach((r) => console.log(`      ${flat(r.tag)} · ${r.t} · ${flat(r.co)}`));
+  for (const d of [...dirs].reverse()) {
+    await page.evaluate((k) => document.querySelector(`#dirpick [data-dir="${k}"]`).click(), d.k); await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelectorAll('#rep > section details').forEach((e) => { e.open = true; })); await page.waitForTimeout(80);
+    const b = await look(), on = b.picks.find((x) => x.on), w = `${who}, ${d.k}`;
     if (!on || on.k !== d.k) bad(`${who}: clicking "${flat(d.t).slice(0, 40)}" does not select it`);
-    if (d.k !== 'all' && b.key !== d.k) bad(`${who}: after picking ${d.k} the job list still shows ${b.key || 'nothing'}`);
-    badText(`${who}, ${d.k}`, b.text);
-    if (b.wide > 1) bad(`${who}, ${d.k}: ${b.wide}px wider than the screen`);
-    const flagged = b.rows.filter((r) => salesTitle(r.t, r.co)); if (flagged.length) warn(`${who}, ${d.k}: sales jobs in the list: ${flagged.map((r) => r.t).slice(0, 3).join('; ')}`);
-    const big = b.rows.filter((r) => r.site && groupOf(r.co.split(' · ')[0]) === 'big'); if (big.length) warn(`${who}, ${d.k}: large technology or consulting firms in the list: ${big.map((r) => r.co).slice(0, 3).join('; ')}`);
-    if (!b.banks || b.pass < 5) bad(`${who}, ${d.k}: the table with the banks' yearly internships is missing`);
-    if (p.rtw !== 'citizen') { const loc = b.rows.filter((r) => LOCAL.test(r.t)); if (loc.length) warn(`${who}, ${d.k}: locals-only jobs in the list: ${loc.map((r) => r.t).slice(0, 3).join('; ')}`); }
-    if (!tech) { const dev = b.rows.filter((r) => DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${who}, ${d.k}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
-    seen.push(JSON.stringify([b.head, b.tiles, b.sum, b.rows.map((r) => r.t)]));
-    if (show) {
-      console.log(`   -- ${flat(b.head)}`); console.log('      ' + b.tiles.map(flat).join(' ; ')); console.log('      ' + flat(b.sum));
-      b.rows.filter((r) => r.site).slice(0, 16).forEach((r) => console.log(`      ${flat(r.tag)} · ${r.t} · ${flat(r.co)}`));
-      console.log('      market: ' + b.rows.filter((r) => !r.site).slice(0, 12).map((r) => r.t.slice(0, 60)).join(' ; '));
-    }
+    badText(w, b.text);
+    if (b.wide > 1) bad(`${w}: ${b.wide}px wider than the screen`);
+    if (b.links.length) bad(`${w}: links that lead nowhere: ${b.links.join(' ')}`);
+    for (const id of PARTS) if ((b.parts[id] || '').length < 250) bad(`${w}: ${id} is empty`);
+    if (b.steps < 5) bad(`${w}: the plan has only ${b.steps} steps`); if (b.courses < 20) bad(`${w}: only ${b.courses} courses in the course plan`); if (b.banks < 5) bad(`${w}: the table with the banks' yearly internships is missing`);
+    const all = [...b.interns, ...b.jobs], near = b.jobs.filter((r) => r.fold !== 'far');
+    if (all.some((r) => !r.links)) bad(`${w}: an advert without a link: ${all.find((r) => !r.links).t}`);
+    if (!b.interns.length) warn(`${w}: no internship today`); if (!near.length) warn(`${w}: no job today`);
+    const flagged = all.filter((r) => salesTitle(r.t, r.co)); if (flagged.length) warn(`${w}: sales jobs in the list: ${flagged.map((r) => r.t).slice(0, 3).join('; ')}`);
+    const big = all.filter((r) => groupOf(r.co.split(' · ')[0]) === 'big'); if (big.length) warn(`${w}: large technology or consulting firms in the list: ${big.map((r) => r.co).slice(0, 3).join('; ')}`);
+    const other = all.filter((r) => OTHER_TRADE.test(r.t)); if (other.length) warn(`${w}: jobs of another trade in the list: ${other.map((r) => r.t).slice(0, 3).join('; ')}`);
+    if (p.rtw !== 'citizen') { const loc = [...b.interns, ...near].filter((r) => LOCAL.test(r.t)); if (loc.length) warn(`${w}: locals-only jobs in the list: ${loc.map((r) => r.t).slice(0, 3).join('; ')}`); }
+    if (!tech) { const dev = all.filter((r) => !/hard/.test(r.fold) && DEV.test(r.t) && !DEV_NOT.test(r.t)); if (dev.length) warn(`${w}: software jobs shown to someone without a programming background: ${dev.map((r) => r.t).slice(0, 3).join('; ')}`); }
+    seen.push(JSON.stringify([b.parts['s-plan'], b.parts['s-intern'], b.jobs.map((r) => r.t)]));
+    if (show) { console.log(`   -- ${flat(on ? on.t : '')}: ${b.interns.length} internships and ${near.length} jobs on the page`); show1(b.interns, 14); console.log('      jobs:'); show1(near, 14); }
   }
+  if (dirs.length > 1 && new Set(seen).size < dirs.length) bad(`${who}: ${dirs.length} tracks but only ${new Set(seen).size} different pages`);
   // the buttons above the list: each kind of employer shows its own jobs, "all" brings everything back
   {
-    await page.evaluate(() => document.querySelector('#dirpick [data-dir="t:fta"]').click()); await page.waitForTimeout(500);
-    const all = await page.evaluate(LOOK), names = (x) => x.rows.filter((r) => r.site).map((r) => r.t + r.co).join('|');
-    if (!all.rows.some((r) => r.site)) warn(`${who}: no internship and no job at banks and small firms today`);
+    const all = await look(), names = (x) => x.jobs.filter((r) => r.fold !== 'far').map((r) => r.t + r.co).join('|');
     for (const g of all.chips.filter(Boolean).slice(0, 2)) {
       await page.evaluate((k) => document.querySelector(`#dirlist [data-grp="${k}"]`).click(), g); await page.waitForTimeout(150);
-      const one = await page.evaluate(LOOK); if (names(one) === names(all) && all.chips.length > 2) bad(`${who}: the button for ${g} does not change the list`);
+      if (names(await look()) === names(all) && all.chips.length > 2) bad(`${who}: the button for ${g} does not change the list`);
       await page.evaluate(() => document.querySelector('#dirlist [data-grp=""]').click()); await page.waitForTimeout(150);
     }
-    if (names(await page.evaluate(LOOK)) !== names(all)) bad(`${who}: "all" does not bring the whole list back`);
+    if (names(await look()) !== names(all)) bad(`${who}: "all" does not bring the whole list back`);
   }
-  if (dirs.length > 1 && new Set(seen).size < dirs.length) bad(`${who}: ${dirs.length} directions but only ${new Set(seen).size} different pages`);
-  // first suggestion: the chance of staying comes first, so it can't be the direction with the fewest realistic openings
-  if (a.tk && dirs.length === 5) {
-    const real = Object.fromEntries(Object.entries(a.tk).map(([k, v]) => ['t:' + k, v[3] || 0])), first = dirs[0].k, vals = Object.values(real);
+  // the suggestion looks at the openings first, so it shouldn't be the track with clearly fewer of them
+  if (a.tk && dirs.length === 2) {
+    const real = Object.fromEntries(Object.entries(a.tk).map(([k, v]) => ['t:' + k, v[3] || 0])), [x, y] = dirs.map((d) => real[d.k] || 0);
     console.log('   realistic openings', JSON.stringify(real));
-    if (Math.max(...vals) > 0 && real[first] === Math.min(...vals) && vals.filter((v) => v === real[first]).length < vals.length) warn(`${who}: the suggested direction ${first} has the fewest realistic openings`);
+    const sug = dirs.findIndex((d) => /suggested|推荐/.test(d.t)); if (sug < 0) bad(`${who}: neither track is marked as suggested`); else if ((sug ? y : x) * 1.5 < (sug ? x : y)) warn(`${who}: the suggested track has clearly fewer realistic openings`);
   }
 
   // the CV page follows the direction
@@ -167,8 +171,9 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
     for (const d of dirs) {
       await page.goto(base + 'index.html?d=' + d.k); await page.waitForTimeout(1200);
       seenCv.add(await cvPage(page, `CV page, ${d.k}`, show));
+      const nav = await page.evaluate(() => [...document.querySelectorAll('#swbox [data-track]')].map((x) => x.getAttribute('aria-pressed')).join()); if (!/^(true,false|false,true)$/.test(nav)) bad(`CV page, ${d.k}: the buttons for the two tracks are wrong (${nav})`);
     }
-    if (seenCv.size < dirs.length) bad(`CV page: ${seenCv.size} of ${dirs.length} directions follow the main page`);
+    if (seenCv.size < dirs.length) bad(`CV page: ${seenCv.size} of ${dirs.length} tracks follow the main page`);
     // a link from a course page marks what has been learnt: those lines turn black, and the address keeps nothing
     await page.goto(base + 'prep.html?t=fta'); await page.waitForTimeout(900); const purple = () => page.evaluate(() => document.querySelectorAll('#cvpaper .todo').length), n0 = await purple();
     await page.goto(base + 'prep.html?t=fta&from=course#done=aml:2027-01-31,recon:2027-02-28'); await page.waitForTimeout(900);
@@ -181,8 +186,14 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
   await ctx.close();
 }
 
+// the course plans add up to the 15 credits SMU asks for: courses, 2 for the internship, 1 for career skills
+for (const k of Object.keys(PLAN)) {
+  const ks = ['first', 'work', 'mid', 'last'].flatMap((x) => PLAN[k][x]), n = ks.reduce((t, x) => { const c = COURSES.find((y) => y.k === x); if (!c) bad(`course plan ${k}: no course called ${x}`); return t + (c && c.half ? 0.5 : 1); }, 0);
+  if (n + 3 !== 15 || new Set(ks).size !== ks.length) bad(`course plan ${k}: ${n + 3} credits instead of 15, or a course twice`);
+}
+const fixed = broken.slice();
 for (let go = 1; go <= 2; go++) {
-  broken.length = 0;
+  broken.length = 0; broken.push(...fixed);
   for (const x of PEOPLE) { try { await person(x); } catch (e) { bad(`${x.who}: ${String(e.message || e).split('\n')[0]}`); } }
   if (!broken.length) break;
   if (go === 1) console.log('\nsomething is broken; checking once more');

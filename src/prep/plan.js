@@ -18,11 +18,8 @@ const PL = (pair) => pf(ZH() ? pair[1] : pair[0], ZH() ? 'zh' : 'en');
 
 // the sentence everything else has to fit
 const STORYLINE = {
-  dt: ['I know how a frontline operation really runs, and I use data and simple tools to make it run better.', '我知道一线是怎么运转的，会用数据和简单的工具把它变得更好。'],
   fta: ['I know what careful checking looks like when a queue is waiting, and I can do it with data.', '我知道后面排着长队时怎么把每一份证件核对清楚，也会用数据来做这件事。'],
   dsa: ['I know the problems behind the numbers, and I can find the answer in the data.', '我知道数字背后是什么问题，也能从数据里找出答案。'],
-  ai: ['I know where frontline teams lose time, and I build AI tools that give it back.', '我知道一线的时间浪费在哪，会做 AI 工具把时间省回来。'],
-  cyb: ['I have worked where one missed check matters, and I protect systems the same way.', '我做过漏查一次就会出事的工作，现在用同样的标准来保护系统。'],
 };
 
 
@@ -53,7 +50,7 @@ const TASKS = {
     r: [['Project notes', '项目说明', NOTES('how-the-data-is-updated', '数据怎么更新')], ['Main page', '主页', 'index.html']], o: ['One rule, with what it may get wrong', '一条规则，和它可能误伤什么'],
     q: [['Give an example of messy data and what you did.', '举一个乱数据的例子，你怎么处理？', 'The same job is advertised several times. Same company and same title count once. The risk is that two real openings are merged.', '同一个职位登了好几遍。同一家公司、同样的职位名只算一次。风险是把两个真职位并成一个。']]},
   case5: {g: 'start', h: 3, t: ['Take this website apart (5): how it ranks', '拆解这个网站（5）：怎么排名次'],
-    s: [['On the main page, click each of the five tracks and read the reason given for its rating.', '在主页把五个方向都点一遍，看每个方向下面写的理由。'], ['Click one goal and see the order change. Which numbers moved it?', '点一个"想做的工作"，看顺序变没变，是哪些数字让它变的？'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
+    s: [['On the main page, read the two tracks side by side.', '在主页把两个方向并排看一遍。'], ['Click the other track and see what changes below.', '点一下另一个方向，看下面变了什么。'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
     r: [['Main page', '主页', 'index.html']], o: ['A small scoring table in Excel', '一张小的打分表'],
     q: [['Why not simply rank by average pay?', '为什么不直接按平均工资排？', 'High pay is no use if you can\'t get the job. Openings you can reach come first; pay and employment rate decide between close ones.', '工资再高，拿不到也没用。先看你够得着的机会，差不多时再比工资和就业率。']]},
   case6: {g: 'start', h: 3, t: ['Take this website apart (6): how it learns, and how to know it is right', '拆解这个网站（6）：它怎么学，怎么知道学对了'],
@@ -385,14 +382,11 @@ const TASKS = {
   int4: {g: 'int', h: 6, at: ['int', 0], t: ['Apply from the first week of term', '开学第一周就开始投'],
     s: [['Five applications a week, each adjusted to the ad.', '每周投五份，每份按广告改。'], ['Two messages a week to people who do the job, best of all SMU alumni.', '每周联系两位正在做这份工作的人，SMU 校友最好。'], ['Tell the school\'s career office what you want and ask what they have.', '告诉学校就业办公室你想要什么，问他们有什么。']], o: ['An internship offer', '一份实习录用'], q: []},
 };
-let LEARN = null, INTERNS = null;   // data/learn.json and data/interns.json, loaded with the page
+let LEARN = null;   // data/learn.json, loaded with the page
 // what starters' adverts asked for on 27 December 2026 (percent), used until the day's own figures have loaded
 const NEED0 = {
   dsa: {n: 131, s: {sql: 41.1, python: 41, analysis: 34.8, stats: 30.8, llm: 29, dgov: 28, etl: 22.9, ml: 20.5, cloud: 15.5, dw: 15.4, dash: 14.3, abtest: 11.9, excel: 11.5, algo: 11.4, req: 10.8, process: 10.8, bitools: 9.7, risk: 9.7, powerbi: 9.2, tableau: 8.6, fraud: 6.8, pay: 6.8, dataviz: 6.3}},
   fta: {n: 207, s: {trading: 44.3, risk: 32.9, python: 31.6, comp: 31.5, recon: 30.7, analysis: 18.5, crypto: 17.7, pay: 15.5, sql: 14.6, ml: 13, aml: 12.2, treasury: 12.2, stats: 11.7, finmodel: 11.6, excel: 11.4, llm: 11.4, process: 11.4, fraud: 10.4, kyc: 9.6, forecast: 6.7, req: 6.3, pm: 6.3, dash: 6}},
-  dt: {n: 176, s: {stake: 56.6, prod: 49.6, req: 30.2, analysis: 29.2, process: 23.1, comp: 22.8, uat: 21.7, pm: 20.6, sql: 19.2, llm: 17.5, ux: 17.1, pay: 16.8, recon: 15.3, risk: 13.9, agile: 12.4, dash: 8.2, stats: 7.9, rpa: 6.4, python: 6.1, change: 5.3, excel: 5}},
-  ai: {n: 206, s: {llm: 56.5, python: 37.6, ml: 31.1, swdev: 27.4, dl: 19.3, algo: 19.1, stats: 16.6, api: 16.3, analysis: 14.8, cloud: 13.6, abtest: 13.5, process: 12.4, sql: 11.6, git: 7.9, nlp: 7.1, recsys: 6.7, rpa: 6.6, cv: 6.3, linux: 5.5}},
-  cyb: {n: 113, s: {cysec: 58.7, pentest: 27.9, itsup: 21.2, linux: 19.2, grc: 19.2, netsec: 17.3, siem: 16.3, risk: 12.5, ir: 11.5, python: 8.7, cloud: 8.7, pm: 6.7, comp: 4.8, excel: 3.8, process: 2, sql: 1.9}},
 };
 // the two courses on the CV: they are only worth something if they can still be explained. 'uni' in the lists below stands for both
 const UNI = {
@@ -420,11 +414,8 @@ function uniTask(id) {
 const CASE = ['case1', 'case2', 'case3', 'case4', 'case5', 'case6', 'case7', 'case8'], EXCEL = ['xl1', 'xl2'], SQL = ['sql1', 'sql2', 'sql3', 'sql4'], CHART = ['bi1', 'bi2'], DATA = ['dat1', 'dat2', 'dat3', 'dat4'];
 const LAST = ['app0', 'app1', 'app2', 'app3', 'int1', 'int2', 'int3', 'int4'];
 const PATHS = {
-  dt: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'ppl1', 'fix1', 'fix2', 'fix3', 'auto1', 'ai1', 'sim1', 'pm1', 'pm2', 'pm3', 'help1', 'guide1', 'py1', 'py2', 'bk1', 'bk2', 'cert', ...LAST],
   fta: ['story', 'logset', ...CASE, 'uni', 'xl1', 'trd1', 'rec1', 'kyc1', 'kyc2', 'pay1', 'xl2', 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, 'aml1', ...CHART, ...DATA, 'py1', 'py2', 'aml2', 'aml3', 'aml4', 'rec2', 'rec3', 'crd1', 'crd2', 'crd3', 'auto1', 'ai1', 'sim1', 'help1', 'guide1', 'pm1', 'rep1', 'cert', ...LAST],
   dsa: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'py1', 'py2', 'st1', 'pd1', 'ml1', 'ml2', 'ml3', 'help1', 'guide1', 'la1', 'cert', ...LAST],
-  ai: ['story', 'logset', ...CASE, 'uni', 'xl2', 'log1', 'py1', 'py2', 'git1', 'log2', ...SQL.slice(0, 3), 'sql4', ...DATA.slice(0, 3), ...CHART, 'dat4', 'alg1', 'mat1', 'ml1', 'ml2', 'nlp1', 'nlp2', 'nlp3', 'sim1', 'help1', 'guide1', 'cert', ...LAST],
-  cyb: ['story', 'logset', ...CASE, 'uni', 'xl2', 'log1', 'kyc1', 'sec1', 'lin1', 'log2', 'lab1', 'lab2', 'lab3', ...SQL.slice(0, 3), 'sql4', 'py1', 'py2', 'net1', 'sim1', 'help1', 'guide1', 'pm3', 'cert', ...LAST],
   gen: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'pm1', 'pm3', 'help1', 'guide1', ...LAST],
 };
 // share of today's adverts for starters in this track that name a skill; the snapshot is used until the day's figures have loaded
@@ -478,13 +469,6 @@ const dayTxt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 // ---------- internships while you study: which kind, when, what they ask for ----------
 // written from adverts and career pages read in December 2026 (airport companies, the exchange, banks and payment firms)
 const INTERN = {
-  dt: [
-    {rank: ['First choice', '最该投'], en: 'Digital operations and process improvement', zh: '运营数字化、流程改进', q: ['Operations Digitalisation Intern', 'Process Improvement Intern', 'Operational Excellence Intern'],
-      ask: ['process maps, pivot tables, talking to frontline staff, and one tool such as SQL, Power BI, Tableau or Power Automate', '会画流程图、会用透视表、能和一线员工聊，再会一样工具（SQL、Power BI、Tableau、Power Automate 都行）'], you: ['You have done the frontline job yourself. You know why staff avoid a new system.', '你自己干过一线，知道员工为什么不愿意用新系统。']},
-    {rank: ['Apply too', '同时投'], en: 'Business or operations analyst', zh: '业务分析、运营分析', q: ['Business Analyst Intern', 'Operations Analyst Intern'],
-      ask: ['SQL and Excel, often Tableau, process mapping, six months full-time', 'SQL、Excel，常要 Tableau，会梳理流程，全职六个月'], you: ['Your data dashboard (in the plan) shows that you can go from a question to an answer.', '计划里的数据看板做完就能证明：给你一个问题，你能查出答案。']},
-    {rank: ['Backup', '备选'], en: 'Operations and compliance in payments or banking', zh: '支付公司、银行的运营和合规', q: ['Payment Operations Intern', 'KYC Intern'],
-      ask: ['careful document checks, SQL, an eye for processes that can be simplified', '核对资料仔细、会 SQL、能看出哪里可以简化'], you: (av, biz) => (av && biz ? ['A business degree plus daily document checks.', '商科金融的底子，加上天天核对证件的经验。'] : av ? ['Daily document checks under time pressure.', '每天在时间压力下核对证件。'] : biz ? ['A business degree, and you work carefully by the rules.', '商科的底子，做事仔细、按规定来。'] : ['You work carefully and by the rules.', '做事仔细、按规定来。'])}],
   fta: [
     {rank: ['First choice', '最该投'], en: 'Customer checks (KYC), anti-money laundering and payment operations', zh: '客户审查（KYC）、反洗钱、支付运营', q: ['KYC Intern', 'AML Intern', 'Payment Operations Intern'], ask: ['careful document checks, Excel, often SQL; some want automation tools', '核对资料仔细、会 Excel，常要 SQL；有的还要会自动化工具'], you: (av) => (av ? ['You checked identity documents under time pressure every day, and you have built a monitoring system and a reconciliation tool yourself.', '你每天在时间压力下核对证件，又自己做过一套反洗钱监控和一个对账程序。'] : ['You have built a monitoring system and a reconciliation tool yourself, and can explain every number in them.', '你自己做过一套反洗钱监控和一个对账程序，里面每个数字都讲得清。'])},
     {rank: ['Apply too', '同时投'], en: 'Credit risk and fraud analytics', zh: '信贷风险、反欺诈分析', q: ['Risk Analyst Intern', 'Fraud Analyst Intern'], ask: ['SQL and Python, and a clear view of the cost of each mistake', 'SQL 和 Python 都要，能说清每种错误的代价'], you: ['Your credit card default model is exactly this work, down to the document a bank keeps.', '你的信用卡逾期模型做的就是这件事，连银行留档的那份说明书都写了。']},
@@ -493,14 +477,6 @@ const INTERN = {
     {rank: ['First choice', '最该投'], en: 'Data analyst', zh: '数据分析', q: ['Data Analyst Intern', 'Business Intelligence Intern'], ask: ['SQL first, then Python and a chart tool', '先看 SQL，再看 Python 和做图工具'], you: ['You bring a question you know from work, not only tools.', '你带着工作里的真问题来，不只是会工具。']},
     {rank: ['Apply too', '同时投'], en: 'Operations analytics in an industry you know', zh: '你熟悉的行业里的运营分析', q: ['Operations Analytics Intern', 'Supply Chain Analytics Intern'], ask: ['Excel, SQL, dashboards, knowing how the operation runs', 'Excel、SQL、看板，懂现场怎么运作'], you: ['Few analysts have worked at the front line.', '做分析的人里，干过一线的很少。']},
     {rank: ['Backup', '备选'], en: 'Data science', zh: '数据科学', q: ['Data Science Intern'], ask: ['Python, statistics, a tested model you can explain', 'Python、统计、一个测过又讲得清的模型'], you: ['Your prediction project, with its mistakes explained.', '你的预测项目，连它错在哪都讲得清。']}],
-  ai: [
-    {rank: ['First choice', '最该投'], en: 'AI or machine learning engineering', zh: 'AI、机器学习工程', q: ['AI Engineer Intern', 'Machine Learning Intern'], ask: ['solid Python, Git, a project on GitHub that they can run', '扎实的 Python、Git、GitHub 上能运行的项目'], you: ['A public project, tested, with the mistakes written up.', '一个公开、测过、写清楚错误的项目。']},
-    {rank: ['Apply too', '同时投'], en: 'Data science', zh: '数据科学', q: ['Data Science Intern'], ask: ['Python, SQL, statistics', 'Python、SQL、统计'], you: ['You know the problem behind the data.', '你懂数据背后的问题。']},
-    {rank: ['Backup', '备选'], en: 'AI products and automation (less coding)', zh: 'AI 产品、自动化（写代码少一些）', q: ['AI Product Intern', 'Automation Intern'], ask: ['testing AI answers, writing requirements, one automation tool', '会测试 AI 的回答、会写需求、会一个自动化工具'], you: ['You know what a wrong answer costs in front of a {F1}.', '你知道当着{F1}的面答错的代价。']}],
-  cyb: [
-    {rank: ['First choice', '最该投'], en: 'Security operations (watching alerts and logs)', zh: '安全运营（看警报和日志）', q: ['SOC Analyst Intern', 'Cybersecurity Intern'], ask: ['reading logs, Linux, networks, clear reports, sometimes shifts', '会看日志、Linux、网络，报告写得清楚，有时要轮班'], you: (av) => (av ? ['You are used to shifts, procedures and handing over cleanly.', '你习惯轮班、按流程做事、交接清楚。'] : ['You are used to working by procedure and handing over cleanly.', '你习惯按流程做事、交接清楚。'])},
-    {rank: ['Apply too', '同时投'], en: 'Technology risk and IT audit', zh: '技术风险、IT 审计', q: ['Technology Risk Intern', 'IT Audit Intern'], ask: ['knowing controls, careful writing, Excel', '懂控制措施、写东西仔细、Excel'], you: ['You worked by strict rules and know why they exist.', '你按严格的规定工作过，也知道为什么要有这些规定。']},
-    {rank: ['Backup', '备选'], en: 'Security compliance and access management', zh: '安全合规、权限管理', q: ['Information Security Intern', 'IT Compliance Intern'], ask: ['policies, records, checking who may see what', '制度、记录、检查谁能看什么'], you: ['Checking who may pass was your daily work.', '查谁能通过，就是你每天的工作。']}],
 };
 // the first two application windows after the start of the course
 // [from month, to month, runs from, to]; banks, exchanges and payment firms post later than the airport and keep going into spring

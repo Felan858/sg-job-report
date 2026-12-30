@@ -37,17 +37,7 @@ const Q = {
     ['cfa1', 'CFA Level I (passed)', 'CFA 一级（已通过）'], ['cfa1c', 'CFA Level I (registered)', 'CFA 一级（已报名）'], ['lss', 'Lean Six Sigma Green Belt', '精益六西格玛绿带']],
   tools: ['Excel', 'R', 'Python', 'SQL', 'Power BI', 'Tableau', 'VBA', 'Stata', 'Bloomberg', 'Process mapping', 'Power Automate', 'Agile', 'Git', 'Linux'],
   langs: ['Mandarin', 'Cantonese', 'Malay', 'Tamil', 'Hindi', 'Indonesian', 'Japanese', 'Korean', 'Vietnamese', 'Thai'],
-  goal: {
-    itbiz: [['indus', 'Data or business analyst in my industry', '本行业的数据/业务分析'], ['finsvc', 'Data analyst in banking or fintech', '银行/金融科技的数据分析'], ['dt', 'Digital transformation or IT project manager', '数字化转型/IT 项目管理'], ['product', 'Product manager', '产品经理'], ['consult', 'Technology consulting', '科技咨询'], ['ai', 'AI or machine-learning engineer', 'AI/机器学习工程师'], ['cyber', 'Cybersecurity or technology risk analyst', '网络安全/技术风险分析']],
-    tech: [['ds', 'Data scientist', '数据科学家'], ['mle', 'Machine-learning engineer', '机器学习工程师'], ['swe', 'Software engineer', '软件工程师'], ['indus', 'Data analyst in my industry', '本行业的数据分析']],
-    fin: [['ib', 'Corporate finance or investment banking', '企业金融/投行'], ['am', 'Investment research or asset management', '投资研究/资管'], ['wm', 'Wealth management or private banking', '财富管理/私人银行'], ['risk', 'Risk management', '风险管理']],
-    quant: [['qr', 'Quantitative researcher', '量化研究'], ['qd', 'Quant developer or trader', '量化开发/交易'], ['risk', 'Risk or model validation', '风险/模型验证']],
-    econ: [['policy', 'Economic research or policy', '经济研究/政策'], ['ds', 'Data analyst', '数据分析']],
-    acct: [['audit', 'Audit and assurance', '审计'], ['fa', 'Financial analysis or FP&A', '财务分析'], ['acda', 'Accounting analytics', '会计数据分析']],
-    ops: [['scm', 'Supply-chain or logistics analyst', '供应链/物流分析'], ['opsm', 'Operations manager', '运营管理']],
-    mgmt: [['mt', 'Management trainee', '管理培训生'], ['consult', 'Consulting', '咨询'], ['mkt', 'Marketing or brand', '市场/品牌'], ['bd', 'Business development', '业务拓展']],
-    other: [['field', 'A professional role in this field', '这个领域的专业岗位']],
-  },
+  goal: {itbiz: [['indus', 'Data or business analyst in my industry', '本行业的数据/业务分析'], ['finsvc', 'Data analyst in banking or fintech', '银行/金融科技的数据分析']]},
   why: [['switch', 'Moving from my degree into a new direction', '从本科转到新的方向'], ['seen', 'Problems at work that this could fix', '工作中看到能改进的问题'], ['sg', 'Building a career in Singapore', '想在新加坡发展'],
     ['courses', 'The courses and tracks', '看中课程和方向'], ['intern', 'The internship and career support', '看中实习和就业'], ['rank', 'The school\'s reputation', '学校的口碑和排名']],
   ps2: [['talent', 'Abilities my grades do not show', '成绩体现不出来的能力'], ['weak', 'My biggest weakness and how I worked on it', '最大的弱点和怎么改进']],
@@ -178,21 +168,6 @@ function fixRes(form) {
 }
 
 // ---- the CV ----
-const PROJ_CV = {
-  ml: () => ['Machine-learning Project', ['Built a baseline and an improved model in Python and published the code with tests and a README.']],
-  case: () => ['Consulting-style Company Case', ['Compared three growth or cost options for a listed company with public data and recommended one in an 8–10 slide deck.']],
-  lead: () => ['Workplace Initiative', ['Led a small initiative with a measurable goal and kept a record of the result.']],
-  dash: () => ['Business Dashboard', [`Built a one-page dashboard${projTools().length ? ` in ${list(projTools().filter((t) => /Power BI|Tableau/.test(t)).concat(['Excel']).slice(0, 1))}` : ''} with 4–6 charts and one key insight.`]],
-  equity: () => ['Equity Research Report', ['Valued a listed company with DCF and peer multiples and wrote a 6–10 page report with a recommendation.']],
-  backtest: () => ['Portfolio Backtest in Python', ['Backtested a simple investment strategy including trading costs; reported return, volatility and maximum drawdown.']],
-  pricing: () => ['Option Pricing in Python', ['Implemented Black-Scholes and Monte Carlo pricers and checked that they agree; computed Value-at-Risk for a small portfolio.']],
-  econ: () => ['Econometrics Project', ['Ran regressions on real data and wrote up the results and their limits.']],
-  fsa: () => ['Financial Statement Analysis', ['Computed three years of key ratios for a listed company and explained the unusual items from the notes.']],
-  recon: () => ['Reconciliation Automation', ['Rebuilt a manual reconciliation in Excel Power Query so that it runs faster and is easier to check.']],
-  optim: () => ['Scheduling Optimisation', ['Modelled a staffing or scheduling decision in Excel Solver and compared it with the current plan.']],
-  lean: () => ['Lean Improvement at Work', ['Mapped a work process, removed one source of waste and measured the change.']],
-  research: () => ['Research Brief', ['Wrote a 4–6 page brief on a question in the field, with a recommendation.']],
-};
 function langLine() {
   const ls = langsAll(), eng = P.engmed || AU.test(P.school || '') ? 'English (professional; degree taught in English)' : 'English', rest = ls.slice(1);
   return [eng, rest.length ? `${list(rest)} (fluent)` : ''].filter(Boolean).join('; ');
@@ -212,81 +187,19 @@ const GOALS = {
       sec: () => (isAv() ? 'analytics roles in aviation' : `analytics roles in ${indName()}`)},
     finsvc: {aim: () => ['data analytics', 'financial services'], short: () => `work as a data analyst in ${sgx('a Singapore bank or fintech firm', 'a bank or fintech firm')}, building the models and dashboards behind credit, payments and customer decisions`,
       long: () => 'lead an analytics team that makes financial services faster and fairer for customers', sec: () => 'analytics roles in banking and fintech'},
-    dt: {aim: () => ['digital transformation', ''], short: () => `lead digital transformation projects${SG()} as a business analyst or IT project manager, turning manual processes into reliable digital ones`, long: () => 'lead transformation programmes for a large organisation in Asia', sec: () => 'digital transformation roles'},
-    product: {aim: () => ['product management', ''], short: () => `work as a product manager for digital services${SG()}, deciding what to build from what users actually need`, long: () => 'lead a product team that builds services people rely on every day', sec: () => 'product roles'},
-    consult: {aim: () => ['technology consulting', ''], short: () => `join a technology consulting team${SG()}, helping companies choose and adopt the right systems`, long: () => 'lead digital strategy work for clients across Asia', sec: () => 'technology consulting'},
-    ai: {aim: () => ['AI engineering', ''], short: () => `work as an AI or machine-learning engineer${SG()}, building tools that frontline teams can rely on`, long: () => 'lead a team that builds AI products people trust', sec: () => 'AI roles'},
-    cyber: {aim: () => ['cybersecurity and technology risk', ''], short: () => `work as a cybersecurity or technology risk analyst${SG()}, protecting the systems that ${isAv() ? 'airports, airlines' : 'organisations'} and their customers depend on`, long: () => 'lead security for an organisation that cannot afford to stop', sec: () => 'technology risk roles'},
   },
-  tech: {
-    ds: {aim: () => ['data science', ''], short: () => `work as a data scientist${SG()}, building models that teams actually use`, long: () => 'lead a data science team', sec: () => 'data science roles'},
-    mle: {aim: () => ['machine-learning engineering', ''], short: () => `work as a machine-learning engineer${SG()}, taking models from notebooks into production`, long: () => 'lead the engineering of AI products', sec: () => 'machine-learning engineering'},
-    swe: {aim: () => ['software engineering', ''], short: () => `work as a software engineer${SG()} on products that serve many users`, long: () => 'lead engineering teams', sec: () => 'software roles'},
-    indus: {aim: () => ['data analytics', isAv() ? 'aviation' : IND.k === 'general' ? '' : IND.en], short: () => `work as a data analyst in ${indName()}${SG()}`, long: () => `lead analytics in ${indName()}`, sec: () => `analytics roles in ${indName()}`},
-  },
-  fin: {
-    ib: {aim: () => ['corporate finance', ''], short: () => `work in corporate finance or investment banking${SG()}, building the models behind deals and financing decisions`, long: () => 'advise companies on their major financial decisions', sec: () => 'corporate finance roles'},
-    am: {aim: () => ['investment research', ''], short: () => `work as an investment analyst${SG()}, researching companies and building portfolios`, long: () => 'manage portfolios for long-term investors', sec: () => 'investment research'},
-    wm: {aim: () => ['wealth management', ''], short: () => `work in wealth management or private banking${SG()}, advising clients on their investments`, long: () => 'lead a team of advisers serving clients across Asia', sec: () => 'wealth management'},
-    risk: {aim: () => ['risk management', ''], short: () => `work in risk management${SG()}, measuring and controlling financial risk`, long: () => 'lead a risk function at a financial institution', sec: () => 'risk management'},
-  },
-  quant: {
-    qr: {aim: () => ['quantitative research', ''], short: () => `work as a quantitative researcher${SG()}, building and testing models of markets`, long: () => 'lead a quantitative research team', sec: () => 'quantitative research'},
-    qd: {aim: () => ['quantitative development', ''], short: () => `work as a quant developer or trader${SG()}, turning models into trading systems`, long: () => 'run systematic strategies', sec: () => 'quant development'},
-    risk: {aim: () => ['risk and model validation', ''], short: () => `work in model validation or market risk${SG()}`, long: () => 'lead a model risk team', sec: () => 'risk roles'},
-  },
-  econ: {
-    policy: {aim: () => ['economic research', ''], short: () => `work in economic research or policy${SG()}, using data to answer questions that matter to people`, long: () => 'lead research that shapes economic policy', sec: () => 'research roles'},
-    ds: {aim: () => ['data analytics', ''], short: () => `work as a data analyst${SG()}, applying economic thinking to business data`, long: () => 'lead an analytics team', sec: () => 'data analytics'},
-  },
-  acct: {
-    audit: {aim: () => ['audit', ''], short: () => `join an audit firm${SG()}, where accuracy and judgement protect investors`, long: () => 'lead audit engagements as a chartered accountant', sec: () => 'audit'},
-    fa: {aim: () => ['financial analysis', ''], short: () => `work in financial analysis or FP&A${SG()}, helping managers plan with reliable numbers`, long: () => 'become a finance director', sec: () => 'financial analysis'},
-    acda: {aim: () => ['accounting analytics', ''], short: () => `work in accounting analytics${SG()}, automating reporting and finding risks in financial data`, long: () => 'lead finance transformation in a large company', sec: () => 'accounting analytics'},
-  },
-  ops: {
-    scm: {aim: () => ['supply-chain analytics', ''], short: () => `work as a supply-chain or logistics analyst${SG()}, using data to make operations faster and cheaper`, long: () => 'lead supply-chain operations across Asia', sec: () => 'supply-chain analytics'},
-    opsm: {aim: () => ['operations management', ''], short: () => `work as an operations manager${SG()}, running processes that teams and customers rely on`, long: () => 'lead operations for a regional business', sec: () => 'operations management'},
-  },
-  mgmt: {
-    mt: {aim: () => ['general management', ''], short: () => `join a management trainee programme${SG()}, rotating through functions to learn how a business runs`, long: () => 'lead a business unit', sec: () => 'general management'},
-    consult: {aim: () => ['consulting', ''], short: () => `join a consulting firm${SG()}, solving business problems for clients`, long: () => 'lead client engagements', sec: () => 'consulting'},
-    mkt: {aim: () => ['marketing', ''], short: () => `work in marketing or brand management${SG()}, using customer data to build brands`, long: () => 'lead a brand', sec: () => 'marketing'},
-    bd: {aim: () => ['business development', ''], short: () => `work in business development${SG()}, finding and winning new markets`, long: () => 'lead regional growth', sec: () => 'business development'},
-  },
-  other: {field: {aim: () => ['a professional role in this field', ''], short: () => `build a professional career in this field${SG()}`, long: () => 'take on leadership in it', sec: () => ''}},
 };
-const goalObj = (k) => (GOALS[PTK] || GOALS.other)[k] || null;
+const goalObj = (k) => GOALS.itbiz[k] || null;
 
 // ---- statement 1: career and personal goals, and why this programme ----
-const LESSON = {itbiz: 'good service depends as much on how information flows as on how hard people work', tech: 'the most useful answers are often hidden in data that nobody has had time to analyse', ops: 'a small delay in one step can ripple through a whole operation',
-  fin: 'good decisions depend on reading the numbers clearly under pressure', quant: 'a model is only as good as its test against real data', econ: 'individual decisions add up to patterns worth explaining', acct: 'trust depends on numbers that are accurate and checked',
-  mgmt: 'results depend on how well people are organised and led', other: 'real problems rarely fit neatly inside one discipline'};
-const OPEN2 = {itbiz: 'My interest in data began at', tech: 'My interest in technology grew at', fin: 'My interest in finance took shape at', quant: 'My interest in quantitative work began at', econ: 'My interest in economics grew at', acct: 'My interest in accounting began at',
-  ops: 'My interest in operations began at', mgmt: 'My interest in business took shape at', other: 'My interest in this field began at'};
-const LIMIT = {itbiz: 'I can clean data and build simple models, but I lack the foundations in data management, machine learning and system design that an organisation needs before it trusts a tool with live operations.',
-  tech: 'I can build working prototypes, but I need deeper foundations in algorithms, statistics and machine learning to build systems that last.', ops: 'I can measure and improve one process, but I lack the analytics and optimisation methods to improve a whole network.',
-  fin: 'I can build basic models, but I need the depth in valuation, markets and risk that only rigorous training gives.', quant: 'I can implement standard models, but I need deeper training in stochastic calculus, numerical methods and statistics.',
-  econ: 'I can run basic regressions, but I need stronger econometric methods to answer causal questions properly.', acct: 'I understand the basics, but I need a full grounding in accounting standards, audit and analytics.',
-  mgmt: 'I can organise people and tasks, but I need frameworks in strategy, finance and leadership to run a business.', other: 'I have made a start, but I need structured training to go further.'};
-const WHYP = {itbiz: 'it combines technical courses with business application, so I would learn both to build solutions and to make them work inside an organisation', tech: 'it offers the technical depth I am missing, from programming and statistics to machine learning',
-  ops: 'it teaches the analytics and optimisation methods that operations at scale depend on', fin: 'it gives the rigorous grounding in valuation, markets and risk that finance roles expect', quant: 'it combines the mathematics, statistics and programming that quantitative roles demand',
-  econ: 'it trains economists to work with real data and causal methods', acct: 'it provides the complete accounting grounding the profession requires', mgmt: 'it builds the business foundations and leadership practice I need', other: 'it gives the structured training this field requires'};
-const PERSONAL = {itbiz: () => `My personal goal is to become a bridge between frontline teams and technology teams: someone who can explain a model to ${isAv() ? 'a duty manager' : 'an operations manager'} and ${isAv() ? 'a counter problem' : 'a frontline problem'} to an engineer.`,
-  tech: () => 'My personal goal is to become an engineer who understands the people who use what I build.', ops: () => 'My personal goal is to become the person a team trusts to fix what slows it down.',
-  fin: () => 'My personal goal is to become a professional whose analysis clients trust because it is honest about both returns and risks.', quant: () => 'My personal goal is to become a researcher who is as rigorous about testing ideas as about creating them.',
-  econ: () => 'My personal goal is to explain economic questions clearly enough that people outside economics can act on the answers.', acct: () => 'My personal goal is to become a professional whose numbers others can rely on without a second check.',
-  mgmt: () => 'My personal goal is to become a leader who brings out the best in a team.', other: () => 'My personal goal is to keep learning and to become an expert others can rely on.'};
-const PROJ_PS = {ml: 'In my own time I built a machine-learning project in Python, starting from a simple baseline and improving it step by step.', case: 'In my own time I worked through a consulting-style case on a listed company, comparing three options and recommending one.',
-  lead: 'At work I also led a small initiative with a measurable goal.', dash: 'I also built a one-page business dashboard to track the numbers my team cares about.', equity: 'In my own time I wrote an equity research report, valuing a listed company with DCF and peer multiples.',
-  backtest: 'I also backtested a simple investment strategy in Python, including trading costs, and learned how easily results can be overfitted.', pricing: 'In my own time I implemented Black-Scholes and Monte Carlo option pricers in Python and checked that they agree.',
-  econ: 'I also ran an econometrics project on real data and wrote up both the results and their limits.', maths: 'I refreshed my calculus, linear algebra and statistics through graded online courses.',
-  fsa: 'I also analysed three years of a listed company\'s financial statements and explained the unusual items from the notes.', recon: 'At work I rebuilt a manual reconciliation in Excel Power Query, which made it faster and easier to check.',
-  acctcourse: 'I also completed an introductory financial accounting course.', optim: 'I also modelled a scheduling decision in Excel Solver and compared the result with the current plan.', lean: 'At work I mapped one process, removed a source of waste and measured the change.',
-  research: 'I also wrote a short research brief on a question in this field, with a recommendation.', course: 'I also completed a graded online course in the core subject of this programme.'};
+const LESSON = 'good service depends as much on how information flows as on how hard people work';
+const OPEN2 = 'My interest in data began at';
+const LIMIT = 'I can clean data and build simple models, but I lack the foundations in data management, machine learning and system design that an organisation needs before it trusts a tool with live operations.';
+const WHYP = 'it combines technical courses with business application, so I would learn both to build solutions and to make them work inside an organisation';
+const PERSONAL = () => `My personal goal is to become a bridge between frontline teams and technology teams: someone who can explain a model to ${isAv() ? 'a duty manager' : 'an operations manager'} and ${isAv() ? 'a counter problem' : 'a frontline problem'} to an engineer.`;
 
 function hookPara() {
-  const st = one('story'), job = jobEN(), co = coShort(), at = co ? ` at ${co}` : '', place = placeEN(), lesson = isMitb() ? (st === 'disrupt' && trackFor().lessonBad) || trackFor().lesson : LESSON[PTK] || LESSON.other, line = enLine(A.storyLine), pr = progShort();
+  const st = one('story'), job = jobEN(), co = coShort(), at = co ? ` at ${co}` : '', place = placeEN(), lesson = isMitb() ? (st === 'disrupt' && trackFor().lessonBad) || trackFor().lesson : LESSON, line = enLine(A.storyLine), pr = progShort();
   const asJob = job ? `As ${art(job)} ${job}${at}, ` : '';
   if (st === 'disrupt') {
     return isAv() ? [[`On the days when flights are delayed or cancelled, the queues at ${place || 'the airport'} grow faster than any team can clear them.`, 1], [line ? `${cap(line)}.` : '', 2],
@@ -307,7 +220,7 @@ function hookPara() {
   return [[`During my degree${majorEN() ? ` in ${majorEN()}` : ''}${schoolShort() ? ` at ${schoolThe()}` : ''}, I learned that ${lesson}.`, 1], [`That is why I am applying to ${pr}.`, 1]];
 }
 function academicPara() {
-  const cs = coursesOrdered(), sch = schoolThe() || 'university', maj = majorEN(), open = isMitb() ? trackFor().open : OPEN2[PTK] || OPEN2.other, out = [[`${open} ${sch}${maj ? `, where I studied ${maj}` : ''}.`, 1]];
+  const cs = coursesOrdered(), sch = schoolThe() || 'university', maj = majorEN(), open = isMitb() ? trackFor().open : OPEN2, out = [[`${open} ${sch}${maj ? `, where I studied ${maj}` : ''}.`, 1]];
   if (!cs.length) return out;
   const [c1, c2] = cs, f1 = factOf(c1);
   if (f1 && f1.ps) { out.push([`The course that changed my direction was ${c1.title}.`, 1], [f1.ps, 1], [f1.lesson || '', 2]); }
@@ -332,11 +245,10 @@ function donePara() {
   if (onCv('pr')) out.push([pend('pr', 'I also built a tool in Python that matches the orders of a simulated online shop with its payment processor and its bank, and traces every difference to a cause.'), 2]);
   if (onCv('pc')) out.push([pend('pc', 'A third project, a credit card default model on 30,000 real customers, taught me that a model is only finished when someone else can check it.'), 3]);
   if (onCv('pw')) out.push(['To compare jobs and master\'s programmes for myself, I designed a free website that checks tens of thousands of adverts every day; an AI assistant wrote the code, and I set the rules and tested them against real data.', 3]);
-  for (const k of projOptions()) if (k !== 'data' && k !== 'track' && PROJ_PS[k] && projDone(k)) out.push([pend('pt', PROJ_PS[k]), 2]);
   if (certs.length) out.push([`I also completed the ${list(certs)}.`, 2]);
   const nProj = (fx ? 1 : 0) + projOptions().filter(projDone).length + more.length, anyProj = nProj > 0;
   if (!anyProj && selfTaught().length) out.push([`Outside work I have been teaching myself ${list(selfTaught())}.`, 1]);
-  if (out.some(([t]) => t)) { out.push([`${nProj > 1 ? 'Together, these projects showed me my limits' : nProj === 1 ? 'It also showed me my limits' : 'This also showed me how far I still have to go'}: ${isMitb() ? trackFor().limit : LIMIT[PTK] || LIMIT.other}`, 1]); return out; }
+  if (out.some(([t]) => t)) { out.push([`${nProj > 1 ? 'Together, these projects showed me my limits' : nProj === 1 ? 'It also showed me my limits' : 'This also showed me how far I still have to go'}: ${isMitb() ? trackFor().limit : LIMIT}`, 1]); return out; }
   if (jobEN()) {
     const d = isAv() ? [has('duty', 'checkin') && 'work at the check-in counters', has('duty', 'gate') && 'manage boarding at the gates', (has('duty', 'bag') || has('duty', 'ticket')) && 'resolve baggage and ticketing problems', has('duty', 'prep') && 'prepare flights before and after departure'].filter(Boolean)
       : [has('duty', 'serve') && 'serve customers', has('duty', 'cases') && 'resolve cases and complaints', has('duty', 'reports') && 'prepare reports', has('duty', 'coord') && 'coordinate with other teams'].filter(Boolean);
@@ -349,11 +261,11 @@ function whyPara(gap) {
   if (t) {
     out.push([gap ? `${cap(pr)} is built for this gap.` : `${cap(pr)} is the right next step for me.`, 1], [`In the ${t.en} track, ${t.why}.`, 1]);
     if (g.includes('finsvc') && t.k === 'dsa') out.push([`I also plan to take Data Science in Financial Services as an elective, to connect analytics with my ${maj ? maj.toLowerCase() + ' ' : ''}degree.`, 2]);
-    if (g.includes('indus') && (t.k === 'fta' || t.k === 'dt') && jobEN()) out.push(['I also plan to take Applied Data Science in Operations as an elective, to bring these methods back to the operations I know.', 2]);
+    if (g.includes('indus') && t.k === 'fta' && jobEN()) out.push(['I also plan to take Applied Data Science in Operations as an elective, to bring these methods back to the operations I know.', 2]);
     out.push([`${has('why', 'intern') ? 'Most importantly' : 'Just as important'}, the internship would let me test these skills inside a Singapore company before I graduate.`, has('why', 'intern') ? 1 : 2]);
     out.push(['Learning alongside classmates from engineering and computing would also challenge how I approach problems.', 3]);
   } else {
-    out.push([`${cap(pr)} at ${uniFull()} is ${gap ? 'built for this gap' : 'the right next step for me'}: ${WHYP[PTK] || WHYP.other}.`, 1]);
+    out.push([`${cap(pr)} at ${uniFull()} is ${gap ? 'built for this gap' : 'the right next step for me'}: ${WHYP}.`, 1]);
     out.push(['I would use every applied project and internship opportunity the programme offers to practise on real problems before I graduate.', 2]);
     out.push(['Learning alongside classmates from different backgrounds would also challenge how I approach problems.', 3]);
   }
@@ -364,7 +276,7 @@ const FTA_GOAL = {
   pay: ['work in payment operations', 'making sure that every payment arrives once, in full and on time', 'lead payment operations for a company that serves customers across Asia'], risk: ['work as a risk or fraud analyst', 'catching bad transactions without blocking good customers', 'lead a risk team that serves customers across Asia'], data: ['work as a data analyst', 'building the reports and models behind credit, payments and customer decisions', 'lead an analytics team that makes financial services faster and fairer for customers'],
 };
 function goalsPara() {
-  const ks = goalKeys(), def = (Q.goal[PTK] || Q.goal.other)[0][0], g1 = goalObj(ks[0] || def) || goalObj(def), g2 = ks[1] ? goalObj(ks[1]) : null, maj = majorEN(), out = [];
+  const ks = goalKeys(), def = Q.goal.itbiz[0][0], g1 = goalObj(ks[0] || def) || goalObj(def), g2 = ks[1] ? goalObj(ks[1]) : null, maj = majorEN(), out = [];
   const fta = isMitb() && trackFor().k === 'fta' ? FTA_GOAL[cvS().focus] || FTA_GOAL[''] : null;
   out.push([`After ${progShort()}, I aim to ${fta ? `${fta[0]} in ${sgx('a Singapore bank or payments company', 'a bank or payments company')}, ${fta[1]}` : g1.short()}.`, 1]);
   const fitTxt = PTK === 'itbiz' && (ks[0] || def) === 'indus' && isAv() && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} training makes revenue analytics a natural fit` : isMitb() && trackFor().k === 'fta' && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} degree gives me the language of this industry${isAv() ? ', and checking documents at an airport counter has taught me its first rule: know who is in front of you' : ''}` : isMitb() && trackFor().k === 'dt' && jobEN() ? 'Working on the front line has taught me which problems are worth solving first' : '';
@@ -374,9 +286,9 @@ function goalsPara() {
   return out;
 }
 function closePara() {
-  const tk = isMitb() ? trackFor() : null, out = [[tk ? tk.personal(isAv()) : (PERSONAL[PTK] || PERSONAL.other)(), 1]];
+  const tk = isMitb() ? trackFor() : null, out = [[tk ? tk.personal(isAv()) : PERSONAL(), 1]];
   if (tk && tk.k === 'fta' && onCv('x1')) out.push([pend('x1', 'As a volunteer, I have shown older residents how to spot scam calls and fake payment links, and I have seen what fraud costs people who never see a dashboard.'), 2]);
-  if (PTK === 'itbiz' && isAv() && didDisrupt() && (!tk || ['dsa', 'dt', 'ai'].includes(tk.k))) out.push(['On the next day of delays, I want the agent at the counter to see every option on one screen, and I want to be one of the people who made that possible.', 2]);
+  if (PTK === 'itbiz' && isAv() && didDisrupt() && (!tk || tk.k === 'dsa')) out.push(['On the next day of delays, I want the agent at the counter to see every option on one screen, and I want to be one of the people who made that possible.', 2]);
   else out.push([`${cap(progShort())} is the step that turns that goal into a plan.`, 2]);
   return out;
 }
@@ -408,7 +320,7 @@ const ABIL = {
 };
 const FOCUS = {itbiz: 'analysis', tech: 'technology', fin: 'finance', quant: 'quantitative work', econ: 'economics', acct: 'accounting', ops: 'operations', mgmt: 'business', other: 'this field'};
 // what the reader taught themselves for the project of their track
-const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments'], dsa: ['predict which cases would be late', 'test a model on data it had never seen'], ai: ['sort customers\' messages by what they complain about', 'explain where my model was still wrong'], cyb: ['see what an attack looks like in the logs', 'write it up as an incident report']};
+const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments'], dsa: ['predict which customers would miss a payment', 'test a model on data it had never seen']};
 const selfOn = () => (isMitb() && !projDone('data') && projDone('track') && SELF_ON[trackFor().k]) || null;
 function abilities() {
   const pick = arr('abil').filter((k) => ABIL[k]).slice(0, 2);
@@ -452,9 +364,7 @@ function abilPara(k, ord) {
 const PAIR = {calmself: 'Staying calm with people shows me what users actually experience; learning on my own lets me build something that helps them.', calmbridge: 'Staying calm lets me think; communicating well lets everyone else act on what I find.',
   selfbridge: 'Learning on my own lets me build solutions; communicating well makes sure they are understood and used.', calmpeople: 'Staying calm keeps me steady; helping others keeps the whole team steady.',
   selfaccurate: 'Learning new tools makes me faster; checking my work makes sure that speed does not cost accuracy.'};
-const CLOSE2 = {itbiz: (p) => `At ${p}, I hope to turn it into a career of solving operational problems with data${isAv() ? ', rather than one counter at a time' : ''}.`, tech: (p) => `At ${p}, I hope to turn it into a career of building technology people rely on.`,
-  fin: (p) => `At ${p}, I hope to turn it into a career of making sound financial decisions under pressure.`, quant: (p) => `At ${p}, I hope to turn it into rigorous quantitative work.`, econ: (p) => `At ${p}, I hope to turn it into research that explains real problems.`,
-  acct: (p) => `At ${p}, I hope to turn it into a career built on trustworthy numbers.`, ops: (p) => `At ${p}, I hope to turn it into a career of running operations that work.`, mgmt: (p) => `At ${p}, I hope to turn it into a career of leading people well.`, other: (p) => `At ${p}, I hope to build on it.`};
+const CLOSE2 = (p) => `At ${p}, I hope to turn it into a career of solving operational problems with data${isAv() ? ', rather than one counter at a time' : ''}.`;
 function talentParas() {
   const [a1, a2] = abilities(), g = gradeLine(), lvl = gradeLevel();
   const tops = pickCourses().filter((c) => c.mark != null).sort((x, y) => y.mark - x.mark);
@@ -462,7 +372,7 @@ function talentParas() {
     [`What it cannot show are two abilities I have built outside the exam hall: ${ABIL[a1].short}, and ${ABIL[a2].short}.`, 1]];
   const link = [['These two abilities reinforce each other.', 2], [PAIR[a1 + a2] || PAIR[a2 + a1] || 'Together they let me understand a problem and then do something about it.', 2], [`Both matter at ${progShort()}.`, 1], [ABIL[a1].link, 1], [ABIL[a2].link, 1]];
   const close = [['Grades measure how well I perform in an exam.', 1], [`${isAv() ? 'The airport' : jobEN() ? 'Work' : 'Life outside class'} has measured something else: ${ABIL[a1].measure}.`, 1],
-    [`That is the ability I want to bring to ${PR.uni === 'SMU' ? 'SMU' : uniFull()}.`, 1], [isMitb() ? trackFor().close2(progShort(), isAv()) : (CLOSE2[PTK] || CLOSE2.other)(progShort()), 2]];
+    [`That is the ability I want to bring to ${PR.uni === 'SMU' ? 'SMU' : uniFull()}.`, 1], [isMitb() ? trackFor().close2(progShort(), isAv()) : CLOSE2(progShort()), 2]];
   return [intro, abilPara(a1, 'first'), abilPara(a2, 'second'), link, close];
 }
 const WEAK = {

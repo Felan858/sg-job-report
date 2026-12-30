@@ -24,7 +24,7 @@ button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}
 .lnk{border:0;background:none;padding:0;color:var(--teal);text-decoration:underline}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .phead{padding:22px 0 12px}.phead .mute{margin:4px 0 0}
-.sw{margin:8px 0 0;font-size:14px}.sw summary{color:var(--teal);width:max-content;max-width:100%}.sw .qcs{margin:10px 0}
+#swbox{margin:10px 0 0}
 .f{display:grid;gap:4px;font-size:14px}.f select{width:100%;min-height:42px;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 .bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 10px}.bar .acts{margin:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}.seg button{border:0;background:transparent;padding:8px 14px;font-size:14px;font-weight:600}.seg button.on{background:var(--teal);color:#fff}
@@ -58,7 +58,6 @@ button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}
 .kd{list-style:none;padding:0}.kd>li{padding:9px 0;border-bottom:1px solid var(--line)}
 .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid currentColor}.t-main{background:var(--teal);border-color:var(--teal);color:#fff}
 .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.lk a{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13.5px;text-decoration:none}.lk a:hover{border-color:var(--teal)}
-.fr{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:4px 12px;align-items:center;margin:6px 0}@media(max-width:640px){.fr{grid-template-columns:1fr}}
 .hint{font-size:14px;color:var(--mute)}.hint.ok{color:var(--teal)}.hint.warn{color:var(--claret)}
 .scroll{overflow-x:auto;margin:8px 0 12px}.ptab{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}.ptab th,.ptab td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.ptab td{background:var(--panel)}.ptab td.me{background:var(--tealsoft)}.ptab.fit{min-width:0}
 @media(max-width:640px){.ptab.fit{font-size:13px}.ptab.fit th,.ptab.fit td{padding:7px 7px}}
@@ -76,109 +75,78 @@ footer{padding:18px 18px 40px;font-size:13px;color:var(--mute)}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a href="index.html" data-en="← MITB jobs" data-zh="← MITB 职位"></a>
+  <a href="index.html" data-en="← FTA or DA" data-zh="← 选 FTA 还是 DA"></a>
   <button class="btn sm" id="lang" type="button" lang="zh">中文</button>
 </div></header>
 <main class="wrap" id="main"><p class="mute" style="padding:30px 0">Loading…</p></main>
 <footer class="wrap" data-en="What you type stays in this browser. Official facts checked in December 2026." data-zh="你写的内容只存在这个浏览器里。官方信息 2026 年 12 月核对。"></footer>
 <script>
-// ---------- MITB tracks (copied from lib/tracks.mjs by the build) ----------
+// ---------- the two MITB tracks (copied from lib/tracks.mjs by the build) ----------
 const TRK = (() => {
-// SMU Master of IT in Business (MITB): its five tracks, and which job titles each one leads to.
-// Shared by the main page and the prep page (the build copies this file into both). No AI service: fixed facts and rules.
+// SMU Master of IT in Business (MITB): the two tracks this site is about, Data Science & Analytics (DA) and Financial Technology &
+// Analytics (FTA), and which job titles lead from each. Shared by the main page, the CV page and the daily run (the build copies this
+// file in). No AI service: fixed facts and rules.
 //
 // Facts come from SMU:
 //   - core courses: "Graduation Requirements" of each track on the MITB programme page (checked December 2026);
 //   - employed within 6 months and average starting pay a year: MITB Employment Report, Class of 2024 (the report heads its
-//     pay table "Class of 2023 cohort"); the Cybersecurity track started in 2026, so it has no figures yet;
-//   - every track has the same entry requirements, students pick the track at enrolment and may switch once, with approval.
+//     pay table "Class of 2023 cohort");
+//   - both tracks have the same entry requirements, students pick the track at enrolment and may switch once, with approval.
 const MITB = 'smu-master-of-it-in-business-mitb';
 const TRACK_FACTS = {
   report: 'https://masters.smu.edu.sg/sites/masters.smu.edu.sg/files/2025-07/MITB%20Employment%20Brochure-2025-Fi.pdf',
   page: 'https://masters.smu.edu.sg/programme/master-of-it-in-business',
-  sgShare: 75, payAll: 77260,
+  sgShare: 75, payAll: 77260, yearsAvg: 5.1,
   common: ['Computational Thinking with Python', 'Statistical Thinking for Data Science', 'Spreadsheet Modelling for Decision Making'],
 };
-// code: how much programming the core courses need (1 little, 2 some, 3 a lot); q: job titles to search for; qi: the same for
-// internships; kw: the short word that finds these jobs on a bank's own career site (lib/employers.mjs)
+// s: the short name; code: how much programming the core courses need (1 little, 2 some, 3 a lot); q: job titles to search for;
+// qi: the same for internships
 const MITB_TRACKS = [
-  {k: 'dsa', en: 'Data Science & Analytics', zh: '数据科学与分析', emp: 90, pay: 76341, code: 2,
-    gist: ['Turn data into decisions: dashboards, forecasts and prediction models.', '用数据帮公司做决定：报表、预测、模型。'],
-    kw: 'data analyst',
-    q: ['Data Analyst', 'Business Intelligence Analyst', 'Data Scientist'], qi: ['Data Analyst Intern', 'Business Analyst Intern'],
+  {k: 'fta', s: 'FTA', en: 'Financial Technology & Analytics', zh: '金融科技与分析', emp: 89, pay: 69941, code: 1,
+    gist: ['How banks and payment firms work: customer checks, payments, risk, with data as the tool.', '学银行和支付公司怎么运作：查客户、付款、风险，数据是工具。'],
+    q: ['KYC Analyst', 'AML Analyst', 'Payment Operations', 'Settlement Analyst', 'Risk Analyst'], qi: ['Compliance Intern', 'KYC Intern', 'Payment Operations Intern', 'Risk Intern'],
+    core: ['Digital Banking & Trends', 'Digital Payments & Innovations', 'RiskTech & RegTech', 'Fintech Innovations & Startups']},
+  {k: 'dsa', s: 'DA', en: 'Data Science & Analytics', zh: '数据科学与分析', emp: 90, pay: 76341, code: 2,
+    gist: ['How to turn data into decisions, in any industry: databases, dashboards, prediction models.', '学怎么用数据帮公司做决定，什么行业都行：数据库、报表、预测模型。'],
+    q: ['Data Analyst', 'Business Intelligence Analyst', 'Reporting Analyst', 'Junior Data Scientist'], qi: ['Data Analyst Intern', 'Data Analytics Intern', 'Business Intelligence Intern'],
     core: ['Data Analytics Lab', 'Data Science for Business', 'Applied Machine Learning', 'Query Processing & Optimisation']},
-  {k: 'fta', en: 'Financial Technology & Analytics', zh: '金融科技与分析', emp: 89, pay: 69941, code: 2,
-    gist: ['Digital banking, payments, fraud and risk systems.', '数字银行、支付、反欺诈和风控系统。'],
-    kw: 'risk',
-    q: ['AML Analyst', 'KYC Analyst', 'Payment Operations', 'Risk Analyst'], qi: ['Compliance Intern', 'KYC Intern', 'Payment Operations Intern'],
-    core: ['Digital Banking & Trends', 'Fintech Innovations & Startups', 'Digital Payments & Innovations', 'RiskTech & RegTech']},
-  {k: 'dt', en: 'Digital Transformation', zh: '数字化转型', emp: 100, pay: 86667, code: 1,
-    gist: ['Redesign how a company works: processes, products and change projects.', '帮公司改流程、上系统、推动变革。'],
-    kw: 'business analyst',
-    q: ['Business Analyst', 'Product Manager', 'IT Project Executive'], qi: ['Business Analyst Intern', 'Project Management Intern'],
-    core: ['Digital Transformation Strategy', 'Digital Organisation & Change Management', 'Agile & DevSecOps', 'Digital Product Management']},
-  {k: 'ai', en: 'Artificial Intelligence', zh: '人工智能', emp: 92, pay: 97433, code: 3,
-    gist: ['Build AI systems: machine learning, language models, recommendation.', '自己动手做 AI 系统：机器学习、大模型、推荐。'],
-    kw: 'AI',
-    q: ['AI Engineer', 'Machine Learning Engineer', 'AI Analyst'], qi: ['AI Engineer Intern', 'Machine Learning Intern'],
-    core: ['Algorithm Design & Implementation', 'Artificial Intelligence and Uncertainty Reasoning', 'Applied Machine Learning', 'Query Processing & Optimisation']},
-  {k: 'cyb', en: 'Cybersecurity', zh: '网络安全', emp: null, pay: null, code: 3,
-    gist: ['Protect systems and data: monitoring, incidents, security governance.', '保护系统和数据：监控、处理攻击、安全管理。'],
-    kw: 'cyber',
-    q: ['Cybersecurity Analyst', 'Technology Risk Analyst', 'SOC Analyst'], qi: ['Cybersecurity Intern', 'Technology Risk Intern'],
-    core: ['Cybersecurity Technology & Applications', 'Strategic Cybersecurity Management', 'Threat Intelligence & Incident Response', 'AI-Driven Security Analysis']},
 ];
 
-// ---- which track suits someone ----
-// The site's rule is "first the chance of staying in Singapore". So the order starts from today's openings that someone in
-// this situation could really get (market: {k: {real, site}}, worked out by the main page every time the data changes):
-// twice as many are worth a point and a half, and each level of programming still to learn leaves less than half of them
-// within reach. Then come how the track fits the bachelor's field, the work and the job they want, what they marked on the
-// job list (taste, from -1 to 1) and, as a smaller part, SMU's reported outcomes.
-// mk: biz, cs, eng, math or other. ind: aviation, banking, tech or ''. goals: answers from the prep page.
-const BY_MAJOR = {biz: {fta: 0.6, dt: 0.5, dsa: 0.4}, cs: {ai: 0.6, cyb: 0.5, dsa: 0.5}, eng: {dsa: 0.5, ai: 0.4, dt: 0.3, cyb: 0.3}, math: {dsa: 0.6, ai: 0.5, fta: 0.4}, other: {dt: 0.4, dsa: 0.3}};
-const BY_WORK = {aviation: {dt: 0.4, dsa: 0.3}, banking: {fta: 0.6, dsa: 0.2}, tech: {ai: 0.2, cyb: 0.2, dsa: 0.2}};
-// what someone may want to do after MITB (asked on both pages); BY_GOAL says which tracks lead there
-const GOALS = [['indus', 'Data analyst in my own industry', '本行业的数据分析'], ['finsvc', 'Data analyst in banking or fintech', '银行/金融科技的数据分析'], ['dt', 'Digital transformation or IT projects', '数字化转型/IT 项目'], ['product', 'Product manager', '产品经理'], ['consult', 'Technology consulting', '科技咨询'], ['ai', 'AI or machine learning', 'AI/机器学习'], ['cyber', 'Cybersecurity', '网络安全']];
+// ---- which track suits someone better ----
+// The site's rule is "first the chance of staying in Singapore". So it starts from today's openings that someone in this situation
+// could really get (market: {k: {real, site}}, worked out by the main page every time the data changes): twice as many are worth a
+// point and a half, and each level of programming still to learn leaves less than half of them within reach. Then come how the track
+// fits the bachelor's field, the work, what they marked on the job list (taste, from -1 to 1) and, as a smaller part, SMU's outcomes.
+// mk: biz, cs, eng, math or other. ind: aviation, banking, tech or ''.
+const BY_MAJOR = {biz: {fta: 0.6, dsa: 0.4}, cs: {dsa: 0.6, fta: 0.3}, eng: {dsa: 0.5, fta: 0.2}, math: {dsa: 0.6, fta: 0.4}, other: {dsa: 0.3, fta: 0.3}};
+const BY_WORK = {aviation: {dsa: 0.3, fta: 0.2}, banking: {fta: 0.6, dsa: 0.2}, tech: {dsa: 0.3, fta: 0.1}};
 // typed skills that mean someone can already program a little
 const CODES = /^(?:python|r|r (?:language|programming|studio)|rstudio|sql|mysql|sas|stata|matlab|vba|java|javascript|typescript|c\+\+|c#|c|go|golang|scala|julia)$/i;
-const BY_GOAL = {indus: ['dsa'], finsvc: ['fta', 'dsa'], dt: ['dt'], product: ['dt'], consult: ['dt'], ai: ['ai'], cyber: ['cyb']};
-function rankTracks({mk = 'other', tools = [], goals = [], ind = '', market = null, taste = null} = {}) {
+function rankTracks({mk = 'other', tools = [], ind = '', market = null, taste = null} = {}) {
   const base = {cs: 3, eng: 2, math: 2}[mk] || 1;
   const have = Math.min(3, base + (base < 3 && tools.some((t) => CODES.test(String(t).trim())) ? 1 : 0));
-  // without a goal or market figures (the prep page opened on its own) data analysis in one's own industry is assumed
-  const gs = goals.length || market ? goals : ['indus'], w = goals.length ? [1.2, 0.6] : [0.5];
   const amount = (k) => { const m = market && market[k]; return m ? (m.real || 0) + 0.5 * (m.site || 0) : 0; };
   const real = (k) => ((market && market[k]) || {}).real || 0, byReal = MITB_TRACKS.map((t) => t.k).sort((a, b) => real(b) - real(a) || amount(b) - amount(a));
   return MITB_TRACKS.map((t) => {
-    const gap = Math.max(0, t.code - have);
-    const byMajor = (BY_MAJOR[mk] || BY_MAJOR.other)[t.k] || 0, byWork = (BY_WORK[ind] || {})[t.k] || 0, liked = (taste && taste[t.k]) || 0;
-    let score = (market ? 1.5 * Math.log2(1 + amount(t.k) * 0.45 ** gap) : -0.6 * gap) + byMajor + (BY_WORK[ind] ? byWork : {dt: 0.2, dsa: 0.2}[t.k] || 0) - 0.3 * gap + liked
-      + (t.emp == null ? -0.2 : (t.emp - 90) / 40) + (t.pay ? (t.pay - 76000) / 100000 : 0), goal = false;
-    gs.slice(0, 2).forEach((g, i) => { const ts = BY_GOAL[g] || []; if (ts.includes(t.k)) { score += (w[i] || 0) * (ts[0] === t.k ? 1 : 0.6); if (goals.length) goal = true; } });
-    return {k: t.k, gap, score: Math.round(score * 100) / 100, goal, major: byMajor >= 0.5, work: byWork >= 0.3, liked: liked >= 0.25, place: market ? byReal.indexOf(t.k) + 1 : null};
+    const gap = Math.max(0, t.code - have), byMajor = (BY_MAJOR[mk] || BY_MAJOR.other)[t.k] || 0, byWork = (BY_WORK[ind] || {})[t.k] || 0, liked = (taste && taste[t.k]) || 0;
+    const score = (market ? 1.5 * Math.log2(1 + amount(t.k) * 0.45 ** gap) : 0) + byMajor + byWork - 0.3 * gap + liked + (t.emp - 90) / 40 + (t.pay - 76000) / 100000;
+    return {k: t.k, gap, score: Math.round(score * 100) / 100, major: byMajor >= 0.5, work: byWork >= 0.3, liked: liked >= 0.25, place: market ? byReal.indexOf(t.k) + 1 : null};
   }).sort((a, b) => b.score - a.score);
 }
-/** Why a track is where it is in the order, in one line: [English, Chinese]. */
+/** Why a track fits or not, in one line: [English, Chinese]. */
 function trackWhy(r, {mk = 'other', ind = ''} = {}) {
-  const t = MITB_TRACKS.find((x) => x.k === r.k), en = [], zh = [], add = (a, b) => { en.push(a); zh.push(b); };
-  if (r.goal) add('matches the work you want', '对得上你想做的工作');
-  if (r.liked) add('you marked many of its jobs as suitable', '你标"合适"的职位多在这个方向');
-  if (r.place === 1) add('the most realistic openings today', '今天的真实机会最多');
-  if (r.place === 2) add('the second most realistic openings today', '今天的真实机会第二多');
-  if (t.emp === Math.max(...MITB_TRACKS.map((x) => x.emp || 0))) add('the highest employment rate at SMU', 'SMU 官方就业率最高');
-  if (r.major) add({biz: 'fits a business or finance degree', cs: 'fits your computing degree', eng: 'fits your engineering degree', math: 'fits your maths degree', other: 'open to any degree'}[mk], {biz: '和你的商科、金融本科接得上', cs: '和你的计算机本科接得上', eng: '和你的工科本科接得上', math: '和你的数学本科接得上', other: '不挑本科专业'}[mk]);
-  if (r.work) add(ind === 'aviation' ? (r.k === 'dt' ? 'check-in, baggage and boarding are real processes you can improve and write about' : 'flight delays and passenger flow at your airport are ready-made data for a project') : ind === 'banking' ? 'your finance work counts directly' : 'your tech work counts directly',
-    ind === 'aviation' ? (r.k === 'dt' ? '值机、行李、登机这些流程正好拿来做改进项目' : '机场的延误和客流数据正好拿来做项目') : ind === 'banking' ? '你在金融业的工作直接加分' : '你的技术工作直接加分');
-  if (t.code === 1) add('needs the least programming', '编程要求最低');
-  if (r.gap === 1) add('learn more programming first', '要先补编程');
-  if (r.gap >= 2) add('a lot of programming to learn first', '要补很多编程，先别选');
-  if (r.place === MITB_TRACKS.length) add('but the fewest realistic openings today', '但今天的真实机会最少');
-  if (t.emp == null) add('new in 2026, so no employment figures yet', '2026 年新开，还没有就业数据');
+  const en = [], zh = [], add = (a, b) => { en.push(a); zh.push(b); };
+  if (r.place === 1) add('more openings you could really get today', '今天你真能拿到的职位更多');
+  if (r.major) add({biz: 'fits a business or finance degree', cs: 'fits your computing degree', eng: 'fits your engineering degree', math: 'fits your maths degree', other: 'open to any degree'}[mk], {biz: '和商科、金融本科接得上', cs: '和计算机本科接得上', eng: '和工科本科接得上', math: '和数学本科接得上', other: '不挑本科专业'}[mk]);
+  if (r.work) add(ind === 'aviation' ? 'flight delays and passenger flow are ready-made data for a project' : ind === 'banking' ? 'your finance work counts directly' : 'your tech work counts directly', ind === 'aviation' ? '机场的延误和客流正好拿来做数据项目' : ind === 'banking' ? '你在金融业的工作直接加分' : '你的技术工作直接加分');
+  if (r.liked) add('you marked many of its jobs as suitable', '你标"合适"的职位多在这边');
+  if (r.gap === 1) add('learn more programming first', '要先补一点编程');
+  if (r.gap >= 2) add('a lot of programming to learn first', '要先补很多编程');
+  if (r.place === MITB_TRACKS.length) add('fewer openings you could get today', '今天你能拿到的职位更少');
   return [en.join('; '), zh.join('；')];
 }
 /** The word next to a track: [tag class, English, Chinese]. at: its place in the suggested order. */
-const trackTag = (r, at) => (at === 0 ? ['t-main', 'Suggested first', '最推荐'] : at === 1 && r.gap < 2 ? ['t-ok', 'Second choice', '第二选择'] : r.gap ? ['t-amb', 'More programming needed', '要先补编程'] : ['t-mute', 'Also possible', '也可以选']);
+const trackTag = (r, at) => (at === 0 ? ['t-main', 'Suggested', '推荐'] : ['t-ok', 'Second choice', '第二选择']);
 /** Kind of bachelor's field, from what they typed: biz, cs, eng, math or other. */
 function majorKindOf(major) {
   const m = String(major || '').toLowerCase();
@@ -193,222 +161,30 @@ const workKind = (job) => (/airport|airline|aviation|ground (?:staff|crew|handli
 
 // ---- job titles → tracks ----
 // Titles are compared in lower case with everything but letters, digits, + and # turned into single spaces. A job can lead
-// from more than one track (a data scientist from DSA and AI). Selling, recruiting and teaching jobs are left out.
+// from both tracks. Selling, recruiting and teaching jobs are left out. The daily run reads the whole advert (lib/work.mjs) and uses
+// these rules only as a second opinion; the page falls back on them for adverts fetched since then.
 const rx = (...a) => new RegExp(' (?:' + a.join('|') + ') ');
 const NOT_JOB = rx('sales', 'presales', 'pre sales', 'business development', 'account (?:managers?|executives?|directors?)', 'telesales', 'telemarket\\w*', 'recruit\\w*', 'talent acquisition', 'tutors?', 'teachers?', 'trainers?', 'lecturers?', 'instructors?', 'professors?',
   'data entry', 'promoters?', 'ambassadors?', 'drivers?', 'technicians?', 'electricians?', 'accounts? payable', 'accounts? receivable', 'customer service (?:officers?|executives?|associates?)');
-const AI = rx('ai', 'a i', 'artificial intelligence', 'machine learning', 'ml', 'mlops', 'llmops', 'deep learning', 'computer vision', 'nlp', 'natural language', 'llms?', 'gen ?ai', 'generative', 'agentic', 'prompt engineer\\w*', 'data scientists?', 'data science', 'applied scientists?', 'algorithm engineers?', 'recommendation algorithm');
 const DSA = rx('data analysts?', 'data analytics?', 'analytics', 'data scientists?', 'data science', 'data engineers?', 'data engineering', 'business intelligence', 'bi', 'power ?bi', 'tableau', 'reporting analysts?', 'reporting specialists?', 'mis', 'insights?', 'statisticians?', 'statistical',
   'data (?:management|governance|stewards?|stewardship|quality|visuali[sz]ation|model\\w*|warehous\\w*|architects?|operations|specialists?|executives?|officers?|consultants?|managers?|leads?|platforms?|products?|migration|integration)', 'big data', 'etl', 'decision science',
   'operations? research\\w*', 'forecasting', 'revenue (?:management|analysts?)', 'pricing analysts?', 'geospatial', 'gis', 'quantitative analysts?');
-const CYB = rx('cyber', 'cyber ?security', 'information security', 'info ?sec', 'info security', '(?:it|ict|network|cloud|application|app|product|data|infrastructure|platform|ot) security', 'security (?:analysts?|architects?|consultants?|testers?|testing|researchers?|specialists?|engineers?|assurance|governance|compliance)',
-  'security operations? (?:cent(?:re|er)|analysts?|engineers?)', 'soc', 'penetration', 'pen ?test\\w*', 'red team\\w*', 'blue team\\w*', 'vulnerabilit\\w*', 'threats?', 'incident response', 'iam', 'identity (?:and )?access', 'siem', 'grc', 'devsecops', 'digital forensics?', 'cryptograph\\w*', 'pki',
-  'it audit\\w*', 'it risk', 'tech(?:nology)? risk', 'data protection', 'data privacy');
-const CYB_NOT = rx('cctv', 'elv', 'guards?', 'security officers?', 'security supervisors?', 'physical security', 'aviation security', 'alarms?', 'soc (?:design|verification|integration|architect\\w*|validation)', 'rtl', 'asic', 'fpga', 'silicon', 'chip', 'verification', 'social security');
-const DT = rx('digital transformation', 'digitali[sz]ation', 'transformation', '(?:it )?business analysts?', 'business systems? analysts?', 'business process\\w*', 'systems? analysts?', 'product (?:managers?|owners?|analysts?|management)', 'digital (?:product|strategy|strategist|consultants?|project|projects|business|solutions?|innovation|operations|experience|services?|lead|manager)',
-  '(?:it|ict|technology|digital|software|systems?|application|erp|implementation|technical|data) (?:project|programme|program) (?:managers?|executives?|coordinators?|leads?|officers?|management|analysts?|consultants?)', 'project managers? (?:it|ict|digital|software|technology|erp|sap)', 'scrum(?: masters?)?', 'agile', 'pmo', 'change management',
-  'process (?:improvement|excellence|automation|analysts?|transformation|innovation|re ?engineering)', 'continuous improvement', 'operational excellence', 'rpa', 'automation (?:analysts?|consultants?|specialists?)',
-  '(?:technology|it|digital|functional|erp|sap|oracle|salesforce|crm|workday|servicenow|dynamics|netsuite|solutions?|implementation|systems?) (?:\\w+ )?consult(?:ants?|ing)', 'sap (?:\\w+ )?(?:analysts?|specialists?|functional)', 'implementation (?:specialists?|managers?|executives?|analysts?)', 'enterprise architects?', 'innovation (?:managers?|executives?|specialists?|analysts?)', 'smart nation');
 const FTA_ANY = rx('fin ?tech', 'digital bank\\w*', 'digital assets?', 'digital payments?', 'e ?payments?', 'payments? (?:operations?|product|solutions?|systems?|specialists?|analysts?|risk|compliance|strategy|partnerships?|gateway|network|platform)', 'crypto\\w*', 'blockchain', 'web3', 'web 3', 'tokeni[sz]\\w*', 'stablecoins?', 'wealth ?tech', 'insur ?tech', 'reg ?tech', 'risk ?tech',
   'transaction monitoring', 'financial crimes?', 'fraud', 'aml', 'kyc', 'cdd', 'anti money', 'sanctions', 'murex', 'calypso', 'core bank\\w*', 'finacle', 'temenos', 'swift', 'open banking', 'remittance', 'merchant acquiring', 'algo\\w* trading', 'quant', 'quants', 'quantitative (?:researchers?|analysts?|traders?|developers?|strateg\\w*|research|trading|risk|finance|model\\w*)',
   'credit risk', 'market risk', 'liquidity risk', 'model (?:validation|risk)', 'regulatory (?:reporting|technology|change)', 'trade surveillance', 'trading (?:systems?|technology|support)');
 const FTA_FIN = rx('payments?', 'risk (?:analysts?|analytics|model\\w*|managers?|management|officers?|specialists?|executives?|associates?|consultants?|technology|data)', 'operational risk', 'credit (?:analysts?|model\\w*|analytics|officers?|executives?)', 'compliance (?:analysts?|officers?|executives?|specialists?|associates?|managers?|technology|monitoring)', 'treasury',
   'trading (?:operations|analysts?)', 'trade (?:support|operations)', 'bank(?:ing)? (?:systems?|technology|digital|analysts?|operations|applications?)', 'cards? (?:operations|payments?|products?)', 'financial (?:data|systems?|technology|analytics|analysts?)', 'finance (?:transformation|systems?|data|analytics|technology)', 'investment (?:analytics|data|operations|technology|analysts?|performance)', 'middle office', 'product control\\w*');
-const FACTORY = rx('chemical', 'plant', 'manufacturing', 'production', 'factory', 'mechanical', 'wafer', 'process engineers?', 'maintenance');
-const FIN_CATS = [5, 22, 34], ALL_CATS = [5, 7, 21, 22, 34, 39];
-const TECHY = rx('digital', 'it', 'ict', 'tech\\w*', 'data', 'software', 'systems?', 'app', 'apps', 'platforms?', 'saas', 'cloud', 'ai', 'erp', 'sap', 'fin ?tech', 'e ?commerce', 'web', 'mobile');
+const FIN_CATS = [5, 22, 34];
 const trackTitle = (t) => ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim() + ' ';
 function tracksOf(title, cats) {
   const t = trackTitle(title), cs = cats || [], inCats = (list) => cs.some((c) => list.includes(c)), out = [];
   if (NOT_JOB.test(t)) return out;
   if (DSA.test(t)) out.push('dsa');
   if (FTA_ANY.test(t) || (FTA_FIN.test(t) && inCats(FIN_CATS))) out.push('fta');
-  // words such as "transformation" or "product manager" also appear in factories and shops: they count when the ad is filed
-  // under IT, finance or consulting, or the title itself has a digital word
-  if (DT.test(t) && !FACTORY.test(t) && (inCats(ALL_CATS) || TECHY.test(t))) out.push('dt');
-  if (AI.test(t)) out.push('ai');
-  if (CYB.test(t) && !CYB_NOT.test(t)) out.push('cyb');
   return out;
 }
 
-return {MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, GOALS, workKind, majorKindOf};
-})();
-// ---------- banks' own career sites (copied from lib/employers.mjs by the build) ----------
-const EMPL = (() => {
-// Banks that take applications on their own career sites: each link opens the bank's own search for Singapore with the words filled
-// in. Every link was opened and checked by hand (December 2026). Used by the prep page.
-const e = (s) => encodeURIComponent(s), p = (s) => encodeURIComponent(s).replace(/%20/g, '+');
-const EMPLOYERS = [
-  ['DBS', '星展银行', (q) => `https://dbs.wd3.myworkdayjobs.com/DBS_Careers?q=${e('singapore ' + q)}`],
-  ['Bank of America', '美国银行', () => 'https://careers.bankofamerica.com/en-us/job-search?ref=search&start=0&rows=10&search=jobsByLocation&searchstring=Singapore'],
-  ['HSBC', '汇丰银行', (q) => `https://apply.careers.hsbc.com/search/?q=${p(q)}&locationsearch=Singapore`],
-  ['Standard Chartered', '渣打银行', (q) => `https://jobs.standardchartered.com/search/?q=${p(q)}&locationsearch=Singapore`],
-  ['UOB', '大华银行', () => 'https://www.uobgroup.com/careers/index.page'],
-];
-/** [[english name, chinese name, url]] with the search word filled in */
-const employerLinks = (q) => EMPLOYERS.map(([en, zh, u]) => [en, zh, u(q)]);
-
-return {employerLinks};
-})();
-// ---------- kinds of employers and of work (copied from lib/firms.mjs by the build) ----------
-const FIRMS = (() => {
-// What kind of employer is it, and what kind of work? The site lists banks and the smaller firms around them (payments, securities
-// and funds, corporate services). Technology and crypto giants, the Big Four and the large consultancies are left out on purpose.
-//
-// The industry code (SSIC) that comes with each advert on MyCareersFuture decides first; names decide where the code says
-// "holding company" or is missing, and which banks are large ones. Shared by the daily run and both pages (the build copies this in).
-
-const GROUPS = [
-  {k: 'bank', en: 'Banks', zh: '银行'},
-  {k: 'branch', en: 'Branches of foreign banks', zh: '外国银行分行'},
-  {k: 'pay', en: 'Payments, money transfer', zh: '支付、汇款'},
-  {k: 'sec', en: 'Securities, funds', zh: '证券、基金'},
-  {k: 'corp', en: 'Corporate services', zh: '公司服务'},
-  {k: 'other', en: 'Other firms', zh: '其他公司'},
-];
-const L_ = (s) => new RegExp(`\\b(?:${s})\\b`, 'i');
-
-// technology and crypto giants, the Big Four and the large consultancies
-const BIG = L_('shopee|sea (?:labs|limited)|garena|seamoney|grab(?:taxi|car|food|fin|pay)?|tiktok|bytedance|google|microsoft|amazon|aws|meta platforms|facebook|apple|tencent|alibaba|lazada|huawei|oracle|ibm|salesforce|openai|anthropic|okx|okcoin|aux cayes|binance|coinbase|crypto\\.com|foris dax|bybit|stripe|paypal|visa worldwide|mastercard|accenture|deloitte|pwc|pricewaterhouse\\w*|ernst (?:&|and) young|ey|kpmg|mckinsey|boston consulting|bain (?:&|and)');
-
-// banks with a full business in Singapore: the local and digital ones and the large international ones
-const BANK = L_('dbs|posb|oversea-chinese banking|ocbc|united overseas bank|uob|bank of singapore|gxs bank|trust bank|maribank|anext bank|green link digital bank|hong leong finance|sing investments (?:&|and) finance|singapura finance|citibank|citicorp|citigroup|citi|standard chartered|hsbc|hongkong and shanghai banking|j\\.? ?p\\.? ?morgan|jpmorgan(?: chase)?|goldman sachs|morgan stanley|merrill lynch|bank of america|bofa|ubs|barclays|deutsche bank|bnp paribas|societe generale|credit agricole|natixis|maybank|malayan banking|cimb bank|rhb bank|mufg|sumitomo mitsui banking|smbc|mizuho|nomura|macquarie|state street|northern trust|bank of new york|bny|bank julius baer|lombard odier|pictet|union bancaire privee|anz|australia and new zealand banking');
-const NOT_BANK = /kay hian|research institute|insur|recruit|securities|infrastructure and real assets|venture/i;
-const BRANCH = /\bbank(?:ing)?\b|\bbanque\b|\bbanco\b|\bbancaire\b/i, NOBANK = /food bank|blood bank|data ?bank|power ?bank|bank ?note|milk bank|river ?bank|bankers? (?:association|hall)|cord blood|tissue bank|the bank (?:bar|bistro)|banking (?:academy|institute)|recruit|consult|software|technolog/i;
-const PAY = L_('\\w*pay|\\w+ payments?|payments?|e-?wallet|remit\\w*|remittance|money ?(?:transfer|changer?s?|express)|transferto|thunes|nium|instarem|airwallex|wise(?: asia[- ]pacific)?|youtrip|you technologies|revolut|2c2p|adyen|xfers|straitsx|fazz|xendit|rapyd|razorpay|tazapay|singx|matchmove|liquid group|network for electronic transfers|nets|ez-?link|pingpong|lianlian|sunrate|xtransfer|payoneer|western union|moneygram|ria financial|currencycloud|ebury|convera|corpay|dlocal|worldline|global payments|fiserv|first data|boku|coda payments|opn|omise|photon ?dance|circle internet|paxos|coinhako|independent reserve|hashkey|bitgo|blockchain\\.com|matrixport|ripple(?: labs| markets)?|metacomp|dtcpay|digital treasures|hex trust|zodia|aspire ft|worldfirst|triple-?a(?: technologies)?|fireblocks|ebanx|wallex|cashfree|checkout\\.com|reap|volopay|spenmo|atome|kredivo');
-const SEC = L_('securities|asset management|investment management|fund (?:management|services|administrat\\w*|solutions)|capital (?:management|partners|markets|advisors)|family office|futures|brokerage|private equity|hedge fund|trustees?|custod\\w+|phillip (?:securities|capital|futures)|kgi|kay hian|ifast|tiger brokers|moomoo|futu|webull|longbridge|saxo|ig asia|cmc markets|oanda|interactive brokers|stashaway|endowus|syfe|lion global|fullerton|eastspring|amundi|schroders?|abrdn|nikko|singapore exchange|sgx|abaxx|apex (?:fund|group)|iq-?eq|alter domus|citco|ocorian|trident trust|drw|jump trading|virtu financial|tower research capital|akuna capital|grasshopper|point72|dymon|quantedge|duxton');
-const CORP = L_('corporate (?:services?|secretar\\w+|advisory)|corpserv|secretarial|incorp|vistra|tricor|boardroom|hawksford|tmf|acclime|ascentium|sleek|osome|rikvin|zico|lanturn|stone forest|nexia|crowe|baker tilly|bdo|rsm|moore stephens|mazars|grant thornton|pkf\\S*');
-
-/** '' (none of these kinds), 'big' (left out) or a key of GROUPS except 'other'. ssic: the official industry code, if known */
-function groupOf(name, ssic = '') {
-  const n = String(name || ''), c = String(ssic || '');
-  if (BIG.test(n)) return 'big';
-  if (/^78/.test(c)) return '';                                                 // employment agencies
-  if (BANK.test(n) && !NOT_BANK.test(n)) return 'bank';
-  if (/^641(?!1)/.test(c) || (BRANCH.test(n) && !NOBANK.test(n) && (!c || /^6[46]/.test(c)))) return 'branch';
-  if (/^(?:64993|66195)/.test(c)) return 'pay';
-  if (/^(?:6491|6492|65|662)/.test(c)) return '';                               // leasing, money lenders, insurance
-  if (PAY.test(n) && (!c || /^(?:6[2346]|70)/.test(c))) return 'pay';
-  if (/^(?:66|643|64999)/.test(c) || (SEC.test(n) && (!c || /^(?:64|70)/.test(c)))) return 'sec';
-  if (/^692/.test(c) || (CORP.test(n) && (!c || /^(?:69|70|82)/.test(c)))) return 'corp';
-  return '';
-}
-
-// the name people know, for legal names that say something else (also what a search on LinkedIn or JobStreet needs)
-const SHORT = [[/oversea-?chinese banking/i, 'OCBC'], [/^ocbc\b(?! sec)/i, 'OCBC'], [/united overseas bank/i, 'UOB'], [/^dbs\b(?! vickers)/i, 'DBS'], [/hongkong and shanghai banking|^hsbc\b/i, 'HSBC'],
-  [/standard chartered/i, 'Standard Chartered'], [/bank of america|merrill lynch/i, 'Bank of America'], [/j\.? ?p\.? ?morgan/i, 'J.P. Morgan'], [/citibank|citigroup|citicorp/i, 'Citi'], [/goldman sachs/i, 'Goldman Sachs'], [/morgan stanley/i, 'Morgan Stanley'],
-  [/deutsche bank/i, 'Deutsche Bank'], [/^ubs ag/i, 'UBS'], [/union bancaire privee/i, 'UBP'], [/bnp paribas(?! sec)/i, 'BNP Paribas'], [/credit agricole/i, 'Crédit Agricole'], [/societe generale/i, 'Société Générale'], [/malayan banking|^maybank\b(?! sec)/i, 'Maybank'],
-  [/industrial and commercial bank of china/i, 'ICBC'], [/agricultural bank of china/i, 'Agricultural Bank of China'], [/china merchants bank/i, 'China Merchants Bank'], [/^bank of china\b/i, 'Bank of China'], [/bank rakyat indonesia/i, 'Bank Rakyat Indonesia'], [/bank mandiri/i, 'Bank Mandiri'], [/bank negara indonesia/i, 'Bank Negara Indonesia'],
-  [/australia and new zealand banking/i, 'ANZ'], [/sumitomo mitsui banking/i, 'SMBC'], [/^mufg bank/i, 'MUFG'], [/^gic private/i, 'GIC'], [/singapore exchange/i, 'SGX'], [/^ifast/i, 'iFAST'], [/^hl bank/i, 'HL Bank']];
-const shortName = (co) => { const x = SHORT.find(([rx]) => rx.test(String(co || ''))); return x ? x[1] : ''; };
-
-// ---- what kind of work, read from the title ----
-const WORK = {grad: ['graduate programme', '应届生项目'], kyc: ['customer checks, compliance', '查客户、合规'], ops: ['payments, settlement, operations', '支付、对账、运营'], risk: ['risk, credit', '风险、信贷'], data: ['data, product', '数据、产品']};
-const KYC_T = /complian|financial crime|\bfcc\b|\bfcs\b|\bkyc\b|\baml\b|\bcdd\b|\bcft\b|anti[- ]money|sanction|screening|due diligence|onboarding|fraud|regulatory(?! affairs)|transaction (?:monitoring|surveillance)|surveillance|circumstances review|know your/i;
-const OPS_T = /settlement|reconcil|payment|remittance|clearing|trade (?:finance|operations?|support|settlement|processing|services)|\boperations?\b|\bops\b|back[- ]office|middle[- ]office|custody|treasury|cash management|transaction|trust (?:officer|administrator|administration)|fund (?:operations?|account\w*|admin\w*|services)|corporate actions?|loans? (?:officer|operations?|admin\w*)|credit (?:admin\w*|operations?)|collateral|securities services|channel registration/i;
-const RISK_T = /\brisk\b|\bcredit\b(?=.*\b(?:analyst|risk|control|research|review|officer|assessment)\b)|limits? monitoring|model validation|stress test/i;
-const DATA_T = /\bdata\b(?! (?:cent|entry))|analytics|business analyst|product (?:manager|owner|analyst|operations)|fintech|digital (?:bank|asset|payment|transformation)|automation|strategy|transformation/i;
-// not this kind of work even when a word above is in the title
-const NOT_T = /engineer|developer|\btechnical\b|technolog(?:y|ies)\b|\btraders?\b|accounts? (?:executive|assistant|payable|receivable)|\bAP\/AR\b|architect|programmer|\bcloud\b|network|software|devops|\bqa\b|cyber|infrastructure|\bhr\b|human resource|people (?:services|operations)|talent|recruit|payroll|marketing|\bbrand|content|design|facilit|premises|kitchen|chef|cook|retail (?:operations|store)|store|warehouse|logistics|\bfleet|aircraft|vessel|legal counsel|tax\b|\baudit|executive assistant|secretar(?:y|ial)|driver|receptionist|teacher|nurse|clinic|patient|food|\bEHS\b|(?<!trust & )(?<!trust and )safety|environment|food|construction|building/i;
-// programmes that banks and funds run for new graduates
-const GRAD_T = /graduate (?:talent |analyst |development |leadership )?(?:program(?:me)?|trainee|scheme|analyst)|management (?:associate|trainee)|professionals programme|future banker|graduate officer/i;
-/** 'grad' | 'kyc' | 'ops' | 'risk' | 'data' | '' */
-function workOf(title) {
-  const t = String(title || '');
-  if (GRAD_T.test(t)) return /marketing|\bhr\b|human resource|audit|technology|engineer|software|developer|cyber/i.test(t) ? '' : 'grad';
-  if (KYC_T.test(t) && !/engineer|developer|^\W*IT compliance|trade compliance|\bEHS\b|safety|environment|food|product compliance|building|\btax\b/i.test(t)) return 'kyc';
-  if (NOT_T.test(t)) return '';
-  return RISK_T.test(t) ? 'risk' : OPS_T.test(t) ? 'ops' : DATA_T.test(t) ? 'data' : '';
-}
-// other firms count only for work that is plainly about customers' money: checks, payments, reconciliation
-const STRICT_T = /\bkyc\b|\baml\b|anti[- ]money|financial crime|transaction monitoring|payment (?:operations?|analyst|specialist|risk|compliance)|payments? (?:operations?|analyst|specialist|risk|compliance)|reconcil|settlements? (?:analyst|specialist|officer|executive|operations?)|treasury (?:analyst|operations?|executive)|fraud (?:risk|analyst|investigat\w*|intelligence|operations?|prevention|detection|monitoring)|(?:investment|fund|payments?|settlements?) (?:ops|operations)\b|\b(?:ops|operations) (?:analyst|executive|associate|specialist)\b.*\b(?:treasury|investment|fund|settlement)s?\b/i;
-/** The group of an advert: its employer's, or 'other' when the work itself is plainly about customers' money. '' and 'big' are not listed */
-const placeOf = (co, ssic, title) => groupOf(co, ssic) || (strictWork(title) && !/^(?:78|84|85)/.test(String(ssic || '')) && !/consult|outsourc|staff|personnel|persol|recruit|authority|ministry|government/i.test(String(co || '')) ? 'other' : '');
-const strictWork = (title) => STRICT_T.test(String(title || '')) && !NOT_T.test(String(title || ''));
-// internships have looser titles ("Intern", "Internship Programme 2027"): at these firms everything but the support departments counts
-const SUPPORT_I = /\bhr\b|human resource|talent|recruit|marketing|content|design|ui\/?ux|brand|creative|video|social media|event|admin(?:istrat\w*)?\b|receptionist|audit|\baccounts?\b|\btax\b|payroll|\bcrm\b|personal finance/i;
-const CODE_I = /software|developer|engineer|application development|\bit\b(?! )|helpdesk|cyber/i;
-const internWork = (title) => workOf(title) || (SUPPORT_I.test(String(title || '')) || CODE_I.test(String(title || '')) ? '' : /investment|research|trading|equit|fixed income|corporate finance|finance|strategy|execution|treasury|fund|bank|programme|program\b|^\W*intern(?:ship)?\W*$/i.test(String(title || '')) ? 'data' : '');
-
-// ---- which of the day's internships to show ----
-// research, trading and engineering desks want strong maths or programming: only for people who studied that
-const DESK_T = /\bquant|\btraders?\b|\bresearchers?\b|\bengineers?\b|\bdevelopers?\b|\bsoftware\b|algorithm|\btrading\b(?!.*(?:operation|support|complian|surveil|risk))/i, PHD_T = /\bph\.?\s?d\b|postdoc/i;
-const ORDER_I = ['kyc', 'ops', 'risk', 'data', ''];
-/** The rows of data/interns.json for one MITB track, best first: five months or more, then checks, operations, risk; newest first.
- *  Ads with the same name at one employer are one row (n: how many). o: hard = studied maths, computing or engineering; cit = citizen
- *  or PR; langs = a Set of language codes (without it languages are not looked at) */
-function pickInterns(list, track, o = {}) {
-  const same = new Map(), long = (x) => (x.mo && x.mo[1] >= 5 ? 0 : 1);
-  return (Array.isArray(list) ? list : []).filter((x) => x.g && x.g !== 'big' && (x.k || []).includes(track) && /^https:/.test(x.u) && !PHD_T.test(x.t) && !(SUPPORT_I.test(x.t) && !workOf(x.t)) && (o.hard || !DESK_T.test(x.t))
-      && (o.cit || !((x.fl || 0) & 1)) && !(o.langs && (x.lg || []).length && x.lg.every((l) => !o.langs.has(l))))
-    .map((x) => ({...x, wk: workOf(x.t).replace('grad', ''), n: 1}))
-    .sort((a, b) => long(a) - long(b) || ORDER_I.indexOf(a.wk) - ORDER_I.indexOf(b.wk) || String(b.p).localeCompare(String(a.p)))
-    .filter((x) => { const k = `${shortName(x.co) || x.co}|${x.t.replace(/\(.*?\)/g, ' ').replace(/\W+/g, ' ').trim()}`.toLowerCase(), first = same.get(k); if (first) { first.n++; return false; } same.set(k, x); return true; });
-}
-
-return {GROUPS, shortName, pickInterns};
-})();
-// ---------- the banks' yearly internships (copied from lib/banks.mjs by the build) ----------
-const BANKS = (() => {
-// Internship programmes that banks (and the exchange) run in Singapore every year, for someone who starts SMU's MITB. Fixed facts, read by hand on
-// the day below; the dates are those of the 2027 round and move a little every year. MITB plans one internship of six months, so
-// the half-year ones come first. Used by the main page and the prep page (the build copies this file into both).
-const READ_ON = ['29 December 2026', '2026 年 12 月 29 日'];
-// pass: yes = helps with the work pass; may = people who need a pass may apply; ask = says nothing, ask first; own = you need the right to work yourself; no = not for foreigners
-const PASS = {
-  yes: ['helps with the pass', '帮忙办准证', 't-ok'], may: ['open to people who need a pass', '要办准证的也能投', 't-ok'], ask: ['pass not mentioned: ask first', '没写准证，先问', 't-mute'],
-  own: ['you need the right to work yourself', '要自己有工作资格', 't-amb'], no: ['no passes for interns', '不给实习生办准证', 't-warn'],
-};
-const PROGRAMMES = [
-  {k: 'ocbc', half: true, en: 'OCBC', zh: '华侨银行', pass: 'ask',
-    when: ['January to June or July to December, six months', '1–6 月或 7–12 月，半年'], apply: ['open now for 2027, more than 80 posts', '现在就在收 2027 年的，80 多个岗'],
-    note: ['Exactly the length MITB asks for. Master\'s students welcome.', '时长正好是 MITB 要的，收硕士生。'], url: 'https://www.ocbc.com/group/careers/students/internships/tertiary-internships.page', src: ['internship.sg: OCBC guide', 'https://internship.sg/guide/ocbc-bank-internship-guide']},
-  {k: 'dbs', half: true, en: 'DBS', zh: '星展银行', pass: 'ask',
-    when: ['January to July, May to August or July to December', '1–7 月、5–8 月或 7–12 月'], apply: ['mid-October to March, filled as people apply', '10 月中到 3 月，边收边定'],
-    note: ['Any degree, master\'s students welcome. SMU also has a six-month DBS internship for MITB students.', '什么专业都收，收硕士生。SMU 还有给 MITB 学生的半年星展实习。'], url: 'https://dbs.wd3.myworkdayjobs.com/DBS_Careers?q=singapore%20intern', src: ['internship.sg: DBS guide', 'https://internship.sg/guide/how-to-get-dbs-internship-singapore']},
-  {k: 'bnp', half: true, en: 'BNP Paribas', zh: '法国巴黎银行', pass: 'ask',
-    when: ['January to June, six months', '1–6 月，半年'], apply: ['August to November the year before; one application only', '前一年 8–11 月，只能投一个'],
-    note: ['Fund accounting, compliance, customer checks, operations. The 2027 adverts say undergraduates: ask about master\'s students.', '基金核算、合规、查客户、运营都有。2027 年的广告写的是本科生，先问硕士收不收。'], url: 'https://group.bnpparibas/en/careers/all-job-offers/trainee-internship/singapore', src: ['BNP Paribas: 2027 APAC Long Internship', 'https://careers.cib.bnpparibas/jobs/2027-apac-long-internship-jan-jun-information-technology-operations-singapore/']},
-  {k: 'ing', half: true, en: 'ING (Dutch bank, Singapore branch)', zh: 'ING（荷兰的银行，新加坡分行）', pass: 'ask',
-    when: ['January to June', '1–6 月'], apply: ['December 2026: still open for January', '2026 年 12 月还在招 1 月入职的'],
-    note: ['Compliance: checks name-screening hits and customers.', '合规岗：处理名单命中、审查客户。'], url: 'https://careers.ing.com/en/job/singapore/intern-compliance/3121/47226063744', src: ['ING: Intern Compliance', 'https://careers.ing.com/en/job/singapore/intern-compliance/3121/47226063744']},
-  {k: 'sgx', half: true, en: 'Singapore Exchange', zh: '新加坡交易所', pass: 'ask',
-    when: ['January to June', '1–6 月'], apply: ['December 2026: still open for January', '2026 年 12 月还在招 1 月入职的'],
-    note: ['One team does customer checks and money-laundering controls.', '其中一组专做客户审查和反洗钱。'], url: 'https://careers.sgx.com/job/Singapore-Intern-Exchange-Operations,-Issuance-and-Custody-(Spring-2027,-Jan-to-Jun)/1366758766', src: ['SGX: Intern, Exchange Operations', 'https://careers.sgx.com/job/Singapore-Intern-Exchange-Operations,-Issuance-and-Custody-(Spring-2027,-Jan-to-Jun)/1366758766']},
-  {k: 'bofa', en: 'Bank of America', zh: '美国银行', pass: 'yes',
-    when: ['June to August, 10 weeks', '6–8 月，10 周'], apply: ['the summer and autumn before; at most two applications in Asia', '前一年的夏天到秋天；整个亚太最多投两个'],
-    note: ['Banking operations: account-opening papers, payments, loans.', '银行运营：开户资料、付款、贷款。'], url: 'https://careers.bankofamerica.com/en-us/job-search?ref=search&start=0&rows=10&search=jobsByLocation&searchstring=Singapore', src: ['Bank of America: campus FAQ', 'https://campus.bankofamerica.com/content/bamlcampus/en/our-process.html']},
-  {k: 'jpm', en: 'J.P. Morgan', zh: '摩根大通', pass: 'may',
-    when: ['June to August', '6–8 月'], apply: ['by 30 September the year before', '前一年 9 月 30 日截止'],
-    note: ['There is also a trading desk internship of 3 to 6 months: it wants strong maths.', '另有 3–6 个月的量化交易实习，要很强的数学。'], q: 'J.P. Morgan internship', src: ['internship.sg: J.P. Morgan guide', 'https://internship.sg/guide/jp-morgan-singapore-internship-guide']},
-  {k: 'hsbc', en: 'HSBC', zh: '汇丰银行', pass: 'own',
-    when: ['from May, 12 weeks', '5 月起，12 周'], apply: ['30 November to 28 February', '11 月 30 日到 2 月 28 日'],
-    note: ['Ask whether a Student\'s Pass is enough.', '先问清楚：拿学生准证算不算。'], url: 'https://apply.careers.hsbc.com/search/?q=internship&locationsearch=Singapore', src: ['HSBC: Student Work Placement', 'https://apply.careers.hsbc.com/emergingtalent/job/Singapore-HSBC-Student-Work-Placement-Internship-018983/1378767157/']},
-  {k: 'uob', en: 'UOB', zh: '大华银行', pass: 'ask',
-    when: ['summer, 12 weeks', '暑期，12 周'], apply: ['closes in January', '1 月截止'], note: ['', ''], url: 'https://www.uobgroup.com/careers/index.page', src: ['internship.sg: banks', 'https://internship.sg/guide/banking-internship-salaries-singapore-2026']},
-  {k: 'citi', en: 'Citi', zh: '花旗银行', pass: 'own',
-    when: ['from June, 10 weeks', '6 月起，10 周'], apply: ['closes on 30 October', '10 月 30 日截止'],
-    note: ['For people who graduate between December and June: MITB\'s December fits.', '要 12 月到次年 6 月毕业的人，MITB 12 月毕业正好。'], q: 'Citi summer analyst', src: ['Citi: Summer Analyst, Singapore', 'https://jobs.citi.com/job/singapore/banking-investment-banking-summer-analyst-singapore-apac-2027/287/98789719008']},
-  {k: 'db', en: 'Deutsche Bank', zh: '德意志银行', pass: 'ask',
-    when: ['summer', '暑期'], apply: ['the summer and autumn before', '前一年的夏天到秋天'],
-    note: ['For people who finish between 1 December and 31 July: MITB\'s December fits.', '要 12 月 1 日到次年 7 月 31 日毕业的人，MITB 正好。'], q: 'Deutsche Bank internship', src: ['whogetsin.com: Singapore', 'https://whogetsin.com/markets/singapore']},
-  {k: 'gs', en: 'Goldman Sachs', zh: '高盛', pass: 'ask',
-    when: ['summer, 9 to 11 weeks', '暑期，9–11 周'], apply: ['closes in early October', '10 月初截止'],
-    note: ['Bachelor\'s or master\'s students in the year before their last.', '本科或硕士倒数第二年。'], url: 'https://www.goldmansachs.com/careers/students/programs-and-internships/asia-pacific/summer-analyst', src: ['Goldman Sachs: Summer Analyst', 'https://www.goldmansachs.com/careers/students/programs-and-internships/asia-pacific/summer-analyst']},
-  {k: 'ubs', en: 'UBS', zh: '瑞银', pass: 'ask',
-    when: ['from June', '6 月起'], apply: ['early July to mid-September', '7 月初到 9 月中'],
-    note: ['One team works on risk and regulation.', '有一个组专做风险和监管。'], q: 'UBS internship', src: ['UBS on Indeed', 'https://sg.indeed.com/viewjob?jk=ea05ea271ea61789']},
-  {k: 'sc', en: 'Standard Chartered', zh: '渣打银行', pass: 'no',
-    when: ['from June, 10 weeks', '6 月起，10 周'], apply: ['', ''], note: ['Asks for a permanent right to work. Skip it until you have one.', '要有永久工作资格。先不投。'], src: ['internship.sg: Standard Chartered guide', 'https://internship.sg/guide/standard-chartered-singapore-internship-guide']},
-];
-// employers SMU's page names as places where fintech-track students did their internship
-const PARTNERS = {
-  bank: ['ANZ', 'Bank of Singapore', 'BNP Paribas', 'Citibank', 'DBS', 'J.P. Morgan', 'Maybank', 'OCBC', 'RHB', 'UOB'],
-  small: ['AIDA Technologies', 'EuroFin', 'Finaxar', 'Kristal Advisors', 'Narwhal Financial Systems', 'Risikotek', 'Trilake Partners'],
-  url: 'https://masters.smu.edu.sg/programme/master-of-it-in-business',
-};
-
-return {READ_ON, PASS, PROGRAMMES, PARTNERS};
+return {MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, workKind, majorKindOf};
 })();
 // ---------- application-prep content ----------
 // Written for this site. Facts about SMU come from SMU's official programme pages, fact sheet and candidate guide
@@ -436,166 +212,8 @@ const SMU = {
     extra: [
       ['SMU says it weighs work experience, aptitude, test score, referees, past grades and the interview.', 'SMU 写明看：工作经验、能力倾向、考试分数、推荐人评价、以往成绩和面试表现。'],
       ['Past classes by first degree: business/financial services 35%, engineering 26%, computing 16%, science 14%. Average work experience about 4 years.', '往届学生本科背景：商科/金融 35%、工程 26%、计算机 16%、理科 14%；平均工作约 4 年。'],
-      ['Tracks: AI, Cybersecurity, Data Science & Analytics, Digital Transformation, FinTech & Analytics.', '方向：人工智能、网络安全、数据科学与分析、数字化转型、金融科技与分析。'],
       ['Full-time students can do a 6-month internship arranged with the programme\'s industry partners.', '全日制学生可以做 6 个月实习，项目有专人对接企业。'],
     ],
-  },
-  'smu-msc-in-management-mim': {
-    mail: null,
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0]}, {m: 1, o: [2, 1, -1], c: [10, 31, -1]}],
-    test: {comp: 55, en: 'GMAT, GRE or the SMU Admissions Test. SMU calls a T-score of 55 (or GMAT 600) competitive.', zh: 'GMAT、GRE 或 SMU 内测。官方说 T 分数 55（或 GMAT 600）就有竞争力。'},
-    work: {pref: 0, max: 3, en: 'No work experience needed; up to 3 years of full-time work is allowed.', zh: '不需要工作经验；全职工作最多 3 年。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [
-      {w: '500–600', en: 'Your career and personal goals, and why you want this SMU programme.', zh: '你的职业和个人目标，以及为什么想读这个 SMU 项目。'},
-      {w: '500–600', en: 'Pick one: your biggest weakness and how you have worked on it; talents and abilities your grades do not show; or the most ethically complex situation you have faced and how you helped resolve it.', zh: '三选一：你最大的弱点和你怎么改进；成绩体现不出来的才能和能力；或者你遇到过最难的道德两难，你怎么帮忙解决。'},
-    ],
-    interview: ['Shortlisted applicants are interviewed by the Admissions Committee. The team replies within 3–5 working days of your application and sends the test details then.', '进入候选的人由招生委员会面试。交申请后 3–5 个工作日内会联系你，同时发内测说明。'],
-    extra: [
-      ['Optional concentrations: Marketing, Finance, Operations Management, Sustainability.', '可选方向：市场营销、金融、运营管理、可持续发展。'],
-      ['Seats and scholarships can run out near the final deadline, so apply early.', '截止前名额和奖学金可能不够，越早申请越好。'],
-    ],
-  },
-  'smu-msc-in-applied-finance-maf': {
-    mail: 'maf.admissions@smu.edu.sg',
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0]}],
-    test: {en: 'An admission test is required: GMAT, GRE or the SMU Admissions Test. SMU encourages GMAT/GRE 600+ with a strong maths score.', zh: '必须有考试成绩：GMAT、GRE 或 SMU 内测。官方建议 GMAT/GRE 600 以上、数学部分要好。'},
-    work: {pref: 0, en: 'Work experience is not required.', zh: '不要求工作经验。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport', 'photo'],
-    essays: [{w: '500–600', en: 'Your career and personal goals, and why you want the MSc in Applied Finance.', zh: '你的职业和个人目标，以及为什么想读应用金融硕士。', check: true}],
-    interview: ['Interview with the Admissions Committee, about 20–30 minutes. From application to offer usually takes 3–4 weeks.', '招生委员会面试，约 20–30 分钟。从申请到录取通常 3–4 周。'],
-    refNote: ['One referee from work, one who taught you.', '一位工作上的推荐人，一位教过你的老师。'],
-    extra: [['Elective tracks: Fintech, Fund Management, Real Estate. 12 months plus internship, or 18 months.', '选修方向：金融科技、基金管理、房地产。12 个月加实习，或 18 个月。']],
-  },
-  'smu-msc-in-quantitative-finance-mqf': {
-    mail: 'mqf.admissions@smu.edu.sg',
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0]}],
-    test: {en: 'An admission test is required: GMAT, GRE or the SMU Admissions Test.', zh: '必须有考试成绩：GMAT、GRE 或 SMU 内测。'},
-    eng: ['If your degree was not taught in English: IELTS 7.0 with 6.5 in Writing.', '本科不是英文授课的：雅思 7.0、写作 6.5。'],
-    work: {pref: 0, en: 'Fresh graduates are welcome.', zh: '欢迎应届毕业生。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [
-      {w: '500–600', en: 'Your career and personal goals, and why you want the MSc in Quantitative Finance.', zh: '你的职业和个人目标，以及为什么想读量化金融硕士。'},
-      {w: '500–600', en: 'A second statement on a topic from SMU\'s list (check the current list on the application form).', zh: '第二篇按 SMU 给的题目选一个写（以申请表上当年的题目为准）。', check: true},
-    ],
-    interview: ['Shortlisted applicants are interviewed.', '进入候选的人会被面试。'],
-    extra: [['Expect calculus, linear algebra, probability and some programming to be tested in the interview or the courses.', '微积分、线性代数、概率和编程基础会在面试或课程里用到。']],
-  },
-  'smu-msc-in-wealth-management-mwm': {
-    mail: null,
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0]}],
-    test: {en: 'An admission test is compulsory: GMAT, GRE or the SMU Admissions Test.', zh: '必须有考试成绩：GMAT、GRE 或 SMU 内测。'},
-    work: {pref: 2, en: 'About 2 years of work experience; CFA Level I can stand in for it.', zh: '约 2 年工作经验；CFA 一级可以代替。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [
-      {w: '500–600', en: 'Your career and personal goals, and why you want the MSc in Wealth Management.', zh: '你的职业和个人目标，以及为什么想读财富管理硕士。'},
-      {w: '500–600', en: 'Pick one topic from SMU\'s list, such as your biggest weakness and how you have worked on it.', zh: '从 SMU 给的题目里选一个写，比如你最大的弱点和怎么改进。', check: true},
-    ],
-    interview: ['Shortlisted applicants have a panel interview with the Admissions Committee.', '进入候选的人参加招生委员会的小组面试。'],
-  },
-  'smu-msc-in-entrepreneurship-and-innovation-mei': {
-    mail: null,
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0], approx: true}],
-    test: {en: 'GMAT, GRE or the SMU Admissions Test.', zh: 'GMAT、GRE 或 SMU 内测。'},
-    work: {pref: 1, en: '1–5 years of work experience; others can be considered on their motivation and experience.', zh: '1–5 年工作经验；其他人看动机和经历也可以考虑。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [{w: '500–600', en: 'Two personal statements on SMU\'s topics (career goals and motivation, plus one more).', zh: '两篇个人陈述，按 SMU 的题目写（职业目标和动机，另加一篇）。', check: true}],
-    interview: ['Shortlisted applicants are interviewed.', '进入候选的人会被面试。'],
-  },
-  'smu-msc-in-business-artificial-intelligence-mbai': {
-    mail: null,
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0], approx: true}],
-    test: {en: 'GMAT, GRE or the SMU Admissions Test; a good GPA may replace it for some graduates.', zh: 'GMAT、GRE 或 SMU 内测；部分毕业生 GPA 够高可以代替。'},
-    work: {pref: 1, en: '1–5 years of work experience preferred, ideally with some quantitative or technical work; others are considered on motivation.', zh: '最好 1–5 年工作经验，有数据或技术类经历更好；其他人看动机。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [
-      {w: '~500', en: 'Why you want the MSc in Business AI, and how you will add to learning in the classroom.', zh: '为什么想读商业人工智能硕士，以及你能给课堂带来什么。'},
-      {w: '', en: 'A second essay: check the current question on the application form.', zh: '第二篇：以申请表上当年的题目为准。', check: true},
-    ],
-    interview: ['Shortlisted applicants are interviewed.', '进入候选的人会被面试。'],
-  },
-  'smu-master-of-business-administration-mba': {
-    mail: null,
-    win: [{m: 8, o: [7, 15, -1], c: [5, 31, 0], rounds: [[11, 30, -1], [2, 28, 0], [5, 31, 0]]}, {m: 1, o: [12, 1, -2], c: [11, 30, -1], rounds: [[3, 15, -1], [7, 15, -1], [11, 30, -1]]}],
-    test: {en: 'GMAT or GRE; the SMU Admissions Test only for eligible candidates.', zh: 'GMAT 或 GRE；SMU 内测只限符合条件的人。'},
-    work: {pref: 2, strict: true, en: 'At least 2 years of work after your degree (strict). Classes average 5–6 years.', zh: '本科后至少工作 2 年（硬性要求），往届平均 5–6 年。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [
-      {w: '500–600', en: 'Your career and personal goals, and why you want an MBA.', zh: '你的职业和个人目标，以及为什么读 MBA。'},
-      {w: '500–600', en: 'One topic from SMU\'s list.', zh: '从 SMU 给的题目里选一个写。', check: true},
-    ],
-    interview: ['Interview on campus if you are in Singapore, otherwise by phone or video.', '人在新加坡就到校面试，不在就电话或视频面试。'],
-  },
-  'smu-master-of-professional-accounting-mpa': {
-    mail: 'masters@smu.edu.sg',
-    win: [{m: 8, o: [9, 1, -1], c: [6, 30, 0], rounds: [[12, 31, -1], [3, 31, 0], [6, 30, 0]]}],
-    test: {en: 'SMU Admissions Test, GMAT or GRE (SMU suggests the SMU test if you have neither). GMAT 600+ is competitive.', zh: 'SMU 内测、GMAT 或 GRE（没考过 GMAT/GRE 的官方建议考内测）。GMAT 600 以上有竞争力。'},
-    work: {pref: 0, en: 'Work experience helps but is not required. Built for graduates without an accounting degree.', zh: '工作经验加分但不是必须。项目专门给非会计本科的人读。'},
-    docs: ['cv', 'degree', 'trans', 'ref2', 'passport'],
-    essays: null,
-    noEssay: ['No essay is listed on the official page; check the application form when it opens.', '官网没列文书；申请表开放后再确认一次。'],
-    interview: ['Interview scores count in the decision, together with grades, work and referees.', '录取看成绩、工作、推荐人，也看面试分数。'],
-    phases: true,
-  },
-  'smu-msc-in-accounting-data-analytics-msa': {
-    mail: null,
-    win: [{m: 8, o: [9, 1, -1], c: [6, 30, 0], rounds: [[12, 31, -1], [3, 31, 0], [6, 30, 0]]}],
-    test: {en: 'SMU Admissions Test, GMAT or GRE (SMU strongly suggests the SMU test if you have neither).', zh: 'SMU 内测、GMAT 或 GRE（没考过 GMAT/GRE 的官方强烈建议考内测）。'},
-    work: {pref: 0, en: 'Relevant work experience is an added advantage. Needs some background in accounting, finance, statistics or business.', zh: '相关工作经验加分；需要一定的会计、金融、统计或商科基础。'},
-    docs: ['cv', 'degree', 'trans', 'ref2', 'passport'],
-    essays: null,
-    noEssay: ['No essay is listed on the official page; check the application form when it opens.', '官网没列文书；申请表开放后再确认一次。'],
-    interview: ['Interview scores count in the decision.', '面试分数计入录取。'],
-    phases: true,
-  },
-  'smu-msc-in-economics-mse': {
-    mail: 'mse@smu.edu.sg',
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0]}, {m: 1, o: [7, 1, -1], c: [11, 30, -1]}],
-    test: {en: 'GRE, GMAT or the SMU Admissions Test (some applicants can be exempted).', zh: 'GRE、GMAT 或 SMU 内测（部分人可免）。'},
-    work: {pref: 0, en: 'Work experience is not required.', zh: '不要求工作经验。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [{w: '', en: 'A personal statement: your background, interests and why this programme. Say which track (Applied Economics, or Econometrics & Quantitative Economics) and full- or part-time.', zh: '一篇个人陈述：背景、兴趣、为什么读。写清楚选哪个方向（应用经济，或计量与数量经济）和全职/兼读。', check: true}],
-    interview: ['Admission interview.', '有录取面试。'],
-  },
-  'smu-master-of-data-science-in-economics-mdse': {
-    mail: null,
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0]}, {m: 1, o: [7, 1, -1], c: [10, 31, -1]}],
-    test: {en: 'GRE, GMAT or the SMU Admissions Test (some applicants can be exempted).', zh: 'GRE、GMAT 或 SMU 内测（部分人可免）。'},
-    work: {pref: 0, en: 'Work experience is not required.', zh: '不要求工作经验。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [{w: '', en: 'A personal statement: your background, interests and why this programme; say full- or part-time.', zh: '一篇个人陈述：背景、兴趣、为什么读；写清楚全职还是兼读。', check: true}],
-    interview: ['Admission interview.', '有录取面试。'],
-    extra: [['You will learn Python, SQL and R; showing some coding before you apply helps.', '课程会学 Python、SQL 和 R，申请前有一点编程经历会加分。']],
-  },
-  'smu-msc-in-financial-economics-msfe': {
-    mail: null,
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0]}, {m: 1, o: [7, 1, -1], c: [11, 30, -1]}],
-    test: {en: 'GRE, GMAT or the SMU Admissions Test (some applicants can be exempted).', zh: 'GRE、GMAT 或 SMU 内测（部分人可免）。'},
-    work: {pref: 0, en: 'Work experience is not required.', zh: '不要求工作经验。'},
-    docs: ['cv', 'trans', 'ps', 'ref2', 'passport'],
-    essays: [{w: '', en: 'A personal statement: your background, interests and why this programme.', zh: '一篇个人陈述：背景、兴趣、为什么读。', check: true}],
-    interview: ['Admission interview.', '有录取面试。'],
-    extra: [['August intake = accelerated pathway for people with strong economics and maths; January intake = regular pathway for other backgrounds.', '8 月入学是快速通道，给经济和数学基础好的人；1 月入学是常规通道，给其他背景的人。']],
-  },
-  'smu-master-of-sustainability-mst': {
-    mail: 'mst@smu.edu.sg',
-    win: [{m: 8, o: [9, 1, -1], c: [5, 31, 0], approx: true}],
-    test: {en: 'GMAT, GRE or the SMU Admissions Test; graduates of Singapore public universities can use their GPA.', zh: 'GMAT、GRE 或 SMU 内测；新加坡公立大学毕业的可以用 GPA 代替。'},
-    work: {pref: 0, en: 'No work experience required.', zh: '不需要工作经验。'},
-    docs: ['cv', 'trans', 'passport', 'ref2'],
-    essays: null,
-    noEssay: ['Shortlisted applicants are asked for 2 reference letters and an interview; check the form for any essay.', '进入候选后才要 2 封推荐信和面试；申请表上有没有文书再确认。'],
-    interview: ['Interview for shortlisted applicants.', '候选人有面试。'],
-  },
-  'smu-juris-doctor-jd': {
-    mail: 'jd@smu.edu.sg',
-    win: [{m: 8, o: [9, 26, -1], c: [5, 31, 0]}],
-    test: {none: true, en: 'No GMAT, GRE or SMU Admissions Test. LSAT/LNAT optional. Shortlisted applicants sit a free written test and an interview on Zoom (from December, rolling).', zh: '不要 GMAT、GRE 或 SMU 内测；LSAT/LNAT 可选。候选人参加免费的笔试和 Zoom 面试（12 月起滚动进行）。'},
-    eng: ['IELTS/TOEFL only if your degree was not taught in English (TOEFL 100 minimum).', '本科不是英文授课才要雅思/托福（托福至少 100）。'],
-    work: {pref: 0, en: 'Work experience is not required.', zh: '不要求工作经验。'},
-    docs: ['trans', 'degree', 'ps', 'ref2', 'passport'],
-    essays: [{w: '', en: 'A detailed statement of purpose answering the questions in the online form.', zh: '一篇详细的目的陈述，回答申请系统里的问题。', check: true}],
-    interview: ['Written test and interview (two faculty members and two JD students, on Zoom).', '笔试加面试（两位老师和两位 JD 学生，Zoom）。'],
   },
 };
 
@@ -606,62 +224,8 @@ const PTYPES = {
     showZh: ['证明你跟得上技术课：做过数据或自动化项目、会 Python/SQL、上过量化课程或内测分数好。', '你看懂并解决过的业务问题，带数字。'],
     kw: ['python', 'sql', 'data', 'analytics', 'analysis', 'dashboard', 'automation', 'automate', 'excel', 'power bi', 'tableau', 'process', 'digital', 'machine learning', 'ai', 'stakeholder', 'project'],
     skills: ['Python', 'SQL', 'Excel', 'Power BI', 'Tableau', 'Statistics'], proj: ['data', 'workfix', 'track'], iv: 'itbiz'},
-  tech: {en: 'Technology / data', zh: '科技与数据',
-    show: ['Code you have written (GitHub), maths and statistics, a technical project with a result.', 'Any programming, data or engineering work, even small.'],
-    showZh: ['写过的代码（GitHub）、数学和统计基础、有结果的技术项目。', '任何编程、数据或工程类经历，小的也算。'],
-    kw: ['python', 'java', 'sql', 'machine learning', 'algorithm', 'data', 'statistics', 'git', 'cloud', 'api', 'model', 'linux'],
-    skills: ['Python', 'SQL', 'Statistics', 'Linear algebra', 'Git'], proj: ['data', 'ml', 'track'], iv: 'tech'},
-  mgmt: {en: 'Management / business', zh: '管理与商科',
-    show: ['Leadership and teamwork with a result (people, money, time).', 'Clear reasons for wanting a business career, and some analytical skill (Excel, data).'],
-    showZh: ['带过人、做成过事的例子（多少人、多少钱、省多少时间）。', '为什么要走商业这条路说得清楚，再加一点分析能力（Excel、数据）。'],
-    kw: ['led', 'managed', 'team', 'project', 'customer', 'improved', 'revenue', 'cost', 'excel', 'presentation', 'stakeholder', 'analysis'],
-    skills: ['Excel', 'PowerPoint', 'Power BI'], proj: ['case', 'lead', 'dash'], iv: 'mgmt'},
-  fin: {en: 'Finance', zh: '金融',
-    show: ['Finance knowledge you can prove: valuation, financial statements, markets; CFA progress helps.', 'Excel modelling and some numbers work; interest in markets.'],
-    showZh: ['能证明的金融知识：估值、财报、市场；CFA 进度加分。', 'Excel 建模和数字能力；对市场的兴趣。'],
-    kw: ['valuation', 'dcf', 'financial', 'model', 'excel', 'portfolio', 'equity', 'investment', 'risk', 'cfa', 'bloomberg', 'analysis'],
-    skills: ['Excel', 'Financial modelling', 'CFA', 'Bloomberg', 'Python'], proj: ['equity', 'backtest', 'cfa'], iv: 'fin'},
-  quant: {en: 'Quantitative finance', zh: '量化金融',
-    show: ['Strong maths (calculus, linear algebra, probability, statistics) with grades or courses to prove it.', 'Programming (Python, C++) and a quantitative project.'],
-    showZh: ['数学过硬（微积分、线代、概率、统计），有成绩或课程证明。', '会编程（Python、C++），做过量化项目。'],
-    kw: ['python', 'c++', 'probability', 'statistics', 'stochastic', 'model', 'derivatives', 'monte carlo', 'regression', 'calculus', 'matlab', 'r'],
-    skills: ['Python', 'C++', 'Probability', 'Statistics', 'Calculus'], proj: ['pricing', 'econ', 'maths'], iv: 'quant'},
-  econ: {en: 'Economics', zh: '经济学',
-    show: ['Economics and maths/statistics background, and an economic question you care about.', 'A data or research project using real economic data.'],
-    showZh: ['经济和数学/统计基础，加一个你真正关心的经济问题。', '用真实经济数据做过的数据或研究项目。'],
-    kw: ['economics', 'regression', 'econometrics', 'statistics', 'stata', 'r', 'python', 'research', 'policy', 'data'],
-    skills: ['Statistics', 'R', 'Python', 'Stata'], proj: ['econ', 'data', 'maths'], iv: 'econ'},
-  acct: {en: 'Accounting', zh: '会计',
-    show: ['Accuracy and integrity, any accounting or audit exposure, and why accounting.', 'Excel skills; for analytics tracks, data tools too.'],
-    showZh: ['细心和诚信、任何会计或审计相关经历、为什么选会计。', 'Excel 能力；数据方向还要会数据工具。'],
-    kw: ['accounting', 'audit', 'reconciliation', 'financial statements', 'excel', 'ifrs', 'tax', 'compliance', 'analysis', 'acca'],
-    skills: ['Excel', 'ACCA', 'Power Query', 'SQL'], proj: ['fsa', 'recon', 'acctcourse'], iv: 'acct'},
-  ops: {en: 'Operations / supply chain', zh: '运营与供应链',
-    show: ['Processes you improved, with before-and-after numbers.', 'Comfort with data, Excel and simple optimisation.'],
-    showZh: ['改进过的流程，带改进前后的数字。', '会用数据、Excel 和简单的优化方法。'],
-    kw: ['process', 'improved', 'inventory', 'logistics', 'supply chain', 'excel', 'lean', 'efficiency', 'scheduling', 'operations', 'cost'],
-    skills: ['Excel', 'SQL', 'Python', 'Lean Six Sigma'], proj: ['optim', 'lean', 'opscert'], iv: 'ops'},
-  other: {en: 'Other fields', zh: '其他领域',
-    show: ['Real interest in the field, shown by what you have done (work, volunteering, courses).', 'A clear plan for what you will do after.'],
-    showZh: ['对这个领域的真实兴趣，用做过的事证明（工作、义工、课程）。', '读完要做什么说得清楚。'],
-    kw: ['research', 'project', 'led', 'volunteer', 'analysis', 'report', 'team'],
-    skills: [], proj: ['research', 'lead', 'course'], iv: 'other'},
 };
-function ptypeOf(pr) {
-  const n = (pr.name + ' ' + (pr.note || '')).toLowerCase();
-  if (/juris doctor|\blaws?\b|\bllm\b/.test(n)) return 'other';
-  if (/quantitative finance|financial engineering|actuarial|\bmqf\b|\bmfe\b/.test(n)) return 'quant';
-  if (/accounting|accountancy|audit|taxation/.test(n)) return 'acct';
-  if (/it in business|business analytics|information systems|digital transformation|fintech|business ai|business artificial|technology management|digital business|\bmitb\b/.test(n)) return 'itbiz';
-  if (/data science in economics|economics/.test(n) && !/financial economics/.test(n) && /data/.test(n)) return 'econ';
-  if (/data science|artificial intelligence|machine learning|computing|computer|software|cyber|information technology|statistics|analytics|robotics|\bai\b/.test(n)) return 'tech';
-  if (/supply chain|logistics|operations|maritime|aviation|transport|industrial/.test(n)) return 'ops';
-  if (/economics/.test(n)) return 'econ';
-  if (/finance|wealth|banking|investment|financial|insurance/.test(n)) return 'fin';
-  if (/management|business administration|\bmba\b|entrepreneur|innovation|marketing|human resource|leadership|commerce|business/.test(n)) return 'mgmt';
-  if (/engineering|electrical|mechanical|civil|chemical|materials/.test(n)) return 'tech';
-  return 'other';
-}
+const ptypeOf = () => 'itbiz';
 
 // industries read from the job you type, to fit project ideas to it (data sources are real and public)
 const INDUSTRIES = [
@@ -757,94 +321,12 @@ const PROJECTS = {
     out: ['Project link + certificate', '项目链接＋证书'],
     cv: ['Completed [certificate]; built [project] to [result]', '完成 [证书]；做了 [项目]，实现 [结果]'],
     iv: ['Connect it to the track: why this track, what you already tried, what you want to learn next.', '跟方向连起来：为什么选这个方向、已经试过什么、接下来想学什么。']},
-  ml: {weeks: '6–10', en: 'A machine-learning or software project', zh: '做一个机器学习或软件项目',
-    why: ['Technical programmes want proof you can code and reason about models.', '技术类项目要看到你会写代码、懂模型。'],
-    steps: [['Pick a dataset and a clear target to predict.', '选一个数据集和要预测的目标。'], ['Build a baseline, then one better model; compare honestly.', '先做基线，再做一个更好的模型，老实比较。'], ['Write tests and a README; publish on GitHub.', '写测试和说明文档，放 GitHub。']],
-    out: ['GitHub repository with README', '带说明文档的 GitHub 项目'], cv: ['Built [model/app] in Python that [result]', '用 Python 做了 [模型/应用]，[结果]'], iv: ['Explain one design choice and one mistake you fixed.', '讲一个设计选择和一个你修正过的错误。']},
-  case: {weeks: '3–5', en: 'A consulting-style case on a real company', zh: '给一家真实公司做咨询式案例',
-    why: ['Shows business thinking: structure a problem, use evidence, recommend.', '展示商业思维：拆问题、用证据、给建议。'],
-    steps: [['Pick a company and a question, e.g. how {CO} could grow or cut costs.', '选公司和问题，比如{CO}怎么增长或降本。'], ['Collect facts from annual reports and public data.', '从年报和公开数据收集事实。'], ['Give 3 options, compare them with numbers, recommend one.', '给 3 个方案，用数字比较，推荐一个。'], ['Make an 8–10 slide deck.', '做 8–10 页幻灯片。']],
-    out: ['Slide deck (PDF link)', '幻灯片（PDF 链接）'], cv: ['Analysed [company] and recommended [option], estimating [impact]', '分析 [公司]，提出 [方案]，估算 [影响]'], iv: ['Walk through your structure in 1 minute.', '用 1 分钟讲清你的分析框架。']},
-  lead: {weeks: '4–12', en: 'Lead something with a measurable result', zh: '带头做成一件有数字结果的事',
-    why: ['Management and many other programmes look for leadership with evidence.', '管理类和很多项目都看重有证据的领导力。'],
-    steps: [['At work or in the community: train new colleagues, run an event, start a small initiative.', '在工作或社区：带新同事、办活动、发起一个小项目。'], ['Set a goal with a number (people, money, time).', '定一个带数字的目标（人数、钱、时间）。'], ['Keep a short record of what you did and the result.', '简单记下你做了什么、结果如何。']],
-    out: ['Result numbers + someone who can vouch for it', '结果数字＋能为你作证的人'], cv: ['Led [initiative] for [number] people, achieving [result]', '带领 [项目]，[人数] 人参与，取得 [结果]'], iv: ['Use it for the leadership and teamwork questions.', '用来回答领导力和团队合作的问题。']},
-  dash: {weeks: '2–4', en: 'An Excel / Power BI dashboard on business data', zh: '用 Excel / Power BI 做一个业务数据看板',
-    why: ['Light proof of data skills that every business programme values.', '轻量证明数据能力，商科项目都看重。'],
-    steps: [['Take public data (see sources) or your team\'s non-confidential numbers.', '用公开数据（见来源）或团队里不涉密的数字。'], ['Build a one-page dashboard with 4–6 charts and one insight.', '做一页看板，4–6 张图加一个结论。']],
-    out: ['Dashboard screenshot or link', '看板截图或链接'], cv: ['Built a Power BI dashboard tracking [metric]', '做了 Power BI 看板追踪 [指标]'], iv: ['Say what decision the dashboard helps make.', '说清楚这个看板帮人做什么决定。']},
-  equity: {weeks: '4–6', en: 'Write an equity research report', zh: '写一份股票研究报告',
-    why: ['The clearest proof of finance skill: read accounts, value a company, defend a view.', '最直接证明金融能力：读财报、估值、给出观点并能自圆其说。'],
-    steps: [['Pick a listed company you understand, e.g. {CO}.', '选一家你看得懂的上市公司，比如{CO}。'], ['Read 3 years of annual reports; build a 3-statement summary and key ratios in Excel.', '读 3 年年报，用 Excel 做三张表摘要和关键比率。'], ['Value it two ways (DCF and peer multiples).', '用两种方法估值（现金流折现和同行倍数）。'], ['Write 6–10 pages: thesis, valuation, risks, buy/hold/sell.', '写 6–10 页：核心观点、估值、风险、买入/持有/卖出。']],
-    out: ['Report PDF + Excel model', '报告 PDF＋Excel 模型'], cv: ['Valued [company] with DCF and comparables; issued a [rating] with [x]% upside', '用 DCF 和可比公司给 [公司] 估值，给出 [评级]，目标涨幅 [x]%'], iv: ['Be ready to pitch it in 2 minutes and defend the weakest assumption.', '准备好 2 分钟讲完，并能为最薄弱的假设辩护。']},
-  backtest: {weeks: '4–6', en: 'A portfolio or trading backtest in Python', zh: '用 Python 做投资组合或交易回测',
-    why: ['Combines finance with the coding many finance roles now expect.', '把金融和编程结合，现在很多金融岗都要。'],
-    steps: [['Get prices with yfinance.', '用 yfinance 取股价。'], ['Test one simple idea (e.g. a 60/40 portfolio or momentum) with costs included.', '检验一个简单想法（比如 60/40 组合或动量），算上交易成本。'], ['Report return, volatility, drawdown, and why results may not hold.', '报告收益、波动、最大回撤，以及结果为什么可能不成立。']],
-    out: ['GitHub notebook', 'GitHub 上的 notebook'], cv: ['Backtested [strategy] on [years] of data in Python; [result]', '用 Python 在 [年数] 年数据上回测 [策略]，[结果]'], iv: ['Talk about overfitting honestly.', '老实谈过拟合问题。']},
-  cfa: {weeks: '16–24', en: 'CFA Level I (or another finance qualification)', zh: 'CFA 一级（或其他金融证书）',
-    why: ['A recognised signal of finance knowledge; for wealth management it can replace work experience.', '认可度高的金融能力证明；财富管理项目里可以代替工作经验。'],
-    steps: [['Register early; plan 250–300 study hours.', '尽早报名，计划 250–300 小时学习。'], ['If the exam date is after your application, write "Level I candidate, [month year]".', '考试在申请之后的话，简历写 "CFA Level I candidate, [年月]"。']],
-    out: ['Exam result or candidate status', '成绩或在考状态'], cv: ['CFA Level I candidate ([month year])', 'CFA 一级考生（[年月]）'], iv: ['Mention a topic you found useful at work.', '提一个在工作中用得上的知识点。']},
-  pricing: {weeks: '4–8', en: 'An option-pricing or risk model in Python', zh: '用 Python 做期权定价或风险模型',
-    why: ['Proves the maths and programming quant programmes need.', '证明量化项目需要的数学和编程能力。'],
-    steps: [['Implement Black-Scholes and a Monte Carlo pricer; check they agree.', '实现 Black-Scholes 和蒙特卡洛定价，互相验证。'], ['Compute Value-at-Risk for a small portfolio from real prices.', '用真实价格算一个小组合的风险价值（VaR）。'], ['Publish code with a short explanation of the maths.', '代码配简短数学说明发布。']],
-    out: ['GitHub repository', 'GitHub 项目'], cv: ['Implemented Black-Scholes and Monte Carlo pricers in Python; [result]', '用 Python 实现 Black-Scholes 和蒙特卡洛定价，[结果]'], iv: ['Expect to derive or explain one formula.', '准备好推导或解释一个公式。']},
-  econ: {weeks: '4–8', en: 'An econometrics project on real data', zh: '用真实数据做计量经济项目',
-    why: ['Shows you can turn an economic question into a model and read it carefully.', '展示你能把经济问题变成模型，并谨慎解读。'],
-    steps: [['Ask a question, e.g. what drives HDB resale prices (data.gov.sg).', '提一个问题，比如什么决定组屋转售价（data.gov.sg）。'], ['Run regressions in Python or R; check the assumptions.', '用 Python 或 R 做回归，检查前提假设。'], ['Write 4–6 pages on results and limits.', '写 4–6 页结果和局限。']],
-    out: ['Paper + code', '论文＋代码'], cv: ['Estimated [effect] using [data] and [method]', '用 [数据] 和 [方法] 估计了 [效应]'], iv: ['Explain causation vs correlation in your project.', '解释你项目里的因果和相关。']},
-  maths: {weeks: '8–12', en: 'Refresh the maths, with proof', zh: '补数学，并留下证明',
-    why: ['Quant and economics programmes check maths; a certificate or grade shows you are ready.', '量化和经济项目要看数学，证书或成绩能证明你准备好了。'],
-    steps: [['Cover calculus, linear algebra, probability and statistics (e.g. MIT OpenCourseWare, Khan Academy).', '补微积分、线代、概率和统计（比如 MIT 开放课程、可汗学院）。'], ['Take one graded online course with a certificate.', '上一门有成绩和证书的网课。']],
-    out: ['Certificates', '证书'], cv: ['Completed [course] ([grade])', '完成 [课程]（[成绩]）'], iv: ['Mention it when asked how you will cope with the maths.', '被问能不能跟上数学时提它。']},
-  fsa: {weeks: '3–5', en: 'Analyse a company\'s financial statements', zh: '分析一家公司的财报',
-    why: ['Shows accounting interest and accuracy before the programme.', '入学前就展示对会计的兴趣和细心。'],
-    steps: [['Pick a listed company; compute key ratios for 3 years.', '选一家上市公司，算 3 年关键比率。'], ['List anything unusual and explain it from the notes.', '列出异常项，并从附注里找原因。']],
-    out: ['Short report', '简短报告'], cv: ['Analysed [company]\'s statements; flagged [issue]', '分析 [公司] 财报，发现 [问题]'], iv: ['Talk about one accounting choice that changed the numbers.', '讲一个改变数字的会计处理选择。']},
-  recon: {weeks: '3–6', en: 'Automate a reconciliation or report', zh: '把对账或报表自动化',
-    why: ['Accounting analytics programmes value people who make finance work faster and safer.', '会计数据类项目看重能让财务工作更快更稳的人。'],
-    steps: [['Pick a manual task ({WORK}).', '选一个手工任务（{WORK}）。'], ['Rebuild it in Excel Power Query or Python; measure time saved.', '用 Excel Power Query 或 Python 重做，算省下的时间。']],
-    out: ['Before/after time', '前后耗时对比'], cv: ['Automated [task], saving [hours] per month', '自动化 [任务]，每月省 [小时]'], iv: ['Explain how you checked the output was right.', '说明你怎么确认结果没错。']},
-  acctcourse: {weeks: '6–10', en: 'An introductory accounting course', zh: '上一门会计入门课',
-    why: ['For non-accounting graduates it shows you know what you are signing up for.', '非会计背景的人，用它证明你知道自己要读什么。'],
-    steps: [['Take a graded online financial-accounting course, or ACCA Applied Knowledge papers.', '上一门有成绩的财务会计网课，或考 ACCA 基础科目。']],
-    out: ['Certificate', '证书'], cv: ['Completed [course]', '完成 [课程]'], iv: ['Say what surprised you about accounting.', '说说会计里让你意外的地方。']},
-  optim: {weeks: '4–6', en: 'An operations or scheduling optimisation', zh: '做一个运营或排班优化',
-    why: ['Shows the analytical side of operations work.', '展示运营工作里的分析能力。'],
-    steps: [['Pick a decision, e.g. staff rostering, stand allocation or stock levels.', '选一个决策，比如排班、机位分配或库存水平。'], ['Model it in Excel Solver or Python (PuLP) with realistic numbers.', '用 Excel Solver 或 Python（PuLP）按真实数字建模。'], ['Compare the model\'s plan with the current one.', '比较模型方案和现在的做法。']],
-    out: ['Model file + 1-page summary', '模型文件＋一页总结'], cv: ['Built a [roster/stock] model that cut [cost/time] by [x]%', '建了 [排班/库存] 模型，[成本/时间] 降低 [x]%'], iv: ['Explain the trade-off the model makes.', '解释模型做的取舍。']},
-  lean: {weeks: '4–8', en: 'A lean improvement at work', zh: '在工作中做一次精益改进',
-    why: ['Operations programmes value people who have improved a real process.', '运营类项目看重真改过流程的人。'],
-    steps: [['Map the process ({WORK}).', '画出流程（{WORK}）。'], ['Find the waste, try one change, measure before and after.', '找浪费、试一个改动、量前后。']],
-    out: ['Process map + numbers', '流程图＋数字'], cv: ['Redesigned [process], cutting [time/errors] by [x]%', '重新设计 [流程]，[时间/错误] 减少 [x]%'], iv: ['Use it for the problem-solving question.', '用来回答解决问题的面试题。']},
-  opscert: {weeks: '4–10', en: 'A supply-chain or Lean Six Sigma certificate', zh: '考一个供应链或精益六西格玛证书',
-    why: ['A recognised signal for operations roles.', '运营岗认可的能力证明。'],
-    steps: [['Choose a graded online supply-chain course or a Lean Six Sigma Yellow/Green Belt.', '选一门有成绩的供应链网课，或精益六西格玛黄带/绿带。']],
-    out: ['Certificate', '证书'], cv: ['Lean Six Sigma [belt]', '精益六西格玛 [带级]'], iv: ['Link it to your improvement project.', '跟你的改进项目连起来讲。']},
-  research: {weeks: '4–8', en: 'A research-style project in the field', zh: '做一个这个领域的研究式项目',
-    why: ['Shows real interest and the ability to work independently.', '证明真实兴趣和独立做事的能力。'],
-    steps: [['Pick a question in the field and read 5–10 good sources.', '选一个领域问题，读 5–10 篇好资料。'], ['Collect some evidence (data, interviews, a case).', '收集证据（数据、访谈、案例）。'], ['Write a 4–6 page brief with a recommendation.', '写 4–6 页报告并给建议。']],
-    out: ['Report', '报告'], cv: ['Wrote a [topic] brief recommending [x]', '写了 [主题] 报告，建议 [x]'], iv: ['Use it to show why you chose the field.', '用来说明你为什么选这个领域。']},
-  course: {weeks: '4–10', en: 'A relevant course or certificate', zh: '上一门相关课程或考证',
-    why: ['Fills an obvious gap in your background.', '补上背景里明显的空缺。'],
-    steps: [['Choose a graded course close to the programme\'s core subjects.', '选一门接近项目核心课、有成绩的课程。']],
-    out: ['Certificate', '证书'], cv: ['Completed [course]', '完成 [课程]'], iv: ['Say what you learned and how you used it.', '说说学到什么、怎么用上。']},
 };
 
 
 // ---------- the application package: courses -> CV projects, work lines, statements, referees ----------
 // how much each kind of course says about readiness for a programme type (title words -> weight)
-const COURSE_KW = {
-  itbiz: [[/information system|business information|information technology|database|programming|computing|software/i, 3], [/project management/i, 3], [/quantitative|statistic|analytics|data|decision making|econometric/i, 3], [/digital|e-?commerce/i, 1], [/operations|supply chain/i, 1.5], [/finance|financial/i, 0.6]],
-  tech: [[/programming|computing|software|algorithm|database|information system/i, 3], [/statistic|quantitative|mathematic|calculus|linear algebra|analytics|data/i, 3], [/project management/i, 1]],
-  mgmt: [[/management|organi[sz]ation|leadership|human resource/i, 2], [/entrepreneur|strategy|strategic|business mind|innovation/i, 3], [/marketing|consumer|brand/i, 2], [/global business|international business/i, 2], [/project management/i, 2], [/quantitative|analytics|statistic/i, 1]],
-  fin: [[/corporate finance|financial decision|financial management/i, 3], [/investment|portfolio|valuation|securities|derivative|financial instruments|fixed income/i, 3], [/finance principles|international finance|banking|financial markets/i, 2], [/quantitative|statistic|econometric/i, 1.5], [/accounting/i, 1]],
-  quant: [[/derivative|financial instruments|portfolio|fixed income|risk/i, 3], [/quantitative|statistic|econometric|mathematic|calculus|probability/i, 3], [/corporate finance|investment/i, 1.5], [/programming|computing/i, 2]],
-  econ: [[/economics|economy|econometric/i, 3], [/quantitative|statistic|mathematic/i, 3], [/international finance|global business/i, 1.5], [/finance/i, 1]],
-  acct: [[/accounting|audit|tax|financial reporting|financial decision/i, 3], [/corporate finance|finance principles/i, 1.5], [/information system|analytics|quantitative/i, 1.5]],
-  ops: [[/operations|supply chain|logistics/i, 3], [/project management/i, 3], [/quantitative|statistic|analytics|decision making/i, 2.5], [/information system/i, 1.5]],
-  other: [[/research|method/i, 2], [/management|communication/i, 1], [/quantitative|statistic/i, 1]],
-};
+const COURSE_KW = [[/information system|business information|information technology|database|programming|computing|software/i, 3], [/project management/i, 3], [/quantitative|statistic|analytics|data|decision making|econometric/i, 3], [/digital|e-?commerce/i, 1], [/operations|supply chain/i, 1.5], [/finance|financial/i, 0.6]];
 // what a course project usually is, by kind of course; bullets are templates: fill the brackets from your real assignment
 const COURSE_KINDS = [
   {k: 'pm', re: /project management|project planning/i,
@@ -880,37 +362,36 @@ const COURSE_KINDS = [
 ];
 
 // ---------- SMU MITB: everything that changes with the track you choose ----------
-// The five tracks and the suggestion come from lib/tracks.mjs (TRK). This file holds what to learn, build, write and
+// The two tracks and the suggestion come from lib/tracks.mjs (TRK). This file holds what to learn, build, write and
 // practise for each one. Course names are the core courses on SMU's programme page (December 2026).
 const isMitb = () => PR.id === TRK.MITB;
-const normTrack = (k) => (k === 'cyber' ? 'cyb' : k);
 
 // goals: the jobs each track leads to, main one first. Text that goes into the materials is in English.
 const TRACK_PACK = {
   dsa: {
     goals: ['indus', 'finsvc'], fits: ['indus', 'finsvc'], order: ['data', 'track', 'workfix'], lead: 'quant',
     skills: ['Python', 'SQL', 'Statistics', 'Power BI'],
-    learn: ['Python and SQL first (about 3 months, evenings), then Power BI. Then do the two flight-delay projects below.', '先学 Python 和 SQL（晚上学，约 3 个月），再学 Power BI，然后做下面两个航班延误的项目。'],
+    learn: ['Python and SQL first (about 3 months, evenings), then Power BI. Then do the projects below.', '先学 Python 和 SQL（晚上学，约 3 个月），再学 Power BI，然后做下面的项目。'],
     cert: ['Google Data Analytics, then Microsoft PL-300 (Power BI)', 'Google Data Analytics，然后微软 PL-300（Power BI）'],
     why: 'Applied Machine Learning and Query Processing & Optimisation would give me the technical base I am missing, while the Data Analytics Lab and Data Science for Business would teach me to turn results into decisions that a manager can use',
     limit: 'I can clean data and build simple models, but I lack the foundations in databases, statistics and machine learning that an organisation needs before it trusts a model with live operations.',
     lesson: 'good service depends as much on how information flows as on how hard people work', open: 'My interest in data began at', focus: 'analysis',
     personal: (av) => `My personal goal is to become a bridge between frontline teams and technology teams: someone who can explain a model to ${av ? 'a duty manager' : 'an operations manager'} and ${av ? 'a counter problem' : 'a frontline problem'} to an engineer.`,
     close2: (p, av) => `At ${p}, I hope to turn it into a career of solving operational problems with data${av ? ', rather than one counter at a time' : ''}.`,
-    projPS: (av) => `I then built a prediction model${has('tools', 'Python') ? ' in Python' : ''} on the same data to estimate which ${av ? 'flights' : 'cases'} were likely to be late, and compared it with a simple baseline to see what the data could and could not tell me.`,
-    projCV: (av) => ['Delay Prediction Model', [`Predicted late ${av ? 'flights' : 'cases'} from past records${has('tools', 'Python') ? ' in Python (scikit-learn)' : ''}, tested the model on data it had not seen and compared it with a simple baseline.`]],
+    projPS: () => `I ${projDone('data') ? 'also ' : 'then '}searched 9.5 million synthetic payments for money laundering${has('tools', 'Python') ? ' in SQL and Python' : ''}, put the results on one dashboard, and learned that a rule which catches more criminals also stops more honest customers.`,
+    projCV: () => ['Credit Card Default Model', [`Built a scorecard and two challenger models${has('tools', 'Python') ? ' in Python' : ''} on 30,000 real, anonymous customers and set the cut-off by expected loss.`]],
     ref: (S, s) => `${S} ${vb('pay')} close attention to numbers and details, and ${vb('ask')} why a problem keeps coming back instead of only working around it.`,
     refAsk: ['how careful you are with numbers and details, and an example of you noticing a pattern', '你对数字和细节仔细，举一个你发现规律的例子'],
-    proj: {weeks: '4–6', en: 'Predict which flights will be late (uses the data from project 1)', zh: '预测哪些航班会延误（接着用项目 1 的数据）',
-      why: ['The data science track is about models that help someone decide. This takes your own data one step further than a chart.', '数据方向看重"模型能帮人做决定"。这个项目用你自己的数据，比做图表再往前走一步。'],
-      steps: [['Choose what to predict: "Will this departure be more than 15 minutes late?"', '定好要预测什么："这班飞机会不会晚 15 分钟以上？"'],
-        ['Turn each flight into columns: hour, weekday, airline, destination, how late the previous flights were.', '把每个航班变成几列：几点、星期几、航空公司、目的地、前几班晚了多久。'],
-        ['Start with a baseline (always guess "on time"), then logistic regression, then a random forest in scikit-learn.', '先做最笨的基线（全猜"准点"），再用 scikit-learn 做逻辑回归，最后做随机森林。'],
-        ['Test on weeks the model has not seen. Report how many late flights it catches and how often it raises a false alarm.', '用模型没见过的几周来测试，写清楚能抓到多少延误、误报多少。'],
-        ['One page: what a duty manager could do with it (extra counters, earlier calls), and where it fails.', '写一页：值班经理能怎么用（加开柜台、提前广播），以及它在哪里不准。']],
-      out: ['A notebook on GitHub and a one-page summary', 'GitHub 上的代码笔记＋一页总结'], cv: ['Predicted late flights with [method]; caught [X]% of delays on unseen weeks', '用 [方法] 预测航班延误，在没见过的几周里抓到 [X]% 的延误'],
-      iv: ['Say honestly what it gets wrong and why; that shows more than a high score.', '老实讲它哪里会错、为什么，比报一个高分更有说服力。'], links: []},
-    iv: [['Explain a chart or model you built to someone who is not technical.', '把你做过的一个图表或模型，讲给不懂技术的人听。', 'Whether you can turn analysis into a decision', '能不能把分析变成决定', 'One question, one finding, one decision. Use the flight-delay project: who needs it, and what they would do differently.', '一个问题、一个发现、一个决定。用航班延误项目讲：谁需要它，他会因此改变什么。'],
+    proj: {weeks: '4–6', en: 'Predict which credit card customers will miss a payment', zh: '预测哪些信用卡客户会逾期',
+      why: ['The data track is about models that help someone decide. A bank decides on this one every day.', '数据方向看重"模型能帮人做决定"。银行每天都在用这种模型做决定。'],
+      steps: [['Open the starter notebook: 30,000 real, anonymous customers.', '打开起步笔记本：3 万个真实的匿名客户。'],
+        ['Start with a simple scorecard, then try two stronger models.', '先做简单的评分卡，再试两个更强的模型。'],
+        ['Test on customers the model has not seen.', '用模型没见过的客户来测。'],
+        ['Put a price on both mistakes and choose the cut-off.', '给两种错误定价，选出那条线。'],
+        ['Write down where it fails and for whom.', '写清楚它在哪里、对谁会错。']],
+      out: ['A public notebook and the document a bank would keep', '一份公开的笔记本，加一份银行会留档的说明'], cv: ['Predicted defaults on 30,000 real customers with [method]; caught [X]% of them on unseen data', '用 [方法] 预测 3 万个真实客户会不会逾期，在没见过的数据里抓到 [X]%'],
+      iv: ['Say honestly what it gets wrong and why; that shows more than a high score.', '老实讲它哪里会错、为什么，比报一个高分更有说服力。'], links: [['Starter notebook', '起步笔记本', 'https://colab.research.google.com/github/Felan858/sg-job-report/blob/main/learn/credit-card-default.ipynb']]},
+    iv: [['Explain a chart or model you built to someone who is not technical.', '把你做过的一个图表或模型，讲给不懂技术的人听。', 'Whether you can turn analysis into a decision', '能不能把分析变成决定', 'One question, one finding, one decision. Use the credit card project: who needs it, and what they would do differently.', '一个问题、一个发现、一个决定。用信用卡项目讲：谁需要它，他会因此改变什么。'],
       ['How do you know whether a model is any good?', '你怎么判断一个模型好不好？', 'That you understand testing', '懂不懂测试', 'Compare it with a simple baseline, test it on data it has not seen, and say which mistake costs more. Your portfolio project did this with a final year the model had never seen.', '和最简单的基线比，用没见过的数据测，再说哪种错代价更大。你的投资组合作业就是用没见过的最后一年来检验的。'],
       ['Your data is messy or has gaps. What do you do?', '数据很乱、有缺失，你怎么办？', 'Practical sense', '实际动手的经验', 'Find out where it came from, count what is missing, decide on a rule and write it down, then check how much the answer changes.', '先查数据怎么来的，数清楚缺多少，定一条处理规则并写下来，再看答案变了多少。']],
   },
@@ -941,104 +422,19 @@ const TRACK_PACK = {
       ['A fraud system is blocking good customers. What would you do?', '反欺诈系统误拦了正常客户，你怎么办？', 'Balancing risk and service', '能不能平衡风险和服务', 'Compare the cost of each mistake, adjust the limit, send unclear cases to a person, and measure again. In your monitoring project you did exactly this: the same 100 alerts a day, and which rule finds more. At a check-in counter you make the same trade-off between checks and queues.', '比较两种错误的代价，调整界限，拿不准的交给人看，再测一次。反洗钱监控那个项目做的就是这件事：每天同样 100 个警报，看哪条规则抓得多。你在柜台核对证件和控制排队，也是同样的取舍。'],
       ['How do your finance courses help you here?', '你学的金融课在这里有什么用？', 'That your background fits', '背景对不对口', 'Corporate finance taught you cash flow and risk; the portfolio project taught you to estimate risk from data and test it. Say what is still missing: building systems.', '公司金融让你懂现金流和风险，投资组合作业让你会用数据估计风险并检验。再说还缺什么：做系统的能力。']],
   },
-  dt: {
-    goals: ['dt', 'indus'], fits: ['dt', 'product', 'consult'], order: ['track', 'data', 'workfix'], lead: 'pm',
-    skills: ['Excel', 'Process mapping', 'Agile', 'Power BI'],
-    learn: ['Learn to draw a process map and write a one-page business case, then Agile basics (the Scrum Guide is free). Basic Python is enough.', '先学画流程图、写一页纸的改进方案，再学敏捷基础（Scrum Guide 免费）。Python 会基础就够。'],
-    cert: ['Google Project Management, or Professional Scrum Master I (PSM I)', 'Google Project Management，或者 PSM I（敏捷入门证书）'],
-    why: 'Digital Transformation Strategy and Digital Organisation & Change Management would teach me how to plan a change and bring people with it, while Agile & DevSecOps and Digital Product Management would teach me how digital services are actually built',
-    limit: 'I can see where a process breaks and sketch a better one, but I lack the training to choose the right technology, prove its value and lead people through the change.',
-    lesson: 'a broken process defeats even the hardest-working team', open: 'My interest in how projects and systems are run began at', focus: 'projects and analysis',
-    personal: (av) => `My personal goal is to become the person who stands between frontline teams and technology teams, so that new systems fit the way ${av ? 'an airport' : 'an organisation'} really works.`,
-    close2: (p) => `At ${p}, I hope to turn it into a career of fixing the processes that slow people down.`,
-    projPS: () => 'I also mapped one work process from start to finish, timed each step and designed a digital version that removes the slowest ones.',
-    projCV: () => ['Process Digitalisation Proposal', ['Mapped one work process step by step, timed each stage, and designed a digital version with a one-page business case.']],
-    ref: (S, s) => `${S} ${vb('work')} well across teams and ${pron().is} quick to suggest a simpler way when a procedure slows everyone down.`,
-    refAsk: ['a time you made a procedure simpler and how colleagues took to it', '你让某个流程变简单的例子，同事接受得怎么样'],
-    proj: {weeks: '4–6', en: 'Turn one paper or manual process into a digital one', zh: '把一个手工流程改成数字化的',
-      why: ['The digital transformation track is about changing how work is done. A small change you designed yourself is the best proof.', '数字化转型方向学的就是"改变做事的方式"。自己设计过一个小改变，就是最好的证明。'],
-      steps: [['Pick one small process you see every shift, such as the shift handover or a baggage case log. Ask your supervisor before you start.', '挑一个每班都见到的小流程，比如交接班或行李个案登记。开始前先问主管。'],
-        ['Draw it step by step and time each step for a week. Count the errors and the re-typing.', '把它一步一步画出来，计时一周，数出错和重复录入的次数。'],
-        ['Design the digital version: an online form and one shared sheet are enough. Draw the screens.', '设计数字版：一个在线表单加一张共享表就够，把界面画出来。'],
-        ['If your supervisor agrees, let one team try it for a week and compare the times.', '主管同意的话，让一个小组试一周，对比前后时间。'],
-        ['Write a one-page business case: problem, solution, minutes saved, cost, risks. Never use passengers\' personal data.', '写一页方案：问题、做法、省多少分钟、花费、风险。不要用旅客的个人信息。']],
-      out: ['Before-and-after process map and a one-page business case', '改前改后的流程图＋一页方案'], cv: ['Redesigned [process]: cut handling time from [X] to [Y] minutes in a one-week trial', '重新设计 [流程]，试用一周，处理时间从 [X] 分钟降到 [Y] 分钟'],
-      iv: ['Spend most of the answer on people: who disagreed and how you won them over.', '重点讲人：谁反对、你怎么说服他。'], links: [['Scrum Guide (free)', 'Scrum 指南（免费）', 'https://scrumguides.org/'], ['Google Project Management', 'Google 项目管理证书', 'https://grow.google/certificates/project-management/']]},
-    iv: [['Staff don\'t want to use your new system. What do you do?', '员工不愿意用新系统，你怎么办？', 'Leading change', '能不能带着人改变', 'Listen first, find who loses time because of it, fix that, let one team try it, then show the minutes saved. Use a real example from work.', '先听他们说，找出谁因为它更费时间，先改掉，让一个小组先试，再把省下的时间拿出来看。用工作里的真例子。'],
-      ['Which process would you digitise first where you work, and why?', '你现在的工作里，先把哪个流程数字化？为什么？', 'Judgement', '判断力', 'Compare how often it happens, how many minutes it wastes, how many errors it causes and how hard it is to change. Start with a small one that shows a result.', '比较它多久发生一次、浪费多少分钟、出多少错、改起来难不难。先挑小的、能看到结果的。'],
-      ['Tell me about a project you planned: scope, people, risks and time.', '讲一个你规划过的项目：范围、人、风险、时间。', 'Project skills', '项目管理能力', 'Use your project management course (stakeholder and risk registers, RACI, critical path), then link it to the improvement you made or want to make at work.', '用你的项目管理课（干系人和风险登记表、分工表、关键路径），再连到你在工作里做的或想做的改进。']],
-  },
-  ai: {
-    goals: ['ai'], fits: ['ai'], order: ['track', 'data', 'workfix'], lead: 'quant',
-    skills: ['Python', 'Machine Learning', 'Statistics', 'SQL'],
-    learn: ['This track needs solid programming. Learn Python properly (functions, testing, Git), then statistics and linear algebra, then machine learning. Plan 9–12 months.', '这个方向要扎实的编程。先把 Python 学扎实（函数、测试、Git），再学统计和线性代数，再学机器学习。留 9–12 个月。'],
-    cert: ['Machine Learning Specialization (DeepLearning.AI and Stanford, on Coursera)', 'Machine Learning Specialization（Coursera，DeepLearning.AI 和斯坦福）'],
-    why: 'Algorithm Design & Implementation and Applied Machine Learning would give me the technical depth I am missing, while Artificial Intelligence and Uncertainty Reasoning and Query Processing & Optimisation would teach me to build systems that still work when data is large or incomplete',
-    limit: 'I can train a simple model and explain its results, but I lack the depth in algorithms, probability and engineering to build an AI system that people can depend on.',
-    lesson: 'the hardest part of a problem is often making sense of too much information too quickly', open: 'My interest in modelling began at', focus: 'modelling',
-    personal: () => 'My personal goal is to build AI that frontline staff trust, because I know what it costs when a tool fails in front of a queue.',
-    close2: (p) => `At ${p}, I hope to turn it into a career of building AI that people can rely on.`,
-    projPS: (av) => `I ${projDone('data') ? 'also ' : ''}built a text classifier${has('tools', 'Python') ? ' in Python' : ''} that sorts ${av ? 'airline passengers\'' : 'customers\''} messages by complaint, starting from a simple baseline and then studying the messages it still got wrong.`,
-    projCV: (av) => [`${av ? 'Airline Feedback' : 'Customer Feedback'} Classifier`, [`Built a model${has('tools', 'Python') ? ' in Python' : ''} that sorts ${av ? 'airline passengers\'' : 'customers\''} messages by topic of complaint; compared a simple baseline with a stronger model and analysed the errors.`]],
-    ref: (S, s) => `${S} ${vb('learn')} new tools quickly and ${vb('work')} through a problem step by step until it is solved.`,
-    refAsk: ['how fast you pick up new tools, and how you keep going until a problem is solved', '你学新工具快，遇到问题会一直解决到底'],
-    proj: {weeks: '6–8', en: 'Sort passengers\' complaints automatically with AI', zh: '用 AI 自动给旅客的投诉分类',
-      why: ['Shows real coding and an honest test of a model, on a problem you know from work.', '能看出你真会写代码、会老实检验模型，而且是你工作里熟悉的问题。'],
-      steps: [['Download the public airline feedback data on Kaggle (14,640 messages to US airlines).', '下载 Kaggle 上公开的航空公司评价数据（14,640 条发给美国航空公司的消息）。'],
-        ['Baseline first: count words and use logistic regression in scikit-learn.', '先做基线：用词频加 scikit-learn 的逻辑回归。'],
-        ['Then try a small pre-trained language model and compare the two on messages neither has seen.', '再试一个小的预训练语言模型，用两者都没见过的消息来比较。'],
-        ['Read 50 mistakes and write down why they happen (sarcasm, two complaints in one message).', '读 50 条判错的，写下原因（反话、一条里有两个投诉）。'],
-        ['Publish the code with a README and a small demo page.', '把代码、说明文档和一个小演示页面放上 GitHub。']],
-      out: ['GitHub repository with README, tests and a demo', '带说明、测试和演示的 GitHub 项目'], cv: ['Built a complaint classifier on 14,640 messages; improved [measure] from [X] to [Y] over the baseline', '用 14,640 条消息做投诉分类模型，[指标] 从基线的 [X] 提高到 [Y]'],
-      iv: ['Be ready to open the code and explain any line.', '准备好打开代码，任何一行都讲得出来。'], links: [['Airline feedback data (Kaggle)', '航空公司评价数据（Kaggle）', 'https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment']]},
-    iv: [['How strong is your programming? Give an example.', '你的编程到什么程度？举个例子。', 'Whether you can keep up', '跟不跟得上', 'Open your GitHub project: what you wrote yourself, a bug you fixed, how you tested it. Be honest about your level and say what you are learning now.', '打开你的 GitHub 项目：哪些是自己写的、修过什么错、怎么测试的。老实说水平，再说现在在学什么。'],
-      ['Explain overfitting with an example.', '举例说明什么是"过拟合"。', 'Basic understanding', '基本概念', 'A model that memorises: very good on old data, poor on new data. Your portfolio project, tested on a final year it had never seen, is a ready example.', '就是死记硬背：旧数据上很准，新数据上不准。你的投资组合作业用没见过的最后一年检验，就是现成例子。'],
-      ['When should a company not use AI?', '什么时候公司不该用 AI？', 'Judgement', '判断力', 'When a simple rule does the job, when nobody can explain a costly mistake, or when the data is poor. Give one example from your workplace.', '一条简单规则就能解决的时候、犯错代价大又解释不清的时候、数据很差的时候。举一个你工作里的例子。']],
-  },
-  cyb: {
-    goals: ['cyber'], fits: ['cyber'], order: ['track', 'workfix', 'data'], lead: 'is',
-    skills: ['Networking', 'Linux', 'Python', 'Information Security'],
-    learn: ['Start with how networks and Linux work, then security basics, then simple Python scripts. Plan 6–9 months.', '先学网络和 Linux 是怎么运作的，再学安全基础，再学写简单的 Python 脚本。留 6–9 个月。'],
-    cert: ['Google Cybersecurity, then CompTIA Security+', 'Google Cybersecurity，然后 CompTIA Security+'],
-    why: 'Cybersecurity Technology & Applications and Threat Intelligence & Incident Response would give me the technical grounding to detect and stop attacks, while Strategic Cybersecurity Management and AI-Driven Security Analysis would teach me how organisations decide what to protect first',
-    limit: 'I understand why procedures and identity checks matter, but I lack the technical grounding in networks, systems and threat analysis to protect what an operation depends on.',
-    lesson: 'a system is only as safe as the checks that people carry out every single time', lessonBad: 'an organisation depends on systems that nobody notices until they fail', open: 'My interest in risk began at', focus: 'risk and systems',
-    personal: () => 'My personal goal is to become someone an organisation trusts to keep its systems running and its customers\' data safe.',
-    close2: (p) => `At ${p}, I hope to turn it into a career of keeping critical systems safe.`,
-    projPS: () => `I ${projDone('data') ? 'also ' : ''}built a small home lab, practised spotting suspicious activity in its logs and wrote up what I found as an incident report.`,
-    projCV: () => ['Security Home Lab', ['Built a small home lab, reviewed its logs for suspicious activity and wrote an incident report with recommended controls.']],
-    ref: (S, s) => `${S} ${vb('take')} security procedures seriously and never ${vb('skip')} a check, whatever the pressure.`,
-    refAsk: ['that you never skip a security check and can be trusted with sensitive information', '你从不跳过安全检查，敏感信息交给你放心'],
-    proj: {weeks: '5–8', en: 'A home lab and one incident report', zh: '自己搭一个小实验环境，写一份安全事件报告',
-      why: ['Security teams want to see that you can read logs and write clearly about a risk, even without a job in IT.', '安全团队想看到你会看日志、能把风险写清楚，哪怕你没做过 IT。'],
-      steps: [['Set up a virtual computer on your own laptop (VirtualBox and Ubuntu are free).', '在自己电脑上装一台虚拟机（VirtualBox 和 Ubuntu 都免费）。'],
-        ['Do the beginner lessons on a legal training site such as TryHackMe. Never test systems that are not yours.', '在合法的练习网站（比如 TryHackMe）做新手课。绝对不要去碰别人的系统。'],
-        ['Collect your lab\'s login logs, try a few wrong passwords yourself, and find them in the log.', '收集自己这台机器的登录日志，自己故意输错几次密码，再从日志里找出来。'],
-        ['Write a two-page incident report: what happened, how you noticed, what it could have cost, how to prevent it.', '写两页事件报告：发生了什么、怎么发现的、可能造成什么损失、怎么防。'],
-        ['Add a short risk list for a business you know: five risks, how likely, how bad, what to do first.', '再给一个你熟悉的业务写份风险清单：5 个风险、可能性、严重程度、先做什么。']],
-      out: ['Incident report and risk list (no real company details)', '事件报告＋风险清单（不写真实公司的信息）'], cv: ['Built a home lab, detected [events] in its logs and wrote an incident report with [N] recommended controls', '搭建实验环境，从日志中发现 [事件]，写了带 [N] 条建议的事件报告'],
-      iv: ['Explain it to a manager: what could happen, how likely, what the fix costs.', '讲给经理听：会发生什么、可能性多大、解决要花多少钱。'], links: [['TryHackMe', 'TryHackMe 练习网站', 'https://tryhackme.com/'], ['Google Cybersecurity', 'Google 网络安全证书', 'https://grow.google/certificates/cybersecurity/']]},
-    iv: [['Why cybersecurity, with your background?', '以你的背景，为什么选网络安全？', 'A real reason', '真实的原因', 'Your work already runs on identity checks and strict procedures. Say what you have seen about risk there, then how you started learning the technical side.', '你的工作本来就靠身份核对和严格的流程。讲你在那里看到的风险，再讲你怎么开始学技术。'],
-      ['A colleague has clicked a suspicious link. What are your first steps?', '同事点了可疑链接，你先做什么？', 'A clear head in an incident', '出事时头脑清不清楚', 'Report it at once, disconnect the computer, change the password, keep the evidence, warn others, then review how it happened.', '马上上报、断开网络、改密码、保留证据、提醒其他人，最后复盘。'],
-      ['How would you explain a security risk to a manager?', '你怎么跟经理讲清楚一个安全风险？', 'Communication', '沟通能力', 'What could happen, how likely it is, what it would cost, what the fix costs. No technical words.', '会发生什么、可能性多大、会损失多少、解决要花多少。不用技术词。']],
-  },
 };
 // the courses that lead the CV and statement for each track (weights by course title)
 const TRACK_KW = {
   fta: [[/corporate finance|investment|portfolio|derivative|risk|banking|financial instruments/i, 3], [/quantitative|statistic|analytics|econometric|decision making/i, 3], [/information system|programming|database/i, 2], [/finance|financial/i, 2]],
-  dt: [[/project management/i, 3.4], [/information system|business information|information technology/i, 3], [/operations|supply chain|process/i, 2.6], [/quantitative|statistic|analytics|decision making/i, 2.6], [/strategy|strategic|innovation|organi[sz]ation|leadership|entrepreneur/i, 2]],
-  ai: [[/programming|computing|software|algorithm|machine learning/i, 3.4], [/quantitative|statistic|mathematic|analytics|data|econometric/i, 3], [/information system|database/i, 2.4], [/project management/i, 1.8], [/portfolio/i, 1.5]],
-  cyb: [[/information system|network|security|information technology|computing|database/i, 3.2], [/project management|risk/i, 2.8], [/audit|control|governance|law/i, 2.4], [/quantitative|statistic|analytics|decision making/i, 2.2]],
 };
 
-const rawGoals = () => (((A.goalBy || {}).itbiz) || []);
-const suitCtx = () => ({mk: TRK.majorKindOf(P.major), tools: [...new Set([...(P.skills || []), ...arr('tools')])], goals: rawGoals(), ind: TRK.workKind(enOnly(A.jobEn) || P.job)});
+const suitCtx = () => ({mk: TRK.majorKindOf(P.major), tools: [...new Set([...(P.skills || []), ...arr('tools')])], ind: TRK.workKind(enOnly(A.jobEn) || P.job)});
 // today's openings and your marks come from the main page, so both pages suggest the same order
 const suitList = () => { const tk = CTX && CTX.tk; return TRK.rankTracks({...suitCtx(), market: tk ? Object.fromEntries(Object.entries(tk).map(([k, v]) => [k, {site: v[0] || 0, real: v[3] || 0}])) : null, taste: (CTX && CTX.taste) || null}); };
 /** The track in use: the one chosen, or the best fit until one is chosen. null for other programmes. */
 function trackFor() {
   if (!isMitb()) return null;
-  const want = normTrack(((A.trackBy || {})[PR.id]) || ''), k = TRACK_PACK[want] ? want : suitList()[0].k;
+  const want = (A.trackBy || {})[PR.id] || '', k = TRACK_PACK[want] ? want : suitList()[0].k;
   return {...TRK.MITB_TRACKS.find((t) => t.k === k), ...TRACK_PACK[k]};
 }
 /** Goals that match the track: what you picked, the matching ones first; the track's own goal when none of them match. */
@@ -1053,8 +449,6 @@ function trackGoals(raw, t) {
 const slugOf = (q) => q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const siteLinks = (q) => { const e = encodeURIComponent(q), slug = slugOf(q); return [['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${e}&location=Singapore&geoId=102454443`], ['JobStreet', `https://sg.jobstreet.com/${slug}-jobs`], ['Indeed', `https://sg.indeed.com/jobs?q=${e}&l=Singapore`], ['Glassdoor', `https://www.glassdoor.sg/Job/singapore-${slug}-jobs-SRCH_IL.0,9_IC3235921_KO10,${10 + slug.length}.htm`]]; };
 const linkRow = (ls) => `<span class="lk">${ls.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</span>`;
-const SEARCH_BY_TYPE = {itbiz: ['Business Analyst', 'Data Analyst', 'IT Project Executive'], tech: ['Data Scientist', 'Software Engineer', 'Data Engineer'], mgmt: ['Management Associate', 'Business Development Executive', 'Marketing Executive'], fin: ['Financial Analyst', 'Investment Analyst', 'Credit Analyst'],
-  quant: ['Quantitative Analyst', 'Quantitative Researcher', 'Risk Analyst'], econ: ['Economist', 'Research Analyst', 'Data Analyst'], acct: ['Audit Associate', 'Accountant', 'Financial Analyst'], ops: ['Supply Chain Analyst', 'Operations Analyst', 'Logistics Executive']};
 
 // ---------- application materials written from your answers ----------
 // Fixed rules and sentences: no AI service and nothing to pay. Every sentence comes from an answer;
@@ -1095,17 +489,7 @@ const Q = {
     ['cfa1', 'CFA Level I (passed)', 'CFA 一级（已通过）'], ['cfa1c', 'CFA Level I (registered)', 'CFA 一级（已报名）'], ['lss', 'Lean Six Sigma Green Belt', '精益六西格玛绿带']],
   tools: ['Excel', 'R', 'Python', 'SQL', 'Power BI', 'Tableau', 'VBA', 'Stata', 'Bloomberg', 'Process mapping', 'Power Automate', 'Agile', 'Git', 'Linux'],
   langs: ['Mandarin', 'Cantonese', 'Malay', 'Tamil', 'Hindi', 'Indonesian', 'Japanese', 'Korean', 'Vietnamese', 'Thai'],
-  goal: {
-    itbiz: [['indus', 'Data or business analyst in my industry', '本行业的数据/业务分析'], ['finsvc', 'Data analyst in banking or fintech', '银行/金融科技的数据分析'], ['dt', 'Digital transformation or IT project manager', '数字化转型/IT 项目管理'], ['product', 'Product manager', '产品经理'], ['consult', 'Technology consulting', '科技咨询'], ['ai', 'AI or machine-learning engineer', 'AI/机器学习工程师'], ['cyber', 'Cybersecurity or technology risk analyst', '网络安全/技术风险分析']],
-    tech: [['ds', 'Data scientist', '数据科学家'], ['mle', 'Machine-learning engineer', '机器学习工程师'], ['swe', 'Software engineer', '软件工程师'], ['indus', 'Data analyst in my industry', '本行业的数据分析']],
-    fin: [['ib', 'Corporate finance or investment banking', '企业金融/投行'], ['am', 'Investment research or asset management', '投资研究/资管'], ['wm', 'Wealth management or private banking', '财富管理/私人银行'], ['risk', 'Risk management', '风险管理']],
-    quant: [['qr', 'Quantitative researcher', '量化研究'], ['qd', 'Quant developer or trader', '量化开发/交易'], ['risk', 'Risk or model validation', '风险/模型验证']],
-    econ: [['policy', 'Economic research or policy', '经济研究/政策'], ['ds', 'Data analyst', '数据分析']],
-    acct: [['audit', 'Audit and assurance', '审计'], ['fa', 'Financial analysis or FP&A', '财务分析'], ['acda', 'Accounting analytics', '会计数据分析']],
-    ops: [['scm', 'Supply-chain or logistics analyst', '供应链/物流分析'], ['opsm', 'Operations manager', '运营管理']],
-    mgmt: [['mt', 'Management trainee', '管理培训生'], ['consult', 'Consulting', '咨询'], ['mkt', 'Marketing or brand', '市场/品牌'], ['bd', 'Business development', '业务拓展']],
-    other: [['field', 'A professional role in this field', '这个领域的专业岗位']],
-  },
+  goal: {itbiz: [['indus', 'Data or business analyst in my industry', '本行业的数据/业务分析'], ['finsvc', 'Data analyst in banking or fintech', '银行/金融科技的数据分析']]},
   why: [['switch', 'Moving from my degree into a new direction', '从本科转到新的方向'], ['seen', 'Problems at work that this could fix', '工作中看到能改进的问题'], ['sg', 'Building a career in Singapore', '想在新加坡发展'],
     ['courses', 'The courses and tracks', '看中课程和方向'], ['intern', 'The internship and career support', '看中实习和就业'], ['rank', 'The school\'s reputation', '学校的口碑和排名']],
   ps2: [['talent', 'Abilities my grades do not show', '成绩体现不出来的能力'], ['weak', 'My biggest weakness and how I worked on it', '最大的弱点和怎么改进']],
@@ -1236,21 +620,6 @@ function fixRes(form) {
 }
 
 // ---- the CV ----
-const PROJ_CV = {
-  ml: () => ['Machine-learning Project', ['Built a baseline and an improved model in Python and published the code with tests and a README.']],
-  case: () => ['Consulting-style Company Case', ['Compared three growth or cost options for a listed company with public data and recommended one in an 8–10 slide deck.']],
-  lead: () => ['Workplace Initiative', ['Led a small initiative with a measurable goal and kept a record of the result.']],
-  dash: () => ['Business Dashboard', [`Built a one-page dashboard${projTools().length ? ` in ${list(projTools().filter((t) => /Power BI|Tableau/.test(t)).concat(['Excel']).slice(0, 1))}` : ''} with 4–6 charts and one key insight.`]],
-  equity: () => ['Equity Research Report', ['Valued a listed company with DCF and peer multiples and wrote a 6–10 page report with a recommendation.']],
-  backtest: () => ['Portfolio Backtest in Python', ['Backtested a simple investment strategy including trading costs; reported return, volatility and maximum drawdown.']],
-  pricing: () => ['Option Pricing in Python', ['Implemented Black-Scholes and Monte Carlo pricers and checked that they agree; computed Value-at-Risk for a small portfolio.']],
-  econ: () => ['Econometrics Project', ['Ran regressions on real data and wrote up the results and their limits.']],
-  fsa: () => ['Financial Statement Analysis', ['Computed three years of key ratios for a listed company and explained the unusual items from the notes.']],
-  recon: () => ['Reconciliation Automation', ['Rebuilt a manual reconciliation in Excel Power Query so that it runs faster and is easier to check.']],
-  optim: () => ['Scheduling Optimisation', ['Modelled a staffing or scheduling decision in Excel Solver and compared it with the current plan.']],
-  lean: () => ['Lean Improvement at Work', ['Mapped a work process, removed one source of waste and measured the change.']],
-  research: () => ['Research Brief', ['Wrote a 4–6 page brief on a question in the field, with a recommendation.']],
-};
 function langLine() {
   const ls = langsAll(), eng = P.engmed || AU.test(P.school || '') ? 'English (professional; degree taught in English)' : 'English', rest = ls.slice(1);
   return [eng, rest.length ? `${list(rest)} (fluent)` : ''].filter(Boolean).join('; ');
@@ -1270,81 +639,19 @@ const GOALS = {
       sec: () => (isAv() ? 'analytics roles in aviation' : `analytics roles in ${indName()}`)},
     finsvc: {aim: () => ['data analytics', 'financial services'], short: () => `work as a data analyst in ${sgx('a Singapore bank or fintech firm', 'a bank or fintech firm')}, building the models and dashboards behind credit, payments and customer decisions`,
       long: () => 'lead an analytics team that makes financial services faster and fairer for customers', sec: () => 'analytics roles in banking and fintech'},
-    dt: {aim: () => ['digital transformation', ''], short: () => `lead digital transformation projects${SG()} as a business analyst or IT project manager, turning manual processes into reliable digital ones`, long: () => 'lead transformation programmes for a large organisation in Asia', sec: () => 'digital transformation roles'},
-    product: {aim: () => ['product management', ''], short: () => `work as a product manager for digital services${SG()}, deciding what to build from what users actually need`, long: () => 'lead a product team that builds services people rely on every day', sec: () => 'product roles'},
-    consult: {aim: () => ['technology consulting', ''], short: () => `join a technology consulting team${SG()}, helping companies choose and adopt the right systems`, long: () => 'lead digital strategy work for clients across Asia', sec: () => 'technology consulting'},
-    ai: {aim: () => ['AI engineering', ''], short: () => `work as an AI or machine-learning engineer${SG()}, building tools that frontline teams can rely on`, long: () => 'lead a team that builds AI products people trust', sec: () => 'AI roles'},
-    cyber: {aim: () => ['cybersecurity and technology risk', ''], short: () => `work as a cybersecurity or technology risk analyst${SG()}, protecting the systems that ${isAv() ? 'airports, airlines' : 'organisations'} and their customers depend on`, long: () => 'lead security for an organisation that cannot afford to stop', sec: () => 'technology risk roles'},
   },
-  tech: {
-    ds: {aim: () => ['data science', ''], short: () => `work as a data scientist${SG()}, building models that teams actually use`, long: () => 'lead a data science team', sec: () => 'data science roles'},
-    mle: {aim: () => ['machine-learning engineering', ''], short: () => `work as a machine-learning engineer${SG()}, taking models from notebooks into production`, long: () => 'lead the engineering of AI products', sec: () => 'machine-learning engineering'},
-    swe: {aim: () => ['software engineering', ''], short: () => `work as a software engineer${SG()} on products that serve many users`, long: () => 'lead engineering teams', sec: () => 'software roles'},
-    indus: {aim: () => ['data analytics', isAv() ? 'aviation' : IND.k === 'general' ? '' : IND.en], short: () => `work as a data analyst in ${indName()}${SG()}`, long: () => `lead analytics in ${indName()}`, sec: () => `analytics roles in ${indName()}`},
-  },
-  fin: {
-    ib: {aim: () => ['corporate finance', ''], short: () => `work in corporate finance or investment banking${SG()}, building the models behind deals and financing decisions`, long: () => 'advise companies on their major financial decisions', sec: () => 'corporate finance roles'},
-    am: {aim: () => ['investment research', ''], short: () => `work as an investment analyst${SG()}, researching companies and building portfolios`, long: () => 'manage portfolios for long-term investors', sec: () => 'investment research'},
-    wm: {aim: () => ['wealth management', ''], short: () => `work in wealth management or private banking${SG()}, advising clients on their investments`, long: () => 'lead a team of advisers serving clients across Asia', sec: () => 'wealth management'},
-    risk: {aim: () => ['risk management', ''], short: () => `work in risk management${SG()}, measuring and controlling financial risk`, long: () => 'lead a risk function at a financial institution', sec: () => 'risk management'},
-  },
-  quant: {
-    qr: {aim: () => ['quantitative research', ''], short: () => `work as a quantitative researcher${SG()}, building and testing models of markets`, long: () => 'lead a quantitative research team', sec: () => 'quantitative research'},
-    qd: {aim: () => ['quantitative development', ''], short: () => `work as a quant developer or trader${SG()}, turning models into trading systems`, long: () => 'run systematic strategies', sec: () => 'quant development'},
-    risk: {aim: () => ['risk and model validation', ''], short: () => `work in model validation or market risk${SG()}`, long: () => 'lead a model risk team', sec: () => 'risk roles'},
-  },
-  econ: {
-    policy: {aim: () => ['economic research', ''], short: () => `work in economic research or policy${SG()}, using data to answer questions that matter to people`, long: () => 'lead research that shapes economic policy', sec: () => 'research roles'},
-    ds: {aim: () => ['data analytics', ''], short: () => `work as a data analyst${SG()}, applying economic thinking to business data`, long: () => 'lead an analytics team', sec: () => 'data analytics'},
-  },
-  acct: {
-    audit: {aim: () => ['audit', ''], short: () => `join an audit firm${SG()}, where accuracy and judgement protect investors`, long: () => 'lead audit engagements as a chartered accountant', sec: () => 'audit'},
-    fa: {aim: () => ['financial analysis', ''], short: () => `work in financial analysis or FP&A${SG()}, helping managers plan with reliable numbers`, long: () => 'become a finance director', sec: () => 'financial analysis'},
-    acda: {aim: () => ['accounting analytics', ''], short: () => `work in accounting analytics${SG()}, automating reporting and finding risks in financial data`, long: () => 'lead finance transformation in a large company', sec: () => 'accounting analytics'},
-  },
-  ops: {
-    scm: {aim: () => ['supply-chain analytics', ''], short: () => `work as a supply-chain or logistics analyst${SG()}, using data to make operations faster and cheaper`, long: () => 'lead supply-chain operations across Asia', sec: () => 'supply-chain analytics'},
-    opsm: {aim: () => ['operations management', ''], short: () => `work as an operations manager${SG()}, running processes that teams and customers rely on`, long: () => 'lead operations for a regional business', sec: () => 'operations management'},
-  },
-  mgmt: {
-    mt: {aim: () => ['general management', ''], short: () => `join a management trainee programme${SG()}, rotating through functions to learn how a business runs`, long: () => 'lead a business unit', sec: () => 'general management'},
-    consult: {aim: () => ['consulting', ''], short: () => `join a consulting firm${SG()}, solving business problems for clients`, long: () => 'lead client engagements', sec: () => 'consulting'},
-    mkt: {aim: () => ['marketing', ''], short: () => `work in marketing or brand management${SG()}, using customer data to build brands`, long: () => 'lead a brand', sec: () => 'marketing'},
-    bd: {aim: () => ['business development', ''], short: () => `work in business development${SG()}, finding and winning new markets`, long: () => 'lead regional growth', sec: () => 'business development'},
-  },
-  other: {field: {aim: () => ['a professional role in this field', ''], short: () => `build a professional career in this field${SG()}`, long: () => 'take on leadership in it', sec: () => ''}},
 };
-const goalObj = (k) => (GOALS[PTK] || GOALS.other)[k] || null;
+const goalObj = (k) => GOALS.itbiz[k] || null;
 
 // ---- statement 1: career and personal goals, and why this programme ----
-const LESSON = {itbiz: 'good service depends as much on how information flows as on how hard people work', tech: 'the most useful answers are often hidden in data that nobody has had time to analyse', ops: 'a small delay in one step can ripple through a whole operation',
-  fin: 'good decisions depend on reading the numbers clearly under pressure', quant: 'a model is only as good as its test against real data', econ: 'individual decisions add up to patterns worth explaining', acct: 'trust depends on numbers that are accurate and checked',
-  mgmt: 'results depend on how well people are organised and led', other: 'real problems rarely fit neatly inside one discipline'};
-const OPEN2 = {itbiz: 'My interest in data began at', tech: 'My interest in technology grew at', fin: 'My interest in finance took shape at', quant: 'My interest in quantitative work began at', econ: 'My interest in economics grew at', acct: 'My interest in accounting began at',
-  ops: 'My interest in operations began at', mgmt: 'My interest in business took shape at', other: 'My interest in this field began at'};
-const LIMIT = {itbiz: 'I can clean data and build simple models, but I lack the foundations in data management, machine learning and system design that an organisation needs before it trusts a tool with live operations.',
-  tech: 'I can build working prototypes, but I need deeper foundations in algorithms, statistics and machine learning to build systems that last.', ops: 'I can measure and improve one process, but I lack the analytics and optimisation methods to improve a whole network.',
-  fin: 'I can build basic models, but I need the depth in valuation, markets and risk that only rigorous training gives.', quant: 'I can implement standard models, but I need deeper training in stochastic calculus, numerical methods and statistics.',
-  econ: 'I can run basic regressions, but I need stronger econometric methods to answer causal questions properly.', acct: 'I understand the basics, but I need a full grounding in accounting standards, audit and analytics.',
-  mgmt: 'I can organise people and tasks, but I need frameworks in strategy, finance and leadership to run a business.', other: 'I have made a start, but I need structured training to go further.'};
-const WHYP = {itbiz: 'it combines technical courses with business application, so I would learn both to build solutions and to make them work inside an organisation', tech: 'it offers the technical depth I am missing, from programming and statistics to machine learning',
-  ops: 'it teaches the analytics and optimisation methods that operations at scale depend on', fin: 'it gives the rigorous grounding in valuation, markets and risk that finance roles expect', quant: 'it combines the mathematics, statistics and programming that quantitative roles demand',
-  econ: 'it trains economists to work with real data and causal methods', acct: 'it provides the complete accounting grounding the profession requires', mgmt: 'it builds the business foundations and leadership practice I need', other: 'it gives the structured training this field requires'};
-const PERSONAL = {itbiz: () => `My personal goal is to become a bridge between frontline teams and technology teams: someone who can explain a model to ${isAv() ? 'a duty manager' : 'an operations manager'} and ${isAv() ? 'a counter problem' : 'a frontline problem'} to an engineer.`,
-  tech: () => 'My personal goal is to become an engineer who understands the people who use what I build.', ops: () => 'My personal goal is to become the person a team trusts to fix what slows it down.',
-  fin: () => 'My personal goal is to become a professional whose analysis clients trust because it is honest about both returns and risks.', quant: () => 'My personal goal is to become a researcher who is as rigorous about testing ideas as about creating them.',
-  econ: () => 'My personal goal is to explain economic questions clearly enough that people outside economics can act on the answers.', acct: () => 'My personal goal is to become a professional whose numbers others can rely on without a second check.',
-  mgmt: () => 'My personal goal is to become a leader who brings out the best in a team.', other: () => 'My personal goal is to keep learning and to become an expert others can rely on.'};
-const PROJ_PS = {ml: 'In my own time I built a machine-learning project in Python, starting from a simple baseline and improving it step by step.', case: 'In my own time I worked through a consulting-style case on a listed company, comparing three options and recommending one.',
-  lead: 'At work I also led a small initiative with a measurable goal.', dash: 'I also built a one-page business dashboard to track the numbers my team cares about.', equity: 'In my own time I wrote an equity research report, valuing a listed company with DCF and peer multiples.',
-  backtest: 'I also backtested a simple investment strategy in Python, including trading costs, and learned how easily results can be overfitted.', pricing: 'In my own time I implemented Black-Scholes and Monte Carlo option pricers in Python and checked that they agree.',
-  econ: 'I also ran an econometrics project on real data and wrote up both the results and their limits.', maths: 'I refreshed my calculus, linear algebra and statistics through graded online courses.',
-  fsa: 'I also analysed three years of a listed company\'s financial statements and explained the unusual items from the notes.', recon: 'At work I rebuilt a manual reconciliation in Excel Power Query, which made it faster and easier to check.',
-  acctcourse: 'I also completed an introductory financial accounting course.', optim: 'I also modelled a scheduling decision in Excel Solver and compared the result with the current plan.', lean: 'At work I mapped one process, removed a source of waste and measured the change.',
-  research: 'I also wrote a short research brief on a question in this field, with a recommendation.', course: 'I also completed a graded online course in the core subject of this programme.'};
+const LESSON = 'good service depends as much on how information flows as on how hard people work';
+const OPEN2 = 'My interest in data began at';
+const LIMIT = 'I can clean data and build simple models, but I lack the foundations in data management, machine learning and system design that an organisation needs before it trusts a tool with live operations.';
+const WHYP = 'it combines technical courses with business application, so I would learn both to build solutions and to make them work inside an organisation';
+const PERSONAL = () => `My personal goal is to become a bridge between frontline teams and technology teams: someone who can explain a model to ${isAv() ? 'a duty manager' : 'an operations manager'} and ${isAv() ? 'a counter problem' : 'a frontline problem'} to an engineer.`;
 
 function hookPara() {
-  const st = one('story'), job = jobEN(), co = coShort(), at = co ? ` at ${co}` : '', place = placeEN(), lesson = isMitb() ? (st === 'disrupt' && trackFor().lessonBad) || trackFor().lesson : LESSON[PTK] || LESSON.other, line = enLine(A.storyLine), pr = progShort();
+  const st = one('story'), job = jobEN(), co = coShort(), at = co ? ` at ${co}` : '', place = placeEN(), lesson = isMitb() ? (st === 'disrupt' && trackFor().lessonBad) || trackFor().lesson : LESSON, line = enLine(A.storyLine), pr = progShort();
   const asJob = job ? `As ${art(job)} ${job}${at}, ` : '';
   if (st === 'disrupt') {
     return isAv() ? [[`On the days when flights are delayed or cancelled, the queues at ${place || 'the airport'} grow faster than any team can clear them.`, 1], [line ? `${cap(line)}.` : '', 2],
@@ -1365,7 +672,7 @@ function hookPara() {
   return [[`During my degree${majorEN() ? ` in ${majorEN()}` : ''}${schoolShort() ? ` at ${schoolThe()}` : ''}, I learned that ${lesson}.`, 1], [`That is why I am applying to ${pr}.`, 1]];
 }
 function academicPara() {
-  const cs = coursesOrdered(), sch = schoolThe() || 'university', maj = majorEN(), open = isMitb() ? trackFor().open : OPEN2[PTK] || OPEN2.other, out = [[`${open} ${sch}${maj ? `, where I studied ${maj}` : ''}.`, 1]];
+  const cs = coursesOrdered(), sch = schoolThe() || 'university', maj = majorEN(), open = isMitb() ? trackFor().open : OPEN2, out = [[`${open} ${sch}${maj ? `, where I studied ${maj}` : ''}.`, 1]];
   if (!cs.length) return out;
   const [c1, c2] = cs, f1 = factOf(c1);
   if (f1 && f1.ps) { out.push([`The course that changed my direction was ${c1.title}.`, 1], [f1.ps, 1], [f1.lesson || '', 2]); }
@@ -1390,11 +697,10 @@ function donePara() {
   if (onCv('pr')) out.push([pend('pr', 'I also built a tool in Python that matches the orders of a simulated online shop with its payment processor and its bank, and traces every difference to a cause.'), 2]);
   if (onCv('pc')) out.push([pend('pc', 'A third project, a credit card default model on 30,000 real customers, taught me that a model is only finished when someone else can check it.'), 3]);
   if (onCv('pw')) out.push(['To compare jobs and master\'s programmes for myself, I designed a free website that checks tens of thousands of adverts every day; an AI assistant wrote the code, and I set the rules and tested them against real data.', 3]);
-  for (const k of projOptions()) if (k !== 'data' && k !== 'track' && PROJ_PS[k] && projDone(k)) out.push([pend('pt', PROJ_PS[k]), 2]);
   if (certs.length) out.push([`I also completed the ${list(certs)}.`, 2]);
   const nProj = (fx ? 1 : 0) + projOptions().filter(projDone).length + more.length, anyProj = nProj > 0;
   if (!anyProj && selfTaught().length) out.push([`Outside work I have been teaching myself ${list(selfTaught())}.`, 1]);
-  if (out.some(([t]) => t)) { out.push([`${nProj > 1 ? 'Together, these projects showed me my limits' : nProj === 1 ? 'It also showed me my limits' : 'This also showed me how far I still have to go'}: ${isMitb() ? trackFor().limit : LIMIT[PTK] || LIMIT.other}`, 1]); return out; }
+  if (out.some(([t]) => t)) { out.push([`${nProj > 1 ? 'Together, these projects showed me my limits' : nProj === 1 ? 'It also showed me my limits' : 'This also showed me how far I still have to go'}: ${isMitb() ? trackFor().limit : LIMIT}`, 1]); return out; }
   if (jobEN()) {
     const d = isAv() ? [has('duty', 'checkin') && 'work at the check-in counters', has('duty', 'gate') && 'manage boarding at the gates', (has('duty', 'bag') || has('duty', 'ticket')) && 'resolve baggage and ticketing problems', has('duty', 'prep') && 'prepare flights before and after departure'].filter(Boolean)
       : [has('duty', 'serve') && 'serve customers', has('duty', 'cases') && 'resolve cases and complaints', has('duty', 'reports') && 'prepare reports', has('duty', 'coord') && 'coordinate with other teams'].filter(Boolean);
@@ -1407,11 +713,11 @@ function whyPara(gap) {
   if (t) {
     out.push([gap ? `${cap(pr)} is built for this gap.` : `${cap(pr)} is the right next step for me.`, 1], [`In the ${t.en} track, ${t.why}.`, 1]);
     if (g.includes('finsvc') && t.k === 'dsa') out.push([`I also plan to take Data Science in Financial Services as an elective, to connect analytics with my ${maj ? maj.toLowerCase() + ' ' : ''}degree.`, 2]);
-    if (g.includes('indus') && (t.k === 'fta' || t.k === 'dt') && jobEN()) out.push(['I also plan to take Applied Data Science in Operations as an elective, to bring these methods back to the operations I know.', 2]);
+    if (g.includes('indus') && t.k === 'fta' && jobEN()) out.push(['I also plan to take Applied Data Science in Operations as an elective, to bring these methods back to the operations I know.', 2]);
     out.push([`${has('why', 'intern') ? 'Most importantly' : 'Just as important'}, the internship would let me test these skills inside a Singapore company before I graduate.`, has('why', 'intern') ? 1 : 2]);
     out.push(['Learning alongside classmates from engineering and computing would also challenge how I approach problems.', 3]);
   } else {
-    out.push([`${cap(pr)} at ${uniFull()} is ${gap ? 'built for this gap' : 'the right next step for me'}: ${WHYP[PTK] || WHYP.other}.`, 1]);
+    out.push([`${cap(pr)} at ${uniFull()} is ${gap ? 'built for this gap' : 'the right next step for me'}: ${WHYP}.`, 1]);
     out.push(['I would use every applied project and internship opportunity the programme offers to practise on real problems before I graduate.', 2]);
     out.push(['Learning alongside classmates from different backgrounds would also challenge how I approach problems.', 3]);
   }
@@ -1422,7 +728,7 @@ const FTA_GOAL = {
   pay: ['work in payment operations', 'making sure that every payment arrives once, in full and on time', 'lead payment operations for a company that serves customers across Asia'], risk: ['work as a risk or fraud analyst', 'catching bad transactions without blocking good customers', 'lead a risk team that serves customers across Asia'], data: ['work as a data analyst', 'building the reports and models behind credit, payments and customer decisions', 'lead an analytics team that makes financial services faster and fairer for customers'],
 };
 function goalsPara() {
-  const ks = goalKeys(), def = (Q.goal[PTK] || Q.goal.other)[0][0], g1 = goalObj(ks[0] || def) || goalObj(def), g2 = ks[1] ? goalObj(ks[1]) : null, maj = majorEN(), out = [];
+  const ks = goalKeys(), def = Q.goal.itbiz[0][0], g1 = goalObj(ks[0] || def) || goalObj(def), g2 = ks[1] ? goalObj(ks[1]) : null, maj = majorEN(), out = [];
   const fta = isMitb() && trackFor().k === 'fta' ? FTA_GOAL[cvS().focus] || FTA_GOAL[''] : null;
   out.push([`After ${progShort()}, I aim to ${fta ? `${fta[0]} in ${sgx('a Singapore bank or payments company', 'a bank or payments company')}, ${fta[1]}` : g1.short()}.`, 1]);
   const fitTxt = PTK === 'itbiz' && (ks[0] || def) === 'indus' && isAv() && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} training makes revenue analytics a natural fit` : isMitb() && trackFor().k === 'fta' && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} degree gives me the language of this industry${isAv() ? ', and checking documents at an airport counter has taught me its first rule: know who is in front of you' : ''}` : isMitb() && trackFor().k === 'dt' && jobEN() ? 'Working on the front line has taught me which problems are worth solving first' : '';
@@ -1432,9 +738,9 @@ function goalsPara() {
   return out;
 }
 function closePara() {
-  const tk = isMitb() ? trackFor() : null, out = [[tk ? tk.personal(isAv()) : (PERSONAL[PTK] || PERSONAL.other)(), 1]];
+  const tk = isMitb() ? trackFor() : null, out = [[tk ? tk.personal(isAv()) : PERSONAL(), 1]];
   if (tk && tk.k === 'fta' && onCv('x1')) out.push([pend('x1', 'As a volunteer, I have shown older residents how to spot scam calls and fake payment links, and I have seen what fraud costs people who never see a dashboard.'), 2]);
-  if (PTK === 'itbiz' && isAv() && didDisrupt() && (!tk || ['dsa', 'dt', 'ai'].includes(tk.k))) out.push(['On the next day of delays, I want the agent at the counter to see every option on one screen, and I want to be one of the people who made that possible.', 2]);
+  if (PTK === 'itbiz' && isAv() && didDisrupt() && (!tk || tk.k === 'dsa')) out.push(['On the next day of delays, I want the agent at the counter to see every option on one screen, and I want to be one of the people who made that possible.', 2]);
   else out.push([`${cap(progShort())} is the step that turns that goal into a plan.`, 2]);
   return out;
 }
@@ -1466,7 +772,7 @@ const ABIL = {
 };
 const FOCUS = {itbiz: 'analysis', tech: 'technology', fin: 'finance', quant: 'quantitative work', econ: 'economics', acct: 'accounting', ops: 'operations', mgmt: 'business', other: 'this field'};
 // what the reader taught themselves for the project of their track
-const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments'], dsa: ['predict which cases would be late', 'test a model on data it had never seen'], ai: ['sort customers\' messages by what they complain about', 'explain where my model was still wrong'], cyb: ['see what an attack looks like in the logs', 'write it up as an incident report']};
+const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments'], dsa: ['predict which customers would miss a payment', 'test a model on data it had never seen']};
 const selfOn = () => (isMitb() && !projDone('data') && projDone('track') && SELF_ON[trackFor().k]) || null;
 function abilities() {
   const pick = arr('abil').filter((k) => ABIL[k]).slice(0, 2);
@@ -1510,9 +816,7 @@ function abilPara(k, ord) {
 const PAIR = {calmself: 'Staying calm with people shows me what users actually experience; learning on my own lets me build something that helps them.', calmbridge: 'Staying calm lets me think; communicating well lets everyone else act on what I find.',
   selfbridge: 'Learning on my own lets me build solutions; communicating well makes sure they are understood and used.', calmpeople: 'Staying calm keeps me steady; helping others keeps the whole team steady.',
   selfaccurate: 'Learning new tools makes me faster; checking my work makes sure that speed does not cost accuracy.'};
-const CLOSE2 = {itbiz: (p) => `At ${p}, I hope to turn it into a career of solving operational problems with data${isAv() ? ', rather than one counter at a time' : ''}.`, tech: (p) => `At ${p}, I hope to turn it into a career of building technology people rely on.`,
-  fin: (p) => `At ${p}, I hope to turn it into a career of making sound financial decisions under pressure.`, quant: (p) => `At ${p}, I hope to turn it into rigorous quantitative work.`, econ: (p) => `At ${p}, I hope to turn it into research that explains real problems.`,
-  acct: (p) => `At ${p}, I hope to turn it into a career built on trustworthy numbers.`, ops: (p) => `At ${p}, I hope to turn it into a career of running operations that work.`, mgmt: (p) => `At ${p}, I hope to turn it into a career of leading people well.`, other: (p) => `At ${p}, I hope to build on it.`};
+const CLOSE2 = (p) => `At ${p}, I hope to turn it into a career of solving operational problems with data${isAv() ? ', rather than one counter at a time' : ''}.`;
 function talentParas() {
   const [a1, a2] = abilities(), g = gradeLine(), lvl = gradeLevel();
   const tops = pickCourses().filter((c) => c.mark != null).sort((x, y) => y.mark - x.mark);
@@ -1520,7 +824,7 @@ function talentParas() {
     [`What it cannot show are two abilities I have built outside the exam hall: ${ABIL[a1].short}, and ${ABIL[a2].short}.`, 1]];
   const link = [['These two abilities reinforce each other.', 2], [PAIR[a1 + a2] || PAIR[a2 + a1] || 'Together they let me understand a problem and then do something about it.', 2], [`Both matter at ${progShort()}.`, 1], [ABIL[a1].link, 1], [ABIL[a2].link, 1]];
   const close = [['Grades measure how well I perform in an exam.', 1], [`${isAv() ? 'The airport' : jobEN() ? 'Work' : 'Life outside class'} has measured something else: ${ABIL[a1].measure}.`, 1],
-    [`That is the ability I want to bring to ${PR.uni === 'SMU' ? 'SMU' : uniFull()}.`, 1], [isMitb() ? trackFor().close2(progShort(), isAv()) : (CLOSE2[PTK] || CLOSE2.other)(progShort()), 2]];
+    [`That is the ability I want to bring to ${PR.uni === 'SMU' ? 'SMU' : uniFull()}.`, 1], [isMitb() ? trackFor().close2(progShort(), isAv()) : CLOSE2(progShort()), 2]];
   return [intro, abilPara(a1, 'first'), abilPara(a2, 'second'), link, close];
 }
 const WEAK = {
@@ -1611,22 +915,6 @@ function letterLect() {
   return ['To the Admissions Committee,', ...out, `${enOnly(A.ref2Name) ? enOnly(A.ref2Name) + '\n' : ''}Lecturer${schoolShort() ? `, ${schoolShort()}` : ''}`];
 }
 
-// ---------- internships open today ----------
-/** The day's internships at banks and small financial firms (data/interns.json), the half-year ones first */
-function adsBox() {
-  const rows = INTERNS ? FIRMS.pickInterns(INTERNS.list, planKind(), {hard: ['math', 'cs', 'eng'].includes(majorKind())}) : [], grp = (k) => { const g = FIRMS.GROUPS.find((x) => x.k === k); return g ? L(g.en, g.zh) : ''; };
-  if (!rows.length) return '';
-  const co = (x) => FIRMS.shortName(x) || (/[a-z]/.test(x) ? x : x.replace(/\b(PTE|LTD|LIMITED|PRIVATE)\b\.?/g, '').replace(/[ ,.]+$/, '').toLowerCase().replace(/\b[a-z]/g, (y) => y.toUpperCase()));
-  const mo = (x) => (x.mo[0] === x.mo[1] ? x.mo[0] : x.mo.join('–')), li = (x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><br><span class="small mute">${esc([co(x.co), grp(x.g), x.mo ? L(`${mo(x)} months`, `${mo(x)} 个月`) : '', x.p].filter(Boolean).join(' · '))}</span></li>`;
-  return `<details class="dr"><summary>${L(`Open today at banks and small firms: ${rows.length}`, `今天银行和中小公司开着的实习：${rows.length} 个`)}</summary><ul>${rows.slice(0, 20).map(li).join('')}</ul></details>`;
-}
-/** The banks' yearly programmes in a few lines; the main page has the whole table */
-function bankLine() {
-  const li = (p) => `<li><b><a href="${esc(p.url || p.src[1])}" target="_blank" rel="noopener">${esc(L(p.en, p.zh))}</a></b>${L(': ', '：')}${esc(L(...p.when))}${p.apply[0] ? esc(L('; apply ' + p.apply[0], '；' + p.apply[1])) : ''}${L('. ', '。')}<span class="small mute">${esc(L(BANKS.PASS[p.pass][0], BANKS.PASS[p.pass][1]))}</span></li>`;
-  const aug = targetIntake().d.getMonth() === 7, l = BANKS.PROGRAMMES.slice(0, 6), names = (x) => x.map((p) => L(p.en, p.zh)).join(L(', ', '、')), jul = l.filter((p) => /7–12 月/.test(p.when[1])), jan = l.filter((p) => p.half && !jul.includes(p));
-  return `<p><b>${esc(aug ? L(`You start in August, so the round from July to December fits: ${names(jul)}.`, `你 8 月入学，7–12 月那一批正好接上：${names(jul)}。`) : L(`You start in January, so the round from January to June of the next year fits: ${names(l.filter((p) => p.half))}.`, `你 1 月入学，第二年 1–6 月那一批正好接上：${names(l.filter((p) => p.half))}。`))}</b>${aug ? esc(L(` The January to June ones (${names(jan)}) clash with classes.`, `只有 1–6 月的（${names(jan)}）和上课撞，先不投。`)) : ''}</p><ul>${l.map(li).join('')}</ul><p class="small"><a href="index.html?d=t:${planKind()}#s-jobs">${L(`All ${BANKS.PROGRAMMES.length} banks, with sources`, `全部 ${BANKS.PROGRAMMES.length} 家，带出处`)}</a> · <a href="https://sg.jobstreet.com/intern-jobs-in-banking-financial-services" target="_blank" rel="noopener">${L('all internships in banking on JobStreet', 'JobStreet 上银行、金融业的全部实习')}</a> · <a href="https://fintechinternships.sg/" target="_blank" rel="noopener">fintechinternships.sg</a>${L(' (Singapore FinTech Association; ask first whether foreigners can apply)', '（新加坡金融科技协会的实习网站，先问外国人能不能投）')}</p>`;
-}
-
 // ---------- the tasks behind each thing to prepare ----------
 // What to do, where to learn it for free, what you end up with and what an interviewer will ask. prepare.js groups them by the
 // line of the CV they make true.
@@ -1647,11 +935,8 @@ const PL = (pair) => pf(ZH() ? pair[1] : pair[0], ZH() ? 'zh' : 'en');
 
 // the sentence everything else has to fit
 const STORYLINE = {
-  dt: ['I know how a frontline operation really runs, and I use data and simple tools to make it run better.', '我知道一线是怎么运转的，会用数据和简单的工具把它变得更好。'],
   fta: ['I know what careful checking looks like when a queue is waiting, and I can do it with data.', '我知道后面排着长队时怎么把每一份证件核对清楚，也会用数据来做这件事。'],
   dsa: ['I know the problems behind the numbers, and I can find the answer in the data.', '我知道数字背后是什么问题，也能从数据里找出答案。'],
-  ai: ['I know where frontline teams lose time, and I build AI tools that give it back.', '我知道一线的时间浪费在哪，会做 AI 工具把时间省回来。'],
-  cyb: ['I have worked where one missed check matters, and I protect systems the same way.', '我做过漏查一次就会出事的工作，现在用同样的标准来保护系统。'],
 };
 
 
@@ -1682,7 +967,7 @@ const TASKS = {
     r: [['Project notes', '项目说明', NOTES('how-the-data-is-updated', '数据怎么更新')], ['Main page', '主页', 'index.html']], o: ['One rule, with what it may get wrong', '一条规则，和它可能误伤什么'],
     q: [['Give an example of messy data and what you did.', '举一个乱数据的例子，你怎么处理？', 'The same job is advertised several times. Same company and same title count once. The risk is that two real openings are merged.', '同一个职位登了好几遍。同一家公司、同样的职位名只算一次。风险是把两个真职位并成一个。']]},
   case5: {g: 'start', h: 3, t: ['Take this website apart (5): how it ranks', '拆解这个网站（5）：怎么排名次'],
-    s: [['On the main page, click each of the five tracks and read the reason given for its rating.', '在主页把五个方向都点一遍，看每个方向下面写的理由。'], ['Click one goal and see the order change. Which numbers moved it?', '点一个"想做的工作"，看顺序变没变，是哪些数字让它变的？'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
+    s: [['On the main page, read the two tracks side by side.', '在主页把两个方向并排看一遍。'], ['Click the other track and see what changes below.', '点一下另一个方向，看下面变了什么。'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
     r: [['Main page', '主页', 'index.html']], o: ['A small scoring table in Excel', '一张小的打分表'],
     q: [['Why not simply rank by average pay?', '为什么不直接按平均工资排？', 'High pay is no use if you can\'t get the job. Openings you can reach come first; pay and employment rate decide between close ones.', '工资再高，拿不到也没用。先看你够得着的机会，差不多时再比工资和就业率。']]},
   case6: {g: 'start', h: 3, t: ['Take this website apart (6): how it learns, and how to know it is right', '拆解这个网站（6）：它怎么学，怎么知道学对了'],
@@ -2014,14 +1299,11 @@ const TASKS = {
   int4: {g: 'int', h: 6, at: ['int', 0], t: ['Apply from the first week of term', '开学第一周就开始投'],
     s: [['Five applications a week, each adjusted to the ad.', '每周投五份，每份按广告改。'], ['Two messages a week to people who do the job, best of all SMU alumni.', '每周联系两位正在做这份工作的人，SMU 校友最好。'], ['Tell the school\'s career office what you want and ask what they have.', '告诉学校就业办公室你想要什么，问他们有什么。']], o: ['An internship offer', '一份实习录用'], q: []},
 };
-let LEARN = null, INTERNS = null;   // data/learn.json and data/interns.json, loaded with the page
+let LEARN = null;   // data/learn.json, loaded with the page
 // what starters' adverts asked for on 27 December 2026 (percent), used until the day's own figures have loaded
 const NEED0 = {
   dsa: {n: 131, s: {sql: 41.1, python: 41, analysis: 34.8, stats: 30.8, llm: 29, dgov: 28, etl: 22.9, ml: 20.5, cloud: 15.5, dw: 15.4, dash: 14.3, abtest: 11.9, excel: 11.5, algo: 11.4, req: 10.8, process: 10.8, bitools: 9.7, risk: 9.7, powerbi: 9.2, tableau: 8.6, fraud: 6.8, pay: 6.8, dataviz: 6.3}},
   fta: {n: 207, s: {trading: 44.3, risk: 32.9, python: 31.6, comp: 31.5, recon: 30.7, analysis: 18.5, crypto: 17.7, pay: 15.5, sql: 14.6, ml: 13, aml: 12.2, treasury: 12.2, stats: 11.7, finmodel: 11.6, excel: 11.4, llm: 11.4, process: 11.4, fraud: 10.4, kyc: 9.6, forecast: 6.7, req: 6.3, pm: 6.3, dash: 6}},
-  dt: {n: 176, s: {stake: 56.6, prod: 49.6, req: 30.2, analysis: 29.2, process: 23.1, comp: 22.8, uat: 21.7, pm: 20.6, sql: 19.2, llm: 17.5, ux: 17.1, pay: 16.8, recon: 15.3, risk: 13.9, agile: 12.4, dash: 8.2, stats: 7.9, rpa: 6.4, python: 6.1, change: 5.3, excel: 5}},
-  ai: {n: 206, s: {llm: 56.5, python: 37.6, ml: 31.1, swdev: 27.4, dl: 19.3, algo: 19.1, stats: 16.6, api: 16.3, analysis: 14.8, cloud: 13.6, abtest: 13.5, process: 12.4, sql: 11.6, git: 7.9, nlp: 7.1, recsys: 6.7, rpa: 6.6, cv: 6.3, linux: 5.5}},
-  cyb: {n: 113, s: {cysec: 58.7, pentest: 27.9, itsup: 21.2, linux: 19.2, grc: 19.2, netsec: 17.3, siem: 16.3, risk: 12.5, ir: 11.5, python: 8.7, cloud: 8.7, pm: 6.7, comp: 4.8, excel: 3.8, process: 2, sql: 1.9}},
 };
 // the two courses on the CV: they are only worth something if they can still be explained. 'uni' in the lists below stands for both
 const UNI = {
@@ -2049,11 +1331,8 @@ function uniTask(id) {
 const CASE = ['case1', 'case2', 'case3', 'case4', 'case5', 'case6', 'case7', 'case8'], EXCEL = ['xl1', 'xl2'], SQL = ['sql1', 'sql2', 'sql3', 'sql4'], CHART = ['bi1', 'bi2'], DATA = ['dat1', 'dat2', 'dat3', 'dat4'];
 const LAST = ['app0', 'app1', 'app2', 'app3', 'int1', 'int2', 'int3', 'int4'];
 const PATHS = {
-  dt: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'ppl1', 'fix1', 'fix2', 'fix3', 'auto1', 'ai1', 'sim1', 'pm1', 'pm2', 'pm3', 'help1', 'guide1', 'py1', 'py2', 'bk1', 'bk2', 'cert', ...LAST],
   fta: ['story', 'logset', ...CASE, 'uni', 'xl1', 'trd1', 'rec1', 'kyc1', 'kyc2', 'pay1', 'xl2', 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, 'aml1', ...CHART, ...DATA, 'py1', 'py2', 'aml2', 'aml3', 'aml4', 'rec2', 'rec3', 'crd1', 'crd2', 'crd3', 'auto1', 'ai1', 'sim1', 'help1', 'guide1', 'pm1', 'rep1', 'cert', ...LAST],
   dsa: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'py1', 'py2', 'st1', 'pd1', 'ml1', 'ml2', 'ml3', 'help1', 'guide1', 'la1', 'cert', ...LAST],
-  ai: ['story', 'logset', ...CASE, 'uni', 'xl2', 'log1', 'py1', 'py2', 'git1', 'log2', ...SQL.slice(0, 3), 'sql4', ...DATA.slice(0, 3), ...CHART, 'dat4', 'alg1', 'mat1', 'ml1', 'ml2', 'nlp1', 'nlp2', 'nlp3', 'sim1', 'help1', 'guide1', 'cert', ...LAST],
-  cyb: ['story', 'logset', ...CASE, 'uni', 'xl2', 'log1', 'kyc1', 'sec1', 'lin1', 'log2', 'lab1', 'lab2', 'lab3', ...SQL.slice(0, 3), 'sql4', 'py1', 'py2', 'net1', 'sim1', 'help1', 'guide1', 'pm3', 'cert', ...LAST],
   gen: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'pm1', 'pm3', 'help1', 'guide1', ...LAST],
 };
 // share of today's adverts for starters in this track that name a skill; the snapshot is used until the day's figures have loaded
@@ -2107,13 +1386,6 @@ const dayTxt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 // ---------- internships while you study: which kind, when, what they ask for ----------
 // written from adverts and career pages read in December 2026 (airport companies, the exchange, banks and payment firms)
 const INTERN = {
-  dt: [
-    {rank: ['First choice', '最该投'], en: 'Digital operations and process improvement', zh: '运营数字化、流程改进', q: ['Operations Digitalisation Intern', 'Process Improvement Intern', 'Operational Excellence Intern'],
-      ask: ['process maps, pivot tables, talking to frontline staff, and one tool such as SQL, Power BI, Tableau or Power Automate', '会画流程图、会用透视表、能和一线员工聊，再会一样工具（SQL、Power BI、Tableau、Power Automate 都行）'], you: ['You have done the frontline job yourself. You know why staff avoid a new system.', '你自己干过一线，知道员工为什么不愿意用新系统。']},
-    {rank: ['Apply too', '同时投'], en: 'Business or operations analyst', zh: '业务分析、运营分析', q: ['Business Analyst Intern', 'Operations Analyst Intern'],
-      ask: ['SQL and Excel, often Tableau, process mapping, six months full-time', 'SQL、Excel，常要 Tableau，会梳理流程，全职六个月'], you: ['Your data dashboard (in the plan) shows that you can go from a question to an answer.', '计划里的数据看板做完就能证明：给你一个问题，你能查出答案。']},
-    {rank: ['Backup', '备选'], en: 'Operations and compliance in payments or banking', zh: '支付公司、银行的运营和合规', q: ['Payment Operations Intern', 'KYC Intern'],
-      ask: ['careful document checks, SQL, an eye for processes that can be simplified', '核对资料仔细、会 SQL、能看出哪里可以简化'], you: (av, biz) => (av && biz ? ['A business degree plus daily document checks.', '商科金融的底子，加上天天核对证件的经验。'] : av ? ['Daily document checks under time pressure.', '每天在时间压力下核对证件。'] : biz ? ['A business degree, and you work carefully by the rules.', '商科的底子，做事仔细、按规定来。'] : ['You work carefully and by the rules.', '做事仔细、按规定来。'])}],
   fta: [
     {rank: ['First choice', '最该投'], en: 'Customer checks (KYC), anti-money laundering and payment operations', zh: '客户审查（KYC）、反洗钱、支付运营', q: ['KYC Intern', 'AML Intern', 'Payment Operations Intern'], ask: ['careful document checks, Excel, often SQL; some want automation tools', '核对资料仔细、会 Excel，常要 SQL；有的还要会自动化工具'], you: (av) => (av ? ['You checked identity documents under time pressure every day, and you have built a monitoring system and a reconciliation tool yourself.', '你每天在时间压力下核对证件，又自己做过一套反洗钱监控和一个对账程序。'] : ['You have built a monitoring system and a reconciliation tool yourself, and can explain every number in them.', '你自己做过一套反洗钱监控和一个对账程序，里面每个数字都讲得清。'])},
     {rank: ['Apply too', '同时投'], en: 'Credit risk and fraud analytics', zh: '信贷风险、反欺诈分析', q: ['Risk Analyst Intern', 'Fraud Analyst Intern'], ask: ['SQL and Python, and a clear view of the cost of each mistake', 'SQL 和 Python 都要，能说清每种错误的代价'], you: ['Your credit card default model is exactly this work, down to the document a bank keeps.', '你的信用卡逾期模型做的就是这件事，连银行留档的那份说明书都写了。']},
@@ -2122,14 +1394,6 @@ const INTERN = {
     {rank: ['First choice', '最该投'], en: 'Data analyst', zh: '数据分析', q: ['Data Analyst Intern', 'Business Intelligence Intern'], ask: ['SQL first, then Python and a chart tool', '先看 SQL，再看 Python 和做图工具'], you: ['You bring a question you know from work, not only tools.', '你带着工作里的真问题来，不只是会工具。']},
     {rank: ['Apply too', '同时投'], en: 'Operations analytics in an industry you know', zh: '你熟悉的行业里的运营分析', q: ['Operations Analytics Intern', 'Supply Chain Analytics Intern'], ask: ['Excel, SQL, dashboards, knowing how the operation runs', 'Excel、SQL、看板，懂现场怎么运作'], you: ['Few analysts have worked at the front line.', '做分析的人里，干过一线的很少。']},
     {rank: ['Backup', '备选'], en: 'Data science', zh: '数据科学', q: ['Data Science Intern'], ask: ['Python, statistics, a tested model you can explain', 'Python、统计、一个测过又讲得清的模型'], you: ['Your prediction project, with its mistakes explained.', '你的预测项目，连它错在哪都讲得清。']}],
-  ai: [
-    {rank: ['First choice', '最该投'], en: 'AI or machine learning engineering', zh: 'AI、机器学习工程', q: ['AI Engineer Intern', 'Machine Learning Intern'], ask: ['solid Python, Git, a project on GitHub that they can run', '扎实的 Python、Git、GitHub 上能运行的项目'], you: ['A public project, tested, with the mistakes written up.', '一个公开、测过、写清楚错误的项目。']},
-    {rank: ['Apply too', '同时投'], en: 'Data science', zh: '数据科学', q: ['Data Science Intern'], ask: ['Python, SQL, statistics', 'Python、SQL、统计'], you: ['You know the problem behind the data.', '你懂数据背后的问题。']},
-    {rank: ['Backup', '备选'], en: 'AI products and automation (less coding)', zh: 'AI 产品、自动化（写代码少一些）', q: ['AI Product Intern', 'Automation Intern'], ask: ['testing AI answers, writing requirements, one automation tool', '会测试 AI 的回答、会写需求、会一个自动化工具'], you: ['You know what a wrong answer costs in front of a {F1}.', '你知道当着{F1}的面答错的代价。']}],
-  cyb: [
-    {rank: ['First choice', '最该投'], en: 'Security operations (watching alerts and logs)', zh: '安全运营（看警报和日志）', q: ['SOC Analyst Intern', 'Cybersecurity Intern'], ask: ['reading logs, Linux, networks, clear reports, sometimes shifts', '会看日志、Linux、网络，报告写得清楚，有时要轮班'], you: (av) => (av ? ['You are used to shifts, procedures and handing over cleanly.', '你习惯轮班、按流程做事、交接清楚。'] : ['You are used to working by procedure and handing over cleanly.', '你习惯按流程做事、交接清楚。'])},
-    {rank: ['Apply too', '同时投'], en: 'Technology risk and IT audit', zh: '技术风险、IT 审计', q: ['Technology Risk Intern', 'IT Audit Intern'], ask: ['knowing controls, careful writing, Excel', '懂控制措施、写东西仔细、Excel'], you: ['You worked by strict rules and know why they exist.', '你按严格的规定工作过，也知道为什么要有这些规定。']},
-    {rank: ['Backup', '备选'], en: 'Security compliance and access management', zh: '安全合规、权限管理', q: ['Information Security Intern', 'IT Compliance Intern'], ask: ['policies, records, checking who may see what', '制度、记录、检查谁能看什么'], you: ['Checking who may pass was your daily work.', '查谁能通过，就是你每天的工作。']}],
 };
 // the first two application windows after the start of the course
 // [from month, to month, runs from, to]; banks, exchanges and payment firms post later than the airport and keep going into spring
@@ -2160,7 +1424,7 @@ function cvS() {
 const SECS = [['edu', 'Education'], ['exp', 'Work Experience'], ['intern', 'Internship Experience'], ['sim', 'Job Simulations (Online)'], ['proj', 'Projects'], ['act', 'Extracurricular Activities'], ['sk', 'Skills & Interests']];
 
 // what the reader is looking for, in one line at the top of a CV for internships and jobs
-const CV_AIM = {fta: 'customer checks, payments or risk', dt: 'operations improvement or digital projects', dsa: 'data analytics', ai: 'applied AI or data', cyb: 'security or technology risk', gen: 'data or business analysis'};
+const CV_AIM = {fta: 'customer checks, payments or risk', dsa: 'data analytics', gen: 'data or business analysis'};
 // what a reader can ask to bring forward: [label], words for the line at the top, order of the work lines, of the projects and of the skills
 const CV_FOCUS = {
   fta: {
@@ -2171,33 +1435,21 @@ const CV_FOCUS = {
   },
   '*': {
     ops: {n: ['process improvement', '流程改进、运营'], aim: 'operations and process improvement', e: ['e3', 'e2', 'e5', 'e4', 'e1'], p: [], s: [], re: /流程|运营|效率|process|operation|improv/i},
-    data: {n: ['data analysis', '数据分析'], aim: 'data analysis', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pd', 'pt', 'cq', 'pw'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
+    data: {n: ['data analysis', '数据分析'], aim: 'data analysis', e: ['e5', 'e3', 'e1', 'e2', 'e4'], p: ['pd', 'pa', 'pc', 'pt', 'cq', 'pw'], s: ['sql', 'python', 'excel'], re: /数据|分析|sql|python|data|analy/i},
     svc: {n: ['service, working with people', '服务、和人打交道'], aim: 'client-facing roles', e: ['e1', 'e2', 'e4', 'e5', 'e3'], p: [], s: [], re: /服务|沟通|客户|service|communicat|client|people/i},
   },
 };
 const cvFocus = () => CV_FOCUS[planKind()] || CV_FOCUS['*'];
 const USES = {school: ['Applying to the programme', '申请学校'], intern: ['Internship', '投实习'], job: ['Full-time job', '投正职']};
 
-// the projects of each track: name, role, lines [heading, text, how early it may give way when the page is full]
-const CV_TRACK = {
-  dt: () => ['Process Digitalisation Proposal', 'Independent Project', [['Process Mapping', 'Mapped one work process from start to finish, timed every stage and marked where people wait or type the same data twice', 0], ['Business Case', 'Designed a digital version that removes the slowest steps, with its costs, savings and risks on one page', 0]]],
-  dsa: (av) => ['Delay Prediction Model', 'Independent Project (Python)', [['Modelling', `Predicted which ${av ? 'flights' : 'cases'} would be late from past records and tested the model on weeks it had not seen`, 0], ['Evaluation', 'Compared it with a simple baseline and explained which mistakes it still makes and what they would cost', 1]]],
-  ai: (av) => [`${av ? 'Airline' : 'Customer'} Feedback Classifier`, 'Independent Project (Python)', [['Modelling', `Sorted ${av ? 'airline passengers\'' : 'customers\''} messages by topic of complaint, from a simple baseline to a stronger model, and measured the difference`, 0], ['Error Analysis', 'Read the messages it still got wrong, grouped them by cause and wrote down when a person has to decide', 1]]],
-  cyb: () => ['Security Home Lab', 'Independent Project', [['Monitoring', 'Built a small home lab and reviewed its logs for suspicious activity', 0], ['Incident Report', 'Wrote an incident report with a timeline, the cause and the controls that would have stopped it', 1]]],
-};
 // short online simulations by employers. They are named as what they are: not internships
 const CV_SIM = {
-  dsa: [['s1', 'British Airways (Forage)', 'Job Simulation, Data Science', [['Data Modelling', 'Modelled how many passengers could use an airport lounge and wrote down the assumptions behind the numbers', 2]]]],
-  cyb: [['s1', 'Commonwealth Bank (Forage)', 'Job Simulation, Introduction to Cybersecurity', [['Fraud Data & Incidents', 'Analysed fraud data in Splunk and worked through the response to a security incident', 2]]]],
 };
 // what the two internships of a longer programme could look like once they are done: the numbers are examples
 const CV_INTERN = {
   fta: [['Compliance Intern (KYC and Transaction Monitoring)', [['Customer Due Diligence', 'Reviewed [10] new business customers a week: documents, owners, source of funds, risk rating', 0], ['Transaction Monitoring', 'Checked [20] alerts a day, closed the harmless ones with written reasons and passed on the rest', 0], ['Reporting', 'Replaced a manual weekly report with SQL and Excel, saving the team [3] hours a week', 0]]],
     ['Operations Intern (part-time)', [['Payments & Reconciliation', 'Matched [200] payments a day between two systems and found the cause of every difference', 0]]]],
-  dt: [['Digital Transformation Intern', [['Process Mapping', 'Interviewed [8] users, mapped how [2] processes really run and wrote the requirements for a new system', 0], ['Testing & Rollout', 'Tested the new version against [30] cases, trained [20] users and collected what still had to be fixed', 0]]], ['Operations Intern (part-time)', [['Automation', 'Automated a weekly report, saving the team [3] hours a week', 0]]]],
   dsa: [['Data Analyst Intern', [['Analysis', 'Answered [10] business questions with SQL and Python and presented the results to managers', 0], ['Dashboards', 'Built a dashboard that [15] colleagues use every week instead of a manual report', 0]]], ['Data Intern (part-time)', [['Data Quality', 'Cleaned [5] data sources and wrote checks that catch missing and duplicate records', 0]]]],
-  ai: [['AI Engineer Intern', [['Modelling', 'Built and tested a model that sorts [1,000] customer messages a day by topic', 0], ['Going Live', 'Added tests and monitoring, and agreed with users when a person has to check the result', 0]]], ['Data Intern (part-time)', [['Data Preparation', 'Labelled and cleaned [2,000] examples and measured how often people agree on the label', 0]]]],
-  cyb: [['Technology Risk Intern', [['Controls Testing', 'Tested [12] access and change controls and wrote up the gaps with a suggested fix for each', 0], ['Monitoring', 'Reviewed [20] security alerts a day and passed real incidents on with a clear summary', 0]]], ['IT Support Intern (part-time)', [['Access Management', 'Handled [15] access requests a day and removed accounts that nobody used', 0]]]],
   gen: [['[Role] Intern', [['[Main Task]', '[What you did, with which tool, and what came out of it, with a number]', 0]]]],
 };
 const mmyy = (s) => (/^\d{4}-\d{2}/.test(s || '') ? `${s.slice(5, 7)}/${s.slice(0, 4)}` : ''), dmy = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`, upTo = (a, b) => [a, b].filter(Boolean).join('–');
@@ -2241,11 +1493,11 @@ function cvLines() {
       e2: av ? ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [300] delay, baggage and document cases a year with airline, immigration and ramp teams, and ${v('explain', 'explained')} each decision to passengers${inL}`, ['log'], 0]
         : ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [200] cases a year together with other teams, and ${v('explain', 'explained')} each decision to customers${inL}`, ['log'], 0],
       ...(av ? {e6: ['Boarding & Enquiries', `${v('Run', 'Ran')} boarding at the gate for about [10] flights a week, from the first call to the final count, and ${v('answer', 'answered')} passengers' questions at the enquiry counter${inL}`, ['log'], 2]} : {}),
-      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', ...(kind === 'fta' ? ['recon'] : ['excel'])], 1],
+      e5: ['Records & Reporting', `${v('Keep', 'Kept')} an Excel log of cases by type, action and result, and ${v('use', 'used')} pivot tables to show the team which [3] problems ${v('come', 'came')} up most`, ['log', ...(kind === 'fta' ? ['recon'] : ['data'])], 1],
       e3: ['Process Improvement', `Timed ${av ? 'check-in' : 'a daily process'} step by step, found the slowest step and proposed a fix that the team tried, saving [2] minutes ${av ? 'per passenger' : 'each time'} without dropping a single check`, ['fix'], 0],
       e4: ['Training', `Wrote a one-page guide to the ${av ? 'check' : 'task'} that newcomers get wrong most often and trained [3] new colleagues with it`, ['train'], 1],
     };
-    const order1 = F && F.e.length ? F.e : kind === 'dt' ? ['e3', 'e5', 'e2', 'e4', 'e1'] : kind === 'dsa' || kind === 'ai' ? ['e5', 'e3', 'e1', 'e2', 'e4'] : ['e1', 'e2', 'e5', 'e3', 'e4'];
+    const order1 = F && F.e.length ? F.e : kind === 'dsa' ? ['e5', 'e3', 'e1', 'e2', 'e4'] : ['e1', 'e2', 'e5', 'e3', 'e4'];
     for (const k of order1.flatMap((x) => (x === 'e2' && e.e6 ? ['e2', 'e6'] : [x]))) add(k, 'exp', 'job', e[k][0], e[k][1], ['start', ...e[k][2]], e[k][3]);
   }
 
@@ -2262,35 +1514,32 @@ function cvLines() {
 
   // projects
   const p = {}, put = (id, name, role, dates, todo, bs) => { p[id] = {name, role, dates, todo, bs}; };
-  if (kind === 'fta') {
+  if (kind === 'fta' || kind === 'dsa') {
     // [numbers in brackets] are examples until the reader has their own
-    put('pa', 'Anti-Money-Laundering Monitoring', 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
-      ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
-    put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
+    put('pa', 'Anti-Money-Laundering Monitoring', kind === 'dsa' ? `Independent Project (SQL, Python, ${BI})` : 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
+      kind === 'dsa' ? ['Dashboard', 'Put the alerts, the accounts found and the false alarms on one page that a head of compliance can read', 0] : ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
+    if (kind === 'fta') put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
       ['Findings', 'Explained all 3,882 differences by 11 causes, among them a missing payout of S$52,126, and turned them into a one-page daily report', 0], ['Reliability', 'Wrote automatic tests and an ageing list of what is still open after each day', 3]]);
     put('pc', 'Credit Card Default Model', 'Independent Project (Python)', when('credit'), ['credit'], [['Modelling', 'Built a scorecard and two challenger models on 30,000 real, anonymous credit card customers and set the cut-off by expected loss', 0],
       ['Validation', 'Checked separation, calibration, stability and fairness, and wrote the model document a bank would keep', 1]]);
     if (done.quant) put('pv', 'Trading Strategy Test', 'Independent Project (Python)', mmyy(done.quant), [], [['Back-Testing', 'Tested a moving-average strategy on past prices with trading costs and showed why most of its profit was luck', 1]]);
-  } else {
-    if (CV_TRACK[kind]) put('pt', ...CV_TRACK[kind](av).slice(0, 2), when('track'), ['track'], CV_TRACK[kind](av)[2]);
-    else for (const k of PT.proj.filter((x) => PROJ_CV[x]).slice(0, 1)) { const [n, bs] = PROJ_CV[k](); put('pt', n, 'Independent Project', when('track'), ['track'], bs.map((t) => ['', t.replace(/\.$/, ''), 0])); }
-    if (have.has('data')) put('pd', av ? 'Airport Flight Punctuality Dashboard' : 'Data Dashboard on My Industry', `Independent Project (SQL, ${BI})`, when('data'), ['data'], [['Data Analysis', av ? 'Collected flight records from the airport\'s open data, cleaned them with SQL and compared delays by hour, weekday and airline' : 'Collected public data on the industry, cleaned it with SQL and compared it over time and by group', 0],
-      ['Reporting', 'Built a one-page dashboard and wrote down in five lines what it shows and what to do about it', 2]]);
   }
+  if (have.has('data')) put('pd', av ? 'Airport Flight Punctuality Dashboard' : 'Data Dashboard on My Industry', `Independent Project (SQL, ${BI})`, when('data'), ['data'], [['Data Analysis', av ? 'Collected flight records from the airport\'s open data, cleaned them with SQL and compared delays by hour, weekday and airline' : 'Collected public data on the industry, cleaned it with SQL and compared it over time and by group', 0],
+    ['Reporting', 'Built a one-page dashboard and wrote down in five lines what it shows and what to do about it', 2]]);
   if (planState().own === 'site') put('pw', 'MITB Jobs in Singapore (Website)', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', 'Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and sorts them by the tracks of a master\'s programme; code written with an AI assistant', 0],
     ['Testing', 'Check every version against real adverts and official pages, and decide what the next one has to fix', 4]]);
   for (const x of P.courses || []) { const f = factOf(x); if (f && f.proj) put(f.proj.id, f.proj.n, 'Course Project', x.year || '', [], f.proj.b); }
-  const order = [...new Set([...(F ? F.p : []), ...(kind === 'dt' || kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pa', 'pr', 'pc', 'pv', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
+  const order = [...new Set([...(F ? F.p : []), ...(kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pa', 'pr', 'pc', 'pv', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
   for (const id of order) if (p[id]) { const x = p[id]; ent(id, 'proj', x.name, '', x.role, x.dates, x.todo); x.bs.forEach(([lead, text, opt], j) => add(id + (j + 1), 'proj', id, lead, text, x.todo, opt)); }
 
   // outside work and class
-  const spoken = langsAll().filter((x) => x !== 'English'), scam = kind === 'fta' || kind === 'cyb';
+  const spoken = langsAll().filter((x) => x !== 'English'), scam = kind !== 'gen';
   ent('x1', 'act', scam ? 'Anti-Scam Education' : 'Digital Skills for Older People', '', 'Volunteer', when('act'), ['act']);
   add('x1a', 'act', 'x1', '', `${scam ? 'Showed [30] older residents in [3] sessions how to spot scam calls and fake payment links' : 'Showed [30] older residents in [3] sessions how to pay, book and message safely on a phone'}${spoken.length ? `, in ${list(spoken.slice(0, 2))}` : ''}`, ['act'], 1);
 
   // skills, one row for each kind
   out.push({id: 'lang', sec: 'sk', row: 'Languages', text: langLine().replace(/; /g, ', '), todo: []});
-  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['aml', 'SQL', 'SQL'], ['recon', 'Python', 'Python'], ['recon', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ...(kind === 'dt' ? [['fix', 'process mapping'], ['tools', 'Power Automate']] : []), ['data', BI, BI]], seen = new Set(), rows = [];
+  const sk = [['excel', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['sql', 'SQL', 'SQL'], ['python', 'Python', 'Python'], ['aml', 'SQL', 'SQL'], ['recon', 'Python', 'Python'], ['recon', 'Excel (pivot tables, XLOOKUP)', 'Excel'], ['credit', 'Python', 'Python'], ['data', BI, BI], ['data', 'Excel (pivot tables, XLOOKUP)', 'Excel']], seen = new Set(), rows = [];
   for (const [k, text, tool] of sk) { if (!have.has(k) || (tool && seen.has(tool))) continue; if (tool) seen.add(tool); rows.push([`s-${k}`, tool && real.includes(tool) && done[k] == null ? tool : text, tool && real.includes(tool) ? [] : [k], k]); }
   for (const x of real) if (!seen.has(x)) { seen.add(x); rows.push([`s-${x}`, x, [], '']); }
   // the skill most asked for in today's adverts for starters comes first (data/learn.json), after what the reader asked to bring forward
@@ -2301,6 +1550,7 @@ function cvLines() {
     const val = (P.courses || []).some((x) => factOf(x) && factOf(x).proj && factOf(x).proj.id === 'ci');
     for (const [id, text, todo] of [['s-kyc', 'customer due diligence', ['aml']], ['s-aml', 'transaction monitoring (AML)', ['aml']], ['s-rec', 'payment reconciliation', ['recon']], ['s-crd', 'credit risk modelling', ['credit']], ...(val ? [['s-val', 'company valuation', []]] : [])].sort((a, b) => (F && F.s.includes('rec') && F.s[0] === 'rec' ? (a[0] === 's-rec' ? -1 : b[0] === 's-rec' ? 1 : 0) : 0))) out.push({id, sec: 'sk', row: 'Finance & Compliance', inline: true, text, todo: wait(todo)});
   }
+  if (kind === 'dsa') for (const [id, text, todo] of [['s-clean', 'data cleaning', ['aml']], ['s-dash', 'dashboard design', ['data']], ['s-model', 'predictive modelling', ['credit']], ['s-val2', 'model validation', ['credit']]]) out.push({id, sec: 'sk', row: 'Analytics', inline: true, text, todo: wait(todo)});
   if (certNames().length) out.push({id: 'cert', sec: 'sk', row: 'Certifications', text: list(certNames()), todo: []});
   return out;
 }
@@ -2526,20 +1776,20 @@ function cvAsk(text) {
 // PREP: the things that turn purple lines black. Each one is a handful of tasks from plan.js; ticking it off makes its lines true.
 const PNAME = {
   explain: ['Know what is already on it inside out', '把简历上已经有的讲熟'], excel: ['Excel', 'Excel'], sql: ['SQL: get the figures out of a database', 'SQL：从数据库里取数'],
-  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], aml: ['Project 1: monitor 9.5 million payments for money laundering', '项目一：反洗钱监控，950 万笔付款'], recon: ['Project 2: a reconciliation tool', '项目二：自动对账程序'], credit: ['Project 3: a credit card default model', '项目三：信用卡逾期模型'], python: ['Python', 'Python'],
-  data: ['A data project of your own', '做一个自己的数据项目'], tools: ['Automate one small job', '让一件小事自动完成'], track: ['The project of your track', '你这个方向的专业项目'],
+  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], aml: ['Monitor 9.5 million payments for money laundering', '反洗钱监控，950 万笔付款'], recon: ['A reconciliation tool', '自动对账程序'], credit: ['A credit card default model', '信用卡逾期模型'], python: ['Python', 'Python'],
+  data: ['A dashboard on public data of your own industry', '用你这一行的公开数据做一个看板'], tools: ['Automate one small job', '让一件小事自动完成'], track: ['The project of your track', '你这个方向的专业项目'],
   sim: ['Online job simulations by employers', '做一两个公司出的网上模拟'], act: ['Volunteer: teach older people to spot scams', '当几次志愿者，教老人防骗'],
   log: ['Keep a log at work: this is where the numbers come from', '上班记录：简历上的数字从这里来'], fix: ['Improve one small thing at work', '在公司改好一件小事'], train: ['Train a newcomer', '带一个新人'],
 };
 const PGROUPS = {
   fta: [['aml', ['kyc2', 'sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'aml4']], ['recon', ['xl1', 'rec1', 'rec2', 'rec3']], ['credit', ['crd1', 'crd2', 'crd3']], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
-  dt: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['tools', ['auto1', 'ai1']], ['track', ['pm1', 'pm2']], ['data', [...CHART, ...DATA]], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix1', 'fix2', 'fix3']], ['train', ['guide1']]],
-  dsa: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['sim', ['simba']], ['data', [...CHART, ...DATA]], ['python', ['py1', 'py2']], ['track', ['st1', 'ml1', 'ml2', 'ml3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
-  ai: [['explain'], ['act', ['vol2']], ['python', ['py1', 'py2', 'git1']], ['sql', SQL], ['track', ['ml1', 'ml2', 'nlp1', 'nlp2', 'nlp3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
-  cyb: [['explain'], ['act', ['vol1']], ['python', ['py1', 'py2']], ['sim', ['simcba']], ['track', ['sec1', 'lin1', 'lab1', 'lab2', 'lab3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
+  dsa: [['aml', ['sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'bi1', 'aml4']], ['credit', ['crd1', 'crd2', 'crd3']], ['data', ['bi2', ...DATA]], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
   gen: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['data', [...CHART, ...DATA]], ['track'], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
 };
-const pname = (k) => (k === 'act' && !['fta', 'cyb'].includes(planKind()) ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
+// projects are numbered in the order of the list
+const PROJ_K = ['aml', 'recon', 'credit', 'data'];
+const pnum = (k) => { const l = (PGROUPS[planKind()] || []).map(([x]) => x).filter((x) => PROJ_K.includes(x)), i = l.indexOf(k), z = '一二三四'[i]; return i < 0 || planKind() === 'gen' ? PNAME[k] : [`Project ${i + 1}: ${PNAME[k][0]}`, `项目${z}：${PNAME[k][1]}`]; };
+const pname = (k) => (PROJ_K.includes(k) ? pnum(k) : k === 'act' && planKind() === 'gen' ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
 function prepS() { const p = A.prep = obj(A.prep); p.done = obj(p.done); p.did = obj(p.did); return p; }   // done: whole items; did: single tasks; pace: hours a week
 // The reader's own course page, if a link brought its address along (kept in this browser only): the hours its lessons take for each group.
 // The page opens the next lesson of a group at #go-<group>. The steps for learning alone are then folded away.
@@ -2637,55 +1887,52 @@ function secDocs() {
     <ul class="docs">${list.filter((k) => row[k]).map((k) => `<li>${tick('doc-' + k, `<b>${esc(L(row[k][0], row[k][1]))}</b>`)}<p class="small mute">${esc(row[k][2])}</p>${row[k][3] ? `<div class="sub">${row[k][3]}</div>` : ''}</li>`).join('')}</ul>`;
 }
 
-// ---- after you get in ----
+// ---- after you get in: the main page has the whole plan, the banks and today's openings; here is what the CV has to do with it ----
 function secAfter() {
-  const d = targetIntake().d, kind = planKind(), av = isAv(), tk = trackFor();
-  const mo = (x) => (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}月` : `${MON[x.getMonth() + 1]} ${x.getFullYear()}`), span = (x, y) => (x.getFullYear() === y.getFullYear() ? (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}–${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]}–${MON[y.getMonth() + 1]} ${x.getFullYear()}`) : `${mo(x)}${L(' to ', '到')}${mo(y)}`);
+  const d = targetIntake().d, kind = planKind(), av = isAv(), lp = lenPlan(d), main = (h, tx) => `<a href="index.html?d=t:${kind}#${h}">${esc(tx)}</a>`;
+  const sp = ([x, y]) => (x.getFullYear() === y.getFullYear() ? (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}–${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]}–${MON[y.getMonth() + 1]} ${x.getFullYear()}`) : `${ym(x)}${L(' to ', '到')}${ym(y)}`);
   const kinds = (INTERN[kind] || []).map((x) => `<li><b>${esc(L(x.en, x.zh))}</b>${x.rank[0] === 'First choice' ? ` <span class="tag t-main">${L('first', '先投')}</span>` : ''}<br><span class="small mute">${L('They ask for ', '要：')}${esc(PL(x.ask))}${L('.', '。')} ${esc(PL(typeof x.you === 'function' ? x.you(av, majorKind() === 'biz') : x.you))}</span>${linkRow(siteLinks(x.q[0]))}</li>`).join('');
-  const titles = tk ? tk.q.slice(0, 3) : (SEARCH_BY_TYPE[PTK] || []).slice(0, 3), big = EMPL.employerLinks(tk ? tk.kw : 'analyst'), y = d.getFullYear(), aug = d.getMonth() === 7;
-  // when to apply: the half-year internship that MITB asks for, small firms, and the banks' summer programmes
-  const [half, summer] = aug ? [[D(y, 9), D(y + 1, 2)], [D(y, 6), D(y, 9)]] : [[D(y, 5), D(y, 10)], [D(y, 6), D(y, 9)]], [main] = lenPlan(d).runs;
-  return `<h3 id="interns">${L('1. Find an internship', '1. 找实习')}</h3><ul>
-      <li><b>${esc(span(...half))}</b>${L(`: the main round. Six months at a bank or a small firm, ${span(...main)}: that is what MITB asks for.`, `：主攻这一批。银行和中小公司的半年实习，${span(...main)}做，正好是 MITB 要的 6 个月。`)}</li>
-      <li><b>${esc(span(...summer))}</b>${L(': the summer programmes of the big banks, 10 to 12 weeks, a year ahead. Ask SMU first whether one counts.', '：大银行的暑期项目，提前一年招，只做 10–12 周。先问学校算不算学分。')}</li>
-      <li>${L('Small firms and branches of foreign banks post one or two months before the start. Look every week.', '中小公司和外国银行分行，开始前一两个月才登广告，每周看一次。')}</li>
-      <li>${L('Where: the school\'s career portal first, then the banks\' own sites, LinkedIn and JobStreet. About five tailored applications a week.', '去哪投：先用学校的就业平台，再到银行官网、LinkedIn、JobStreet。每周认真投 5 份。')}</li></ul>
-    ${isMitb() ? bankLine() : ''}${adsBox()}${kinds ? `<h4>${L('Which kinds', '投哪几种')}</h4><ul class="kd">${kinds}</ul>` : ''}
+  return `<h3 id="interns">${L('1. Two internships', '1. 两段实习')}</h3><ol>
+      <li><b>${esc(sp(lp.runs[1]))}</b>${L(': part-time in the first term, up to 16 hours a week. Hard to find, so do not wait for it.', '：第一学期兼职，每周最多 16 小时。不好找，别干等。')}</li>
+      <li><b>${esc(sp(lp.runs[0]))}</b>${L(`: six months full-time, for credit. Apply from ${ym(lp.apply)}. Nothing? The next round is ${sp(lp.alt)}.`, `：全职 6 个月，算学分。${ym(lp.apply)}就开始投。没拿到，还有 ${sp(lp.alt)}那一批。`)}</li></ol>
+    <p>${main('s-intern', L('Which banks, when to apply, what is open today', '投哪些银行、几月投、今天开着哪些'))} · ${main('s-jobs', L('Jobs after graduation', '毕业后的工作'))}</p>
+    ${kinds ? `<h4>${L('Which kinds, and what you have for them', '投哪几种，你拿什么去投')}</h4><ul class="kd">${kinds}</ul>` : ''}
     <h3>${L('2. From internship to job', '2. 从实习到留下来')}</h3><ul>
       <li>${L('Pick the company where interns were kept before and that has obtained Employment Passes for foreigners. Ask both in the interview.', '选以前留过实习生、给外国人办过 EP 的公司。面试时两句都直接问。')}</li>
       <li>${L('In month 4 of the internship, ask whether they can take you on.', '实习第 4 个月就问：能不能留下。')}</li>
       <li>${L('Keep applying elsewhere until you have it in writing.', '拿到书面录用之前，别处继续投。')}</li></ul>
-    ${titles.length || big.length ? `<details class="dr"><summary>${L('Full-time jobs open today', '今天在招的正职')}</summary>${titles.map((q) => `<div class="fr"><b>${esc(q)}</b>${linkRow(siteLinks(q))}</div>`).join('')}${big.length ? `<p class="small mute" style="margin-top:10px">${L('Banks\' own sites:', '银行自己的招聘网站：')}</p>${linkRow(big.map(([en, zh, u]) => [L(en, zh), u]))}` : ''}</details>` : ''}
     <h3 id="passes">${L('3. Which pass', '3. 用哪种准证')}</h3>${passGuide()}`;
 }
 
 // ---- one year or one and a half (MITB): SMU's own study plans, read on 27 December 2026 ----
-/** When the internships and the end of the programme fall. runs: the last internship first */
+/** When the internships and the end of the programme fall. runs: the six months for credit, then the part-time one before it; alt: the
+ *  second chance for the six months; apply: from when to apply for them */
 function lenPlan(d) {
   const y = d.getFullYear(), aug = d.getMonth() === 7;
   if (!isMitb()) return {runs: [internWindows(d)[0].run], end: addM(d, 11)};
-  return {runs: aug ? [[D(y + 1, 5), D(y + 1, 11)], [D(y, 12), D(y + 1, 4)]] : [[D(y + 1, 1), D(y + 1, 6)], [D(y, 7), D(y, 11)]], end12: aug ? D(y + 1, 8) : D(y, 12), end: aug ? D(y + 1, 12) : D(y + 1, 6), end5: aug ? D(y + 2, 4) : D(y + 1, 8)};
+  return aug ? {runs: [[D(y + 1, 1), D(y + 1, 6)], [D(y, 8), D(y, 12)]], alt: [D(y + 1, 7), D(y + 1, 12)], apply: D(y, 8), end12: D(y + 1, 8), end: D(y + 1, 12), end5: D(y + 2, 4)}
+    : {runs: [[D(y, 7), D(y, 12)], [D(y, 1), D(y, 6)]], alt: [D(y + 1, 1), D(y + 1, 6)], apply: D(y, 2), end12: D(y, 12), end: D(y + 1, 4), end5: D(y + 1, 8)};
 }
 const LEN = {url: 'https://masters.smu.edu.sg/programme/master-of-it-in-business', fee: '56,680', extra: '2,725'};
 function secLen() {
   const d = targetIntake().d, y = d.getFullYear(), aug = d.getMonth() === 7, a = (u, tx) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tx)}</a>`;
-  const {end12, end: end16, end5, runs: [co2, co1]} = lenPlan(d);
+  const {end12, end: end16, end5, alt, runs: [co2, co1]} = lenPlan(d);
   const sp = ([p, q]) => (p.getFullYear() === q.getFullYear() ? (ZH() ? `${p.getFullYear()}年${p.getMonth() + 1}–${q.getMonth() + 1}月` : `${MON[p.getMonth() + 1]}–${MON[q.getMonth() + 1]} ${p.getFullYear()}`) : `${ym(p)}${L(' to ', '到')}${ym(q)}`);
   const rows = [
-    [L('Classes', '上课'), L('3 terms, 4 courses each', '3 个学期，每学期 4 门'), L('4 terms: 4, 3, 3, then 2 courses', '4 个学期：4、3、3、2 门')],
-    [L('Internship', '实习'), L('One, six months. It has to fit in beside four courses a term.', '一段，6 个月。要和每学期 4 门课挤在一起。'), aug ? L('One, six months, May to November: beside 3 and then 2 courses, and right before you graduate.', '一段，6 个月，排在 5–11 月：那两个学期只有 3 门和 2 门课，做完就毕业。') : L('One, six months, January to June: beside 2 courses, and right before you graduate.', '一段，6 个月，排在 1–6 月：那时只剩 2 门课，做完就毕业。')],
+    [L('Classes', '上课'), L('3 terms, 4 courses each', '3 个学期，每学期 4 门'), aug ? L('4 terms: 4 courses, 2 beside the internship, then 3 and 3', '4 个学期：4 门，实习那学期 2 门，再 3 门、3 门') : L('4 terms: 4 courses, 3, 2 beside the internship, then 3', '4 个学期：4 门、3 门，实习那学期 2 门，再 3 门')],
+    [L('Internship', '实习'), L('One, six months, beside four courses a term. If it does not work out, there is no second chance.', '一段，6 个月，同时每学期还有 4 门课。没拿到就没有第二次机会。'), L(`One, six months, ${sp(co2)}, beside two evening courses. A second chance ${sp(alt)}.`, `一段，6 个月，${sp(co2)}，同时晚上上 2 门课。没拿到还有 ${sp(alt)}。`)],
     [L('Tuition', '学费'), `S$${LEN.fee}`, L(`The same. Only from the 6th term on there is an extra S$${LEN.extra} a term.`, `一样。读到第 6 个学期起，每学期才加收 S$${LEN.extra}。`)],
     [L('Living costs', '生活费'), L('Four months less', '少 4 个月'), L('Four months more', '多 4 个月')], [L('Finished', '读完'), ym(end12), ym(end16)]];
   const mail = `Dear MITB team,\n\nI plan to join the ${trackFor().en} track full-time in ${MONTHS_LONG[d.getMonth() + 1]} ${y} and would like to complete the programme in 16 months. Could you please advise on three points?\n\n1. May a full-time student do two internships at two different companies, about six months each?\n2. If only one of them carries credit, can the university support the second one, so that I may do it full-time on a Student's Pass?\n3. What is the latest date on which an internship can start if I finish my courses in ${MONTHS_LONG[end16.getMonth() + 1]} ${end16.getFullYear()}?\n\nThank you very much.\n${enOnly(A.name) || '[Your name]'}`;
-  return `<p><b>${L('Take the one and a half years.', '选一年半。')}</b> ${L('Same tuition, fewer courses at a time, and the full-time internship can sit right before you graduate, which is when a company can keep you.', '学费一样，每学期课少，全职实习可以排在毕业前，做完公司正好能把你留下。')}</p>
+  return `<p><b>${L('Take the one and a half years.', '选一年半。')}</b> ${L('Same tuition, fewer courses at a time, and two chances for the full-time internship instead of one.', '学费一样，每学期课少，全职实习有两次机会，不是一次。')}</p>
     <div class="scroll"><table class="ptab fit"><thead><tr><th></th><th>${L('One year (12 months)', '一年（12 个月）')}</th><th>${L('One and a half (16 months)', '一年半（16 个月）')}</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td class="me">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
     <h3>${L('Two companies, a year of internships?', '能不能实习一年，换两家公司？')}</h3><ul>
       <li>${L('SMU\'s page plans one internship: six months, two of the 15 credits. Whether a second full-time one is allowed is not written there. You have to ask.', 'SMU 官网排的是一段：6 个月，占 15 个学分里的 2 个。第二段全职行不行，官网没写，要问。')}</li>
       <li>${L('On a Student\'s Pass you can work without a work pass only in vacations, for up to 16 hours a week in term, or in an internship the university runs and that counts towards the degree. A second full-time internship without the university behind it is not allowed.', '拿学生准证，只有三种情况不用办工作准证：放假时、上课期间每周 16 小时以内、学校安排并且算学分的实习。所以第二段全职，学校不认就不能做。')}</li></ul>
     <p><b>${L('Two companies without asking for anything special:', '不用特批也能做两家的办法：')}</b></p><ol>
-      <li>${L(`First company, ${sp(co1)}: full-time in the break, up to 16 hours a week once classes start.`, `第一家，${sp(co1)}：放假时全职，开课后每周 16 小时以内。`)}</li>
-      <li>${L(`Second company, ${sp(co2)}: six months full-time, for credit. Choose the one you want to stay with.`, `第二家，${sp(co2)}：全职 6 个月，算学分。选你想留下的那家。`)}</li>
-      <li>${L(`Finish in ${ym(end16)} and let them apply for your Employment Pass.`, `${ym(end16)}读完，由这家公司给你办 EP。`)}</li></ol>
+      <li>${L(`First company, ${sp(co1)}: up to 16 hours a week in term, full-time in the vacation.`, `第一家，${sp(co1)}：学期里每周 16 小时以内，放假时可以全职。`)}</li>
+      <li>${L(`Second company, ${sp(co2)}: six months full-time, for credit.`, `第二家，${sp(co2)}：全职 6 个月，算学分。`)}</li>
+      <li>${L(`Then stay on part-time with the one you want to work for until you finish in ${ym(end16)}, and let them apply for your Employment Pass.`, `之后在想留下的那家继续兼职，到 ${ym(end16)}读完，由它给你办 EP。`)}</li></ol>
     <p class="small mute">${L(`If SMU agrees to two full-time internships, there is time for both: you can study until ${ym(end5)} without an extra fee.`, `要是学校同意两段都全职，时间也够：读到 ${ym(end5)}都不加钱。`)}</p>
     <details class="dr"><summary>${L('Email to ask SMU, ready to send', '问 SMU 的邮件，写好了')}</summary><p class="small">${L('To:', '发到：')} <a href="mailto:mitb@smu.edu.sg">mitb@smu.edu.sg</a></p><div class="essay mail" id="lenmail">${esc(mail)}</div><button type="button" class="btn sm" data-copyout="lenmail">${L('Copy', '复制')}</button></details>
     <p class="small mute">${L('Sources', '来源')}: ${a(LEN.url, L('SMU, MITB programme calendar and fees', 'SMU：MITB 学期安排和费用'))} · ${a(SRC_PASS.momStu, L('MOM, foreign students working', 'MOM：外国学生工作规定'))}${L(', read on 27 December 2026', '，2026-12-27 看的')}</p>`;
@@ -2799,7 +2046,7 @@ function parseCourses(text) {
 const courseKey = (c) => (c.code || c.title);
 const courseKind = (c) => COURSE_KINDS.find((k) => k.re.test(c.title)) || COURSE_KINDS[COURSE_KINDS.length - 1];
 function courseScore(c) {
-  const w = ((isMitb() && TRACK_KW[trackFor().k]) || COURSE_KW[PTK] || COURSE_KW.other).reduce((a, [re, x]) => (re.test(c.title) ? Math.max(a, x) : a), 0);
+  const w = ((isMitb() && TRACK_KW[trackFor().k]) || COURSE_KW).reduce((a, [re, x]) => (re.test(c.title) ? Math.max(a, x) : a), 0);
   return w * (c.mark != null ? (0.5 + c.mark / 200) * (c.mark < 65 ? 0.75 : 1) : 0.45);   // a weak mark is not worth pointing at
 }
 // which courses were picked by hand: kept per programme, and per track for MITB (the first track keeps the older choice)
@@ -2888,15 +2135,15 @@ function passGuide() {
 const ui = {reply: '', hist: [], can: false, open: '', focusLine: '', fresh: '', drop: 0, over: false};
 const PARTS = [
   ['prep', () => { const ls = prepTimes(prepList()), left = ls.filter((g) => !g.done), first = left.find((g) => !g.from); return [L('What to prepare, and how', '要准备什么，怎么准备'), left.length ? L(`${left.length} things${first ? `, start with: ${pname(first.k)[0]}` : ''}`, `${left.length} 件${first ? `，先做：${pname(first.k)[1]}` : ''}`) : L('all ready', '都准备好了')]; }, secPrep],
-  ['after', () => [L('After you get in: internship, job, pass', '录取后：找实习、找工作、用哪种准证'), L(`first applications: ${ym(internWindows(targetIntake().d)[0].from)}`, `${ym(internWindows(targetIntake().d)[0].from)}就开始投`)], secAfter],
+  ['after', () => [L('After you get in: internship, job, pass', '录取后：找实习、找工作、用哪种准证'), L(`first applications: ${ym(lenPlan(targetIntake().d).apply || internWindows(targetIntake().d)[0].from)}`, `${ym(lenPlan(targetIntake().d).apply || internWindows(targetIntake().d)[0].from)}就开始投`)], secAfter],
   ['len', () => [L('One year or one and a half?', '读一年还是一年半？'), L('one and a half; and how to intern at two companies', '选一年半；怎么在两家公司实习')], () => secLen(), () => isMitb()],
   ['docs', () => { const w = windowFor(targetIntake().d); return [L('Application documents: check them before they go in', '申请材料：交之前核对'), L(`with or without an agent; open from ${ymd(w.open)}`, `自己交、中介交都要看；${ymd(w.open)}开始收`)]; }, secDocs],
 ];
 const partsOn = () => PARTS.filter((p) => !p[3] || p[3]());
 function secHead() {
   const tk = trackFor(), d = targetIntake().d;
-  return `<div class="phead"><h1>MITB · ${esc(L(tk.en, tk.zh))}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
-    <details class="sw" ${ui.sw ? 'open' : ''} id="swbox"><summary>${L('Another track', '换一个方向')}</summary><div class="qcs">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}">${esc(L(t.en, t.zh))}</button>`).join('')}</div></details></div>`;
+  return `<div class="phead"><h1>${L(`CV for ${tk.s}`, `简历：${tk.s}`)}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
+    <div class="qcs" id="swbox" role="group" aria-label="${L('Track', '方向')}">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}"><b>${t.s}</b> ${esc(L(t.en, t.zh))}</button>`).join('')}</div></div>`;
 }
 const partHtml = (p) => { const [t, sub] = p[1](), on = ui.part === p[0]; return `<details class="part" id="s-${p[0]}" data-part="${p[0]}" ${on ? 'open' : ''}><summary><span class="pt">${esc(t)}</span><span class="small mute">${esc(sub)}</span></summary><div class="pb" id="b-${p[0]}">${on ? p[2]() : ''}</div></details>`; };
 function render() {
@@ -2985,7 +2232,6 @@ function cvWord() {
 
 document.addEventListener('toggle', (e) => {
   const t = e.target;
-  if (t.id === 'swbox') { ui.sw = t.open; return; }
   if (t.dataset && t.dataset.group) { if (t.open) { ui.open = t.dataset.group; document.querySelectorAll('[data-group][open]').forEach((x) => { if (x !== t) x.open = false; }); } else if (ui.open === t.dataset.group) ui.open = ''; return; }
   const p = t.dataset && t.dataset.part && PARTS.find((x) => x[0] === t.dataset.part);
   if (!p) return;
@@ -3038,7 +2284,7 @@ async function boot() {
   P = load(PKEY, {}) || {}; CTX = load(CKEY, null); TICKS = load(TKEY, {}) || {}; CVC = load(CVCKEY, null) || {}; A = obj(load(AKEY, {}));
   for (const k of OWN) if (A[k] != null && typeof A[k] !== 'string') delete A[k];
   // the day's figures: official pages, open internships, what adverts ask for. The page works without any of them
-  [WATCH, INTERNS, LEARN] = await Promise.all(['watch', 'interns', 'learn'].map((f) => fetch(`data/${f}.json`, {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+  [WATCH, LEARN] = await Promise.all(['watch', 'learn'].map((f) => fetch(`data/${f}.json`, {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   try { const r = await fetch('data/static.json'); S = await r.json(); } catch (e) { $('main').innerHTML = `<p>${L('The page data did not load. Please reload.', '数据没能载入，请刷新页面。')}</p>`; return; }
   const usp = new URLSearchParams(location.search);
   S.programmes = S.programmes.filter((p) => p.id === TRK.MITB); PR = S.programmes[0];
@@ -3057,7 +2303,7 @@ async function boot() {
     history.replaceState(null, '', `${location.pathname}${[...usp].length ? '?' + usp : ''}`);
   }
   // a link from the main page can carry the track to prepare for
-  if (isMitb() && TRACK_PACK[normTrack(usp.get('t'))]) { qSet('track', normTrack(usp.get('t'))); saveA(); }
+  if (isMitb() && TRACK_PACK[usp.get('t')]) { qSet('track', usp.get('t')); saveA(); }
   const want = {'#s-docs': 'docs', '#s-ps': 'docs', '#s-ref': 'docs', '#s-prep': 'prep', '#s-plan': 'prep', '#s-after': 'after', '#s-jobs': 'after', '#interns': 'after', '#passes': 'after', '#s-len': 'len'}[location.hash];
   if (want) ui.part = want;
   render();

@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       const results = j.results || [];
       const days = results.map((x) => (x.metadata || {}).newPostingDate).filter(Boolean).sort();
       res.setHeader('Cache-Control', 'public, s-maxage=90, stale-while-revalidate=300');
-      return res.status(200).json({src, page, total: j.total || 0, n: results.length, oldest: days[0] || null, newest: days[days.length - 1] || null, jobs: results.map(parseJob).filter(Boolean)});
+      return res.status(200).json({src, page, total: j.total || 0, n: results.length, oldest: days[0] || null, newest: days[days.length - 1] || null, jobs: results.map((x) => parseJob(x)).filter(Boolean)});
     }
     if (src === 'boards') {
       const data = await fetchBoards({concurrency: 12});

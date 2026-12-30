@@ -2,20 +2,20 @@
 // PREP: the things that turn purple lines black. Each one is a handful of tasks from plan.js; ticking it off makes its lines true.
 const PNAME = {
   explain: ['Know what is already on it inside out', '把简历上已经有的讲熟'], excel: ['Excel', 'Excel'], sql: ['SQL: get the figures out of a database', 'SQL：从数据库里取数'],
-  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], aml: ['Project 1: monitor 9.5 million payments for money laundering', '项目一：反洗钱监控，950 万笔付款'], recon: ['Project 2: a reconciliation tool', '项目二：自动对账程序'], credit: ['Project 3: a credit card default model', '项目三：信用卡逾期模型'], python: ['Python', 'Python'],
-  data: ['A data project of your own', '做一个自己的数据项目'], tools: ['Automate one small job', '让一件小事自动完成'], track: ['The project of your track', '你这个方向的专业项目'],
+  kyc: ['Customer checks (KYC): five practice files', '客户审查（KYC）：做 5 份练习档案'], aml: ['Monitor 9.5 million payments for money laundering', '反洗钱监控，950 万笔付款'], recon: ['A reconciliation tool', '自动对账程序'], credit: ['A credit card default model', '信用卡逾期模型'], python: ['Python', 'Python'],
+  data: ['A dashboard on public data of your own industry', '用你这一行的公开数据做一个看板'], tools: ['Automate one small job', '让一件小事自动完成'], track: ['The project of your track', '你这个方向的专业项目'],
   sim: ['Online job simulations by employers', '做一两个公司出的网上模拟'], act: ['Volunteer: teach older people to spot scams', '当几次志愿者，教老人防骗'],
   log: ['Keep a log at work: this is where the numbers come from', '上班记录：简历上的数字从这里来'], fix: ['Improve one small thing at work', '在公司改好一件小事'], train: ['Train a newcomer', '带一个新人'],
 };
 const PGROUPS = {
   fta: [['aml', ['kyc2', 'sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'aml4']], ['recon', ['xl1', 'rec1', 'rec2', 'rec3']], ['credit', ['crd1', 'crd2', 'crd3']], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
-  dt: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['tools', ['auto1', 'ai1']], ['track', ['pm1', 'pm2']], ['data', [...CHART, ...DATA]], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix1', 'fix2', 'fix3']], ['train', ['guide1']]],
-  dsa: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['sim', ['simba']], ['data', [...CHART, ...DATA]], ['python', ['py1', 'py2']], ['track', ['st1', 'ml1', 'ml2', 'ml3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
-  ai: [['explain'], ['act', ['vol2']], ['python', ['py1', 'py2', 'git1']], ['sql', SQL], ['track', ['ml1', 'ml2', 'nlp1', 'nlp2', 'nlp3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
-  cyb: [['explain'], ['act', ['vol1']], ['python', ['py1', 'py2']], ['sim', ['simcba']], ['track', ['sec1', 'lin1', 'lab1', 'lab2', 'lab3']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
+  dsa: [['aml', ['sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'bi1', 'aml4']], ['credit', ['crd1', 'crd2', 'crd3']], ['data', ['bi2', ...DATA]], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
   gen: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['data', [...CHART, ...DATA]], ['track'], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
 };
-const pname = (k) => (k === 'act' && !['fta', 'cyb'].includes(planKind()) ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
+// projects are numbered in the order of the list
+const PROJ_K = ['aml', 'recon', 'credit', 'data'];
+const pnum = (k) => { const l = (PGROUPS[planKind()] || []).map(([x]) => x).filter((x) => PROJ_K.includes(x)), i = l.indexOf(k), z = '一二三四'[i]; return i < 0 || planKind() === 'gen' ? PNAME[k] : [`Project ${i + 1}: ${PNAME[k][0]}`, `项目${z}：${PNAME[k][1]}`]; };
+const pname = (k) => (PROJ_K.includes(k) ? pnum(k) : k === 'act' && planKind() === 'gen' ? ['Volunteer: teach older people to use a phone', '当几次志愿者，教老人用手机'] : PNAME[k]);
 function prepS() { const p = A.prep = obj(A.prep); p.done = obj(p.done); p.did = obj(p.did); return p; }   // done: whole items; did: single tasks; pace: hours a week
 // The reader's own course page, if a link brought its address along (kept in this browser only): the hours its lessons take for each group.
 // The page opens the next lesson of a group at #go-<group>. The steps for learning alone are then folded away.
@@ -113,55 +113,52 @@ function secDocs() {
     <ul class="docs">${list.filter((k) => row[k]).map((k) => `<li>${tick('doc-' + k, `<b>${esc(L(row[k][0], row[k][1]))}</b>`)}<p class="small mute">${esc(row[k][2])}</p>${row[k][3] ? `<div class="sub">${row[k][3]}</div>` : ''}</li>`).join('')}</ul>`;
 }
 
-// ---- after you get in ----
+// ---- after you get in: the main page has the whole plan, the banks and today's openings; here is what the CV has to do with it ----
 function secAfter() {
-  const d = targetIntake().d, kind = planKind(), av = isAv(), tk = trackFor();
-  const mo = (x) => (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}月` : `${MON[x.getMonth() + 1]} ${x.getFullYear()}`), span = (x, y) => (x.getFullYear() === y.getFullYear() ? (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}–${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]}–${MON[y.getMonth() + 1]} ${x.getFullYear()}`) : `${mo(x)}${L(' to ', '到')}${mo(y)}`);
+  const d = targetIntake().d, kind = planKind(), av = isAv(), lp = lenPlan(d), main = (h, tx) => `<a href="index.html?d=t:${kind}#${h}">${esc(tx)}</a>`;
+  const sp = ([x, y]) => (x.getFullYear() === y.getFullYear() ? (ZH() ? `${x.getFullYear()}年${x.getMonth() + 1}–${y.getMonth() + 1}月` : `${MON[x.getMonth() + 1]}–${MON[y.getMonth() + 1]} ${x.getFullYear()}`) : `${ym(x)}${L(' to ', '到')}${ym(y)}`);
   const kinds = (INTERN[kind] || []).map((x) => `<li><b>${esc(L(x.en, x.zh))}</b>${x.rank[0] === 'First choice' ? ` <span class="tag t-main">${L('first', '先投')}</span>` : ''}<br><span class="small mute">${L('They ask for ', '要：')}${esc(PL(x.ask))}${L('.', '。')} ${esc(PL(typeof x.you === 'function' ? x.you(av, majorKind() === 'biz') : x.you))}</span>${linkRow(siteLinks(x.q[0]))}</li>`).join('');
-  const titles = tk ? tk.q.slice(0, 3) : (SEARCH_BY_TYPE[PTK] || []).slice(0, 3), big = EMPL.employerLinks(tk ? tk.kw : 'analyst'), y = d.getFullYear(), aug = d.getMonth() === 7;
-  // when to apply: the half-year internship that MITB asks for, small firms, and the banks' summer programmes
-  const [half, summer] = aug ? [[D(y, 9), D(y + 1, 2)], [D(y, 6), D(y, 9)]] : [[D(y, 5), D(y, 10)], [D(y, 6), D(y, 9)]], [main] = lenPlan(d).runs;
-  return `<h3 id="interns">${L('1. Find an internship', '1. 找实习')}</h3><ul>
-      <li><b>${esc(span(...half))}</b>${L(`: the main round. Six months at a bank or a small firm, ${span(...main)}: that is what MITB asks for.`, `：主攻这一批。银行和中小公司的半年实习，${span(...main)}做，正好是 MITB 要的 6 个月。`)}</li>
-      <li><b>${esc(span(...summer))}</b>${L(': the summer programmes of the big banks, 10 to 12 weeks, a year ahead. Ask SMU first whether one counts.', '：大银行的暑期项目，提前一年招，只做 10–12 周。先问学校算不算学分。')}</li>
-      <li>${L('Small firms and branches of foreign banks post one or two months before the start. Look every week.', '中小公司和外国银行分行，开始前一两个月才登广告，每周看一次。')}</li>
-      <li>${L('Where: the school\'s career portal first, then the banks\' own sites, LinkedIn and JobStreet. About five tailored applications a week.', '去哪投：先用学校的就业平台，再到银行官网、LinkedIn、JobStreet。每周认真投 5 份。')}</li></ul>
-    ${isMitb() ? bankLine() : ''}${adsBox()}${kinds ? `<h4>${L('Which kinds', '投哪几种')}</h4><ul class="kd">${kinds}</ul>` : ''}
+  return `<h3 id="interns">${L('1. Two internships', '1. 两段实习')}</h3><ol>
+      <li><b>${esc(sp(lp.runs[1]))}</b>${L(': part-time in the first term, up to 16 hours a week. Hard to find, so do not wait for it.', '：第一学期兼职，每周最多 16 小时。不好找，别干等。')}</li>
+      <li><b>${esc(sp(lp.runs[0]))}</b>${L(`: six months full-time, for credit. Apply from ${ym(lp.apply)}. Nothing? The next round is ${sp(lp.alt)}.`, `：全职 6 个月，算学分。${ym(lp.apply)}就开始投。没拿到，还有 ${sp(lp.alt)}那一批。`)}</li></ol>
+    <p>${main('s-intern', L('Which banks, when to apply, what is open today', '投哪些银行、几月投、今天开着哪些'))} · ${main('s-jobs', L('Jobs after graduation', '毕业后的工作'))}</p>
+    ${kinds ? `<h4>${L('Which kinds, and what you have for them', '投哪几种，你拿什么去投')}</h4><ul class="kd">${kinds}</ul>` : ''}
     <h3>${L('2. From internship to job', '2. 从实习到留下来')}</h3><ul>
       <li>${L('Pick the company where interns were kept before and that has obtained Employment Passes for foreigners. Ask both in the interview.', '选以前留过实习生、给外国人办过 EP 的公司。面试时两句都直接问。')}</li>
       <li>${L('In month 4 of the internship, ask whether they can take you on.', '实习第 4 个月就问：能不能留下。')}</li>
       <li>${L('Keep applying elsewhere until you have it in writing.', '拿到书面录用之前，别处继续投。')}</li></ul>
-    ${titles.length || big.length ? `<details class="dr"><summary>${L('Full-time jobs open today', '今天在招的正职')}</summary>${titles.map((q) => `<div class="fr"><b>${esc(q)}</b>${linkRow(siteLinks(q))}</div>`).join('')}${big.length ? `<p class="small mute" style="margin-top:10px">${L('Banks\' own sites:', '银行自己的招聘网站：')}</p>${linkRow(big.map(([en, zh, u]) => [L(en, zh), u]))}` : ''}</details>` : ''}
     <h3 id="passes">${L('3. Which pass', '3. 用哪种准证')}</h3>${passGuide()}`;
 }
 
 // ---- one year or one and a half (MITB): SMU's own study plans, read on 27 December 2026 ----
-/** When the internships and the end of the programme fall. runs: the last internship first */
+/** When the internships and the end of the programme fall. runs: the six months for credit, then the part-time one before it; alt: the
+ *  second chance for the six months; apply: from when to apply for them */
 function lenPlan(d) {
   const y = d.getFullYear(), aug = d.getMonth() === 7;
   if (!isMitb()) return {runs: [internWindows(d)[0].run], end: addM(d, 11)};
-  return {runs: aug ? [[D(y + 1, 5), D(y + 1, 11)], [D(y, 12), D(y + 1, 4)]] : [[D(y + 1, 1), D(y + 1, 6)], [D(y, 7), D(y, 11)]], end12: aug ? D(y + 1, 8) : D(y, 12), end: aug ? D(y + 1, 12) : D(y + 1, 6), end5: aug ? D(y + 2, 4) : D(y + 1, 8)};
+  return aug ? {runs: [[D(y + 1, 1), D(y + 1, 6)], [D(y, 8), D(y, 12)]], alt: [D(y + 1, 7), D(y + 1, 12)], apply: D(y, 8), end12: D(y + 1, 8), end: D(y + 1, 12), end5: D(y + 2, 4)}
+    : {runs: [[D(y, 7), D(y, 12)], [D(y, 1), D(y, 6)]], alt: [D(y + 1, 1), D(y + 1, 6)], apply: D(y, 2), end12: D(y, 12), end: D(y + 1, 4), end5: D(y + 1, 8)};
 }
 const LEN = {url: 'https://masters.smu.edu.sg/programme/master-of-it-in-business', fee: '56,680', extra: '2,725'};
 function secLen() {
   const d = targetIntake().d, y = d.getFullYear(), aug = d.getMonth() === 7, a = (u, tx) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tx)}</a>`;
-  const {end12, end: end16, end5, runs: [co2, co1]} = lenPlan(d);
+  const {end12, end: end16, end5, alt, runs: [co2, co1]} = lenPlan(d);
   const sp = ([p, q]) => (p.getFullYear() === q.getFullYear() ? (ZH() ? `${p.getFullYear()}年${p.getMonth() + 1}–${q.getMonth() + 1}月` : `${MON[p.getMonth() + 1]}–${MON[q.getMonth() + 1]} ${p.getFullYear()}`) : `${ym(p)}${L(' to ', '到')}${ym(q)}`);
   const rows = [
-    [L('Classes', '上课'), L('3 terms, 4 courses each', '3 个学期，每学期 4 门'), L('4 terms: 4, 3, 3, then 2 courses', '4 个学期：4、3、3、2 门')],
-    [L('Internship', '实习'), L('One, six months. It has to fit in beside four courses a term.', '一段，6 个月。要和每学期 4 门课挤在一起。'), aug ? L('One, six months, May to November: beside 3 and then 2 courses, and right before you graduate.', '一段，6 个月，排在 5–11 月：那两个学期只有 3 门和 2 门课，做完就毕业。') : L('One, six months, January to June: beside 2 courses, and right before you graduate.', '一段，6 个月，排在 1–6 月：那时只剩 2 门课，做完就毕业。')],
+    [L('Classes', '上课'), L('3 terms, 4 courses each', '3 个学期，每学期 4 门'), aug ? L('4 terms: 4 courses, 2 beside the internship, then 3 and 3', '4 个学期：4 门，实习那学期 2 门，再 3 门、3 门') : L('4 terms: 4 courses, 3, 2 beside the internship, then 3', '4 个学期：4 门、3 门，实习那学期 2 门，再 3 门')],
+    [L('Internship', '实习'), L('One, six months, beside four courses a term. If it does not work out, there is no second chance.', '一段，6 个月，同时每学期还有 4 门课。没拿到就没有第二次机会。'), L(`One, six months, ${sp(co2)}, beside two evening courses. A second chance ${sp(alt)}.`, `一段，6 个月，${sp(co2)}，同时晚上上 2 门课。没拿到还有 ${sp(alt)}。`)],
     [L('Tuition', '学费'), `S$${LEN.fee}`, L(`The same. Only from the 6th term on there is an extra S$${LEN.extra} a term.`, `一样。读到第 6 个学期起，每学期才加收 S$${LEN.extra}。`)],
     [L('Living costs', '生活费'), L('Four months less', '少 4 个月'), L('Four months more', '多 4 个月')], [L('Finished', '读完'), ym(end12), ym(end16)]];
   const mail = `Dear MITB team,\n\nI plan to join the ${trackFor().en} track full-time in ${MONTHS_LONG[d.getMonth() + 1]} ${y} and would like to complete the programme in 16 months. Could you please advise on three points?\n\n1. May a full-time student do two internships at two different companies, about six months each?\n2. If only one of them carries credit, can the university support the second one, so that I may do it full-time on a Student's Pass?\n3. What is the latest date on which an internship can start if I finish my courses in ${MONTHS_LONG[end16.getMonth() + 1]} ${end16.getFullYear()}?\n\nThank you very much.\n${enOnly(A.name) || '[Your name]'}`;
-  return `<p><b>${L('Take the one and a half years.', '选一年半。')}</b> ${L('Same tuition, fewer courses at a time, and the full-time internship can sit right before you graduate, which is when a company can keep you.', '学费一样，每学期课少，全职实习可以排在毕业前，做完公司正好能把你留下。')}</p>
+  return `<p><b>${L('Take the one and a half years.', '选一年半。')}</b> ${L('Same tuition, fewer courses at a time, and two chances for the full-time internship instead of one.', '学费一样，每学期课少，全职实习有两次机会，不是一次。')}</p>
     <div class="scroll"><table class="ptab fit"><thead><tr><th></th><th>${L('One year (12 months)', '一年（12 个月）')}</th><th>${L('One and a half (16 months)', '一年半（16 个月）')}</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td class="me">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
     <h3>${L('Two companies, a year of internships?', '能不能实习一年，换两家公司？')}</h3><ul>
       <li>${L('SMU\'s page plans one internship: six months, two of the 15 credits. Whether a second full-time one is allowed is not written there. You have to ask.', 'SMU 官网排的是一段：6 个月，占 15 个学分里的 2 个。第二段全职行不行，官网没写，要问。')}</li>
       <li>${L('On a Student\'s Pass you can work without a work pass only in vacations, for up to 16 hours a week in term, or in an internship the university runs and that counts towards the degree. A second full-time internship without the university behind it is not allowed.', '拿学生准证，只有三种情况不用办工作准证：放假时、上课期间每周 16 小时以内、学校安排并且算学分的实习。所以第二段全职，学校不认就不能做。')}</li></ul>
     <p><b>${L('Two companies without asking for anything special:', '不用特批也能做两家的办法：')}</b></p><ol>
-      <li>${L(`First company, ${sp(co1)}: full-time in the break, up to 16 hours a week once classes start.`, `第一家，${sp(co1)}：放假时全职，开课后每周 16 小时以内。`)}</li>
-      <li>${L(`Second company, ${sp(co2)}: six months full-time, for credit. Choose the one you want to stay with.`, `第二家，${sp(co2)}：全职 6 个月，算学分。选你想留下的那家。`)}</li>
-      <li>${L(`Finish in ${ym(end16)} and let them apply for your Employment Pass.`, `${ym(end16)}读完，由这家公司给你办 EP。`)}</li></ol>
+      <li>${L(`First company, ${sp(co1)}: up to 16 hours a week in term, full-time in the vacation.`, `第一家，${sp(co1)}：学期里每周 16 小时以内，放假时可以全职。`)}</li>
+      <li>${L(`Second company, ${sp(co2)}: six months full-time, for credit.`, `第二家，${sp(co2)}：全职 6 个月，算学分。`)}</li>
+      <li>${L(`Then stay on part-time with the one you want to work for until you finish in ${ym(end16)}, and let them apply for your Employment Pass.`, `之后在想留下的那家继续兼职，到 ${ym(end16)}读完，由它给你办 EP。`)}</li></ol>
     <p class="small mute">${L(`If SMU agrees to two full-time internships, there is time for both: you can study until ${ym(end5)} without an extra fee.`, `要是学校同意两段都全职，时间也够：读到 ${ym(end5)}都不加钱。`)}</p>
     <details class="dr"><summary>${L('Email to ask SMU, ready to send', '问 SMU 的邮件，写好了')}</summary><p class="small">${L('To:', '发到：')} <a href="mailto:mitb@smu.edu.sg">mitb@smu.edu.sg</a></p><div class="essay mail" id="lenmail">${esc(mail)}</div><button type="button" class="btn sm" data-copyout="lenmail">${L('Copy', '复制')}</button></details>
     <p class="small mute">${L('Sources', '来源')}: ${a(LEN.url, L('SMU, MITB programme calendar and fees', 'SMU：MITB 学期安排和费用'))} · ${a(SRC_PASS.momStu, L('MOM, foreign students working', 'MOM：外国学生工作规定'))}${L(', read on 27 December 2026', '，2026-12-27 看的')}</p>`;
