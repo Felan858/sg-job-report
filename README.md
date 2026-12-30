@@ -13,7 +13,7 @@ Earlier versions are in the history: about 290 master's programmes at six univer
 ## The main page
 
 1. **FTA and DA side by side**: what you study, the core courses, how much programming, the work each leads to, the internships and jobs open to you today, how many adverts on the whole market ask for a year or less, what they pay, and SMU's own figures. One is marked as suggested, with the reason. Click either and everything below follows. The choice is remembered, goes into the link you can copy, and is shared with the CV page.
-2. **Your plan**, step by step and dated from your own details: what to learn before and while you work, when to apply, a part-time internship in the first term, the full-time one for credit in the second, then the last courses and the job search. If you earn in Hong Kong dollars, two buttons say whether your visa is tied to your employer. If it is, the plan leaves out changing firms and side jobs, and has a step for the time after the first contract (24 months at most for imported workers). Below the plan: why not to pay for an internship and what to do instead, with sources.
+2. **Your plan**, step by step and dated from your own details: what to learn before and while you work, when to apply, a part-time internship in the first term, the full-time one for credit in the second, then the last courses and the job search. If you earn in Hong Kong dollars, two buttons say whether your visa is tied to your employer. If it is, the plan leaves out changing firms and side jobs, and shows two ways on after the first contract (24 months at most for imported workers) side by side: a job at home in customer checks or anti-money-laundering, or a renewal. What you save by the start, what is still missing and the adverts you could answer afterwards are worked out for both; the money part and the CV follow the one you pick. Below the plan: why not to pay for an internship and what to do instead, with sources.
 3. **What SMU asks for**, each requirement next to what you have.
 4. **Courses**: the 15 credits of each track, term by term, with what every course teaches, and the electives you could swap in.
 5. **Internships**: the rules, what works for part-time, the two rounds for the full-time one with the months to apply, who takes interns for half a year every year (dates, work pass, source), how others got in, and what is open today.
@@ -22,7 +22,7 @@ Earlier versions are in the history: about 290 master's programmes at six univer
 
 Left out on purpose: technology and crypto giants, the Big Four, large consultancies, agencies that don't name the employer, and every job paid by sales.
 
-Folded away below: the **work pass** (S Pass and EP salaries at your age, COMPASS points, the one-year job-search pass, and the Letter of Consent for LTVP holders married to a citizen or PR), **money** (when your savings are enough) and the **sources**. Your own details are in the box at the top, which folds once they are saved.
+Folded away below: the **work pass** (S Pass and EP salaries at your age, COMPASS points, the one-year job-search pass, and the Letter of Consent for LTVP holders married to a citizen or PR), **money** (what you will have saved, what is missing and what can fill the gap) and the **sources**. Your own details are in the box at the top, which folds once they are saved.
 
 By default the site follows the experience of people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year of graduating usually gets an EP. MOM's published EP minimum (S$6,000 from January 2027) is shown in the notes.
 
@@ -183,7 +183,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 ## 主页
 
 1. **FTA 和 DA 并排对比**：学什么、主课、要写多少代码、毕业做什么、今天你能投的实习和正职、整个市场只要 0–1 年经验的广告有多少、给多少钱、SMU 官方数字。标出推荐哪个、为什么。点一下，下面全部跟着换。选择会记住，也会带进复制的链接，并且和简历页同步。
-2. **你的规划**：一步一步，日期按你填的情况算。读之前和上班时学什么、几月申请、第一学期兼职实习、第二学期算学分的全职实习、最后修完课找工作。收入填港币的人会多两个按钮，选签证是不是绑在公司：绑着的，规划里就没有换公司和兼职，并且多一步，讲第一份合同（输入劳工最长 24 个月）做完以后怎么走。再下面讲清楚为什么不要付费实习、换成做什么，都有出处。
+2. **你的规划**：一步一步，日期按你填的情况算。读之前和上班时学什么、几月申请、第一学期兼职实习、第二学期算学分的全职实习、最后修完课找工作。收入填港币的人会多两个按钮，选签证是不是绑在公司：绑着的，规划里就没有换公司和兼职，并且多一步：第一份合同（输入劳工最长 24 个月）做完以后，回内地做查客户、反洗钱，还是在香港续约，两条路并排比。到开学各存多少、还差多少、毕业后能投多少广告都算出来；选哪条，钱和简历就跟着变。再下面讲清楚为什么不要付费实习、换成做什么，都有出处。
 3. **学校的要求**：每一条旁边写着你有没有。
 4. **课程**：两个方向各 15 个学分，一个学期一个学期排好，每门课学什么都写了，还有能换的选修课。
 5. **实习**：规则、兼职怎么找、全职的两批各是几月投、每年固定招半年实习的有哪些（时间、准证、出处）、别人是怎么进去的、今天开着的有哪些。
@@ -192,7 +192,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 特意去掉的：科技和加密货币大厂、四大、大型咨询公司、不写雇主名字的猎头广告，以及所有靠卖东西拿钱的岗位。
 
-折叠在下面的：**工作准证**（按你的年龄算的 S Pass、EP 门槛，COMPASS 学历分，毕业后一年的找工作准证，以及配偶是公民或 PR 的 LTVP 怎么用 LOC 上班）、**钱**（什么时候够）和**数据来源**。你自己的情况在最上面的框里，填好以后自动收起来。
+折叠在下面的：**工作准证**（按你的年龄算的 S Pass、EP 门槛，COMPASS 学历分，毕业后一年的找工作准证，以及配偶是公民或 PR 的 LTVP 怎么用 LOC 上班）、**钱**（能存多少、还差多少、怎么补）和**数据来源**。你自己的情况在最上面的框里，填好以后自动收起来。
 
 网站默认按在新加坡工作过的人的经验：六所公立大学毕业一年内找到月薪 S$4,000 以上的工作，一般能办 EP。MOM 官网写的 EP 最低月薪（2027 年 1 月起 S$6,000）写在说明里。
 

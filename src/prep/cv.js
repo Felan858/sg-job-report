@@ -47,11 +47,13 @@ const mmyy = (s) => (/^\d{4}-\d{2}/.test(s || '') ? `${s.slice(5, 7)}/${s.slice(
 // "Curtin University Singapore": the name on the left, the city on the right
 const schoolParts = () => { const n = schoolEN(), m = /^(.*\bUniversity)[\s,]+(Singapore)$/i.exec(n); return m ? [m[1], 'Singapore'] : [n, '']; };
 
+// the months after a two-year contract in Hong Kong are spent in a job at home (lib/tracks.mjs): from when, or null
+const homeFrom = () => { const a = workStart(), x = hasWork() ? TRK.afterContract(P, a, addM(a, Math.round((+P.wyears || 0) * 12))) : null; return x && x.way === 'home' ? x.cut : null; };
 /** Every entry and line of the CV before the reader's own changes. Entries: {id, sec, ent, head, loc, role, dates}; lines: {id, sec, of, lead, text}.
  *  todo: what has to be prepared before it is true. opt: how early it gives way when the page is full (0: never). */
 function cvLines() {
-  const c = cvS(), kind = planKind(), F = cvFocus()[c.focus] || null, av = isAv(), out = [], list0 = prepTimes(prepList()), have = new Map(list0.map((g) => [g.k, g])), done = prepS().done, t0 = targetIntake().d, began = NOW >= workStart(), past = c.use !== 'school', plan = lenPlan(t0);
-  const wait = (todo) => (todo || []).filter((k) => (k === 'start' ? !began : k === 'enrol' ? NOW < t0 : have.has(k) && !done[k]));
+  const c = cvS(), kind = planKind(), F = cvFocus()[c.focus] || null, av = isAv(), out = [], list0 = prepTimes(prepList()), have = new Map(list0.map((g) => [g.k, g])), done = prepS().done, t0 = targetIntake().d, began = NOW >= workStart(), past = c.use !== 'school', plan = lenPlan(t0), cut = homeFrom();
+  const wait = (todo) => (todo || []).filter((k) => (k === 'start' ? !began : k === 'enrol' ? NOW < t0 : k === 'home' ? NOW < cut : have.has(k) && !done[k]));
   const ent = (id, sec, head, loc, role, dates, todo, more) => out.push({id, sec, ent: true, head, loc, role, dates, todo: wait(todo), ...(more || {})});
   const add = (id, sec, of, lead, text, todo, opt = 0) => out.push({id, sec, of, lead, text, todo: wait(todo), opt});
   // the month something was finished, or is planned to be
@@ -75,11 +77,18 @@ function cvLines() {
   }
 
   // work
+  if (cut) {
+    const v = (now, then) => (past ? then : now), L2 = kind === 'dsa' ? [['Analysis & Reporting', `${v('Answer', 'Answered')} [5] questions a week from managers with SQL and ${v('show', 'showed')} the results on one dashboard`], ['Data Quality', `${v('Write', 'Wrote')} checks that catch missing and duplicate records before a report goes out`]]
+      : [['Customer Due Diligence', `${v('Review', 'Reviewed')} [8] company customers a day: owners, source of funds, risk rating; ${v('send', 'sent')} doubtful ones to compliance`], ['Alert Review', `${v('Check', 'Checked')} [40] payment alerts a day, ${v('close', 'closed')} the harmless ones with written reasons and ${v('pass', 'passed')} on the rest`]];
+    ent('hj', 'exp', '[Bank or Service Centre]', '[City]', kind === 'dsa' ? 'Data Analyst' : 'Customer Due Diligence Analyst', upTo(dmy(cut), past ? dmy(addM(t0, -1)) : 'Present'), ['home'], {two: true});
+    L2.forEach(([lead, text], i) => add('hj' + (i + 1), 'exp', 'hj', lead, text, ['home'], 0));
+  }
   if (hasWork()) {
-    ent('job', 'exp', companyEN(), placeEN(), jobEN(), upTo(mmyy(P.wstart), past ? dmy(addM(t0, -1)) : 'Present'), ['start'], {two: true, keys: {h: 'f:company', l: 'f:place', r: 'f:job'}});
-    const v = (now, then) => (past ? then : now), who2 = av ? 'passengers' : 'customers', inL = langsAll().length > 1 ? ` in ${list(langsAll())}` : '';
+    const gone = past || !!cut;
+    ent('job', 'exp', companyEN(), placeEN(), jobEN(), upTo(mmyy(P.wstart), cut ? dmy(addM(cut, -1)) : past ? dmy(addM(t0, -1)) : 'Present'), ['start'], {two: true, keys: {h: 'f:company', l: 'f:place', r: 'f:job'}});
+    const v = (now, then) => (gone ? then : now), who2 = av ? 'passengers' : 'customers', inL = langsAll().length > 1 ? ` in ${list(langsAll())}` : '';
     const e = {
-      e1: av ? ['Identity & Document Checks', `${v('Check', 'Checked')} passports, visas and entry rules for about [150] passengers a shift, ${v('spot', 'spotted')} the detail that does not match and ${v('refer', 'referred')} doubtful cases to a supervisor before departure`.replace(past ? 'does not match' : '\0', 'did not match'), ['log'], 0]
+      e1: av ? ['Identity & Document Checks', `${v('Check', 'Checked')} passports, visas and entry rules for about [150] passengers a shift, ${v('spot', 'spotted')} the detail that does not match and ${v('refer', 'referred')} doubtful cases to a supervisor before departure`.replace(gone ? 'does not match' : '\0', 'did not match'), ['log'], 0]
         : ['Accuracy & Service', `${v('Handle', 'Handled')} about [40] customer requests a shift, ${v('check', 'checked')} each one against the rules and ${v('pass', 'passed')} doubtful cases to a supervisor`, ['log'], 0],
       e2: av ? ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [300] delay, baggage and document cases a year with airline, immigration and ramp teams, and ${v('explain', 'explained')} each decision to passengers${inL}`, ['log'], 0]
         : ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [200] cases a year together with other teams, and ${v('explain', 'explained')} each decision to customers${inL}`, ['log'], 0],

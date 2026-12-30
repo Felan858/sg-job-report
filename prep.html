@@ -159,6 +159,16 @@ function majorKindOf(major) {
 const workKind = (job) => (/airport|airline|aviation|ground (?:staff|crew|handling)|check-?in|cabin|flight|passenger services?|baggage|机场|機場|航空|地勤|空乘|值机/i.test(job || '') ? 'aviation'
   : /bank|financ|insur|audit|account|银行|金融|保险|会计|审计/i.test(job || '') ? 'banking' : /software|develop|engineer|\bit\b|data|程序|开发|工程师|数据/i.test(job || '') ? 'tech' : '');
 
+// ---- working in Hong Kong before the master's ----
+// Someone whose visa is tied to the employer (assumed for pay in Hong Kong dollars until they say otherwise: tied false) gets a contract of
+// 24 months at most as an imported worker (Immigration Department, guide ID(C) 1031) and goes home when it ends. When the work is meant to
+// last clearly longer, a job at home follows (home), or the firm renews (after: 'renew'). null: this does not concern the reader
+const HK_MONTHS = 24;
+function afterContract(p, start, end) {
+  const cut = new Date(start.getFullYear(), start.getMonth() + HK_MONTHS, 1), late = new Date(start.getFullYear(), start.getMonth() + HK_MONTHS + 3, 1);
+  return p.incCur === 'HKD' && p.tied !== false && end > late ? {cut, way: p.after === 'renew' ? 'renew' : 'home'} : null;
+}
+
 // ---- job titles → tracks ----
 // Titles are compared in lower case with everything but letters, digits, + and # turned into single spaces. A job can lead
 // from both tracks. Selling, recruiting and teaching jobs are left out. The daily run reads the whole advert (lib/work.mjs) and uses
@@ -184,7 +194,7 @@ function tracksOf(title, cats) {
   return out;
 }
 
-return {MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, workKind, majorKindOf};
+return {MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, workKind, majorKindOf, HK_MONTHS, afterContract};
 })();
 // ---------- application-prep content ----------
 // Written for this site. Facts about SMU come from SMU's official programme pages, fact sheet and candidate guide
@@ -687,9 +697,12 @@ function trackSentence() {
   if (isMitb()) return trackFor().projPS(isAv());
   return `I then built a simple prediction model${has('tools', 'Python') ? ' in Python' : ''} to see what the data could and could not tell me.`;
 }
+// "since March 2027", or "from March 2027 to February 2029" when a job at home follows the contract
+const jobWhen = () => { const cut = homeFrom(), m = (d) => `${MONTHS_LONG[d.getMonth() + 1]} ${d.getFullYear()}`; return !P.wstart ? '' : cut ? ` from ${ymTxt(P.wstart, true)} to ${m(addM(cut, -1))}` : ` since ${ymTxt(P.wstart, true)}`; };
 function donePara() {
   const out = [], fx = fixOn(), certs = certNames();
   if (fx) out.push([jobEN() ? 'At work I began to use these skills on real problems.' : '', 2], [pend('e3', FIX[one('fixWhat')].ps(TOOLN[one('fixTool')] || 'a simple tool', isAv()) + fixRes('ps') + '.'), 1]);
+  if (onCv('hj1')) out.push([pend('hj1', isMitb() && trackFor().k === 'dsa' ? 'I then moved into data analysis, where managers ask a question in the morning and need a number they can trust by the afternoon.' : 'I then moved into customer due diligence at a bank, where I review companies and payment alerts and see how much of this work still depends on people comparing screens by hand.'), 1]);
   for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pa', 'pt'], trackSentence()), 1]); }
   const more = ['pr', 'pc', 'pw'].filter(onCv);
   if (onCv('pr')) out.push([pend('pr', 'I also built a tool in Python that matches the orders of a simulated online shop with its payment processor and its bank, and traces every difference to a cause.'), 2]);
@@ -873,7 +886,7 @@ const refTitle1 = () => one('ref1t') || 'Supervisor';
 const refTitle2 = () => (one('ref2') === 'lect' ? 'Lecturer' : isAv() ? 'Duty Manager' : 'Manager');
 function letterWork() {
   const nm = enOnly(A.name) || 'the applicant', p = pron(), job = jobEN() || 'team member', co = coShort(), t = refTitle1(), av = isAv(), out = [];
-  out.push(`I am pleased to recommend ${nm} for the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I have supervised ${nm}'s work as ${art(job)} ${job}${P.wstart ? ` since ${ymTxt(P.wstart, true)}` : ''}.`);
+  out.push(`I am pleased to recommend ${nm} for the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I have supervised ${nm}'s work as ${art(job)} ${job}${jobWhen()}.`);
   const locs = av ? [['checkin', 'check-in counters'], ['gate', 'boarding gates'], ['transfer', 'transfer and arrival halls'], ['info', 'flight information desks']].filter(([k]) => has('duty', k)).map(([, x]) => x) : [];
   const iss = av ? [has('duty', 'bag') && 'baggage problems', has('duty', 'ticket') && 'ticketing changes'].filter(Boolean) : [has('duty', 'cases') && 'customer cases and complaints', has('duty', 'records') && 'records and transactions'].filter(Boolean);
   const d = [locs.length ? `${cap(p.s)} ${vb('work')} at our ${list(locs)}.` : '', iss.length ? `${cap(p.s)} ${locs.length ? 'also ' : ''}${vb('handle')} ${list(iss)}.` : '',
@@ -896,7 +909,7 @@ function letterWork() {
 }
 function letterMgr() {
   const nm = enOnly(A.name) || 'the applicant', p = pron(), job = jobEN() || 'team member', co = coShort(), t = refTitle2(), av = isAv(), out = [];
-  out.push(`I am writing in support of ${nm}'s application to the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I oversee the team in which ${nm} has worked as ${art(job)} ${job}${P.wstart ? ` since ${ymTxt(P.wstart, true)}` : ''}.`);
+  out.push(`I am writing in support of ${nm}'s application to the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I oversee the team in which ${nm} has worked as ${art(job)} ${job}${jobWhen()}.`);
   out.push(fixOn() ? `Among the staff I oversee, ${nm} stands out for initiative. ${cap(p.s)} did not simply accept ${FIX[one('fixWhat')].short(av)} as part of the job: ${p.s} measured the problem, ${one('fixWhat') === 'steps' ? 'found the cause' : `built ${TOOLN[one('fixTool')] || 'a simple tool'}`} and proposed a change${fixRes('ref')}. That is the kind of thinking we want more of.`
     : `Among the staff I oversee, ${nm} stands out for reliability. ${cap(p.s)} ${vb('do')} the basics well every day${didDisrupt() ? ` and ${vb('stay')} composed when operations are disrupted` : ''}.`);
   if (projDone('data') || selfTaught().length || certNames().length) out.push(`${nm} combines frontline experience with a genuine interest in data and technology${projDone('data') ? `: in ${p.p} own time ${p.s} built ${av ? 'a flight-punctuality dashboard from public airport data' : 'a data analysis project on public data'}` : selfTaught().length ? `, and ${p.s} ${p.has} taught ${p.r} ${list(selfTaught())}` : certNames().length ? `, and ${p.s} ${p.has} completed the ${list(certNames())}` : ''}. ${cap(p.s)} ${vb('understand')} both how our operation really works and how better information could improve it, a rare combination at ${p.p} stage of career.`);
@@ -1371,11 +1384,13 @@ const mmyy = (s) => (/^\d{4}-\d{2}/.test(s || '') ? `${s.slice(5, 7)}/${s.slice(
 // "Curtin University Singapore": the name on the left, the city on the right
 const schoolParts = () => { const n = schoolEN(), m = /^(.*\bUniversity)[\s,]+(Singapore)$/i.exec(n); return m ? [m[1], 'Singapore'] : [n, '']; };
 
+// the months after a two-year contract in Hong Kong are spent in a job at home (lib/tracks.mjs): from when, or null
+const homeFrom = () => { const a = workStart(), x = hasWork() ? TRK.afterContract(P, a, addM(a, Math.round((+P.wyears || 0) * 12))) : null; return x && x.way === 'home' ? x.cut : null; };
 /** Every entry and line of the CV before the reader's own changes. Entries: {id, sec, ent, head, loc, role, dates}; lines: {id, sec, of, lead, text}.
  *  todo: what has to be prepared before it is true. opt: how early it gives way when the page is full (0: never). */
 function cvLines() {
-  const c = cvS(), kind = planKind(), F = cvFocus()[c.focus] || null, av = isAv(), out = [], list0 = prepTimes(prepList()), have = new Map(list0.map((g) => [g.k, g])), done = prepS().done, t0 = targetIntake().d, began = NOW >= workStart(), past = c.use !== 'school', plan = lenPlan(t0);
-  const wait = (todo) => (todo || []).filter((k) => (k === 'start' ? !began : k === 'enrol' ? NOW < t0 : have.has(k) && !done[k]));
+  const c = cvS(), kind = planKind(), F = cvFocus()[c.focus] || null, av = isAv(), out = [], list0 = prepTimes(prepList()), have = new Map(list0.map((g) => [g.k, g])), done = prepS().done, t0 = targetIntake().d, began = NOW >= workStart(), past = c.use !== 'school', plan = lenPlan(t0), cut = homeFrom();
+  const wait = (todo) => (todo || []).filter((k) => (k === 'start' ? !began : k === 'enrol' ? NOW < t0 : k === 'home' ? NOW < cut : have.has(k) && !done[k]));
   const ent = (id, sec, head, loc, role, dates, todo, more) => out.push({id, sec, ent: true, head, loc, role, dates, todo: wait(todo), ...(more || {})});
   const add = (id, sec, of, lead, text, todo, opt = 0) => out.push({id, sec, of, lead, text, todo: wait(todo), opt});
   // the month something was finished, or is planned to be
@@ -1399,11 +1414,18 @@ function cvLines() {
   }
 
   // work
+  if (cut) {
+    const v = (now, then) => (past ? then : now), L2 = kind === 'dsa' ? [['Analysis & Reporting', `${v('Answer', 'Answered')} [5] questions a week from managers with SQL and ${v('show', 'showed')} the results on one dashboard`], ['Data Quality', `${v('Write', 'Wrote')} checks that catch missing and duplicate records before a report goes out`]]
+      : [['Customer Due Diligence', `${v('Review', 'Reviewed')} [8] company customers a day: owners, source of funds, risk rating; ${v('send', 'sent')} doubtful ones to compliance`], ['Alert Review', `${v('Check', 'Checked')} [40] payment alerts a day, ${v('close', 'closed')} the harmless ones with written reasons and ${v('pass', 'passed')} on the rest`]];
+    ent('hj', 'exp', '[Bank or Service Centre]', '[City]', kind === 'dsa' ? 'Data Analyst' : 'Customer Due Diligence Analyst', upTo(dmy(cut), past ? dmy(addM(t0, -1)) : 'Present'), ['home'], {two: true});
+    L2.forEach(([lead, text], i) => add('hj' + (i + 1), 'exp', 'hj', lead, text, ['home'], 0));
+  }
   if (hasWork()) {
-    ent('job', 'exp', companyEN(), placeEN(), jobEN(), upTo(mmyy(P.wstart), past ? dmy(addM(t0, -1)) : 'Present'), ['start'], {two: true, keys: {h: 'f:company', l: 'f:place', r: 'f:job'}});
-    const v = (now, then) => (past ? then : now), who2 = av ? 'passengers' : 'customers', inL = langsAll().length > 1 ? ` in ${list(langsAll())}` : '';
+    const gone = past || !!cut;
+    ent('job', 'exp', companyEN(), placeEN(), jobEN(), upTo(mmyy(P.wstart), cut ? dmy(addM(cut, -1)) : past ? dmy(addM(t0, -1)) : 'Present'), ['start'], {two: true, keys: {h: 'f:company', l: 'f:place', r: 'f:job'}});
+    const v = (now, then) => (gone ? then : now), who2 = av ? 'passengers' : 'customers', inL = langsAll().length > 1 ? ` in ${list(langsAll())}` : '';
     const e = {
-      e1: av ? ['Identity & Document Checks', `${v('Check', 'Checked')} passports, visas and entry rules for about [150] passengers a shift, ${v('spot', 'spotted')} the detail that does not match and ${v('refer', 'referred')} doubtful cases to a supervisor before departure`.replace(past ? 'does not match' : '\0', 'did not match'), ['log'], 0]
+      e1: av ? ['Identity & Document Checks', `${v('Check', 'Checked')} passports, visas and entry rules for about [150] passengers a shift, ${v('spot', 'spotted')} the detail that does not match and ${v('refer', 'referred')} doubtful cases to a supervisor before departure`.replace(gone ? 'does not match' : '\0', 'did not match'), ['log'], 0]
         : ['Accuracy & Service', `${v('Handle', 'Handled')} about [40] customer requests a shift, ${v('check', 'checked')} each one against the rules and ${v('pass', 'passed')} doubtful cases to a supervisor`, ['log'], 0],
       e2: av ? ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [300] delay, baggage and document cases a year with airline, immigration and ramp teams, and ${v('explain', 'explained')} each decision to passengers${inL}`, ['log'], 0]
         : ['Case Handling Across Teams', `${v('Solve', 'Solved')} about [200] cases a year together with other teams, and ${v('explain', 'explained')} each decision to customers${inL}`, ['log'], 0],
@@ -1786,7 +1808,7 @@ function secDocs() {
     passport: [DOCS.passport[0], DOCS.passport[1], L(`It has to be valid beyond ${ym(addM(t0, 18))}.`, `有效期要到 ${ym(addM(t0, 18))}以后。`)],
     ps: [two ? 'Two personal statements' : 'Personal statement', two ? '两篇个人陈述' : '个人陈述', L('Drafts written from the CV: change the CV and they change too. Purple is not true yet, so wait until it is.', '照简历写好的草稿，简历一改，这里跟着变。紫色的还没发生，做到了再交。'),
       noPs ? `<p class="small">${esc(T2(SD.noEssay))}</p>` : box('ps1out', L('Statement 1: your goals and why this programme', '第一篇：你的目标，为什么读这个项目'), ess && ess[0] ? L(ess[0].en, ess[0].zh) : '', D1.p1) + (two ? box('ps2out', L(`Statement 2: ${topic[1].toLowerCase()}`, `第二篇：${topic[2]}`), ess && ess[1] ? L(ess[1].en, ess[1].zh) : '', D1.p2) : '')],
-    ref2: [DOCS.ref2[0], DOCS.ref2[1], L(`Your supervisor and one manager above. You give their names and emails${smu ? '; SMU emails each of them a form' : ''}. Ask them ${smu ? 'by ' + ym(addM(w.open, -2)) : 'two months before'}.`, `直接主管，加一位更高一级的经理。你填名字和邮箱${smu ? '，SMU 会发表格给他们' : ''}。${smu ? ym(addM(w.open, -2)) : '提前两个月'}联系好。`),
+    ref2: [DOCS.ref2[0], DOCS.ref2[1], homeFrom() ? L(`Your supervisor in Hong Kong, asked before you leave, and the manager of the job at home. You give their names and emails${smu ? '; SMU emails each of them a form' : ''}.`, `香港的主管（走之前就说好），加内地那边的经理。你填名字和邮箱${smu ? '，SMU 会发表格给他们' : ''}。`) : L(`Your supervisor and one manager above. You give their names and emails${smu ? '; SMU emails each of them a form' : ''}. Ask them ${smu ? 'by ' + ym(addM(w.open, -2)) : 'two months before'}.`, `直接主管，加一位更高一级的经理。你填名字和邮箱${smu ? '，SMU 会发表格给他们' : ''}。${smu ? ym(addM(w.open, -2)) : '提前两个月'}联系好。`),
       box('ref1l', L('Sample letter 1, to help your supervisor remember', '样信一：帮主管回忆你的表现'), L('They have to rewrite it in their own words.', '他们要改成自己的话再填。'), D1.l1) + box('ref2l', L('Sample letter 2', '样信二'), '', D1.l2)],
     eng: ['Proof of English', '英语证明', enMed ? L('Your degree was taught in English: ask your university for a letter that says so. Then IELTS is not needed.', '你本科是英文授课：请学校开一封证明信，就不用交雅思。') : L(DOCS.eng[2], DOCS.eng[3])],
     test: ['Admission test', '入学考试', SD && SD.test && (SD.test.en || SD.test.zh) ? L(SD.test.en, SD.test.zh) : L('GMAT or GRE as the programme asks.', '按项目要求考 GMAT 或 GRE。'), smu && !(SD && SD.test && SD.test.none) ? `<p class="small"><a href="test.html">${L('Practise for the SMU test: full mock exams, free', '练 SMU 内测：整套模拟题，免费')}</a></p>` : ''],

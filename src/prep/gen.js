@@ -237,9 +237,12 @@ function trackSentence() {
   if (isMitb()) return trackFor().projPS(isAv());
   return `I then built a simple prediction model${has('tools', 'Python') ? ' in Python' : ''} to see what the data could and could not tell me.`;
 }
+// "since March 2027", or "from March 2027 to February 2029" when a job at home follows the contract
+const jobWhen = () => { const cut = homeFrom(), m = (d) => `${MONTHS_LONG[d.getMonth() + 1]} ${d.getFullYear()}`; return !P.wstart ? '' : cut ? ` from ${ymTxt(P.wstart, true)} to ${m(addM(cut, -1))}` : ` since ${ymTxt(P.wstart, true)}`; };
 function donePara() {
   const out = [], fx = fixOn(), certs = certNames();
   if (fx) out.push([jobEN() ? 'At work I began to use these skills on real problems.' : '', 2], [pend('e3', FIX[one('fixWhat')].ps(TOOLN[one('fixTool')] || 'a simple tool', isAv()) + fixRes('ps') + '.'), 1]);
+  if (onCv('hj1')) out.push([pend('hj1', isMitb() && trackFor().k === 'dsa' ? 'I then moved into data analysis, where managers ask a question in the morning and need a number they can trust by the afternoon.' : 'I then moved into customer due diligence at a bank, where I review companies and payment alerts and see how much of this work still depends on people comparing screens by hand.'), 1]);
   for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pa', 'pt'], trackSentence()), 1]); }
   const more = ['pr', 'pc', 'pw'].filter(onCv);
   if (onCv('pr')) out.push([pend('pr', 'I also built a tool in Python that matches the orders of a simulated online shop with its payment processor and its bank, and traces every difference to a cause.'), 2]);
@@ -423,7 +426,7 @@ const refTitle1 = () => one('ref1t') || 'Supervisor';
 const refTitle2 = () => (one('ref2') === 'lect' ? 'Lecturer' : isAv() ? 'Duty Manager' : 'Manager');
 function letterWork() {
   const nm = enOnly(A.name) || 'the applicant', p = pron(), job = jobEN() || 'team member', co = coShort(), t = refTitle1(), av = isAv(), out = [];
-  out.push(`I am pleased to recommend ${nm} for the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I have supervised ${nm}'s work as ${art(job)} ${job}${P.wstart ? ` since ${ymTxt(P.wstart, true)}` : ''}.`);
+  out.push(`I am pleased to recommend ${nm} for the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I have supervised ${nm}'s work as ${art(job)} ${job}${jobWhen()}.`);
   const locs = av ? [['checkin', 'check-in counters'], ['gate', 'boarding gates'], ['transfer', 'transfer and arrival halls'], ['info', 'flight information desks']].filter(([k]) => has('duty', k)).map(([, x]) => x) : [];
   const iss = av ? [has('duty', 'bag') && 'baggage problems', has('duty', 'ticket') && 'ticketing changes'].filter(Boolean) : [has('duty', 'cases') && 'customer cases and complaints', has('duty', 'records') && 'records and transactions'].filter(Boolean);
   const d = [locs.length ? `${cap(p.s)} ${vb('work')} at our ${list(locs)}.` : '', iss.length ? `${cap(p.s)} ${locs.length ? 'also ' : ''}${vb('handle')} ${list(iss)}.` : '',
@@ -446,7 +449,7 @@ function letterWork() {
 }
 function letterMgr() {
   const nm = enOnly(A.name) || 'the applicant', p = pron(), job = jobEN() || 'team member', co = coShort(), t = refTitle2(), av = isAv(), out = [];
-  out.push(`I am writing in support of ${nm}'s application to the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I oversee the team in which ${nm} has worked as ${art(job)} ${job}${P.wstart ? ` since ${ymTxt(P.wstart, true)}` : ''}.`);
+  out.push(`I am writing in support of ${nm}'s application to the ${progFull()} at ${uniFull()}. As ${art(t)} ${t}${co ? ` at ${co}` : ''}, I oversee the team in which ${nm} has worked as ${art(job)} ${job}${jobWhen()}.`);
   out.push(fixOn() ? `Among the staff I oversee, ${nm} stands out for initiative. ${cap(p.s)} did not simply accept ${FIX[one('fixWhat')].short(av)} as part of the job: ${p.s} measured the problem, ${one('fixWhat') === 'steps' ? 'found the cause' : `built ${TOOLN[one('fixTool')] || 'a simple tool'}`} and proposed a change${fixRes('ref')}. That is the kind of thinking we want more of.`
     : `Among the staff I oversee, ${nm} stands out for reliability. ${cap(p.s)} ${vb('do')} the basics well every day${didDisrupt() ? ` and ${vb('stay')} composed when operations are disrupted` : ''}.`);
   if (projDone('data') || selfTaught().length || certNames().length) out.push(`${nm} combines frontline experience with a genuine interest in data and technology${projDone('data') ? `: in ${p.p} own time ${p.s} built ${av ? 'a flight-punctuality dashboard from public airport data' : 'a data analysis project on public data'}` : selfTaught().length ? `, and ${p.s} ${p.has} taught ${p.r} ${list(selfTaught())}` : certNames().length ? `, and ${p.s} ${p.has} completed the ${list(certNames())}` : ''}. ${cap(p.s)} ${vb('understand')} both how our operation really works and how better information could improve it, a rare combination at ${p.p} stage of career.`);

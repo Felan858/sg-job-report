@@ -112,10 +112,10 @@ const QUICK = {skills: ['Excel', 'SQL', 'Python', 'Power BI', 'Tableau', 'PowerP
 const DEF = {v: 3, birth: '2003-01', rtw: 'pass', edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
   ielts: 6.5, gmat: false, ownTest: false, exprel: 0, expother: 0, intern: 6,
   skills: ['Excel', 'PowerPoint'], langs: [], kws: [], cats: [], perm: false, unis: UNIS.slice(),
-  cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
+  cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, home: MITBX.HK.save, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
   plan: '', planFee: 0};
 const SCALARS = ['birth', 'rtw', 'edu', 'school', 'c2', 'groupB', 'major', 'score', 'scale', 'tier', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
-  'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'sav', 'fam', 'oneoff', 'sgliv', 'ptime', 'fxSgd', 'fxInc'];
+  'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'home', 'sav', 'fam', 'oneoff', 'sgliv', 'ptime', 'fxSgd', 'fxInc'];
 let P = JSON.parse(JSON.stringify(DEF));
 // right to work: 'pass' needs an EP or S Pass; 'ltvp' (LTVP/LTVP+ holder married to a citizen or PR) works with a Letter
 // of Consent the employer applies for: no pay minimum, quota or levy; 'citizen' covers citizens and PRs
@@ -755,13 +755,19 @@ function rates(p) {
   const auto2 = R0[p.cur] && R0[p.incCur] ? R0[p.cur] / R0[p.incCur] : null;
   return {sgd: p.fxSgd || auto1, inc: p.incCur === p.cur ? 1 : (p.fxInc || auto2), auto1, auto2};
 }
+// Hong Kong, visa tied to the employer (assumed until the reader says otherwise): one contract lasts 24 months at most. When the work is
+// meant to go on clearly longer, the reader goes home for a job there (way: home) or the firm renews (way: renew)
+const inHK = (p = P) => p.incCur === 'HKD', isTied = (p = P) => inHK(p) && p.tied !== false;
 function money(p) {
-  const rt = rates(p);
-  const start = pm(p.wstart) || THIS_MONTH;
+  const rt = rates(p), R0 = (FX && FX.rates) || S.fx.rates;
+  const start = pm(p.wstart) || THIS_MONTH, wEnd = addM(start, Math.round((p.wyears || 0) * 12)), on = TRK.afterContract(p, start, wEnd);
   const save = ((p.inc || 0) - (p.spend || 0)) * (rt.inc || 0);
   const base = (p.sav || 0) + (p.fam || 0) - (p.oneoff || 0);
   const worked = (d) => Math.max(0, mBetween(start, d) - 1);
-  return {rt, start, save, base, worked, fundsAt: (d) => base + save * worked(d), wEnd: addM(start, Math.round((p.wyears || 0) * 12))};
+  const cut = on && on.cut, way = on ? on.way : 'renew', homeSave = (+p.home || 0) * (p.cur === 'CNY' ? 1 : (R0[p.cur] || 0) / (R0.CNY || 1));
+  // renew: the pay of today goes on; home: until the contract ends, then what can be saved back home
+  const both = {renew: (d) => base + save * worked(d), home: (d) => (cut && d > cut ? both.renew(cut) + homeSave * mBetween(cut, d) : both.renew(d))};
+  return {rt, start, save, base, worked, wEnd, cut, way, homeSave, both, fundsAt: both[way]};
 }
 const MONTH_IX = {jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11};
 const intakesOf = (prog) => { const ms = String(prog.intake || '').toLowerCase().match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/g); return ms && ms.length ? [...new Set(ms.map((x) => MONTH_IX[x]))].sort((a, b) => a - b) : [7]; };
@@ -875,7 +881,6 @@ function evalProg(prog, p, M, ctx) {
   return {prog, fee, sgd, need, planIntake, earliest, checks, blocked, rel, months, grad: at ? addM(at, months) : null, workNeed,
     diff, chance, softBg, fold: blocked || chance === 'reach' || chance === 'hard'};
 }
-const applyText = (s) => !s || !ZH() ? (s || '') : s.replace(/^Usually closes 31 May$/, '通常 5 月 31 日截止').replace(/^Usually closes in May for August$/, '通常 5 月截止（8 月入学）');
 // Weekly check of the official pages (scripts/watch.mjs → data/watch.json): for SMU, the application periods read from each
 // programme's own page replace the snapshot ones, so a change on the official page reaches the cards within a week.
 function applyWatch(w) {
@@ -889,7 +894,6 @@ function applyWatch(w) {
     pr.applyWin = {ps, seen: x.seen};
   }
 }
-const dmy = (d) => ZH() ? `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日` : `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
 
 // ---------- compute ----------
 // Fresh graduates of each university: median gross monthly salary and secured-employment rate, from the Joint Autonomous Universities
@@ -1341,7 +1345,6 @@ function renderSkills() {
   $('skillbody').innerHTML = x.list.length ? `<div class="sk"><div><h3>${L('Skills', '技能')}</h3>${x.list.slice(0, 14).map((r) => row(skName(r.key), r.w, chip[r.kind])).join('')}</div>
     <div><h3>${L('Certificates mentioned', '提到的证书')}</h3>${certs.map(([c, n]) => row(certName(c), n / st.n, u.certs.has(c) ? chip.have : '')).join('') || `<p class="mute small">${L('Few jobs here mention certificates.', '很少提到证书。')}</p>`}
     <h3>${L('Languages asked for', '要求的语言')}</h3>${langs.map(([l, n]) => row(langName(l), n / st.n, u.langs.has(l) ? chip.have : '')).join('') || `<p class="mute small">${L('No other language asked for beyond English.', '除英语外没有特别要求其他语言。')}</p>`}</div></div>` : `<p class="mute">${L('No open jobs in this track today.', '这个方向今天没有开放职位。')}</p>`;
-  R.gaps = x.gaps.filter((g) => g.kind === 'self').slice(0, 4).map((g) => ({name: skName(g.key)}));
 }
 
 // ---------- render: visa ----------
@@ -1453,34 +1456,27 @@ function saveCtx(progs) {
 
 // ---------- render: money ----------
 function renderMoney() {
-  const {p, M, plan, progs} = R;
-  if (!plan) { $('money-lead').textContent = ''; $('moneytiles').innerHTML = ''; $('whatif').innerHTML = ''; $('fundchart').innerHTML = ''; $('timeline').innerHTML = ''; return; }
+  const {p, M, plan} = R, empty = (tx) => { $('money-lead').textContent = tx; for (const id of ['moneytiles', 'whatif', 'fundchart']) $(id).innerHTML = ''; };
+  if (!plan) { empty(''); return; }
   $('money-h').textContent = L('Money: when is it enough?', '钱：什么时候够');
-  const c = p.cur;
-  if (!M.rt.sgd || (p.incCur !== p.cur && !M.rt.inc)) { $('money-lead').textContent = L('Enter the exchange rates above to work out the money.', '先在上面"你的情况"里填汇率，才能算钱。'); $('moneytiles').innerHTML = ''; $('whatif').innerHTML = ''; $('fundchart').innerHTML = ''; $('timeline').innerHTML = ''; return; }
-  const gap = plan.need != null ? plan.need - M.fundsAt(plan.planIntake) : null;
-  $('money-lead').textContent = plan.need == null ? L('This programme does not publish its tuition. Enter it above to plan with it.', '这个项目官网没写学费，在上面填一个数字就能算。')
-    : L(`You save about ${money$(M.save, c)} a month (pay ${money$(p.inc, p.incCur)} minus spending ${money$(p.spend, p.incCur)}) and start from ${money$(M.base, c)}. Tuition S$${fmt(plan.fee)} plus ${plan.months} months of living costs comes to about ${money$(plan.need, c)} with a 10% buffer. ${gap > 0 ? `On plan (${ym(plan.planIntake)}) you are short by ${money$(gap, c)}.` : 'On plan the money is enough.'}`,
-      `每月能存约 ${money$(M.save, c)}（收入 ${money$(p.inc, p.incCur)} 减开销 ${money$(p.spend, p.incCur)}），起步资金 ${money$(M.base, c)}。学费 S$${fmt(plan.fee)} 加 ${plan.months} 个月生活费，总共约 ${money$(plan.need, c)}（含 10% 预留）。${gap > 0 ? `按计划 ${ym(plan.planIntake)}入学还差 ${money$(gap, c)}。` : '按计划入学钱够。'}`);
-  const cut = plan.need != null ? contractEnd() : null;   // Hong Kong: one contract ends before the programme starts
-  if (cut) $('money-lead').textContent += L(` This counts Hong Kong pay all the way; one contract lasts ${MITBX.HK.max} months at most, and by its end (${ym(addM(cut, -1))}) you have about ${money$(M.fundsAt(cut), c)}.`, `这是按香港工资一直算到入学的。一份合同最长 ${MITBX.HK.max} 个月，到 ${ym(addM(cut, -1))}做完时约 ${money$(M.fundsAt(cut), c)}。`);
-  const moreYears = plan.earliest && plan.planIntake ? Math.max(0, mBetween(plan.planIntake, plan.earliest)) : null;
-  $('moneytiles').innerHTML = plan.need == null ? '' : [
-    tile(money$(M.fundsAt(plan.planIntake), c), [L(`Savings by ${ym(plan.planIntake)}`, `${ym(plan.planIntake)}时的存款`), L(`${fmt(M.worked(plan.planIntake))} months of work`, `工作 ${fmt(M.worked(plan.planIntake))} 个月`)], gap > 0 ? 'warn' : 'ok'),
+  const c = p.cur, it = plan.planIntake;
+  if (!M.rt.sgd || (p.incCur !== p.cur && !M.rt.inc)) { empty(L('Enter the exchange rates above to work out the money.', '先在上面"你的情况"里填汇率，才能算钱。')); return; }
+  if (plan.need == null) { empty(L('This programme does not publish its tuition. Enter it above to plan with it.', '这个项目官网没写学费，在上面填一个数字就能算。')); return; }
+  const gap = plan.need - M.fundsAt(it), home = M.cut && M.way === 'home', last = M.cut && ym(addM(M.cut, -1));
+  $('money-lead').textContent = L(`You save about ${money$(M.save, c)} a month (pay ${money$(p.inc, p.incCur)} minus spending ${money$(p.spend, p.incCur)})${home ? ` until the contract ends in ${last}, then ${money$(M.homeSave, c)} a month back home` : M.cut ? `, if the firm renews the contract that ends in ${last}` : ''}. You start from ${money$(M.base, c)}. Tuition S$${fmt(plan.fee)} plus ${plan.months} months of living costs comes to about ${money$(plan.need, c)} with a 10% buffer. ${gap > 0 ? `For ${ym(it)} you are short by ${money$(gap, c)}.` : 'The money is enough.'}`,
+    `每月能存约 ${money$(M.save, c)}（收入 ${money$(p.inc, p.incCur)} 减开销 ${money$(p.spend, p.incCur)}）${home ? `，到 ${last}合同做完为止；回内地后按每月存 ${money$(M.homeSave, c)} 算` : M.cut ? `，按 ${last}到期后公司肯续约算` : ''}。起步资金 ${money$(M.base, c)}。学费 S$${fmt(plan.fee)} 加 ${plan.months} 个月生活费，总共约 ${money$(plan.need, c)}（含 10% 预留）。${gap > 0 ? `${ym(it)}入学还差 ${money$(gap, c)}。` : '钱够。'}`);
+  $('moneytiles').innerHTML = [
+    tile(money$(M.fundsAt(it), c), [L(`Savings by ${ym(it)}`, `${ym(it)}时的存款`), L(`${fmt(M.worked(it))} months of work`, `工作 ${fmt(M.worked(it))} 个月`)], gap > 0 ? 'warn' : 'ok'),
     tile(money$(plan.need, c), [L('Total needed', '总共要'), `S$${fmt(plan.sgd)} × ${(M.rt.sgd || 0).toFixed(3)} × 1.1`]),
-    tile(plan.earliest ? ym(plan.earliest) : '—', [L('Earliest start you can afford', '钱够的最早入学'), moreYears ? L(`about ${Math.ceil(moreYears / 12)} more year(s) of work`, `要比计划多工作约 ${Math.ceil(moreYears / 12)} 年`) : L('no extra work needed', '不用延长')], moreYears ? 'warn' : 'ok'),
+    tile(gap > 0 ? money$(gap, c) : '✓', [L('Still missing', '还差'), gap > 0 ? L('see below what can fill it', '怎么补，看下面') : L('enough', '够了')], gap > 0 ? 'warn' : 'ok'),
   ].join('');
-  // what if
-  if (plan.need != null) {
-    const bump = Math.max(1000, Math.round(plan.need * 0.1 / 1000) * 1000);
-    const ifs = [[L(`Family adds ${money$(bump, c)}`, `家里多支持 ${money$(bump, c)}`), {fam: (p.fam || 0) + bump}], [L('Pay 15% higher', '收入多 15%'), {inc: Math.round((p.inc || 0) * 1.15)}], [L('Spend 15% less', '开销少 15%'), {spend: Math.round((p.spend || 0) * 0.85)}]];
-    ifs.push([L('All three', '三项都做到'), Object.assign({}, ...ifs.map((x) => x[1]))]);
-    $('whatif').innerHTML = ifs.map(([label, patch]) => {
-      const q = {...p, ...patch};
-      const e = evalProg(plan.prog, q, money(q), R.ctx).earliest;
-      const diff = plan.earliest && e ? mBetween(e, plan.earliest) : null;
-      return `<div><b>${esc(label)}</b><br>${L('Earliest start: ', '钱够的最早入学：')}${e ? esc(ym(e)) : L('not within 15 years', '15 年内不够')}${diff > 0 ? L(` (${diff} months earlier)`, `（提前 ${diff} 个月）`) : diff === 0 ? L(' (no change)', '（不变）') : ''}</div>`;
-    }).join('');
+  // what can fill the gap: each line with the reader's own figures or today's adverts
+  if (gap > 0) {
+    const pay = internPay(R.focus), sg = M.rt.sgd, fill = [
+      [L(`Pay of the six-month internship: S$${fmt(pay)} a month is the middle of today's adverts for ${R.focus.tg.tk.s}`, `半年全职实习的工资：今天 ${R.focus.tg.tk.s} 实习广告的中位数是每月 S$${fmt(pay)}`), pay * 6 * sg],
+      [L(`S$300 a month less in Singapore: a shared room, cooking at home`, '在新加坡每月少花 S$300：合租、自己做饭'), 300 * plan.months * sg * 1.1],
+      [L('10% more put aside every month before you start', '开学前每月多存一成'), Math.max(0, M.fundsAt(it) - M.base) * 0.1]], left = gap - fill.reduce((n, x) => n + x[1], 0);
+    $('whatif').innerHTML = `<h3>${esc(L('What can fill the gap', '怎么补'))}</h3><div class="scroll"><table class="fill"><tbody>${fill.map(([tx, v]) => `<tr><td>${esc(tx)}</td><td class="n">${money$(v, c)}</td></tr>`).join('')}<tr><td><b>${esc(left > 0 ? L('Left: family or a loan. Before a loan, compare the interest and ask who has to guarantee it', '剩下的：家里补，或者贷款。贷款先比利息，再问要谁担保') : L('Nothing left', '补齐了'))}</b></td><td class="n"><b>${left > 0 ? money$(left, c) : '✓'}</b></td></tr></tbody></table></div><p class="small mute">${esc(L('An estimate from your own figures, not financial advice.', '按你填的数估算，不是理财建议。'))}</p>`;
   } else $('whatif').innerHTML = '';
   // chart
   const svg = $('fundchart');
@@ -1488,7 +1484,7 @@ function renderMoney() {
   const draw = () => {
     if (plan.need == null) { svg.innerHTML = ''; return; }
     const W = Math.max(300, svg.clientWidth || 600), H = 240, Lp = 70, Rr = 16, Tp = 16, Bp = 30;
-    const start = THIS_MONTH, end = addM(plan.earliest || plan.planIntake || addM(THIS_MONTH, 36), 6);
+    const start = THIS_MONTH, end = addM(plan.planIntake || addM(THIS_MONTH, 36), 6);
     const n = Math.max(1, mBetween(start, end));
     const pts = []; let maxV = plan.need;
     for (let i = 0; i <= n; i++) { const v = M.fundsAt(addM(start, i)); pts.push([i, v]); maxV = Math.max(maxV, v); }
@@ -1501,40 +1497,15 @@ function renderMoney() {
       <polyline points="${pts.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="3"/>
       ${years.map(([i, yr]) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${yr}</text>`).join('')}
       <text x="${Lp - 6}" y="${y(maxV) + 4}" text-anchor="end">${esc(symCur(c) + fmt(maxV / 1000) + 'k')}</text><text x="${Lp - 6}" y="${y(0) + 4}" text-anchor="end">0</text>
-      ${ip >= 0 && ip <= n ? `<line x1="${x(ip)}" x2="${x(ip)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${x(ip) + 4}" y="${Tp + 10}">${L('Plan', '计划入学')}</text>` : ''}
+      ${ip >= 0 && ip <= n ? `<line x1="${x(ip)}" x2="${x(ip)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${x(ip) - 5}" y="${Tp + 14}" text-anchor="end">${L('Plan', '计划入学')}</text>` : ''}
       ${ie != null && ie !== ip && ie <= n ? `<line x1="${x(ie)}" x2="${x(ie)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--teal)" stroke-dasharray="2 3"/><text x="${x(ie) + 4}" y="${Tp + 24}" style="fill:var(--teal)">${L('Enough', '钱够')}</text>` : ''}`;
   };
   draw();
   if (!svg._ro && typeof ResizeObserver !== 'undefined') { svg._ro = new ResizeObserver(() => R && svg._draw && svg._draw()); svg._ro.observe(svg); }
   svg._draw = draw;
-  // timeline
-  const intake = plan.earliest || plan.planIntake;
-  const steps = [[M.start, L(`Start work; save about ${money$(M.save, c)} a month`, `开始工作，每月存约 ${money$(M.save, c)}`), false]];
-  const learn = (R.gaps || []).slice(0, 3).map((g) => g.name);
-  if (learn.length) steps.push([addM(M.start, 2), L(`Learn alongside work: ${learn.join(', ')}`, `工作之余补技能：${learn.join('、')}`), false]);
-  if (intake) {
-    const tests = [];
-    if (plan.prog.ielts && !p.engmed && (p.ielts || 0) < plan.prog.ielts) tests.push(L(`IELTS ${plan.prog.ielts}`, `雅思 ${plan.prog.ielts}`));
-    if (plan.prog.test === 'req' || plan.prog.test === 'own') tests.push(plan.prog.test === 'own' && p.ownTest && !p.gmat ? L('the school\'s admission test', '学校入学测试') : (plan.prog.test_note || 'GMAT/GRE'));
-    if (tests.length) steps.push([addM(intake, -14), L(`Prepare for ${tests.join(' and ')}`, `准备${tests.join('和')}`), true]);
-    const aw = plan.prog.applyWin && plan.prog.applyWin.ps.find((q) => q.intake === intake.getMonth() + 1);
-    if (aw) {
-      const yr = (m) => intake.getFullYear() - (m >= aw.intake ? 1 : 0), od = new Date(yr(aw.o[0]), aw.o[0] - 1, aw.o[1]), cd = new Date(yr(aw.c[0]), aw.c[0] - 1, aw.c[1]);
-      steps.push([new Date(od.getFullYear(), od.getMonth(), 1), L(`Applications open ${dmy(od)} and close ${dmy(cd)} (official page, checked ${plan.prog.applyWin.seen}); apply early`, `${dmy(od)} 开放申请，${dmy(cd)} 截止（官网 ${plan.prog.applyWin.seen} 核对）；尽早递交`), false]);
-    } else {
-      const win = plan.prog.apply ? (/\d{1,2}\/\d{1,2}\/\d{4}/.test(plan.prog.apply) ? L(` (current cycle: ${plan.prog.apply})`, `（本轮：${plan.prog.apply}）`) : L(` (${plan.prog.apply})`, `（${applyText(plan.prog.apply)}）`)) : '';
-      steps.push([addM(intake, -11), L(`Applications open around now${win}; check the programme page`, `这时前后开放申请${win}，以官网为准`), false]);
-    }
-    if (M.wEnd < intake) steps.push([M.wEnd, L(`Planned end of work${plan.earliest && plan.planIntake && plan.earliest > plan.planIntake ? ': money not enough yet, consider working longer' : ''}`, `按计划结束工作${plan.earliest && plan.planIntake && plan.earliest > plan.planIntake ? '：钱还不够，考虑多做一段时间' : ''}`), !!(plan.earliest && plan.planIntake && plan.earliest > plan.planIntake)]);
-    steps.push([intake, L(`Start MITB`, `MITB 开学`), false]);
-  }
-  steps.sort((a, b) => a[0] - b[0]);
-  $('timeline').innerHTML = steps.map(([d, tx, hot]) => `<li class="${hot ? 'hot' : ''}"><time>${esc(ym(d))}</time>${esc(tx)}</li>`).join('');
-  R.steps = steps;
 }
 
 // ---------- notes ----------
-// what the daily learning step did today, with its own check
 // what the site's own machine learning did, with its exam
 function learnNote() {
   const e = LEARN && LEARN.exam, m = (d) => (e && e[d]) || null, f = m('fta'), a = m('dsa');
@@ -1589,6 +1560,8 @@ function moneyLabels() {
   const c = P.cur, ic = P.incCur;
   $('incLbl').textContent = L(`Monthly take-home pay (${ic})`, `每月到手收入（${ic}）`);
   $('spendLbl').textContent = L(`Monthly spending (${ic})`, `每月开销（${ic}）`);
+  $('homeLbl').textContent = L('Saved a month back home, after the Hong Kong contract (¥)', '香港合同到期、回内地后，每月能存（¥）');
+  $('homeRow').hidden = !isTied();
   $('savLbl').textContent = L(`Savings now (${c})`, `现有存款（${c}）`);
   $('famLbl').textContent = L(`Family support (${c})`, `家里能支持（${c}）`);
   $('oneoffLbl').textContent = L(`One-off costs, e.g. agency fee (${c})`, `一次性费用，如中介费（${c}）`);
@@ -1907,7 +1880,7 @@ $('share').addEventListener('click', async () => {
 // picking a direction, from the picker, the bar that stays on top, a programme card or a folded direction
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dir]');
-  const v = e.target.closest('[data-tied]'); if (v && R) { setTied(v.dataset.tied === '1'); return; }
+  const v = e.target.closest('[data-tied],[data-way]'); if (v && R) { setHK(v.dataset); return; }
   if (b) pickDir(b.dataset.dir, b.closest('#dirbar') ? '#dirbar' : b.closest('#dirpick') ? '#dirpick' : b.closest('#internbody') ? '#internbody' : '#dirlist');
 });
 // marks on jobs, opening a job's page, goals

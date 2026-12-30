@@ -38,6 +38,7 @@ button{cursor:pointer}
 details.mk{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}details.mk>summary{cursor:pointer;font-weight:700;font-size:15px}
 #rep{overflow-anchor:none}#dirpick{margin:16px 0 8px}
 .cmp2{display:grid;grid-template-columns:minmax(120px,190px) 1fr 1fr;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.way{margin:8px 0 12px}.fill{max-width:640px}
 .cmp2>*{padding:10px 14px;border-bottom:1px solid var(--line)}.cmp2>:nth-last-child(-n+3){border-bottom:0}
 .cl{font-size:13px;color:var(--mute);font-weight:600}.cv{border-left:1px solid var(--line);font-size:15px}.cv .big{font-size:24px;line-height:1.1;color:var(--teal)}
 .ch{border:0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);background:transparent;text-align:start;min-height:64px;padding:10px 14px}.ch b{font-size:22px}.ch .small{display:block;color:var(--mute)}.ch:hover{background:var(--tealsoft)}.ch.on{background:var(--tealsoft);box-shadow:inset 0 4px 0 var(--teal)}
@@ -126,8 +127,7 @@ h3.sub{font-size:15px;margin:14px 0 6px}
 .tl>li.hot::before{border-color:var(--claret)}
 .tl time{display:block;font-weight:800;font-size:14px}
 .sum3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:12px 0}
-#whatif{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:0 0 14px}
-#whatif div{border-left:3px solid var(--teal);padding:4px 10px;background:var(--panel)}
+
 .planrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
 #palRow[hidden]{display:none}
 .planrow select,.planrow input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:4px 8px;font-size:15px;max-width:100%}
@@ -214,6 +214,7 @@ h3.sub{font-size:15px;margin:14px 0 6px}
     <label class="ck"><input type="checkbox" id="wrel"> <span data-i="wrel"></span></label>
     <label class="f"><span id="incLbl"></span> <input type="number" id="inc" min="0" step="100"></label>
     <label class="f"><span id="spendLbl"></span> <input type="number" id="spend" min="0" step="100"></label>
+    <label class="f" id="homeRow" hidden><span id="homeLbl"></span> <input type="number" id="home" min="0" step="500"></label>
     <label class="f"><span id="savLbl"></span> <input type="number" id="sav" min="0" step="1000"></label>
     <label class="f"><span id="famLbl"></span> <input type="number" id="fam" min="0" step="1000"></label>
     <label class="f"><span id="oneoffLbl"></span> <input type="number" id="oneoff" min="0" step="500"></label>
@@ -291,9 +292,8 @@ h3.sub{font-size:15px;margin:14px 0 6px}
   <p class="lead mute" id="money-lead"></p>
   <div class="planrow" id="palRow" hidden><button class="btn pri" id="palSend" type="button"></button> <span class="small mute" id="palSay" role="status"></span></div>
   <div class="sum3" id="moneytiles"></div>
-  <div id="whatif" class="small"></div>
   <svg id="fundchart" role="img"></svg>
-  <ol class="tl" id="timeline"></ol>
+  <div id="whatif"></div>
 </div></details>
 
 <details class="fold" id="s-notes"><summary><h2 data-i="notesH"></h2></summary><div class="in"><ul id="notes"></ul></div></details>

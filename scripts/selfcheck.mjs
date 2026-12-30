@@ -160,9 +160,10 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
   }
   // someone working in Hong Kong: with a visa tied to the employer the plan ends the first contract after two years; free to move, it doesn't
   if (p.incCur === 'HKD') {
-    const tie = async (v) => { const ok = await page.evaluate((x) => { const e = document.querySelector(`#planbody [data-tied="${x}"]`); if (e) e.click(); return !!e; }, v); await page.waitForTimeout(150); return ok ? page.evaluate(() => [document.getElementById('planbody').innerText, document.querySelectorAll('#planbody > ol > li').length, document.documentElement.scrollWidth - innerWidth]) : null; };
-    const free = await tie(0), tied = await tie(1);
-    if (!free || !tied || free[0] === tied[0] || tied[1] !== free[1] + 1) bad(`${who}: the plan does not follow the kind of visa`); else { badText(`${who}, plan`, free[0] + tied[0]); if (free[2] > 1 || tied[2] > 1) bad(`${who}: the plan is wider than the screen`); }
+    const tap = async (q) => { const ok = await page.evaluate((x) => { const e = document.querySelector('#planbody ' + x); if (e) e.click(); return !!e; }, q); await page.waitForTimeout(500); return ok ? page.evaluate(() => ({plan: document.getElementById('planbody').innerText, n: document.querySelectorAll('#planbody > ol > li').length, money: document.getElementById('money-lead').textContent, wide: document.documentElement.scrollWidth - innerWidth})) : null; };
+    const free = await tap('[data-tied="0"]'), tied = await tap('[data-tied="1"]'), renew = await tap('[data-way="renew"]'), home = await tap('[data-way="home"]'), all = [free, tied, renew, home];
+    if (all.some((x) => !x) || tied.n !== free.n + 1 || renew.plan === home.plan || renew.money === home.money || home.plan !== tied.plan) bad(`${who}: the plan and the money do not follow the kind of visa and what comes after the contract`);
+    else { badText(`${who}, plan`, all.map((x) => x.plan + x.money).join(' ')); if (all.some((x) => x.wide > 1)) bad(`${who}: the plan is wider than the screen`); }
   }
   // the suggestion looks at the openings first, so it shouldn't be the track with clearly fewer of them
   if (a.tk && dirs.length === 2) {

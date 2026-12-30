@@ -29,14 +29,14 @@ def build():
     main = page(SRC / 'head.html',
                 lib('sales.mjs', 'SALES', 'salesTitle, salesText, salesCompanies, salesCoRow, salesOut', 'sales-job rules'),
                 lib('dedupe.mjs', 'DEDUPE', 'dupesOut, normTitle, normCo', 'duplicate-ad rules'),
-                lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, MITB_TRACKS, tracksOf, rankTracks, trackWhy, trackTag, workKind, majorKindOf', 'the two MITB tracks'),
+                lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, MITB_TRACKS, tracksOf, rankTracks, trackWhy, trackTag, workKind, majorKindOf, HK_MONTHS, afterContract', 'the two MITB tracks'),
                 lib('firms.mjs', 'FIRMS', 'GROUPS, groupOf, isPublic, shortName, workOf, pickInterns', 'kinds of employers'),
                 lib('banks.mjs', 'BANKS', 'READ_ON, PASS, PROGRAMMES, PARTNERS', "the banks' yearly internships"),
                 lib('mitb.mjs', 'MITBX', 'READ, SRC, COURSES, RULES, PLAN, APPLY, INTERN_FACTS, CASES, ROLES, PAID, HK', 'SMU: what it asks for, courses, internships, work'),
                 lib('skills.mjs', 'SKILLS', 'VOC, VKEY, VIDX, skillsIn, TEACH', 'skills recognised in adverts'),
                 src('app.js').replace('//@@ mitb.js goes here\n', src('mitb.js')))
     prep_page = page(PREP / 'prep-head.html',
-                     lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, workKind, majorKindOf', 'the two MITB tracks'),
+                     lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, MITB_TRACKS, rankTracks, trackWhy, trackTag, workKind, majorKindOf, HK_MONTHS, afterContract', 'the two MITB tracks'),
                      '\n'.join(prep(f) for f in ('content.js', 'track.js', 'gen.js', 'plan.js', 'cv.js', 'prepare.js', 'prep.js')))
     test_page = page(PREP / 'test-head.html', '\n'.join(prep(f) for f in ('verbal.js', 'test.js')))
     return {'index.html': main, 'prep.html': prep_page, 'test.html': test_page}
