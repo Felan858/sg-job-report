@@ -205,7 +205,7 @@ function secCv() {
 }
 function secReq() {
   const c = cvS(), chip = (act, v, label, on) => `<button type="button" class="qc${on ? ' on' : ''}" data-cv="${act}" data-v="${esc(v)}" ${on == null ? '' : `aria-pressed="${!!on}"`}>${esc(label)}</button>`;
-  return `<form class="ask" id="cvask"><textarea id="cvreq" rows="1" autocomplete="off" aria-label="${L('What should change?', '想改什么？')}" placeholder="${L('For example: more about payments', '直接说，比如：突出反洗钱')}"></textarea><button type="submit" class="btn pri">${L('Change it', '改')}</button></form>
+  return `<form class="ask" id="cvask"><textarea id="cvreq" rows="1" autocomplete="off" aria-label="${L('What should change?', '想改什么？')}" placeholder="${planKind() === 'dsa' ? L('For example: more about data', '直接说，比如：突出数据') : L('For example: more about payments', '直接说，比如：突出反洗钱')}"></textarea><button type="submit" class="btn pri">${L('Change it', '改')}</button></form>
     <div class="reply" id="cvreply" aria-live="polite">${ui.reply ? `<p>${esc(ui.reply)}${ui.can && ui.hist.length ? ` <button type="button" class="lnk" data-cv="undo">${L('Undo', '撤销')}</button>` : ''}</p>` : ''}</div>
     <div class="qrow"><span class="small mute">${L('For', '用来')}</span><div class="qcs">${Object.entries(USES).map(([k, t]) => chip('use', k, L(...t), c.use === k)).join('')}</div></div>
     <div class="qrow"><span class="small mute">${L('More about', '突出')}</span><div class="qcs">${Object.entries(cvFocus()).map(([k, f]) => chip('focus', k, L(...f.n), c.focus === k)).join('')}</div></div>

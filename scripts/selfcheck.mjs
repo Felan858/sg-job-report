@@ -24,7 +24,7 @@ const PEOPLE = [
   {who: 'finance graduate', lang: 'zh', w: 1280, show: true, p: {}},
   {who: 'finance graduate, permanent jobs only, phone', lang: 'zh', w: 390, quick: true, p: {perm: true}},
   {who: 'the same, had picked data analytics before', lang: 'zh', w: 390, quick: true, p: {perm: true}, ans: {trackBy: {[MITB]: 'dsa'}}},
-  {who: 'the other start month, chose a track this site no longer covers', lang: 'zh', w: 1280, quick: true, p: {wyears: 2.5}, ans: {trackBy: {[MITB]: 'cyb'}, goalBy: {itbiz: ['cyber']}}},
+  {who: 'works in Hong Kong, the other start month, chose a track this site no longer covers', lang: 'zh', w: 1280, quick: true, p: {wyears: 2.5, incCur: 'HKD', inc: 20000, spend: 8000}, ans: {trackBy: {[MITB]: 'cyb'}, goalBy: {itbiz: ['cyber']}}},
   {who: 'marketing graduate on a family pass, phone', lang: 'zh', w: 390, p: {rtw: 'ltvp', major: 'Marketing'}},
   {who: 'computing graduate; the browser still remembers a programme this site no longer covers', lang: 'en', w: 1280, tech: true, p: {major: 'Computer Science', plan: 'nus-master-of-computing-general-track', unis: ['NUS'], skills: ['Python', 'SQL']}},
   {who: 'citizen, economics, phone', lang: 'en', w: 390, quick: true, p: {rtw: 'citizen', major: 'Economics'}},
@@ -157,6 +157,12 @@ async function person({who, lang, w, show, tech, quick, p, ans}) {
       await page.evaluate(() => document.querySelector('#dirlist [data-grp=""]').click()); await page.waitForTimeout(150);
     }
     if (names(await look()) !== names(all)) bad(`${who}: "all" does not bring the whole list back`);
+  }
+  // someone working in Hong Kong: with a visa tied to the employer the plan ends the first contract after two years; free to move, it doesn't
+  if (p.incCur === 'HKD') {
+    const tie = async (v) => { const ok = await page.evaluate((x) => { const e = document.querySelector(`#planbody [data-tied="${x}"]`); if (e) e.click(); return !!e; }, v); await page.waitForTimeout(150); return ok ? page.evaluate(() => [document.getElementById('planbody').innerText, document.querySelectorAll('#planbody > ol > li').length, document.documentElement.scrollWidth - innerWidth]) : null; };
+    const free = await tie(0), tied = await tie(1);
+    if (!free || !tied || free[0] === tied[0] || tied[1] !== free[1] + 1) bad(`${who}: the plan does not follow the kind of visa`); else { badText(`${who}, plan`, free[0] + tied[0]); if (free[2] > 1 || tied[2] > 1) bad(`${who}: the plan is wider than the screen`); }
   }
   // the suggestion looks at the openings first, so it shouldn't be the track with clearly fewer of them
   if (a.tk && dirs.length === 2) {

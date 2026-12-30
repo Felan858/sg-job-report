@@ -88,20 +88,41 @@ const PROJ = {
   fta: [['Anti-money-laundering monitoring: find the laundering in 9.5 million simulated payments (SQL, Python)', '反洗钱监控：从 950 万笔模拟付款里找出洗钱（SQL、Python）'], ['A program that reconciles payments with the bank statement (Python, Excel)', '自动对账程序：付款和银行流水自动对上（Python、Excel）'], ['A credit card default model (Python)', '信用卡逾期模型（Python）']],
   dsa: [['Anti-money-laundering monitoring: SQL on 9.5 million simulated payments, with a dashboard', '反洗钱监控：用 SQL 查 950 万笔模拟付款，再做成看板'], ['A credit card default model on 30,000 real, anonymous customers (Python)', '信用卡逾期模型：3 万个真实匿名客户（Python）'], ['A dashboard on public data of your own industry (SQL, Power BI)', '用你这一行的公开数据做一个看板（SQL、Power BI）']],
 };
+// Working in Hong Kong: most people from elsewhere hold a visa tied to their employer. That is assumed until the reader says otherwise
+const inHK = () => P.incCur === 'HKD', isTied = () => inHK() && P.tied !== false;
+// the first month after the first contract, when the work is meant to last clearly longer than one contract may
+function contractEnd() { const e = addM(R.M.start, MITBX.HK.max); return isTied() && R.M.wEnd > addM(e, 3) ? e : null; }
+function setTied(v) { P.tied = v; queueSave(); holdPlace(() => { renderPlan(); renderMoney(); }, `#planbody [data-tied="${v ? 1 : 0}"]`); const b = document.querySelector(`#planbody [data-tied="${v ? 1 : 0}"]`); if (b) b.focus({preventScroll: true}); }
+/** The years of work before the programme */
+function workSteps(it, pj) {
+  const M = R.M, H = MITBX.HK, need = R.plan.need, start = M.start, end = M.wEnd >= it ? addM(it, -1) : M.wEnd, from = start > THIS_MONTH ? start : THIS_MONTH, tied = isTied(), cut = contractEnd(), gap = cut && need != null ? need - M.fundsAt(cut) : 0, src = (x) => lk(x[2], L(x[0], x[1])), more = (l) => `<span class="lk sm">${linkRow(l.map(([en, zh, u]) => [L(en, zh), u]))}</span>`;
+  if (M.wEnd <= addM(start, 2)) return [];
+  const log = esc(L('Once a month, write down what you handled and what you improved. The numbers on the CV come from here.', '每月记一次：处理了多少、改好了什么。简历上的数字从这里来。')), fix = esc(L('Improve one thing at work: time it, change it, time it again.', '在公司真的改好一件事：先计时，改完再计时。')),
+    two = esc(pj[1]) + L('; ', '；') + esc(ZH() ? pj[2] : pj[2][0].toLowerCase() + pj[2].slice(1)) + L('.', '。'), jobs = L(': customer checks or payment operations. Paid work of the kind you want to do beats any bought internship.', '：查客户、付款运营。拿着工资做对口的事，比买来的实习强。');
+  const pick = inHK() ? `<div class="chips" role="group">${[[1, L('My visa is tied to the firm', '签证绑在公司')], [0, L('I can change jobs freely', '能自由换公司')]].map(([v, tx]) => `<button type="button" class="chip" data-tied="${v}" aria-pressed="${tied === !!v}">${esc(tx)}</button>`).join('')}</div>` : '';
+  if (!tied) return [[span([from, end]), L('While working: real numbers, two more projects', '上班这几年：攒真实数字，再做两个项目'), [log, fix, two,
+    `<b>${esc(L('After a year, try to move into a bank or a payment firm', '做满一年，试着换进银行或支付公司'))}</b>${esc(jobs)}${inHK() ? ` ${more(H.jobs)}<span class="small mute">${esc(L('Hong Kong pays HK$264,000–456,000 a year for up to three years of experience (PERSOLKELLY guide, 2025).', '香港 0–3 年经验的年薪约 26.4–45.6 万港币（PERSOLKELLY 2025 年薪资指南）。'))} ${src(H.salary)}</span>` : ''}`], pick]];
+  const out = [[span([from, cut ? addM(cut, -1) : end]), cut ? L('In Hong Kong, first contract: real numbers, two more projects', '在香港上班，第一份合同：攒真实数字，再做两个项目') : L('In Hong Kong: real numbers, two more projects', '在香港上班：攒真实数字，再做两个项目'), [
+    `<b>${esc(L('Take no other work.', '别的工作一律不接。'))}</b> ${esc(L('The visa is tied to the firm: no second employer unless the Immigration Department approves. Stay away from bought internships too. Studying and projects of your own are fine.', '签证绑在公司，没有入境处批准，不能再受雇于别的公司。付费实习也别碰。自己学习、自己做项目没问题。'))} ${src(H.side)}`,
+    `<b>${esc(L('Ask for the tasks closest to bank work', '主动多做和银行最像的活'))}</b>${esc(L(': checking documents, takings and daily balancing, writing up odd cases.', '：核对证件、收款和日结、把异常情况写成记录。'))}`, log, fix, two,
+    esc(L(`Look at the contract: an imported-worker visa runs for ${H.max} months at most. Then you go home, and the firm has to apply again to renew. Ask half a year before it ends.`, `看清楚合同："输入劳工"签证一次最长 ${H.max} 个月，到期要先回去，续约得由公司重新申请。到期前半年就问。`)) + ' ' + src(H.guide)], pick]];
+  if (cut) out.push([span([cut, end]), L('Contract over: a real finance job at home', '合同到期后：回内地做一份真的金融工作'), [
+    `<b>${esc(L('Try this first', '先试这条'))}</b>${esc(L(': customer checks, anti-money-laundering, fraud or payment operations. HSBC\'s service centres in Guangzhou and Foshan hire for these; one fraud job there asks for fluent Cantonese, Mandarin and English. Most such adverts for people starting out pay 5,000–9,000 yuan a month. People from the mainland need no visa for it.', '：查客户、反洗钱、反欺诈、付款运营。汇丰在广州、佛山的服务中心就招这些人，其中一个反欺诈岗要会流利的粤语、普通话和英语。新手岗位的月薪多在 5,000–9,000 元。内地户口不用签证。'))} ${more(H.home)}`,
+    esc(L('A year of it puts real finance work on the CV, and a bank manager can be one of your two referees.', '做满一年，简历上就有真的金融工作，两位推荐人里也能有一位银行主管。')),
+    ...(need != null && M.save ? [`${esc(gap > 0 ? L(`Money: with your figures you will have saved about ${money$(M.fundsAt(cut), P.cur)} by then. The programme takes ${money$(need, P.cur)}, so ${money$(gap, P.cur)} is missing, and pay at home is lower than in Hong Kong. `, `钱：按你填的数，到这时约存到 ${money$(M.fundsAt(cut), P.cur)}，读完要 ${money$(need, P.cur)}，还差 ${money$(gap, P.cur)}。内地工资比香港低，补不上多少。`) : L(`Money: with your figures you will have saved about ${money$(M.fundsAt(cut), P.cur)} by then; the programme takes ${money$(need, P.cur)}. Enough. `, `钱：按你填的数，到这时约存到 ${money$(M.fundsAt(cut), P.cur)}，读完要 ${money$(need, P.cur)}，够了。`))}<a href="#s-money">${L('The sums', '怎么算的')}</a>`] : []),
+    esc(gap > 0 ? L('Your family can cover the gap? Take this road. If not, or if nothing suitable turns up, renew with the same firm in Hong Kong.', '差的钱家里能补，就走这条。补不上，或者找不到合适的，就在香港原公司续约。') : L('Nothing suitable? Renew with the same firm in Hong Kong.', '找不到合适的，就在香港原公司续约。'))]]);
+  return out;
+}
 function paidBox() {
   const P0 = MITBX.PAID, li = (l) => l.map((x) => `<li>${esc(L(...x))}</li>`).join('');
-  return `<div class="box2"><h3>${esc(L(...P0.lead))}</h3><ol class="small">${li(P0.why)}</ol><p><b>${esc(L('Do this instead:', '换成这三样：'))}</b></p><ol class="small">${li(P0.instead)}</ol><p class="small mute">${esc(L('Sources: ', '出处：'))}${MITBX.SRC.paid.map(([en, zh, u]) => lk(u, L(en, zh))).join(' · ')}</p></div>`;
+  return `<div class="box2"><h3>${esc(L(...P0.lead))}</h3><ol class="small">${li(isTied() ? [P0.visa, ...P0.why] : P0.why)}</ol><p><b>${esc(L('Do this instead:', '换成这三样：'))}</b></p><ol class="small">${li(P0.instead)}</ol><p class="small mute">${esc(L('Sources: ', '出处：'))}${MITBX.SRC.paid.map(([en, zh, u]) => lk(u, L(en, zh))).join(' · ')}</p></div>`;
 }
 function renderPlan() {
-  const d = R.focus, tk = d.tg.tk, fta = tk.k === 'fta', it = intake(), c = cal(it), p = R.p, M = R.M, pj = PROJ[tk.k].map((x) => L(...x)), prep = (tx, h = 's-prep') => `<a href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${tk.k}#${h}">${esc(tx)}</a>`, to = (id, tx) => `<a href="#${id}">${esc(tx)}</a>`, hk = p.incCur === 'HKD';
-  const banks = (r) => BANKS.PROGRAMMES.filter((x) => x.half && x.r.includes(r) && x.for.includes(tk.k)).map((x) => L(x.en, x.zh).replace(/[（(].*/, '').trim()).join(L(', ', '、')), start = M.start, end = M.wEnd, before = start > THIS_MONTH, works = end > addM(start, 2);
+  const d = R.focus, tk = d.tg.tk, fta = tk.k === 'fta', it = intake(), c = cal(it), p = R.p, M = R.M, pj = PROJ[tk.k].map((x) => L(...x)), prep = (tx, h = 's-prep') => `<a href="prep.html?p=${encodeURIComponent(TRK.MITB)}&amp;t=${tk.k}#${h}">${esc(tx)}</a>`, to = (id, tx) => `<a href="#${id}">${esc(tx)}</a>`;
+  const banks = (r) => BANKS.PROGRAMMES.filter((x) => x.half && x.r.includes(r) && x.for.includes(tk.k)).map((x) => L(x.en, x.zh).replace(/[（(].*/, '').trim()).join(L(', ', '、')), start = M.start, before = start > THIS_MONTH;
   const steps = [
     before ? [span([THIS_MONTH, addM(start, -1)]), L('Before the job starts: SQL, Python and the first project', '上班之前：学 SQL、Python，做第一个项目'), [esc(pj[0]) + L('. It counts for both tracks, so start with it even if you have not decided.', '。两个方向都用得上，没定方向也先做它。'), L('How to do it, hour by hour: ', '一步一步怎么做：') + prep(L('My CV', '我的简历'))]] : null,
-    works ? [span([before ? start : THIS_MONTH, end]), L('While working: real numbers, two more projects', '上班这几年：攒真实数字，再做两个项目'), [
-      esc(L('Once a month, write down what you handled and what you improved. The numbers on the CV come from here.', '每月记一次：处理了多少、改好了什么。简历上的数字从这里来。')),
-      esc(L('Improve one thing at work: time it, change it, time it again.', '在公司真的改好一件事：先计时，改完再计时。')),
-      esc(pj[1]) + L('; ', '；') + esc(ZH() ? pj[2] : pj[2][0].toLowerCase() + pj[2].slice(1)) + L('.', '。'),
-      `<b>${esc(L('After a year, try to move into a bank or a payment firm', '做满一年，试着换进银行或支付公司'))}</b>${esc(L(': contract jobs in customer checks or payment operations. Paid work of the kind you want to do beats any bought internship.', '：查客户、付款运营的合同工。拿着工资做对口的事，比买来的实习强。'))}${hk ? ` <span class="lk sm">${linkRow([[L('Hong Kong: customer checks', '香港：查客户'), 'https://hk.jobsdb.com/kyc-cdd-analyst-jobs/full-time'], [L('Hong Kong: payments', '香港：付款运营'), 'https://hk.jobsdb.com/payment-operations-jobs']])}</span><span class="small mute">${esc(L('Hong Kong pays HK$264,000–456,000 a year for up to three years of experience (PERSOLKELLY guide, 2025). Check first that your permission to stay lets you change employers.', '香港 0–3 年经验的年薪约 26.4–45.6 万港币（PERSOLKELLY 2025 年薪资指南）。先确认你的身份能不能换雇主。'))} ${lk('https://www.datocms-assets.com/133435/1734427316-final_hk-salary-guide-2025_singlepage.pdf', L('source', '出处'))}</span>` : ''}`]] : null,
+    ...workSteps(it, pj),
     [span([addM(c.open, -6), c.close]), L('Apply', '申请'), [esc(L(`Six months before: practise for SMU's test. Two months before: ask the two referees. Hand in during the first weeks after applications open (${ym(c.open)}).`, `提前半年：练 SMU 入学考试。提前两个月：找好两位推荐人。${ym(c.open)}一开放，头几周就交。`)), to('s-apply', L('Everything SMU asks for', '学校要的全部材料'))]],
     [span([addM(it, -3), addM(it, -1)]), L('Before classes: look for the part-time job, get the CV ready', '开学前：找兼职，简历定稿'), [esc(L('Write to small firms and to professors; part-time places are few (see below).', '给小公司和教授写信。兼职的位置很少（下面有数字）。')), esc(L(`Applications for the ${c.aug ? 'January' : 'July'} internships open as soon as you arrive, so the projects have to be on the CV by now.`, `${c.aug ? '1 月' : '7 月'}入职的实习，一开学就开始招，所以项目这时要已经写在简历上。`))]],
     [span(c.first), L('First term: classes, part-time work, applications', '第一学期：上课、兼职、投全职实习'), [
@@ -113,7 +134,7 @@ function renderPlan() {
   ].filter(Boolean);
   $('plan-h').textContent = L(`Your plan with ${tk.s}`, `你的规划：${tk.s}`);
   $('plan-lead').textContent = L(`For a start in ${ym(it)}, 16 months. Change the dates under "Your situation" and the plan moves.`, `按 ${ym(it)}入学、读 16 个月算。在"你的情况"里改时间，规划会跟着变。`);
-  $('planbody').innerHTML = `<ol class="tl big">${steps.map(([when, h, l]) => `<li><time>${esc(when)}</time><b>${esc(h)}</b><ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol>
+  $('planbody').innerHTML = `<ol class="tl big">${steps.map(([when, h, l, top]) => `<li><time>${esc(when)}</time><b>${esc(h)}</b>${top || ''}<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol>
     <details class="mk" data-mk="paid" open><summary>${esc(L('Pay for an internship, or do your own projects?', '付费实习，还是自己做项目？'))}</summary>${paidBox()}</details>`;
 }
 

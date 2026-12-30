@@ -1462,6 +1462,8 @@ function renderMoney() {
   $('money-lead').textContent = plan.need == null ? L('This programme does not publish its tuition. Enter it above to plan with it.', '这个项目官网没写学费，在上面填一个数字就能算。')
     : L(`You save about ${money$(M.save, c)} a month (pay ${money$(p.inc, p.incCur)} minus spending ${money$(p.spend, p.incCur)}) and start from ${money$(M.base, c)}. Tuition S$${fmt(plan.fee)} plus ${plan.months} months of living costs comes to about ${money$(plan.need, c)} with a 10% buffer. ${gap > 0 ? `On plan (${ym(plan.planIntake)}) you are short by ${money$(gap, c)}.` : 'On plan the money is enough.'}`,
       `每月能存约 ${money$(M.save, c)}（收入 ${money$(p.inc, p.incCur)} 减开销 ${money$(p.spend, p.incCur)}），起步资金 ${money$(M.base, c)}。学费 S$${fmt(plan.fee)} 加 ${plan.months} 个月生活费，总共约 ${money$(plan.need, c)}（含 10% 预留）。${gap > 0 ? `按计划 ${ym(plan.planIntake)}入学还差 ${money$(gap, c)}。` : '按计划入学钱够。'}`);
+  const cut = plan.need != null ? contractEnd() : null;   // Hong Kong: one contract ends before the programme starts
+  if (cut) $('money-lead').textContent += L(` This counts Hong Kong pay all the way; one contract lasts ${MITBX.HK.max} months at most, and by its end (${ym(addM(cut, -1))}) you have about ${money$(M.fundsAt(cut), c)}.`, `这是按香港工资一直算到入学的。一份合同最长 ${MITBX.HK.max} 个月，到 ${ym(addM(cut, -1))}做完时约 ${money$(M.fundsAt(cut), c)}。`);
   const moreYears = plan.earliest && plan.planIntake ? Math.max(0, mBetween(plan.planIntake, plan.earliest)) : null;
   $('moneytiles').innerHTML = plan.need == null ? '' : [
     tile(money$(M.fundsAt(plan.planIntake), c), [L(`Savings by ${ym(plan.planIntake)}`, `${ym(plan.planIntake)}时的存款`), L(`${fmt(M.worked(plan.planIntake))} months of work`, `工作 ${fmt(M.worked(plan.planIntake))} 个月`)], gap > 0 ? 'warn' : 'ok'),
@@ -1905,6 +1907,7 @@ $('share').addEventListener('click', async () => {
 // picking a direction, from the picker, the bar that stays on top, a programme card or a folded direction
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dir]');
+  const v = e.target.closest('[data-tied]'); if (v && R) { setTied(v.dataset.tied === '1'); return; }
   if (b) pickDir(b.dataset.dir, b.closest('#dirbar') ? '#dirbar' : b.closest('#dirpick') ? '#dirpick' : b.closest('#internbody') ? '#internbody' : '#dirlist');
 });
 // marks on jobs, opening a job's page, goals

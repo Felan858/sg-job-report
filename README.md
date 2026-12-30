@@ -13,7 +13,7 @@ Earlier versions are in the history: about 290 master's programmes at six univer
 ## The main page
 
 1. **FTA and DA side by side**: what you study, the core courses, how much programming, the work each leads to, the internships and jobs open to you today, how many adverts on the whole market ask for a year or less, what they pay, and SMU's own figures. One is marked as suggested, with the reason. Click either and everything below follows. The choice is remembered, goes into the link you can copy, and is shared with the CV page.
-2. **Your plan**, step by step and dated from your own details: what to learn before and while you work, when to apply, a part-time internship in the first term, the full-time one for credit in the second, then the last courses and the job search. Below it: why not to pay for an internship and what to do instead, with sources.
+2. **Your plan**, step by step and dated from your own details: what to learn before and while you work, when to apply, a part-time internship in the first term, the full-time one for credit in the second, then the last courses and the job search. If you earn in Hong Kong dollars, two buttons say whether your visa is tied to your employer. If it is, the plan leaves out changing firms and side jobs, and has a step for the time after the first contract (24 months at most for imported workers). Below the plan: why not to pay for an internship and what to do instead, with sources.
 3. **What SMU asks for**, each requirement next to what you have.
 4. **Courses**: the 15 credits of each track, term by term, with what every course teaches, and the electives you could swap in.
 5. **Internships**: the rules, what works for part-time, the two rounds for the full-time one with the months to apply, who takes interns for half a year every year (dates, work pass, source), how others got in, and what is open today.
@@ -75,7 +75,7 @@ The people, companies and payments in `three-way/`, `practice-bank/` and the wor
 | What kind of work each advert is about, daily figures per track, what starters' ads ask for (orders the skills on the CV) | The site's own classifier, trained on 3,409 adverts labelled by hand (`lib/work.mjs`, `lib/work-ads.json`, `lib/skills.mjs`) → `data/learn.json`, `data/work-new.json` | Trained from scratch at every run |
 | Internships on the government portal and on the career sites above: length, pay, part-time or for credit when the advert says so | `lib/mcf.mjs`, `lib/firms.mjs`, `scripts/refresh.mjs` → `data/interns.json` | Every scan |
 | The banks' yearly internships: dates, length, work pass | The banks' own pages and guides that quote them (`lib/banks.mjs`, a link to the source in every row) | By hand, last on 30 December 2026 |
-| MITB's courses and credits, entry requirements, internship rules, kinds of work, paid internships | SMU's course book 2026 and programme page, the Manpower Ministry, news reports (`lib/mitb.mjs`, sources at the top of the file) | By hand, last on 30 December 2026. The self-check adds up the 15 credits |
+| MITB's courses and credits, entry requirements, internship rules, kinds of work, paid internships | SMU's course book 2026 and programme page, the Manpower Ministry, news reports; for people working in Hong Kong, its Immigration Department (`lib/mitb.mjs`, sources in the file) | By hand, last on 30 December 2026. The self-check adds up the 15 credits |
 | The 12- and 16-month study plans of MITB | SMU's pages (`src/prep/prepare.js`) | By hand, last on 27 December 2026 |
 | MITB's application periods and requirements | Its official page (`scripts/watch.mjs`) → `data/watch.json` | Once a week, inside the same daily job |
 
@@ -183,7 +183,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 ## 主页
 
 1. **FTA 和 DA 并排对比**：学什么、主课、要写多少代码、毕业做什么、今天你能投的实习和正职、整个市场只要 0–1 年经验的广告有多少、给多少钱、SMU 官方数字。标出推荐哪个、为什么。点一下，下面全部跟着换。选择会记住，也会带进复制的链接，并且和简历页同步。
-2. **你的规划**：一步一步，日期按你填的情况算。读之前和上班时学什么、几月申请、第一学期兼职实习、第二学期算学分的全职实习、最后修完课找工作。下面讲清楚为什么不要付费实习、换成做什么，都有出处。
+2. **你的规划**：一步一步，日期按你填的情况算。读之前和上班时学什么、几月申请、第一学期兼职实习、第二学期算学分的全职实习、最后修完课找工作。收入填港币的人会多两个按钮，选签证是不是绑在公司：绑着的，规划里就没有换公司和兼职，并且多一步，讲第一份合同（输入劳工最长 24 个月）做完以后怎么走。再下面讲清楚为什么不要付费实习、换成做什么，都有出处。
 3. **学校的要求**：每一条旁边写着你有没有。
 4. **课程**：两个方向各 15 个学分，一个学期一个学期排好，每门课学什么都写了，还有能换的选修课。
 5. **实习**：规则、兼职怎么找、全职的两批各是几月投、每年固定招半年实习的有哪些（时间、准证、出处）、别人是怎么进去的、今天开着的有哪些。
@@ -245,7 +245,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 | 每条广告到底是什么工作、每个方向每天的数字、新手职位要什么（决定简历上技能的先后） | 网站自己的分类程序，用 3,409 条手工标过的广告训练（`lib/work.mjs`、`lib/work-ads.json`、`lib/skills.mjs`）→ `data/learn.json`、`data/work-new.json` | 每次运行从头训练 |
 | 政府招聘网和上面那些公司官网的实习：多久、多少钱，广告写明可以兼职或算学分的会标出来 | `lib/mcf.mjs`、`lib/firms.mjs`、`scripts/refresh.mjs` → `data/interns.json` | 每次扫描 |
 | 银行每年固定招的实习：时间、多久、准证 | 银行自己的网页，和引用它们的指南（`lib/banks.mjs`，每一行都有出处链接） | 手动，上次是 2026 年 12 月 30 日 |
-| MITB 的课程和学分、申请要求、实习规则、工作种类、付费实习 | SMU 2026 年课程手册和官网、人力部、新闻报道（`lib/mitb.mjs`，出处写在文件最上面） | 手动，上次是 2026 年 12 月 30 日。自检会核对是不是 15 个学分 |
+| MITB 的课程和学分、申请要求、实习规则、工作种类、付费实习 | SMU 2026 年课程手册和官网、人力部、新闻报道；在香港上班的人另看香港入境处（`lib/mitb.mjs`，出处写在文件里） | 手动，上次是 2026 年 12 月 30 日。自检会核对是不是 15 个学分 |
 | MITB 12 个月和 16 个月的安排 | SMU 的网页（`src/prep/prepare.js`） | 手动，上次是 2026 年 12 月 27 日 |
 | MITB 的申请期和材料要求 | 它的官网（`scripts/watch.mjs`）→ `data/watch.json` | 每周一次，在同一个每日任务里 |
 
