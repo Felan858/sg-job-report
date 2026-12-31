@@ -14,6 +14,7 @@ import {salesOut, salesTitle} from '../lib/sales.mjs';
 import {dupesOut} from '../lib/dedupe.mjs';
 import {VKEY, skillsIn} from '../lib/skills.mjs';
 import {FTA_KINDS, exam, learnMore, noIntern, train} from '../lib/work.mjs';
+import {DUTIES} from '../lib/duties.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -106,7 +107,7 @@ async function refreshOther(prev) {
     if (b.sources.filter((x) => x.n >= 0).length > b.sources.length / 2) boardInterns = b.interns;   // most sites answered
     // an advert that could not be read this time keeps what was read from it before
     const seen = new Map(((prev && prev.jobs) || []).filter((j) => 'fl' in j).map((j) => [j.id, j]));
-    for (const j of b.jobs) if (!('fl' in j) && seen.has(j.id)) { const o = seen.get(j.id); j.x = o.x; j.fl = o.fl; j.lg = o.lg; j.sk = o.sk; j.wk = o.wk; }
+    for (const j of b.jobs) if (!('fl' in j) && seen.has(j.id)) { const o = seen.get(j.id); j.x = o.x; j.fl = o.fl; j.lg = o.lg; j.sk = o.sk; j.wk = o.wk; if (o.du) j.du = o.du; }
     const read = b.jobs.filter((j) => 'fl' in j), n = (bit) => read.filter((j) => j.fl & bit).length;
     console.log(`career-site adverts read: ${read.length} of ${b.jobs.length}; years given ${read.filter((j) => j.x != null).length}, citizens/PRs only ${n(F.LOCAL)}, no sponsorship ${n(F.NOSPONSOR)}, sponsorship offered ${n(F.PASSOK)}`);
     const az = await fetchAdzuna(process.env.ADZUNA_APP_ID, process.env.ADZUNA_APP_KEY).catch(() => null);
@@ -194,7 +195,8 @@ function learnToday(market, sites, prev) {
   }
   if (more) write('work-new.json', more);
   const site = ((sites && sites.jobs) || []).filter((j) => j.sk), tagSkills = new Map(), ofTag = (t) => { let v = tagSkills.get(t); if (!v) tagSkills.set(t, v = skillsIn(t).map((i) => VKEY[i])); return v; };
-  const rows = [...[...market.values()].map((r) => ({r, s: 'm', wk: r.wk || [], x: r.exp, v: r.sv || [...new Set(r.skills.flatMap(ofTag))]})), ...site.map((j) => ({j, s: 'c', wk: j.wk || [], x: j.x, v: j.sk.map((i) => VKEY[i])}))];
+  const isDuty = (k) => k.startsWith('d:');   // kept next to the skills an advert asks for; the bare 'd:' says it was read for them
+  const rows = [...[...market.values()].map((r) => ({r, s: 'm', wk: r.wk || [], x: r.exp, v: r.sv ? r.sv.filter((k) => !isDuty(k)) : [...new Set(r.skills.flatMap(ofTag))], du: r.sv && r.sv.includes('d:') ? r.sv.filter(isDuty) : null})), ...site.map((j) => ({j, s: 'c', wk: j.wk || [], x: j.x, v: j.sk.map((i) => VKEY[i]), du: j.du || null}))];
   const day = {d: today}, t = dayNum(today), tops = {}, need = {}, kinds = {}, share = (list) => { const n = {}; for (const x of list) for (const k of x.v) n[k] = (n[k] || 0) + 1; for (const k in n) n[k] /= list.length; return n; };
   const all = share(rows.filter((x) => x.s === 'm'));
   // the skills FTA adverts ask for, and those of each kind of work: how many percent of the adverts for people starting out (two years
@@ -205,7 +207,12 @@ function learnToday(market, sites, prev) {
     for (const key of VKEY) { const v = old ? 0.8 * (old[key] || 0) + 20 * (now[key] || 0) : 100 * (now[key] || 0); if (v >= 1) s[key] = Math.round(v * 10) / 10; }
     return {n: young.length, s};
   };
-  for (const k of FTA_KINDS) { const l = rows.filter((x) => x.wk.some(([w]) => w === k)); kinds[k] = [l.filter((x) => x.s === 'm').length, l.filter((x) => x.s === 'c').length]; need[k] = needOf(k, l); }
+  // what people do in each kind of work: how many percent of the same adverts name each duty (lib/duties.mjs). Smoothed like the skills
+  const did = (prev && prev.v === 3 && prev.does) || {}, does = {}, doesOf = (k, list) => {
+    const l = list.filter((x) => x.du && (x.x == null || x.x <= 2)), old = did[k] && did[k].s; if (l.length < 10) return did[k] || null;
+    return {n: l.length, s: Object.fromEntries(DUTIES[k].map(([key]) => { const now = 100 * l.filter((x) => x.du.includes('d:' + key)).length / l.length, was = old && old[key]; return [key, Math.round(10 * (was == null ? now : 0.8 * was + 0.2 * now)) / 10]; }))};
+  };
+  for (const k of FTA_KINDS) { const l = rows.filter((x) => x.wk.some(([w]) => w === k)), a = doesOf(k, l); kinds[k] = [l.filter((x) => x.s === 'm').length, l.filter((x) => x.s === 'c').length]; need[k] = needOf(k, l); if (a) does[k] = a; }
   const mine = rows.filter((x) => x.wk.some(([w]) => isFta(w))), m = mine.filter((x) => x.s === 'm').map((x) => x.r), mids = m.map((r) => (r.mn + r.mx) / 2).sort((a, b) => a - b);
   let g = 0;
   for (const r of m) if (!(r.flags & (F.LOCAL | F.NOSPONSOR)) && (r.mn + r.mx) / 2 >= 4000 && (r.exp == null || r.exp <= 1)) g += (r.flags & F.LOCALISH ? 0.5 : 1) / (1 + (r.apps || 0) / Math.max(7, t - r.posted));
@@ -213,8 +220,9 @@ function learnToday(market, sites, prev) {
   // the skills that set FTA work apart from all other adverts
   tops.fta = Object.entries(share(mine)).map(([key, a]) => [key, a, all[key] || 0]).filter(([, a, b]) => a >= 0.06 && a >= 1.5 * b).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2])).slice(0, 14).map(([key, a, b]) => [key, Math.round(a * 100), Math.round(b * 100)]);
   need.fta = needOf('fta', mine);
+  for (const k in does) console.log(`${k}: duties named (${does[k].n} ads for starters): ${Object.entries(does[k].s).map((x) => x.join(' ')).join(', ')}`);
   for (const d of ['fta', ...FTA_KINDS]) console.log(`${d}: ${JSON.stringify(d === 'fta' ? day.fta : kinds[d])}; asked for (${need[d].n} ads for starters): ${Object.entries(need[d].s).sort((x, y) => y[1] - x[1]).slice(0, 25).map((x) => x.join(' ')).join(', ')}`);
   if (process.env.SHOW_LEARNED) for (const x of mine) console.log(`  ${x.wk.map((w) => w.join(' ')).join(', ')} | ${(x.r || x.j).title.slice(0, 80)} | ${(x.r || x.j).co}`);
   const hist = [...((prev && prev.v === 3 && prev.hist) || []).filter((x) => x.d !== today), day].slice(-200);
-  return {v: 3, date: today, read: LABELS.read, n: LABELS.rows.length, more: extra.length, exam: test, kinds, tops, need, hist};
+  return {v: 3, date: today, read: LABELS.read, n: LABELS.rows.length, more: extra.length, exam: test, kinds, tops, need, does, hist};
 }

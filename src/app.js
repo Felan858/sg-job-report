@@ -49,7 +49,7 @@ const T = {
   share: ['Copy a link with my answers', '复制带我信息的链接'], reset: ['Reset to the example', '恢复示例'],
  jobListH: ['Job list (your situation today)', '职位清单（按你现在的条件）'],
   visaH: ['Work pass: can you get one?', '能不能办下工作准证'],
-  planH: ['Your plan', '你的规划'], applyH: ['What SMU asks for', '申请要求'], coursesH: ['Courses, term by term', '课程：一个学期一个学期'],
+  planH: ['Your plan', '你的规划'], applyH: ['What SMU asks for', '申请要求'], coursesH: ['Courses', '课程：每门学什么'],
   notesH: ['Sources and how the numbers are worked out', '数据来源和计算方法'],
  open: ['Open', '打开'],
 };
@@ -146,7 +146,7 @@ let S = null, J = null, MK = null, FX = null, OTHER = null, LEARN = null, INTERN
 let JOBS = [], SKN = [], SKFREQ = [];
 const CAT = new Map();
 let R = null;
-const ui = {open: new Set(), siteN: new Map(), grp: ''};
+const ui = {open: new Set(), siteN: new Map(), grp: '', wk: '', role: 'kyc'};
 const FL = {LOCAL: 1, LOCALISH: 2, PASSOK: 4, NOSPONSOR: 8, PERM: 16, CONTRACT: 32, FRESH: 64, AGENCY: 128, HIDDENCO: 256, SALES: 512, LTVPOK: 1024, CONTACT: 2048};
 // an agency's ad that says in its title that the client is a public body: treated the same way
 const GOV_T = /\*\s*gov\w*\s*\*|\bgov(?:t|tech)?\b(?!-)|\bgovernment (?:agency|agencies|sector|bod(?:y|ies)|projects?|clients?|contract|dept|department|ministry|statutory)|\bministry\b|\bstat(?:utory)?\.? ?boards?\b|\bpublic sector\b(?! (?:sales|account|business|solutions?))|\bcivil service\b/i;
@@ -1234,13 +1234,13 @@ function jobRow(r, like) {
   if (like >= 0.35 && markOf(r.id) !== 1) tags.push(`<span class="tag t-ok">${L('like the ones you marked', '像你标了合适的')}</span>`);
   return `<tr><td><span class="tag ${k[0]}">${esc(L(k[1], k[2]))}</span> <span class="jt">${esc(r.t)}</span><br><span class="small mute">${esc([r.co, grpName(r.g), r.w !== 'grad' ? roleName(r.w) : '', r.staff ? L(`about ${fmt(r.staff)} people`, `约 ${fmt(r.staff)} 人`) : ''].filter(Boolean).join(' · '))}</span>${tags.length ? '<br>' + tags.join(' ') : ''}${askTxt(r.v)}</td><td class="n">${payTxt(r)}${r.ep ? `<br><span class="tag t-ok">${L('enough for an EP', '够办 EP')}</span>` : ''}</td><td class="n">${r.x == null ? '—' : r.x === 0 ? L('none', '不要求') : L(`${r.x}+ yr`, `${r.x} 年以上`)}</td><td class="small nw">${esc(agoMs(r.at))}</td><td>${applyLinks(r)}${fbBtns(r.id)}</td></tr>`;
 }
-function jobTable(d, all) {
+function jobTable(d, all, part) {
   const on = chosenGrp(all.rows.filter((r) => SITE_OK.includes(r.k))), kr = {fit: 0, stretch: 1, half: 1, ltvp: 1, check: 2, lang: 3, more: 3, old: 4}, mine = all.rows.filter((r) => !on || r.g === on), rows = mine.filter((r) => markOf(r.id) !== -1), gone = mine.filter((r) => markOf(r.id) === -1);
   // banks and financial firms first, then other industries; your marks move a job up or down, by up to a little more than one step
   const like = new Map(rows.map((r) => [r.id, tasteOf(featsOf(r.t, r.co, r.trk, r.v))])), at = (r) => kr[r.k] + (r.g === 'other' ? 0.6 : 0) - Math.max(-1.2, Math.min(1.2, 1.6 * like.get(r.id))) - (markOf(r.id) === 1 ? 1.5 : 0);
   rows.sort((x, y) => (Math.abs(at(x) - at(y)) > 0.05 ? at(x) - at(y) : 0) || KIND_ORDER.indexOf(x.w) - KIND_ORDER.indexOf(y.w) || (R.cit ? 0 : (x.fl & FL.LOCALISH) - (y.fl & FL.LOCALISH)) || (y.lg.some(zhU) - x.lg.some(zhU)) || (y.at || 0) - (x.at || 0));
   const near = rows.filter((r) => SITE_OK.includes(r.k)), far = rows.filter((r) => !SITE_OK.includes(r.k)), lf = all.left;
-  const left = on ? [] : [lf.local ? L(`${fmt(lf.local)} for citizens/PRs only or without visa sponsorship`, `${fmt(lf.local)} 个写明只招本地人或不办准证`) : '', lf.exp ? L(`${fmt(lf.exp)} asking for much more experience`, `${fmt(lf.exp)} 个要很多年经验`) : '', lf.low ? L(`${fmt(lf.low)} paying too little for a pass`, `${fmt(lf.low)} 个工资不够办准证`) : '', lf.bg ? L(`${fmt(lf.bg)} needing another degree`, `${fmt(lf.bg)} 个要别的专业`) : ''].filter(Boolean);
+  const left = on || part ? [] : [lf.local ? L(`${fmt(lf.local)} for citizens/PRs only or without visa sponsorship`, `${fmt(lf.local)} 个写明只招本地人或不办准证`) : '', lf.exp ? L(`${fmt(lf.exp)} asking for much more experience`, `${fmt(lf.exp)} 个要很多年经验`) : '', lf.low ? L(`${fmt(lf.low)} paying too little for a pass`, `${fmt(lf.low)} 个工资不够办准证`) : '', lf.bg ? L(`${fmt(lf.bg)} needing another degree`, `${fmt(lf.bg)} 个要别的专业`) : ''].filter(Boolean);
   const table = (l, key, n0) => { const n = ui.siteN.get(key) || n0; return `<div class="scroll"><table class="stack"><thead><tr><th>${L('Job', '职位')}</th><th class="n">${L('Pay a month', '月薪')}</th><th class="n">${L('Experience asked', '要求经验')}</th><th>${L('Posted', '发布')}</th><th>${L('Where to apply', '去哪投')}</th></tr></thead><tbody>${l.slice(0, n).map((r) => jobRow(r, like.get(r.id))).join('')}</tbody></table></div>` + (l.length > n ? `<button class="more" type="button" data-moresite="${esc(key)}">${esc(L(`Show more (${fmt(l.length - n)} left)`, `再显示一些（还有 ${fmt(l.length - n)} 个）`))}</button>` : ''); };
   const fold = (key, title, l, n0) => (l.length ? `<details class="mk" data-mk="${key}"${ui.open.has('mk:' + key) ? ' open' : ''}><summary>${esc(title)}</summary>${table(l, key + ':' + d.tg.key, n0)}</details>` : '');
   const tip = near.length ? markTip() + `<p class="small mute">${L('Skills: <span class="have">green ✓</span> you have, black the courses teach, <span class="need">red</span> learn yourself.', '"要会"里：<span class="have">绿的 ✓</span> 你已经会，黑的课上会教，<span class="need">红的</span>要自己补。')}</p>` : `<p class="small mute">${esc(L('None today. Use the searches below.', '今天没有合适的，用下面的搜索。'))}</p>`;
@@ -1260,43 +1260,6 @@ function firmList() {
 // where else to look for a job that is advertised on MyCareersFuture, for people who can't press Apply there
 const qTitle = (t0) => String(t0 || '').replace(/\(.*?\)|\[.*?\]|【.*?】/g, ' ').split(/\s[-–|:]\s|\s\/\s|\|/)[0].replace(/[^\w\s&+#.-]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 6).join(' ');
 //@@ mitb.js goes here
-
-// ---------- render: skills ----------
-function skillStats(key) {
-  const scS = {citizen: R.cit, ltvp: R.ltvp};
-  const idx = (key === 'all' ? [...R.P0.pool.keys()] : R.P0.per.get(key) || []).filter((i) => !closedTo(JOBS[i], scS));
-  const sk = new Map(), ce = new Map(), la = new Map();
-  for (const i of idx) { const j = JOBS[i]; for (const s of j.sk) sk.set(s, (sk.get(s) || 0) + 1); for (const c of j.certs) ce.set(c, (ce.get(c) || 0) + 1); for (const l of j.langs) la.set(l, (la.get(l) || 0) + 1); }
-  return {n: idx.length, sk: [...sk].sort((a, b) => b[1] - a[1]), ce: [...ce].sort((a, b) => b[1] - a[1]), la: [...la].sort((a, b) => b[1] - a[1])};
-}
-// The same skills counted in both kinds of ad for one direction: the share of portal ads (from the employer's tags) and of
-// company-site adverts (from their text) that ask for each; averaged when there are enough of both.
-function vocStats(d) {
-  const scS = {citizen: R.cit, ltvp: R.ltvp}, m = new Map(), c = new Map(), up = (map, v) => { for (const i of v) map.set(i, (map.get(i) || 0) + 1); };
-  const idx = d.idx.filter((i) => !closedTo(JOBS[i], scS)), site = (R.other || []).filter((j) => j.keys.includes(d.tg.key) && j.k.after !== 'local' && j.v.length);
-  for (const i of idx) up(m, vocOf(JOBS[i]));
-  for (const j of site) up(c, j.v);
-  const both = site.length >= 8 && idx.length >= 8, sh = (i) => { const a = (m.get(i) || 0) / Math.max(1, idx.length), b = (c.get(i) || 0) / Math.max(1, site.length); return both ? (a + b) / 2 : idx.length >= 8 ? a : b; };
-  return {nm: idx.length, nc: site.length, list: [...new Set([...m.keys(), ...c.keys()])].map((i) => [SKILLS.VKEY[i], sh(i)]).sort((a, b) => b[1] - a[1])};
-}
-// what to learn for a MITB track: what its ads ask for, split into what you know, what the track's courses teach and the rest
-function trackSkills(d) {
-  const k = d.tg.id, have = R.have || (R.have = haveSkills()), teach = new Set(SKILLS.TEACH), st = vocStats(d), base = new Map(((LEARN && LEARN.tops && LEARN.tops[k]) || []).map((x) => [x[0], x[2] / 100]));
-  // the skills that set FTA adverts apart from all others (worked out every day), and what you already have
-  const ok = (key, w) => !SOFT.has(key) && (base.size ? base.has(key) || (have.has(key) && w >= 0.1) : w >= 0.06);
-  const list = st.list.filter(([key, w]) => w >= 0.03 && ok(key, w)).map(([key, w]) => ({key, w, sets: base.has(key), kind: have.has(key) ? 'have' : teach.has(key) ? 'teach' : 'self'}));
-  return {...st, list, gaps: list.filter((x) => x.kind !== 'have' && x.w >= 0.08).sort((a, b) => (b.w * (b.sets ? 1.5 : 1)) - (a.w * (a.sets ? 1.5 : 1)))};
-}
-function renderSkills() {
-  const d = R.focus, x = trackSkills(d), st = skillStats(d.tg.key), {u} = R, chip = {have: `<span class="have">${L('have', '已会')}</span>`, teach: `<span class="tag t-mute">${L('taught', '课上教')}</span>`, self: `<span class="need">${L('learn it yourself', '要自己补')}</span>`};
-  $('skills-h').textContent = L('What employers ask for', '要会什么');
-  $('skills-lead').textContent = L(`The share of today's adverts that ask for each skill (${fmt(x.nm)} on the market, ${fmt(x.nc)} on company sites), read from the advert's text.`, `今天的广告里，要每样技能的占多少（市场广告 ${fmt(x.nm)} 个，公司官网 ${fmt(x.nc)} 个），是读广告正文数出来的。`);
-  const row = (name, share, mark) => `<div class="skr"><span>${esc(name)} ${mark}</span><div class="bar"><i style="width:${Math.round(share * 100)}%"></i></div><span class="small n">${Math.round(share * 100)}%</span></div>`;
-  const certs = st.ce.slice(0, 6).filter(([, c]) => c / Math.max(1, st.n) >= 0.01), langs = st.la.slice(0, 4).filter(([, c]) => c / Math.max(1, st.n) >= 0.01);
-  $('skillbody').innerHTML = x.list.length ? `<div class="sk"><div><h3>${L('Skills', '技能')}</h3>${x.list.slice(0, 14).map((r) => row(skName(r.key), r.w, chip[r.kind])).join('')}</div>
-    <div><h3>${L('Certificates mentioned', '提到的证书')}</h3>${certs.map(([c, n]) => row(certName(c), n / st.n, u.certs.has(c) ? chip.have : '')).join('') || `<p class="mute small">${L('Few jobs here mention certificates.', '很少提到证书。')}</p>`}
-    <h3>${L('Languages asked for', '要求的语言')}</h3>${langs.map(([l, n]) => row(langName(l), n / st.n, u.langs.has(l) ? chip.have : '')).join('') || `<p class="mute small">${L('No other language asked for beyond English.', '除英语外没有特别要求其他语言。')}</p>`}</div></div>` : `<p class="mute">${L('No open jobs today.', '今天没有开放职位。')}</p>`;
-}
 
 // ---------- render: visa ----------
 function renderVisa() {
@@ -1468,7 +1431,7 @@ function renderMoney() {
       <polyline points="${pts.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="3"/>
       ${years.map(([i, yr]) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${yr}</text>`).join('')}
       <text x="${Lp - 6}" y="${y(maxV) + 4}" text-anchor="end">${esc(symCur(c) + fmt(maxV / 1000) + 'k')}</text><text x="${Lp - 6}" y="${y(0) + 4}" text-anchor="end">0</text>
-      ${ip >= 0 && ip <= n ? `<line x1="${x(ip)}" x2="${x(ip)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${x(ip) - 5}" y="${Tp + 14}" text-anchor="end">${L('Plan', '计划入学')}</text>` : ''}
+      ${ip >= 0 && ip <= n ? `<line x1="${x(ip)}" x2="${x(ip)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${x(ip) - 5}" y="${H - Bp - 8}" text-anchor="end">${L('Plan', '计划入学')}</text>` : ''}
       ${ie != null && ie !== ip && ie <= n ? `<line x1="${x(ie)}" x2="${x(ie)}" y1="${Tp}" y2="${H - Bp}" stroke="var(--teal)" stroke-dasharray="2 3"/><text x="${x(ie) + 4}" y="${Tp + 24}" style="fill:var(--teal)">${L('Enough', '钱够')}</text>` : ''}`;
   };
   draw();
@@ -1563,7 +1526,7 @@ function formSum() { const {p} = R, y = (p.exprel || 0) + (p.expother || 0) + (p
 function render() {
   if (!S || !J) return;
   compute();
-  renderAdm(); saveCtx(R.progs); renderPick(); renderSummary(); renderPlan(); renderApply(); renderCourses(); renderInterns(); renderJobs(); renderSkills(); renderVisa(); renderMoney(); palSync(); renderNotes(); formSum();
+  renderAdm(); saveCtx(R.progs); renderPick(); renderSummary(); renderWork(); renderCourses(); renderPlan(); renderInterns(); renderJobs(); renderApply(); renderVisa(); renderMoney(); palSync(); renderNotes(); formSum();
 }
 
 // ---------- the owner's own companion page follows the money figures ----------
@@ -1883,6 +1846,11 @@ document.addEventListener('click', (e) => {
 // the bar with the parts of the page appears once the summary is out of view
 if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver((es) => { const x = es[es.length - 1]; $('dirbar').classList.toggle('on', !x.isIntersecting && x.boundingClientRect.top < 0); }).observe($('dirpick'));
 $('rep').addEventListener('click', (e) => {
+  // one of the three kinds of work: its own part, and from there the jobs of that kind
+  const rb = e.target.closest('[data-role]'), sb = e.target.closest('[data-seek]'), wb = e.target.closest('[data-wk]');
+  if (rb) { ui.role = rb.dataset.role; if (rb.tagName === 'A') renderWork(); else holdPlace(renderWork, `.kind[data-role="${ui.role}"]`); const f = document.querySelector(`.kind[data-role="${ui.role}"]`); if (f && rb.tagName !== 'A') f.focus({preventScroll: true}); return; }
+  if (sb) { ui.wk = sb.dataset.seek; ui.grp = ''; ui.siteN.clear(); renderJobs(); $('s-jobs').scrollIntoView({block: 'start'}); return; }
+  if (wb) { ui.wk = ui.wk === wb.dataset.wk ? '' : wb.dataset.wk; ui.siteN.clear(); holdPlace(renderJobs); return; }
   const gb = e.target.closest('[data-grp]');
   if (gb) { ui.grp = ui.grp === gb.dataset.grp ? '' : gb.dataset.grp; ui.siteN.clear(); holdPlace(renderJobs); return; }
   const b = e.target.closest('[data-moresite]');

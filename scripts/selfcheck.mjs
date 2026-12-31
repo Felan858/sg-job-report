@@ -53,7 +53,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
 
 // the parts of the main page
-const PARTS = ['s-money', 's-plan', 's-apply', 's-courses', 's-intern', 's-jobs', 's-skills'];
+const PARTS = ['s-work', 's-courses', 's-money', 's-plan', 's-intern', 's-jobs', 's-apply'];
 // what is on the page now
 const LOOK = (parts) => {
   const T = (q) => { const e = document.querySelector(q); return e && !e.hidden ? e.innerText : ''; }, first = (e, q) => { const x = e.querySelector(q); return x ? x.textContent : ''; };
@@ -151,6 +151,20 @@ async function person({who, lang, w, show, quick, p, ans}) {
       await page.evaluate(() => document.querySelector('#dirlist [data-grp=""]').click()); await page.waitForTimeout(150);
     }
     if (names(await look()) !== names(all)) bad(`${who}: "all" does not bring the whole list back`);
+  }
+  // the three kinds of work: each shows its own duties, skills, courses and questions, and leads to its own jobs
+  {
+    const seen = new Set(), n0 = (await look()).jobs.filter((r) => r.fold !== 'far').length;
+    for (const k of ['ops', 'risk', 'kyc']) {
+      await page.evaluate((x) => document.querySelector(`.kind[data-role="${x}"]`).click(), k); await page.waitForTimeout(120);
+      const x = await page.evaluate(() => { const l = [...document.querySelectorAll('.kindp .sk > div')]; return {on: document.querySelectorAll('.kind[aria-pressed="true"]').length, text: document.querySelector('.kindp').innerText, does: l[0].querySelectorAll('.skr, li').length, skills: l[1].querySelectorAll('.skr').length, how: [...l[1].querySelectorAll('.skr')].filter((y) => !y.lastElementChild.textContent.trim()).length, asks: document.querySelectorAll('.ask3 details').length, zero: [...l[0].querySelectorAll('.n')].filter((y) => y.textContent === '0%').length, wide: document.documentElement.scrollWidth - innerWidth}; });
+      if (x.on !== 1 || seen.has(x.text) || x.does < 8 || x.skills < 5 || x.how || x.asks !== 3 || x.zero > 3) bad(`${who}: the part about ${k} is incomplete (${x.does} duties, ${x.zero} of them never named, ${x.skills} skills, ${x.how} without a way to learn it, ${x.asks} questions)`);
+      seen.add(x.text); badText(`${who}, ${k}`, x.text); if (x.wide > 1) bad(`${who}, ${k}: ${x.wide}px wider than the screen`);
+      if (await page.evaluate(() => { const b = document.querySelector('[data-seek]'); if (b) b.click(); return !!b; })) {
+        await page.waitForTimeout(150); const n = (await look()).jobs.filter((r) => r.fold !== 'far').length; if (!n || n > n0) bad(`${who}: "see these jobs" for ${k} shows ${n} of ${n0}`);
+        await page.evaluate(() => document.querySelector('#dirlist [data-wk=""]').click()); await page.waitForTimeout(100);
+      }
+    }
   }
   // the money: the rows add up to the total, a figure typed in changes it at once, and it is still there after a reload
   {

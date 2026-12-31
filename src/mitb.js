@@ -39,7 +39,7 @@ function renderPick() {
     [L('What you study', '学什么'), esc(L(...tk.gist))],
     [L('Four core courses', '4 门主课'), tk.core.map((x) => esc(x)).join('<br>')],
     [L('Programming', '写代码'), esc(L('A little. One of the four core courses needs Python first; the shared courses teach it from the start.', '要会一点。4 门主课里只有 1 门要先会 Python，共同课会从零教。'))],
-    [L('Work it leads to', '毕业做什么'), MITBX.ROLES.map((r) => esc(L(r.en, r.zh))).join('<br>')],
+    [L('Work it leads to', '毕业做什么'), MITBX.ROLES.map((r) => `<a href="#s-work" data-role="${r.k}">${esc(L(r.en, r.zh))}</a>`).join('<br>')],
     [L('Whole market: adverts that ask for a year or less', '整个市场：只要 0–1 年经验的广告'), `<b>${fmt(s.low)}</b> <span class="small mute">${esc(L(`${fmt(s.own)} posted by the employer itself, the rest by agencies`, `${fmt(s.own)} 个是公司自己招的，其余是中介`))}</span>`],
     [L('Pay in those adverts, a month', '这些广告的月薪'), `<b>${payRange(s, 'pay1')}</b> <span class="small mute">${esc(L(`${payRange(s, 'pay3')} with two or three years`, `有 2–3 年经验：${payRange(s, 'pay3')}`))}</span>`],
     ...(R.plan.need == null ? [] : [[L('What it costs altogether', '读完一共要'), `<b>${money$(R.plan.need, P.cur)}</b> <span class="small mute">${esc((() => { const h = R.M.fundsAt(R.plan.planIntake), g = R.plan.need - h; return g > 0 ? L(`tuition, living and everything else; ${money$(g, P.cur)} still missing by ${ym(R.plan.planIntake)}`, `学费、生活费都在里面；到 ${ym(R.plan.planIntake)}还差 ${money$(g, P.cur)}`) : L('tuition, living and everything else; you will have it in time', '学费、生活费都在里面；到时候够'); })())}</span> <a href="#s-money">${esc(L('Change it', '改数字'))}</a>`]]),
@@ -51,7 +51,7 @@ function renderPick() {
   $('dirbar').innerHTML = `<div class="in">${TOC().map(([id, tx]) => `<a class="tocl" href="#${id}">${esc(tx)}</a>`).join('')}</div>`;
   $('toc').innerHTML = TOC().map(([id, tx]) => `<a class="chip" href="#${id}">${esc(tx)}</a>`).join('');
 }
-const TOC = () => [['s-money', L('Money', '多少钱')], ['s-plan', L('Plan', '规划')], ['s-apply', L('Applying', '申请')], ['s-courses', L('Courses', '课程')], ['s-intern', L('Internships', '实习')], ['s-jobs', L('Work', '工作')], ['s-skills', L('Skills', '技能')]];
+const TOC = () => [['s-work', L('The work', '三种工作')], ['s-courses', L('Courses', '课程')], ['s-money', L('Money', '多少钱')], ['s-plan', L('Plan', '规划')], ['s-intern', L('Internships', '实习')], ['s-jobs', L('Open today', '在招')], ['s-apply', L('Applying', '申请')]];
 // Keep the reader's place while the content changes: the button just pressed stays under the finger; otherwise the part being read
 function holdPlace(fn, btn) {
   const at = () => { const e = btn ? document.querySelector(btn) : top; return e ? e.getBoundingClientRect().top : null; };
@@ -68,7 +68,7 @@ function renderSummary() {
 }
 
 // ---------- the plan ----------
-const PROJ = [['Anti-money-laundering monitoring: find the laundering in 9.5 million simulated payments (SQL, Python)', '反洗钱监控：从 950 万笔模拟付款里找出洗钱（SQL、Python）'], ['A program that reconciles payments with the bank statement (Python, Excel)', '自动对账程序：付款和银行流水自动对上（Python、Excel）'], ['A credit card default model (Python)', '信用卡逾期模型（Python）']];
+const PROJ = MITBX.PROJECTS;
 // the two buttons about the visa, and the two ways on after the contract: the plan and the money follow
 function setHK(d) {
   const at = d.tied != null ? `[data-tied="${d.tied}"]` : `[data-way="${d.way}"]`;
@@ -134,7 +134,7 @@ function renderPlan() {
       `<b>${esc(L(`Apply for the full-time internship: ${span(c.fullBy)}`, `投全职实习：${span(c.fullBy)}`))}</b>${esc(L(`. This is the important one. ${banks(c.r)}. Five good applications a week, first on the school's job portal.`, `。这件最要紧。${banks(c.r)}。每周认真投 5 份，先看学校的招聘平台。`))}`]],
     [span(c.full), L('Second term: full-time internship for credit', c.aug ? '第二学期：全职实习，算学分' : '第二、三学期：全职实习，算学分'), [esc(L('Work by day, two courses in the evening. Counts for 2 of the 15 credits.', '白天上班，晚上上 2 门课。算 15 个学分里的 2 个。')), esc(L('In month four, ask whether they can keep you after graduation.', '第四个月就问：毕业后能不能留下。')), esc(L(`Nothing by ${ym(c.fullBy[1])}? Take the round ${span(c.alt)}: ${banks(c.altR)}. Apply ${span(c.altBy)}.`, `到 ${ym(c.fullBy[1])}还没有？改投 ${span(c.alt)}那一批：${banks(c.altR)}，${span(c.altBy)}投。`))]],
     [span([c.aug ? c.mid[0] : c.last[0], c.last[1]]), L('Last terms: finish the courses, apply for jobs', c.aug ? '第三、四学期：修完课，投正职' : '最后一个学期：修完课，投正职'), [esc(L('When the internship ends, go on part-time, best at the same firm: up to 16 hours a week in term.', '全职实习结束后继续兼职，最好留在同一家：学期里每周最多 16 小时。')), esc(L(`Apply for full-time jobs ${span(c.jobs)}. Banks' graduate programmes open early: those for 2027 were up in December 2026.`, `${span(c.jobs)}投正职。银行的应届生项目开得早：2027 年的，2026 年 12 月就挂出来了。`))]],
-    [ym(c.end) + L(' on', '起'), L('Graduated: a year to find the job', '毕业：有一年时间找工作'), [esc(R.cit ? L('You need no work pass.', '你不需要工作准证。') : R.ltvp ? L('You work with a Letter of Consent, no salary minimum.', '你凭同意书（LOC）上班，没有工资门槛。') : L(`A pay of S$${fmt(EP_FOLK)} or more within a year of graduating is enough for an EP. SMU graduates can stay up to a year to look for work.`, `毕业一年内找到月薪 S$${fmt(EP_FOLK)} 以上的工作就能办 EP。SMU 毕业生可以留下找工作，最长一年。`)), to('s-jobs', L('Which jobs, what they pay', '有哪些工作，多少钱'))]],
+    [ym(c.end) + L(' on', '起'), L('Graduated: a year to find the job', '毕业：有一年时间找工作'), [esc(R.cit ? L('You need no work pass.', '你不需要工作准证。') : R.ltvp ? L('You work with a Letter of Consent, no salary minimum.', '你凭同意书（LOC）上班，没有工资门槛。') : L(`A pay of S$${fmt(EP_FOLK)} or more within a year of graduating is enough for an EP. SMU graduates can stay up to a year to look for work.`, `毕业一年内找到月薪 S$${fmt(EP_FOLK)} 以上的工作就能办 EP。SMU 毕业生可以留下找工作，最长一年。`)), to('s-work', L('Which work, what it pays', '有哪些工作，多少钱'))]],
   ].filter(Boolean);
   $('plan-h').textContent = L('Your plan', '你的规划');
   $('plan-lead').textContent = L(`For a start in ${ym(it)}, 16 months. Change the dates under "Your situation" and the plan moves.`, `按 ${ym(it)}入学、读 16 个月算。在"你的情况"里改时间，规划会跟着变。`);
@@ -162,18 +162,57 @@ function renderApply() {
     <p class="small mute">${esc(L(`You choose the FTA track when you enrol. From SMU's page, read on ${MITBX.READ[0]}, and SMU admissions' own list (December 2026). An agent can hand in for you, but use your own e-mail address for the account and check every line.`, `FTA 方向是入学时选的，申请时不用另外考。来自 SMU 官网（${MITBX.READ[1]}看的）和 SMU 招生处给的清单（2026 年 12 月）。中介可以替你交，但账号用你自己的邮箱，每一行都自己核对。`))} ${lk(MITBX.SRC.page, L('SMU: MITB', 'SMU：MITB 官网'))}</p>`;
 }
 
+// ---------- the three kinds of work ----------
+const roleShort = (k) => { const r = roleOf(k); return r ? L(...r.short) : k; }, pickRole = () => (roleOf(ui.role) ? ui.role : 'kyc'), openTo = (k) => R.st.jobs.filter((x) => x.w === k);
+const barRow = (name, pct, sub = '') => `<div class="skr${sub ? ' sub' : ''}"><span>${name}</span><div class="bar"><i style="width:${Math.min(100, Math.round(pct))}%"></i></div><span class="small n">${Math.round(pct)}%</span>${sub ? `<span class="small mute">${sub}</span>` : ''}</div>`;
+/** What the day's adverts for one kind of work ask for, most asked first, and how to learn each */
+function roleSkills(k) {
+  const need = (LEARN && LEARN.need && LEARN.need[k]) || {n: 0, s: {}}, have = R.have || (R.have = haveSkills()), course = (x) => { const c = crs.get(x); return c ? `<a href="#c-${x}">${esc(c.n)}</a>` : ''; };
+  const how = (key) => { const h = MITBX.HOW[key]; if (have.has(key)) return `<span class="have">✓ ${esc(L('you have it', '你会'))}</span>`; if (!h) return esc(L('learn it on the job', '上班以后学')); const l = [];
+    if (h.c) l.push(L('course: ', '课：') + h.c.map(course).filter(Boolean).join(L(', ', '、'))); if (h.p != null) l.push(`${L('your ', '自己做：')}<a href="prep.html#s-prep">${esc(L(PROJ[h.p][2], PROJ[h.p][3]))}</a>`); if (h.x) l.push(esc(L(...h.x))); return l.join(L('; ', '；')); };
+  return {n: need.n, list: Object.entries(need.s).filter(([key, v]) => !SOFT.has(key) && v >= 8).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([key, v]) => ({key, v, how: how(key)}))};
+}
+/** Certificates and languages in the adverts for one kind of work that are open to the reader */
+function roleExtras(k) {
+  const l = JOBS.filter((j) => j.kd.includes(k) && !closedTo(j, {citizen: R.cit, ltvp: R.ltvp})), top = (f, name, has) => { const n = new Map(); for (const j of l) for (const x of j[f] || []) n.set(x, (n.get(x) || 0) + 1); return [...n].filter(([, c]) => l.length >= 10 && c / l.length >= 0.03).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x, c]) => `${name(x)} ${Math.round(100 * c / l.length)}%${has(x) ? L(' (you have it)', '（你会）') : ''}`); };
+  return {certs: top('certs', certName, (x) => R.u.certs.has(x)), langs: top('langs', langName, (x) => R.u.langs.has(x))};
+}
+function renderWork() {
+  const on = pickRole(), r = roleOf(on), s = R.st, pay = (n) => (n ? `S$${fmt(n)}` : '—'), stat = (k) => s.ks.find((x) => x.k === k), duties = DUTY.DUTIES[on], does = (LEARN && LEARN.does && LEARN.does[on]) || null, sk = roleSkills(on), ex = roleExtras(on), st = stat(on);
+  $('work-h').textContent = L('After FTA: three kinds of work', '毕业做什么：三种工作');
+  $('work-lead').textContent = L('Pick one and see what you do all day, what you have to know, what they ask in the interview and who is hiring. The site reads every advert to tell the kinds apart, because titles mislead.', '点一种，看每天做什么、要会什么、面试问什么、谁在招。网站会读完每条广告再分类，因为光看职位名称会看错。');
+  const tab = (x) => { const k = stat(x.k); return `<button type="button" class="kind" data-role="${x.k}" aria-pressed="${x.k === on}"><b>${esc(L(x.en, x.zh))}</b><span>${esc(L(`${pay(k.pay1)} a month to start`, `起步月薪 ${pay(k.pay1)}`))}</span><span>${esc(L(`${fmt(k.low)} adverts for a year or less`, `${fmt(k.low)} 个广告只要 0–1 年经验`))}</span><span>${esc(L(`${fmt(openTo(x.k).length)} open to you`, `你能投 ${fmt(openTo(x.k).length)} 个`))}</span></button>`; };
+  const cos = (l) => { const u = [...new Set(l.map((x) => x.co))]; return esc(u.slice(0, 8).join(L(', ', '、')) + (u.length > 8 ? L(` and ${u.length - 8} more`, ` 等 ${u.length} 家`) : '')); }, jobs = openTo(on), ints = s.ints.filter((x) => x.w === on);
+  const ask = r.ask.map(([q, a, src, who]) => `<details><summary>${esc(L(...q))} <span class="small mute">${esc(L(...who))}</span></summary><p>${esc(L(...a))}</p><p class="small mute">${esc(L('Source: ', '出处：'))}${src.map((x) => lk(x[2], L(x[0], x[1]))).join(' · ')}</p></details>`).join('');
+  $('workbody').innerHTML = `<div class="kinds" role="group" aria-label="${esc(L('Kind of work', '哪种工作'))}">${MITBX.ROLES.map(tab).join('')}</div>
+    <div class="kindp"><p class="say">${esc(L(...r.say))}</p><p class="small mute">${esc(L('Titles: ', '职位名：'))}${esc(r.names)}</p>
+    <div class="sk"><div><h3>${esc(L('What you do', '每天做什么'))}</h3>${does ? `<p class="small mute">${esc(L(`Share of ${fmt(does.n)} adverts for people starting out that name it.`, `今天 ${fmt(does.n)} 个招新手的广告里，写到这件事的占多少。`))}</p>` : ''}${does ? duties.map((d) => barRow(esc(L(d[1], d[2])), does.s[d[0]] || 0)).join('') : `<ul>${duties.map((d) => `<li>${esc(L(d[1], d[2]))}</li>`).join('')}</ul>`}</div>
+      <div><h3>${esc(L('What you have to know', '要会什么'))}</h3><p class="small mute">${esc(L('Share of the same adverts that ask for it, and how to learn it.', '同样这些广告里，要会它的占多少；下面写着怎么学会。'))}</p>${sk.list.map((x) => barRow(`<b>${esc(skName(x.key))}</b>`, x.v, x.how)).join('')}
+        <p class="small">${ex.certs.length ? esc(L(`Certificates: ${ex.certs.join(', ')}.`, `证书：${ex.certs.join('、')}。`)) : esc(L('Certificates: hardly any advert asks for one.', '证书：几乎没有广告要。'))} ${ex.langs.length ? esc(L(`Languages besides English: ${ex.langs.join(', ')}.`, `英语以外的语言：${ex.langs.join('、')}。`)) : ''}</p></div></div>
+    <div class="two"><div><h3>${esc(L('The courses that help most', '最有用的课'))}</h3><ol>${r.learn.map((k) => `<li><a href="#c-${k}">${esc(crs.get(k).n)}</a></li>`).join('')}</ol></div>
+      <div><h3>${esc(L('The project that proves it', '拿什么证明你会'))}</h3><p>${esc(L(...PROJ[r.proj]))}${L('.', '。')} <a href="prep.html#s-prep">${esc(L('How to do it, step by step', '一步一步怎么做'))}</a></p><h3>${esc(L('Where it leads', '往后怎么走'))}</h3><p>${esc(L(...r.next))}${L('.', '。')} ${esc(L(`With two or three years of experience the adverts pay ${pay(st.pay3)} a month.`, `有 2–3 年经验，广告月薪 ${pay(st.pay3)}。`))}</p></div></div>
+    <h3>${esc(L('What interviews ask', '面试问什么'))}</h3><div class="ask3">${ask}</div>
+    <h3>${esc(L('Who is hiring today', '今天谁在招'))}</h3><p>${jobs.length ? `<b>${esc(L(`${fmt(jobs.length)} jobs open to you`, `你能投的正职 ${fmt(jobs.length)} 个`))}</b>${L(': ', '：')}${cos(jobs)}${L('.', '。')} ` : esc(L('No job open to you today.', '今天没有你能投的正职。')) + ' '}${ints.length ? `<b>${esc(L(`${fmt(ints.length)} internships`, `实习 ${fmt(ints.length)} 个`))}</b>${L(': ', '：')}${cos(ints)}${L('.', '。')}` : ''}</p>
+    <p class="chips">${jobs.length ? `<button type="button" class="btn" data-seek="${on}">${esc(L('See these jobs', '看这些职位'))}</button>` : ''}${ints.length ? `<a class="btn" href="#s-intern">${esc(L('See the internships', '看实习'))}</a>` : ''}</p></div>
+    <p class="small mute">${esc(L('Pay is the middle of the advertised range; — means fewer than five adverts. "Open to you" leaves out agencies, technology giants, the Big Four, locals-only adverts and pay too low for a pass.', '月薪是广告范围的中间数；— 表示不到 5 个广告。"你能投"去掉了中介、科技大厂、四大、只招本地人的，还有工资办不了准证的。'))}</p>`;
+}
+
 // ---------- courses ----------
 function renderCourses() {
   const c = cal(intake()), pl = MITBX.PLAN, seq = c.aug ? ['first', 'work', 'mid', 'last'] : ['first', 'mid', 'work', 'last'], when = {first: c.first, work: c.full, mid: c.mid, last: c.last};
-  const gtag = {base: ['t-mute', 'everyone', '都要上'], core: ['t-main', 'FTA core', 'FTA 主课'], fin: ['t-ok', 'fintech elective', '金融选修'], data: ['t-ok', 'data elective', '数据选修']};
-  const one = (k) => { const x = crs.get(k), g = gtag[x.g]; return `<li><b>${esc(x.n)}</b> <span class="tag ${g[0]}">${esc(L(g[1], g[2]))}</span>${x.half ? ` <span class="small mute">${L('half a credit', '半个学分')}</span>` : ''}<br><span class="small">${esc(L(...x.what))}</span>${x.tools ? `<br><span class="small mute">${esc(x.tools)}</span>` : ''}</li>`; };
+  const gtag = {base: ['t-mute', 'everyone', '都要上'], core: ['t-main', 'FTA core', 'FTA 主课'], fin: ['t-ok', 'fintech elective', '金融选修'], data: ['t-ok', 'data elective', '数据选修'], other: ['t-mute', 'another track\'s', '别的方向的课']};
+  const helps = (x) => (x.w.length === 3 ? L('all three kinds of work', '三种工作都用得上') : x.w.length ? L('helps with: ', '用在：') + x.w.map(roleShort).join(L(', ', '、')) : ''), py = (x) => (x.py ? L('Python course first', '要先学 Python') : ''), foot = (x) => [helps(x), py(x), x.py && x.tools === 'Python' ? '' : x.tools].filter(Boolean).join(' · ');
+  const one = (k, id = true) => { const x = crs.get(k), g = gtag[x.g]; return `<li${id && x.g !== 'core' ? ` id="c-${k}"` : ''}><b>${esc(x.n)}</b> <span class="tag ${g[0]}">${esc(L(g[1], g[2]))}</span>${x.half ? ` <span class="small mute">${L('half a credit', '半个学分')}</span>` : ''}${x.g === 'core' ? '' : `<br><span class="small">${esc(L(...x.what))}</span>${foot(x) ? `<br><span class="small mute">${esc(foot(x))}</span>` : ''}`}</li>`; };
+  const card = (x) => `<div class="cc" id="c-${x.k}"><h4>${esc(x.n)}</h4><p class="small">${esc(L(...x.what))}</p><p class="small"><b>${esc(L('Afterwards you can: ', '学完能：'))}</b>${esc(L(...x.can))}</p><p class="small mute">${esc(foot(x))}</p></div>`;
   const used = new Set(seq.flatMap((k) => pl[k])), rest = MITBX.COURSES.filter((x) => !used.has(x.k) && x.k !== 'pd');
-  $('courses-lead').textContent = L('15 credits. One course is one credit, the internship is two. Read from SMU\'s 2026 course book; the term order is this site\'s suggestion, and which term a course runs in is on the school\'s timetable each year.', '一共 15 个学分。一门课 1 分，实习 2 分。课程来自 SMU 2026 年课程手册；放在哪个学期是本站的建议，每年开课时间以学校课表为准。');
-  $('coursebody').innerHTML = `<p class="small">${MITBX.RULES.map((r) => `${esc(L(r[0], r[1]))} <b>${r[2]}</b>`).join(' · ')}</p><p>${esc(L(...pl.why))}</p>
-    <div class="two">${seq.map((s, i) => `<div class="cc${s === 'work' ? ' on' : ''}"><h3>${esc(L(`Term ${i + 1}`, `第 ${i + 1} 学期`))} <span class="small mute">${esc(span(when[s]))}</span></h3><ul class="cl2">${s === 'work' ? `<li class="hl"><b>${esc(L('Full-time internship', '全职实习'))}</b> <span class="tag t-amb">${esc(L('2 credits', '2 学分'))}</span></li>` : ''}${pl[s].map(one).join('')}</ul></div>`).join('')}</div>
+  $('courses-lead').textContent = L('15 credits: one course is one credit, the internship is two.', '一共 15 个学分：一门课 1 分，实习 2 分。');
+  $('coursebody').innerHTML = `<p class="small">${MITBX.RULES.map((r) => `${esc(L(r[0], r[1]))} <b>${r[2]}</b>`).join(' · ')}</p>
+    <h3>${esc(L('The four FTA core courses', '4 门 FTA 主课'))}</h3><div class="two rd">${MITBX.COURSES.filter((x) => x.g === 'core').map(card).join('')}</div>
+    <h3>${esc(L('All 15 credits, term by term', '15 个学分，一个学期一个学期排好'))}</h3><p class="small mute">${esc(L(...pl.why))} ${esc(L('The order is this site\'s suggestion; which term a course runs in is on the school\'s timetable each year.', '放在哪个学期是本站的建议，每年开课时间以学校课表为准。'))}</p>
+    <div class="two">${seq.map((s, i) => `<div class="cc${s === 'work' ? ' on' : ''}"><h3>${esc(L(`Term ${i + 1}`, `第 ${i + 1} 学期`))} <span class="small mute">${esc(span(when[s]))}</span></h3><ul class="cl2">${s === 'work' ? `<li class="hl"><b>${esc(L('Full-time internship', '全职实习'))}</b> <span class="tag t-amb">${esc(L('2 credits', '2 学分'))}</span><br><span class="small">${esc(L(...MITBX.CAPSTONE))}</span></li>` : ''}${pl[s].map((k) => one(k)).join('')}</ul></div>`).join('')}</div>
     <p class="small mute">${esc(L('Plus one credit of career skills (Postgraduate Professional Development), spread over the terms.', '另外 1 个学分是职业技能课（Postgraduate Professional Development），分散在各学期。'))}</p>
     <details class="mk" data-mk="more"${ui.open.has('mk:more') ? ' open' : ''}><summary>${esc(L(`${rest.length} more electives you could swap in`, `还能换的 ${rest.length} 门选修课`))}</summary><ul class="cl2 cols">${rest.map((x) => one(x.k)).join('')}</ul></details>
-    <p class="small">${lk(MITBX.SRC.courses, L('SMU\'s course book (PDF)', 'SMU 课程手册（PDF）'))} · ${lk(MITBX.SRC.page, L('SMU: MITB', 'SMU：MITB 官网'))}</p>`;
+    <p class="small mute">${esc(L(`Names, credits and what has to come first: SMU's 2026 course book, read on ${MITBX.READ[0]}. What each course covers: the same book and its 2023 edition, in our own words.`, `课名、学分、先修要求照 SMU 2026 年课程手册（${MITBX.READ[1]}看的）；每门课讲什么，参考同一本手册和 2023 年版，用自己的话写的。`))} ${lk(MITBX.SRC.courses, L('SMU\'s course book (PDF)', 'SMU 课程手册（PDF）'))} · ${lk(MITBX.SRC.page, L('SMU: MITB', 'SMU：MITB 官网'))}</p>`;
 }
 
 // ---------- internships ----------
@@ -201,20 +240,22 @@ function renderInterns() {
     <h3 class="sub">${esc(L('Who takes interns for half a year, every year', '每年固定招半年实习的'))}</h3>${table(mine)}
     <details class="mk" data-mk="banks"${ui.open.has('mk:banks') ? ' open' : ''}><summary>${esc(L(`Summer programmes of ${sum.length} large banks: 10 to 12 weeks, too short for credit unless SMU agrees`, `${sum.length} 家大银行的暑期项目：只有 10–12 周，算不算学分要先问学校`))}</summary>${table(sum)}</details>
     <p class="small mute">${esc(L(`Dates are those of the 2027 round, read on ${BANKS.READ_ON[0]}. SMU's page names these places where MITB students did their internship: ${[...pt.bank, ...pt.small].join(', ')}.`, `时间是 2027 年这一轮的，${BANKS.READ_ON[1]}看的。SMU 官网列过的 MITB 学生实习单位：${[...pt.bank, ...pt.small].join('、')}。`))} ${lk(pt.url, 'SMU')}</p>
-    ${cases ? `<h3 class="sub">${esc(L('What people were asked, and how they got in', '真实的例子'))}</h3><ul>${cases}</ul>` : ''}
+    ${cases ? `<h3 class="sub">${esc(L('How a student got in', '真实的例子'))}</h3><ul>${cases}</ul>` : ''}
     <h3>${esc(L('3. Open today', '3. 今天开着的'))}</h3>${internTable()}`;
 }
 
-// ---------- work ----------
+// ---------- open today ----------
+const chosenWk = (rows) => (ui.wk && rows.some((r) => r.w === ui.wk) ? ui.wk : '');
+function wkChips(rows) {
+  const on = chosenWk(rows), n = (k) => rows.filter((r) => r.w === k).length, chip = (k, tx, c) => `<button type="button" class="chip" data-wk="${k}" aria-pressed="${on === k}">${esc(tx)} ${fmt(c)}</button>`;
+  return `<div class="chips" role="group" aria-label="${esc(L('Kind of work', '哪种工作'))}">${chip('', L('All work', '全部工作'), rows.length)}${MITBX.ROLES.map((r) => (n(r.k) ? chip(r.k, L(r.en, r.zh), n(r.k)) : '')).join('')}${n('grad') ? chip('grad', roleName('grad'), n('grad')) : ''}</div>`;
+}
 function renderJobs() {
-  const d = R.focus, all = openList(d, 'after'), ok = all.rows.filter((r) => SITE_OK.includes(r.k));
-  $('jobs-h').textContent = L('Work after graduation', '毕业后的工作');
-  const cnt = (k) => ok.filter((y) => y.w === k).length;
-  const role = (r) => { const s = kindStats(r.k), v = (n) => (n ? `S$${fmt(n)}` : '—'); return `<tr><td><b>${esc(L(r.en, r.zh))}</b><br><span class="small mute">${esc(r.names)}</span></td><td class="small">${esc(L(...r.does))}<br><span class="mute">${esc(L('Then: ', '往后：'))}${esc(L(...r.next))}</span></td><td class="n">${fmt(s.low)} <span class="small mute">/ ${fmt(s.n)}</span></td><td class="n">${v(s.pay1)}</td><td class="n">${v(s.pay3)}</td><td class="n"><b>${fmt(cnt(r.k))}</b></td></tr>`; };
-  $('jobs-lead').textContent = L('What each kind of work is, what it pays today, and how many of its adverts you could answer. The site reads every advert to tell the kinds apart, because titles mislead.', '每种工作做什么、今天给多少钱、有几个你能投。网站会读完每条广告再分类，因为光看职位名称会看错。');
-  $('rolebody').innerHTML = `<div class="scroll"><table class="stack roles"><thead><tr><th>${L('Kind of work', '工作')}</th><th>${L('What you do', '做什么')}</th><th class="n">${L('Adverts for a year or less / up to three', '广告数：0–1 年 / 3 年以内')}</th><th class="n">${L('Pay, 0–1 year', '月薪，0–1 年')}</th><th class="n">${L('Pay, 2–3 years', '月薪，2–3 年')}</th><th class="n">${L('Open to you', '你能投')}</th></tr></thead><tbody>${MITBX.ROLES.map(role).join('')}</tbody></table></div><p class="small mute">${esc(L('Pay is the middle of the advertised range; — means fewer than five adverts. "Open to you" leaves out agencies, technology giants, the Big Four, locals-only adverts and pay too low for a pass.', '月薪是广告范围的中间数；— 表示不到 5 个广告。"你能投"去掉了中介、科技大厂、四大、只招本地人的，还有工资办不了准证的。'))}</p>`;
+  const d = R.focus, all = openList(d, 'after'), ok0 = all.rows.filter((r) => SITE_OK.includes(r.k)), wk = chosenWk(ok0), ok = ok0.filter((r) => !wk || r.w === wk);
+  $('jobs-h').textContent = L('Jobs open today', '今天在招的职位');
+  $('jobs-lead').textContent = L(`${fmt(ok0.length)} you could apply for as a fresh graduate, banks and financial firms first.`, `按刚毕业算，你能投 ${fmt(ok0.length)} 个；银行和金融公司排前面。`);
   const lead = R.cit ? '' : `<p class="small mute">${esc(L('Most of these come from the government portal, where only citizens and PRs can press Apply. Use the links in each row to find the same job on JobStreet, LinkedIn or the company\'s site. If it is on none of them, write to the company.', '名单里大部分来自政府招聘网，那边的"申请"按钮只有公民和 PR 能用。点每行的链接，在 JobStreet、LinkedIn 或公司官网找同一个岗位投。都搜不到，就直接写邮件给公司。'))}</p>`;
-  $('dirlist').innerHTML = `<h3>${esc(L('Open today', '今天在招的'))}</h3>${grpChips(ok)}${lead}${jobTable(d, all)}${extLinks()}${firmList()}`;
+  $('dirlist').innerHTML = `${wkChips(ok0)}${grpChips(ok)}${lead}${jobTable(d, wk ? {...all, rows: all.rows.filter((r) => r.w === wk)} : all, !!wk)}${extLinks()}${firmList()}`;
   const sites = OTHER ? (OTHER.sources || []).filter((x) => x.n > 0).length : 0;
   $('othlead').textContent = L(`Read by itself every day: the government portal (${hm(J.updated)}) and the own sites of ${sites} payment and trading firms.`, `每天自动读：政府招聘网（${hm(J.updated)}），和 ${sites} 家支付、交易公司的官网。`);
 }

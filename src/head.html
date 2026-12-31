@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf4f1,#1a1513);--panel:light-dark(#fff,#241d1a);--ink:light-dark(#1a1817,#f5ece7);--mute:light-dark(#62574f,#bcada6);--line:light-dark(#eadbd4,#43352f);--teal:light-dark(#0d7680,#5bbac2);--tealsoft:light-dark(#d9eceb,#1d4245);--claret:light-dark(#990f3d,#ee7aa0);--claretsoft:light-dark(#f6cdd6,#4a2230);--amber:light-dark(#8a5a00,#e3b45a);--field:light-dark(#fff,#1f1613)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin','PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.12;margin:0;font-weight:800}
 h2{font-size:clamp(22px,3vw,28px);margin-bottom:8px}
@@ -110,7 +111,11 @@ td.n,th.n{text-align:right;white-space:nowrap}td.nw{white-space:nowrap}.adv{disp
 .jt{font-weight:600}
 .sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 28px}
 .skr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,110px) 48px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
-.skr .bar{height:14px}
+.skr .bar{height:14px}.skr.sub{padding:7px 0;border-bottom:1px solid var(--line);row-gap:2px}.skr.sub>span:last-child{grid-column:1/-1}
+/* the three kinds of work: pick one, its content is below */
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0}.kind{display:grid;gap:2px;align-content:start;text-align:start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;color:var(--mute)}.kind b{font-size:18px;color:var(--ink);margin-bottom:4px}.kind[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 4px 0 var(--teal)}.kind[aria-pressed=true] b{color:var(--teal)}
+@media(max-width:760px){.kinds{grid-template-columns:minmax(0,1fr);gap:8px}.kind{padding:12px 14px}.kind b{font-size:16px;margin:0}}
+.kindp{margin:16px 0 8px}.kindp .say{font-size:19px;max-width:44em;margin-bottom:4px}.kindp h3{margin-top:18px}.kindp .two h3:first-child,.kindp .sk h3{margin-top:10px}.ask3 details{border-bottom:1px solid var(--line)}.ask3 summary{padding:11px 0;cursor:pointer;font-weight:600}.ask3 p{max-width:46em}a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .have{color:var(--teal);font-weight:600;font-size:12px}.need{color:var(--claret);font-weight:600;font-size:12px}
 .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -242,6 +247,18 @@ h3.sub{font-size:15px;margin:14px 0 6px}
   <nav class="chips" id="toc"></nav>
 </section>
 
+<section class="sec" id="s-work">
+  <h2 id="work-h"></h2>
+  <p class="lead mute" id="work-lead"></p>
+  <div id="workbody"></div>
+</section>
+
+<section class="sec" id="s-courses">
+  <h2 data-i="coursesH"></h2>
+  <p class="lead mute" id="courses-lead"></p>
+  <div id="coursebody"></div>
+</section>
+
 <section class="sec" id="s-money">
   <h2 id="money-h"></h2>
   <p class="lead mute" id="money-lead"></p>
@@ -269,17 +286,6 @@ h3.sub{font-size:15px;margin:14px 0 6px}
   <div id="planbody"></div>
 </section>
 
-<section class="sec" id="s-apply">
-  <h2 data-i="applyH"></h2>
-  <div id="applybody"></div>
-</section>
-
-<section class="sec" id="s-courses">
-  <h2 data-i="coursesH"></h2>
-  <p class="lead mute" id="courses-lead"></p>
-  <div id="coursebody"></div>
-</section>
-
 <section class="sec" id="s-intern">
   <h2 id="intern-h"></h2>
   <div id="internbody"></div>
@@ -288,15 +294,13 @@ h3.sub{font-size:15px;margin:14px 0 6px}
 <section class="sec" id="s-jobs">
   <h2 id="jobs-h"></h2>
   <p class="lead mute" id="jobs-lead"></p>
-  <div id="rolebody"></div>
   <div id="dirlist"></div>
   <p class="small mute" id="othlead"></p>
 </section>
 
-<section class="sec" id="s-skills">
-  <h2 id="skills-h"></h2>
-  <p class="lead mute" id="skills-lead"></p>
-  <div id="skillbody"></div>
+<section class="sec" id="s-apply">
+  <h2 data-i="applyH"></h2>
+  <div id="applybody"></div>
 </section>
 
 <details class="fold" id="s-visa"><summary><h2 data-i="visaH"></h2></summary><div class="in">

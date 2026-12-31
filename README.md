@@ -2,7 +2,7 @@
 
 **English** · [中文](#中文说明)
 
-A standalone website about one plan: SMU's Master of IT in Business (MITB) in the **FTA** track (Financial Technology & Analytics), and the work it leads to. Enter your situation and the page lays it out: what FTA work is and pays, what to do before the programme, what SMU asks for, which courses to take, which internships to apply for and when, and which jobs you could get today. A second page writes the CV. English or Chinese (button at the top right).
+A standalone website about one plan: SMU's Master of IT in Business (MITB) in the **FTA** track (Financial Technology & Analytics), and the work it leads to. Enter your situation and the page lays it out: what FTA work is, what you do in it all day, what it asks for and pays, which courses teach that, what the degree costs, what to do before the programme, which internships to apply for and when, which jobs you could get today, and what SMU asks for. A second page writes the CV. English or Chinese (button at the top right).
 
 - Site: `https://felan858.github.io/sg-job-report/`, published by GitHub Pages
 - Job data: a GitHub Actions job re-reads employers' career sites and MyCareersFuture once a day and publishes the site with the new data; it can also be run on demand from the page (see below).
@@ -13,13 +13,13 @@ Earlier versions are in the history: about 290 master's programmes at six univer
 ## The main page
 
 1. **FTA at a glance**: the internships and jobs open to you today, what you study, the core courses, how much programming, the work it leads to, how many adverts on the whole market ask for a year or less, what they pay, what the degree costs altogether, and SMU's own figures.
-2. **What it takes**: tuition, SMU's yearly fee, rent, food, transport, other spending, an agent, the flight with the pass and the deposit for a room, and a share to spare. Type your own figure into any of them and the total follows with every key, in your currency, next to what you will have saved by the start and what is missing.
-3. **Your plan**, step by step and dated from your own details: what to learn before and while you work, when to apply, a part-time internship in the first term, the full-time one for credit in the second, then the last courses and the job search. If you earn in Hong Kong dollars, two buttons say whether your visa is tied to your employer. If it is, the plan leaves out changing firms and side jobs, and shows two ways on after the first contract (24 months at most for imported workers) side by side: a job at home in customer checks or anti-money-laundering, or a renewal. What you save by the start, what is still missing and the adverts you could answer afterwards are worked out for both; the money part and the CV follow the one you pick. Below the plan: why not to pay for an internship and what to do instead, with sources.
-4. **What SMU asks for**, each requirement next to what you have.
-5. **Courses**: the 15 credits, term by term, with what every course teaches, and the electives you could swap in.
+2. **Three kinds of work**: customer checks and compliance; payments, settlement and reconciliation; risk and credit. Pick one and see how many of the day's adverts name each duty and each skill, how to learn every skill (which course, which project), certificates and languages, the courses that help most, questions from real interviews with an answer and the source, where the work leads, and who is hiring today.
+3. **Courses**: the four FTA core courses in detail (what they cover, what you can do afterwards, which kind of work they help with), then all 15 credits term by term, what to do without an internship, and the electives you could swap in, with what has to come first.
+4. **What it takes**: tuition, SMU's yearly fee, rent, food, transport, other spending, an agent, the flight with the pass and the deposit for a room, and a share to spare. Type your own figure into any of them and the total follows with every key, in your currency, next to what you will have saved by the start and what is missing.
+5. **Your plan**, step by step and dated from your own details: what to learn before and while you work, when to apply, a part-time internship in the first term, the full-time one for credit in the second, then the last courses and the job search. If you earn in Hong Kong dollars, two buttons say whether your visa is tied to your employer. If it is, the plan leaves out changing firms and side jobs, and shows two ways on after the first contract (24 months at most for imported workers) side by side: a job at home in customer checks or anti-money-laundering, or a renewal. What you save by the start, what is still missing and the adverts you could answer afterwards are worked out for both; the money part and the CV follow the one you pick. Below the plan: why not to pay for an internship and what to do instead, with sources.
 6. **Internships**: the rules, what works for part-time, the two rounds for the full-time one with the months to apply, who takes interns for half a year every year (dates, work pass, source), how others got in, and what is open today.
-7. **Work after graduation**: the kinds of work, what you do in each, how many adverts there are, what they pay with 0–1 and 2–3 years, and how many you could answer. Then the jobs open today: banks and smaller financial firms first, other employers after them, with buttons for one kind of employer. Jobs that ask for one to three more years are folded. Adverts for citizens/PRs only or without visa sponsorship are left out if you need a pass.
-8. **What employers ask for**: skills, certificates and languages in those jobs, marked as yours, taught in the courses, or to learn yourself.
+7. **Jobs open today**: banks and smaller financial firms first, other employers after them, with buttons for one kind of work or one kind of employer. Jobs that ask for one to three more years are folded. Adverts for citizens/PRs only or without visa sponsorship are left out if you need a pass.
+8. **What SMU asks for**, each requirement next to what you have.
 
 Left out on purpose: technology and crypto giants, the Big Four, large consultancies, agencies that don't name the employer, and every job paid by sales.
 
@@ -75,7 +75,7 @@ The people, companies and payments in `three-way/`, `practice-bank/` and the wor
 | MITB's fees and dates, MOM top-tier list, ICA list, categories | SMU, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py`. The table still holds the other programmes; the pages use only the MITB |
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `src/app.js`) | Change when the policy changes |
 | Duplicate and long-reposted ads | Worked out from the same MyCareersFuture data (`lib/dedupe.mjs`) | Every scan; the page applies the same rules to postings from **Refresh data** |
-| What kind of work each advert is about, the day's figures, what starters' ads ask for (orders the skills on the CV) | The site's own classifier, trained on 3,409 adverts labelled by hand (`lib/work.mjs`, `lib/work-ads.json`, `lib/skills.mjs`) → `data/learn.json`, `data/work-new.json` | Trained from scratch at every run |
+| What kind of work each advert is about, the day's figures, which skills and which duties starters' ads name (the skills also order the CV) | The site's own classifier, trained on 3,409 adverts labelled by hand (`lib/work.mjs`, `lib/work-ads.json`), and two lists of words (`lib/skills.mjs`, `lib/duties.mjs`) → `data/learn.json`, `data/work-new.json` | Trained from scratch at every run |
 | Internships on the government portal and on the career sites above: length, pay, part-time or for credit when the advert says so | `lib/mcf.mjs`, `lib/firms.mjs`, `scripts/refresh.mjs` → `data/interns.json` | Every scan |
 | The banks' yearly internships: dates, length, work pass | The banks' own pages and guides that quote them (`lib/banks.mjs`, a link to the source in every row) | By hand, last on 30 December 2026 |
 | MITB's courses and credits, entry requirements, internship rules, kinds of work, paid internships | SMU's course book 2026 and programme page, the Manpower Ministry, news reports; for people working in Hong Kong, its Immigration Department (`lib/mitb.mjs`, sources in the file) | By hand, last on 30 December 2026. The self-check adds up the 15 credits |
@@ -131,12 +131,12 @@ Plain code on GitHub Actions and in the browser: no AI service, no cost.
    | Going by titles alone | 46.8% | 91.7% |
 
 2. **It learns from new adverts.** After each full scan the adverts it is almost certain about are added with little weight and the exam is taken again. The next run uses them only if the result is at least as good. The day's result is in `data/learn.json`.
-3. **From the days before**: the day's figures (adverts, company-site jobs, median pay, openings) and what starters' adverts ask for are kept in `data/learn.json`, for FTA as a whole and for each of the three kinds of work.
+3. **From the days before**: the day's figures (adverts, company-site jobs, median pay, openings), and the skills and duties starters' adverts name, are kept in `data/learn.json`, for FTA as a whole and for each of the three kinds of work.
 4. **From you** (in the page): mark a job "Suits me" or "Not for me", or open its page, and the words of the title, the employer and the skills get weights (smoothed naive Bayes). The list follows. This stays in your browser.
 
 To teach it more, label adverts by hand and run `node tools/label_ads.mjs new.json` (the format is at the top of the file). It prints the exam before and after; add `--write` to keep them.
 
-Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the finished site is opened in Chrome with the day's data as seven made-up people, on a computer and a phone screen. The buttons are clicked; every section must have its content, links must lead somewhere, the course plan must add up to 15 credits, the costs must add up to the total and follow a figure that is typed in, and the mock test is opened. On the CV page a shorter CV is asked for and undone, each version is printed and has to fit on one page, the version for today must show nothing that is not true yet, and every part below the CV is opened. If a page stays empty, a script fails, a click changes nothing or a figure is missing, the run stops and the version already online stays. Jobs that break the site's own rules (sales, other trades, technology giants and the Big Four, locals only, software jobs) are written to the run's log as warnings.
+Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the finished site is opened in Chrome with the day's data as seven made-up people, on a computer and a phone screen. The buttons are clicked; every section must have its content, each kind of work its own duties, skills and questions, links must lead somewhere, the course plan must add up to 15 credits, the costs must add up to the total and follow a figure that is typed in, and the mock test is opened. On the CV page a shorter CV is asked for and undone, each version is printed and has to fit on one page, the version for today must show nothing that is not true yet, and every part below the CV is opened. If a page stays empty, a script fails, a click changes nothing or a figure is missing, the run stops and the version already online stays. Jobs that break the site's own rules (sales, other trades, technology giants and the Big Four, locals only, software jobs) are written to the run's log as warnings.
 
 It does not invent new functions by itself: those need a change in the code.
 
@@ -176,7 +176,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 [English](#mitb-jobs-in-singapore) · **中文**
 
-一个独立的网站，只讲一条路：读 SMU 的商业信息技术硕士（MITB）的 **FTA** 方向（金融科技与分析），以及读完做什么工作。填上你的情况，网页把整条路排好：FTA 的工作是什么、给多少钱，读之前做什么、学校要什么、上哪些课、几月投哪些实习、今天有哪些工作你能拿到。另一个网页帮你写简历。中英文可以切换（右上角按钮）。
+一个独立的网站，只讲一条路：读 SMU 的商业信息技术硕士（MITB）的 **FTA** 方向（金融科技与分析），以及读完做什么工作。填上你的情况，网页把整条路排好：FTA 的工作每天做什么、要会什么、给多少钱，哪门课教，读完一共要多少钱，读之前做什么，几月投哪些实习，今天有哪些工作你能拿到，学校要什么。另一个网页帮你写简历。中英文可以切换（右上角按钮）。
 
 - 网址：`https://felan858.github.io/sg-job-report/`，GitHub Pages 托管
 - 职位数据：GitHub Actions 每天读取一次各公司官网的招聘和 MyCareersFuture，再把带新数据的网站发布出去；也可以从网页上随时启动（见下文）。
@@ -187,13 +187,13 @@ python3 -m http.server 8000       # then open http://localhost:8000
 ## 主页
 
 1. **FTA 总览**：今天你能投的实习和正职有几个、学什么、主课、要写多少代码、毕业做什么、整个市场只要 0–1 年经验的广告有多少、给多少钱、读完一共要多少钱、SMU 官方数字。
-2. **读完要多少钱**：学费、学校杂费、房租、吃饭、交通、其他、中介费、机票签证和租房押金，再多留一点。每一格都能自己填，打一个字总数就跟着变，换成你的货币，旁边写着到开学你能有多少、还差多少。
-3. **你的规划**：一步一步，日期按你填的情况算。读之前和上班时学什么、几月申请、第一学期兼职实习、第二学期算学分的全职实习、最后修完课找工作。收入填港币的人会多两个按钮，选签证是不是绑在公司：绑着的，规划里就没有换公司和兼职，并且多一步：第一份合同（输入劳工最长 24 个月）做完以后，回内地做查客户、反洗钱，还是在香港续约，两条路并排比。到开学各存多少、还差多少、毕业后能投多少广告都算出来；选哪条，钱和简历就跟着变。再下面讲清楚为什么不要付费实习、换成做什么，都有出处。
-4. **学校的要求**：每一条旁边写着你有没有。
-5. **课程**：15 个学分，一个学期一个学期排好，每门课学什么都写了，还有能换的选修课。
+2. **三种工作**：查客户、反洗钱、合规；支付、结算、对账、运营；风险、信贷。点一种，看今天的广告里写到每件事、每样技能的各占多少，每样技能怎么学会（哪门课、哪个项目），证书和语言，最有用的课，真实面试问过的题（带答案和出处），往后怎么走，今天谁在招。
+3. **课程**：4 门 FTA 主课讲细（学什么、学完能做什么、哪种工作用得上），再把 15 个学分一个学期一个学期排好，没拿到实习怎么办，还有能换的选修课，要先修什么都写明。
+4. **读完要多少钱**：学费、学校杂费、房租、吃饭、交通、其他、中介费、机票签证和租房押金，再多留一点。每一格都能自己填，打一个字总数就跟着变，换成你的货币，旁边写着到开学你能有多少、还差多少。
+5. **你的规划**：一步一步，日期按你填的情况算。读之前和上班时学什么、几月申请、第一学期兼职实习、第二学期算学分的全职实习、最后修完课找工作。收入填港币的人会多两个按钮，选签证是不是绑在公司：绑着的，规划里就没有换公司和兼职，并且多一步：第一份合同（输入劳工最长 24 个月）做完以后，回内地做查客户、反洗钱，还是在香港续约，两条路并排比。到开学各存多少、还差多少、毕业后能投多少广告都算出来；选哪条，钱和简历就跟着变。再下面讲清楚为什么不要付费实习、换成做什么，都有出处。
 6. **实习**：规则、兼职怎么找、全职的两批各是几月投、每年固定招半年实习的有哪些（时间、准证、出处）、别人是怎么进去的、今天开着的有哪些。
-7. **毕业后的工作**：分几种、每种做什么、有多少广告、0–1 年和 2–3 年各给多少钱、有几个你能投。然后是今天在招的职位：银行和中小金融公司在前，别的行业在后，可以按公司种类看。还差 1–3 年经验的折叠起来。需要准证的人看不到写明只招本地人或不办准证的。
-8. **要掌握什么**：这些职位要的技能、证书和语言，分成你已经会的、课上会教的、要自己补的。
+7. **今天在招的职位**：银行和中小金融公司在前，别的行业在后，可以按哪种工作、哪类公司看。还差 1–3 年经验的折叠起来。需要准证的人看不到写明只招本地人或不办准证的。
+8. **学校的要求**：每一条旁边写着你有没有。
 
 特意去掉的：科技和加密货币大厂、四大、大型咨询公司、不写雇主名字的猎头广告，以及所有靠卖东西拿钱的岗位。
 
@@ -249,7 +249,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 | MITB 的学费和申请时间、MOM 名校名单、ICA 院校名单、行业分类 | SMU、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py`。表里还留着别的项目，网页只用 MITB |
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `src/app.js`） | 政策变了再改 |
 | 重复广告和反复重发的广告 | 用同一份 MyCareersFuture 数据算出（`lib/dedupe.mjs`） | 每次扫描；网页对**刷新数据**拿到的新职位用同样的规则 |
-| 每条广告到底是什么工作、每天的数字、新手职位要什么（决定简历上技能的先后） | 网站自己的分类程序，用 3,409 条手工标过的广告训练（`lib/work.mjs`、`lib/work-ads.json`、`lib/skills.mjs`）→ `data/learn.json`、`data/work-new.json` | 每次运行从头训练 |
+| 每条广告到底是什么工作、每天的数字、招新手的广告写到哪些技能、哪些事（技能还决定简历上的先后） | 网站自己的分类程序，用 3,409 条手工标过的广告训练（`lib/work.mjs`、`lib/work-ads.json`），加两份词表（`lib/skills.mjs`、`lib/duties.mjs`）→ `data/learn.json`、`data/work-new.json` | 每次运行从头训练 |
 | 政府招聘网和上面那些公司官网的实习：多久、多少钱，广告写明可以兼职或算学分的会标出来 | `lib/mcf.mjs`、`lib/firms.mjs`、`scripts/refresh.mjs` → `data/interns.json` | 每次扫描 |
 | 银行每年固定招的实习：时间、多久、准证 | 银行自己的网页，和引用它们的指南（`lib/banks.mjs`，每一行都有出处链接） | 手动，上次是 2026 年 12 月 30 日 |
 | MITB 的课程和学分、申请要求、实习规则、工作种类、付费实习 | SMU 2026 年课程手册和官网、人力部、新闻报道；在香港上班的人另看香港入境处（`lib/mitb.mjs`，出处写在文件里） | 手动，上次是 2026 年 12 月 30 日。自检会核对是不是 15 个学分 |
@@ -310,7 +310,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 想再教它：手工标一些广告，运行 `node tools/label_ads.mjs new.json`（格式写在文件最上面）。它会报出加之前和加之后的考试成绩，加上 `--write` 才保存。
 
-每次更新上线前先自检（`scripts/selfcheck.mjs`）：用当天的数据在 Chrome 里打开做好的网站，假扮七个不同的人，电脑屏幕和手机屏幕都试。按钮都点一遍；每一部分都要有内容，链接要点得开，课要正好 15 个学分，各项费用加起来要等于总数、改一个数总数要马上跟着变，再打开模拟考。简历页会要求改短、再撤销，每个版本都打印一次看是不是一页，检查"今天就能用的"里没有还没做到的事，并把下面每一部分都打开。页面空白、程序出错、点了没变化、数字缺了，就停下来，线上继续用上一版。如果清单里混进了违反网站自己规则的职位（销售、别的行当、科技大厂和四大、只招本地人、写软件的），会在运行记录里写成警告。
+每次更新上线前先自检（`scripts/selfcheck.mjs`）：用当天的数据在 Chrome 里打开做好的网站，假扮七个不同的人，电脑屏幕和手机屏幕都试。按钮都点一遍；每一部分都要有内容，三种工作各有各的内容，链接要点得开，课要正好 15 个学分，各项费用加起来要等于总数、改一个数总数要马上跟着变，再打开模拟考。简历页会要求改短、再撤销，每个版本都打印一次看是不是一页，检查"今天就能用的"里没有还没做到的事，并把下面每一部分都打开。页面空白、程序出错、点了没变化、数字缺了，就停下来，线上继续用上一版。如果清单里混进了违反网站自己规则的职位（销售、别的行当、科技大厂和四大、只招本地人、写软件的），会在运行记录里写成警告。
 
 新的功能它不会自己发明，要改代码。
 
