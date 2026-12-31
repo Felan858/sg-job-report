@@ -2,23 +2,23 @@
 
 **English** · [中文](#中文说明)
 
-A standalone website about one choice and what follows from it: SMU's Master of IT in Business (MITB), **FTA** (Financial Technology & Analytics) or **DA** (Data Science & Analytics)? Enter your situation and the page puts the two side by side, then lays out the plan for each: what to do before the programme, what SMU asks for, which courses to take, which internships to apply for and when, and which jobs you could get today. A second page writes the CV. English or Chinese (button at the top right).
+A standalone website about one plan: SMU's Master of IT in Business (MITB) in the **FTA** track (Financial Technology & Analytics), and the work it leads to. Enter your situation and the page lays it out: what FTA work is and pays, what to do before the programme, what SMU asks for, which courses to take, which internships to apply for and when, and which jobs you could get today. A second page writes the CV. English or Chinese (button at the top right).
 
 - Site: `https://felan858.github.io/sg-job-report/`, published by GitHub Pages
 - Job data: a GitHub Actions job re-reads employers' career sites and MyCareersFuture once a day and publishes the site with the new data; it can also be run on demand from the page (see below).
 - It does not use Claude and costs no Claude usage. To add features later, ask Claude to change this repository.
 
-Earlier versions are in the history: about 290 master's programmes at six universities (until 28 December 2026, commit [`85cc3b0`](https://github.com/Felan858/sg-job-report/tree/85cc3b048a691e9442aefc6032fefaad642a53c3)), and all five MITB tracks (until 30 December 2026, commit [`d72414e`](https://github.com/Felan858/sg-job-report/tree/d72414e941730bb9e6050eb4fe5faaabc94c7a5e)).
+Earlier versions are in the history: about 290 master's programmes at six universities (until 28 December 2026, commit [`85cc3b0`](https://github.com/Felan858/sg-job-report/tree/85cc3b048a691e9442aefc6032fefaad642a53c3)), all five MITB tracks (until 30 December 2026, commit [`d72414e`](https://github.com/Felan858/sg-job-report/tree/d72414e941730bb9e6050eb4fe5faaabc94c7a5e)), and FTA next to Data Science & Analytics (until 30 December 2026, commit [`27c8db8`](https://github.com/Felan858/sg-job-report/tree/27c8db80ec3143cff9ec06880576ebaab832cb94)).
 
 ## The main page
 
-1. **FTA and DA side by side**: what you study, the core courses, how much programming, the work each leads to, the internships and jobs open to you today, how many adverts on the whole market ask for a year or less, what they pay, and SMU's own figures. One is marked as suggested, with the reason. Click either and everything below follows. The choice is remembered, goes into the link you can copy, and is shared with the CV page.
+1. **FTA at a glance**: the internships and jobs open to you today, what you study, the core courses, how much programming, the work it leads to, how many adverts on the whole market ask for a year or less, what they pay, and SMU's own figures.
 2. **Your plan**, step by step and dated from your own details: what to learn before and while you work, when to apply, a part-time internship in the first term, the full-time one for credit in the second, then the last courses and the job search. If you earn in Hong Kong dollars, two buttons say whether your visa is tied to your employer. If it is, the plan leaves out changing firms and side jobs, and shows two ways on after the first contract (24 months at most for imported workers) side by side: a job at home in customer checks or anti-money-laundering, or a renewal. What you save by the start, what is still missing and the adverts you could answer afterwards are worked out for both; the money part and the CV follow the one you pick. Below the plan: why not to pay for an internship and what to do instead, with sources.
 3. **What SMU asks for**, each requirement next to what you have.
-4. **Courses**: the 15 credits of each track, term by term, with what every course teaches, and the electives you could swap in.
+4. **Courses**: the 15 credits, term by term, with what every course teaches, and the electives you could swap in.
 5. **Internships**: the rules, what works for part-time, the two rounds for the full-time one with the months to apply, who takes interns for half a year every year (dates, work pass, source), how others got in, and what is open today.
-6. **Work after graduation**: the kinds of work, what you do in each, how many adverts there are, what they pay with 0–1 and 2–3 years, and how many you could answer. Then the jobs open today: banks and smaller financial firms first, other employers after them, with buttons for one kind of employer. Jobs that ask for one to three more years and jobs for strong programmers are folded. Adverts for citizens/PRs only or without visa sponsorship are left out if you need a pass.
-7. **What employers ask for**: skills, certificates and languages in those jobs, marked as yours, taught in the track, or to learn yourself.
+6. **Work after graduation**: the kinds of work, what you do in each, how many adverts there are, what they pay with 0–1 and 2–3 years, and how many you could answer. Then the jobs open today: banks and smaller financial firms first, other employers after them, with buttons for one kind of employer. Jobs that ask for one to three more years are folded. Adverts for citizens/PRs only or without visa sponsorship are left out if you need a pass.
+7. **What employers ask for**: skills, certificates and languages in those jobs, marked as yours, taught in the courses, or to learn yourself.
 
 Left out on purpose: technology and crypto giants, the Big Four, large consultancies, agencies that don't name the employer, and every job paid by sales.
 
@@ -30,7 +30,7 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 
 ## The CV page (prep.html)
 
-1. **The CV**: one A4 page for the track you picked, in three versions: for internships (the one it opens with), for full-time jobs, for the application to the programme.
+1. **The CV**: one A4 page for FTA work, in three versions: for internships (the one it opens with), for full-time jobs, for the application to the programme.
    - **When it is finished** shows the whole CV. Purple is not true yet, and numbers in [brackets] are examples. **What you can send today** leaves the purple parts out.
    - Click any word to change it, press Enter for a new line, press × to remove one. When the page is full, the least important lines give way, so it stays one page.
    - Save it as a PDF or a Word file.
@@ -40,7 +40,7 @@ Everything you type is stored only in your browser (localStorage). "Copy a link 
 5. **One year or one and a half?** Both study plans side by side, how to intern at two companies, what a Student's Pass allows, and an email to SMU with the open questions.
 6. **Application documents**: what to check before an agent (or you) hands anything in, the list SMU admissions sent in December 2026, and drafts of both statements and two reference letters written from the CV.
 
-Each track has three projects, worked out in depth. FTA: monitoring payments for money laundering, a reconciliation tool, a credit card default model. DA: the same money-laundering data with SQL and a dashboard, the credit card default model, and a dashboard on public data of your own industry. The first one counts for both, so it can be started before the choice is made. The files are in [learn/](#practice-files-learn).
+There are three projects, worked out in depth: monitoring payments for money laundering, a reconciliation tool, and a credit card default model. The files are in [learn/](#practice-files-learn).
 
 The page invents no experience. Employers' online job simulations are called job simulations, not internships.
 
@@ -72,7 +72,7 @@ The people, companies and payments in `three-way/`, `practice-bank/` and the wor
 | MITB's fees and dates, MOM top-tier list, ICA list, categories | SMU, MOM, ICA (`tools/`) → `data/static.json` | Fixed snapshot (Dec 2026); rebuild with `python3 tools/build_static.py` after editing `tools/programmes.py` or `tools/toptier.py`. The table still holds the other programmes; the pages use only the MITB |
 | Work pass salaries | MOM rules from 1 Jan 2027 (in `src/app.js`) | Change when the policy changes |
 | Duplicate and long-reposted ads | Worked out from the same MyCareersFuture data (`lib/dedupe.mjs`) | Every scan; the page applies the same rules to postings from **Refresh data** |
-| What kind of work each advert is about, daily figures per track, what starters' ads ask for (orders the skills on the CV) | The site's own classifier, trained on 3,409 adverts labelled by hand (`lib/work.mjs`, `lib/work-ads.json`, `lib/skills.mjs`) → `data/learn.json`, `data/work-new.json` | Trained from scratch at every run |
+| What kind of work each advert is about, the day's figures, what starters' ads ask for (orders the skills on the CV) | The site's own classifier, trained on 3,409 adverts labelled by hand (`lib/work.mjs`, `lib/work-ads.json`, `lib/skills.mjs`) → `data/learn.json`, `data/work-new.json` | Trained from scratch at every run |
 | Internships on the government portal and on the career sites above: length, pay, part-time or for credit when the advert says so | `lib/mcf.mjs`, `lib/firms.mjs`, `scripts/refresh.mjs` → `data/interns.json` | Every scan |
 | The banks' yearly internships: dates, length, work pass | The banks' own pages and guides that quote them (`lib/banks.mjs`, a link to the source in every row) | By hand, last on 30 December 2026 |
 | MITB's courses and credits, entry requirements, internship rules, kinds of work, paid internships | SMU's course book 2026 and programme page, the Manpower Ministry, news reports; for people working in Hong Kong, its Immigration Department (`lib/mitb.mjs`, sources in the file) | By hand, last on 30 December 2026. The self-check adds up the 15 credits |
@@ -113,26 +113,26 @@ Why the function: a static GitHub Pages site cannot read MyCareersFuture from th
 
 Every employer links to its reviews on Glassdoor, JobStreet and Indeed.
 
-**Which track is suggested** (`lib/tracks.mjs`): it starts from the chance of staying in Singapore. Twice as many openings you could really get today are worth a point and a half (averaged over the last week), and each missing level of programming leaves less than half of them; then come your bachelor's field, your work, the jobs you marked and, as a smaller part, SMU's employment rate and pay. Core courses come from SMU's programme page; employment rates and pay come from SMU's MITB employment report (Class of 2024; the pay page is headed Class of 2023).
+Core courses come from SMU's programme page; the employment rate and the pay come from SMU's MITB employment report (Class of 2024; the pay page is headed Class of 2023).
 
 ### How the site tells the kinds of work apart, and what it learns
 
 Plain code on GitHub Actions and in the browser: no AI service, no cost.
 
-1. **It reads every advert** (`lib/work.mjs`). Titles mislead: an "Operations Executive" can pack boxes or settle trades. So a statistical model (multinomial logistic regression) reads the words and word pairs of the title and the text, the skills asked for and the employer's industry code, and decides between customer checks and compliance, payments and operations, risk and credit (these three lead from FTA), reports and data analysis, data science, data engineering (from DA), or something else. It learned from 3,409 adverts of 29 December 2026 labelled by hand; the repository keeps only fingerprints of their words, never the text. In the exam it judges only adverts it has never seen (six parts, copies of one advert stay together):
+1. **It reads every advert** (`lib/work.mjs`). Titles mislead: an "Operations Executive" can pack boxes or settle trades. So a statistical model (multinomial logistic regression) reads the words and word pairs of the title and the text, the skills asked for and the employer's industry code, and decides whether it is FTA work: customer checks and compliance, payments and operations, or risk and credit. Data jobs are a class of their own inside, only so that they are not mistaken for it. It learned from 3,409 adverts of 29 December 2026 labelled by hand; the repository keeps only fingerprints of their words, never the text. In the exam it judges only adverts it has never seen (six parts, copies of one advert stay together):
 
-   | | Of the adverts it picks, really that track | Of the track's adverts, found | Going by titles alone |
-   |---|---|---|---|
-   | FTA | 90.6% | 90.3% | 46.8% / 91.7% |
-   | DA | 96.4% | 88.9% | 87.2% / 72.8% |
+   | | Of the adverts it picks, really FTA work | Of all FTA adverts, found |
+   |---|---|---|
+   | The site | 90.6% | 90.3% |
+   | Going by titles alone | 46.8% | 91.7% |
 
 2. **It learns from new adverts.** After each full scan the adverts it is almost certain about are added with little weight and the exam is taken again. The next run uses them only if the result is at least as good. The day's result is in `data/learn.json`.
-3. **From the days before**: the figures of each track (adverts, company-site jobs, median pay, openings) are kept every day in `data/learn.json`; the page averages the last week in its suggestion.
-4. **From you** (in the page): mark a job "Suits me" or "Not for me", or open its page, and the words of the title, the employer, the skills and the track get weights (smoothed naive Bayes). The list and the suggestion follow. This stays in your browser.
+3. **From the days before**: the day's figures (adverts, company-site jobs, median pay, openings) and what starters' adverts ask for are kept in `data/learn.json`, for FTA as a whole and for each of the three kinds of work.
+4. **From you** (in the page): mark a job "Suits me" or "Not for me", or open its page, and the words of the title, the employer and the skills get weights (smoothed naive Bayes). The list follows. This stays in your browser.
 
 To teach it more, label adverts by hand and run `node tools/label_ads.mjs new.json` (the format is at the top of the file). It prints the exam before and after; add `--write` to keep them.
 
-Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the finished site is opened in Chrome with the day's data as seven made-up people, on a computer and a phone screen. Both tracks and the buttons for the kinds of employers are clicked; the comparison must be filled in for both, every section must have its content, links must lead somewhere, each course plan must add up to 15 credits, and the mock test is opened. On the CV page a shorter CV is asked for and undone, each version is printed and has to fit on one page, the version for today must show nothing that is not true yet, and every part below the CV is opened. If a page stays empty, a script fails, a click changes nothing or a figure is missing, the run stops and the version already online stays. Jobs that break the site's own rules (sales, other trades, technology giants and the Big Four, locals only, software jobs for someone without a programming background) or a suggestion for the track with clearly fewer openings are written to the run's log as warnings.
+Before an update goes online it checks itself (`scripts/selfcheck.mjs`): the finished site is opened in Chrome with the day's data as seven made-up people, on a computer and a phone screen. The buttons are clicked; every section must have its content, links must lead somewhere, the course plan must add up to 15 credits, and the mock test is opened. On the CV page a shorter CV is asked for and undone, each version is printed and has to fit on one page, the version for today must show nothing that is not true yet, and every part below the CV is opened. If a page stays empty, a script fails, a click changes nothing or a figure is missing, the run stops and the version already online stays. Jobs that break the site's own rules (sales, other trades, technology giants and the Big Four, locals only, software jobs) are written to the run's log as warnings.
 
 It does not invent new functions by itself: those need a change in the code.
 
@@ -160,7 +160,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 - "Strong match": experience within yours, education met, pay midpoint at least your S Pass minimum at that age (none with an LTVP or as a citizen/PR), and the ad open to you. Jobs that need a particular degree or licence (read from the title) count only for people with it: technical jobs (programmers, engineers, IT operations, security, support, testing, data science) need a computing, engineering, maths or science bachelor's or a technical master's (computing, data science, AI, cyber security, analytics, information systems, engineering); those that are writing software for a living (software, back-end, front-end and mobile developers, DevOps) need such a bachelor's or a master's that trains programmers (computing, software, AI, cyber security), not MITB, business analytics, data science or information systems; quantitative research, trading and modelling jobs need such a bachelor's or a master's in quantitative finance, financial engineering, mathematics, statistics, computing or AI; lab, quality and technician jobs a science, engineering or health background; nurses, pharmacists, therapists and doctors a health degree; preschool teachers an education or early-childhood background; social workers a social work degree; counsellors and psychologists psychology or counselling; lawyers a law degree. Business analyst, data analyst, project, product, sales, admin and tuition jobs are open to any background. "Worth a try": up to a year short of experience, or a language you didn't list. Keyword-based labels can be wrong; open the ad to check.
 - A job counts as financial services (higher pass salaries) when its category is Banking and Finance or Insurance, or the employer looks like a financial firm.
 - MITB's fee and requirements were copied from SMU's page in December 2026; confirm there before applying.
-- "Realistic openings": the jobs of a track among today's MyCareersFuture adverts, step by step: open to you (for a work-pass seeker not citizens/PRs only, not a public body, no "no visa sponsorship"; with an LTVP only public bodies are closed and ads for citizens/PRs only count half; citizens and PRs keep every ad), pay enough for your pass (S$4,000 for an EP after the master's; S Pass-only pay counts half; no minimum with an LTVP or as a citizen/PR), within reach (education, background, experience); then ads that prefer citizens/PRs count half for a work-pass seeker and three quarters with an LTVP, ads asking for a language you don't have count half, technical jobs that only the master's opens count half, and crowded ads count less (about 30 applicants a month counts half). It is an estimate from today's adverts, not a probability of being hired.
+- "Realistic openings": the FTA jobs among today's MyCareersFuture adverts, step by step: open to you (for a work-pass seeker not citizens/PRs only, not a public body, no "no visa sponsorship"; with an LTVP only public bodies are closed and ads for citizens/PRs only count half; citizens and PRs keep every ad), pay enough for your pass (S$4,000 for an EP after the master's; S Pass-only pay counts half; no minimum with an LTVP or as a citizen/PR), within reach (education, background, experience); then ads that prefer citizens/PRs count half for a work-pass seeker and three quarters with an LTVP, ads asking for a language you don't have count half, technical jobs that only the master's opens count half, and crowded ads count less (about 30 applicants a month counts half). It is an estimate from today's adverts, not a probability of being hired.
 - Admission chance: grades are converted to a Chinese 100-point average (e.g. WAM 70 ≈ 82, GPA 3.5/4 ≈ 85, 2:1 ≈ 82), the school tier is added (`tools/tiers.py`), and the result is compared with MITB's bar, calibrated on 13 published admission cases so that about eight in ten admits come out at "Good chance" or better (`tools/bars.py`). It is an estimate: experience, essays, interviews and each year's applicants also matter.
 - Money: no scholarships, loans or exchange-rate changes.
 
@@ -172,22 +172,22 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 [English](#mitb-jobs-in-singapore) · **中文**
 
-一个独立的网站，只帮你做一个选择、再把后面的路排好：读 SMU 的商业信息技术硕士（MITB），选 **FTA**（金融科技与分析）还是 **DA**（数据科学与分析）？填上你的情况，网页把两个方向并排放给你看，再各排一份规划：读之前做什么、学校要什么、上哪些课、几月投哪些实习、今天有哪些工作你能拿到。另一个网页帮你写简历。中英文可以切换（右上角按钮）。
+一个独立的网站，只讲一条路：读 SMU 的商业信息技术硕士（MITB）的 **FTA** 方向（金融科技与分析），以及读完做什么工作。填上你的情况，网页把整条路排好：FTA 的工作是什么、给多少钱，读之前做什么、学校要什么、上哪些课、几月投哪些实习、今天有哪些工作你能拿到。另一个网页帮你写简历。中英文可以切换（右上角按钮）。
 
 - 网址：`https://felan858.github.io/sg-job-report/`，GitHub Pages 托管
 - 职位数据：GitHub Actions 每天读取一次各公司官网的招聘和 MyCareersFuture，再把带新数据的网站发布出去；也可以从网页上随时启动（见下文）。
 - 不依赖 Claude，也不消耗 Claude 的额度。以后想加功能，让 Claude 改这个仓库就行。
 
-以前的版本都在历史记录里：六所大学约 290 个硕士项目（2026 年 12 月 28 日以前，[`85cc3b0`](https://github.com/Felan858/sg-job-report/tree/85cc3b048a691e9442aefc6032fefaad642a53c3)），MITB 全部五个方向（2026 年 12 月 30 日以前，[`d72414e`](https://github.com/Felan858/sg-job-report/tree/d72414e941730bb9e6050eb4fe5faaabc94c7a5e)）。
+以前的版本都在历史记录里：六所大学约 290 个硕士项目（2026 年 12 月 28 日以前，[`85cc3b0`](https://github.com/Felan858/sg-job-report/tree/85cc3b048a691e9442aefc6032fefaad642a53c3)），MITB 全部五个方向（2026 年 12 月 30 日以前，[`d72414e`](https://github.com/Felan858/sg-job-report/tree/d72414e941730bb9e6050eb4fe5faaabc94c7a5e)），FTA 和数据分析方向并排对比（2026 年 12 月 30 日以前，[`27c8db8`](https://github.com/Felan858/sg-job-report/tree/27c8db80ec3143cff9ec06880576ebaab832cb94)）。
 
 ## 主页
 
-1. **FTA 和 DA 并排对比**：学什么、主课、要写多少代码、毕业做什么、今天你能投的实习和正职、整个市场只要 0–1 年经验的广告有多少、给多少钱、SMU 官方数字。标出推荐哪个、为什么。点一下，下面全部跟着换。选择会记住，也会带进复制的链接，并且和简历页同步。
+1. **FTA 总览**：今天你能投的实习和正职有几个、学什么、主课、要写多少代码、毕业做什么、整个市场只要 0–1 年经验的广告有多少、给多少钱、SMU 官方数字。
 2. **你的规划**：一步一步，日期按你填的情况算。读之前和上班时学什么、几月申请、第一学期兼职实习、第二学期算学分的全职实习、最后修完课找工作。收入填港币的人会多两个按钮，选签证是不是绑在公司：绑着的，规划里就没有换公司和兼职，并且多一步：第一份合同（输入劳工最长 24 个月）做完以后，回内地做查客户、反洗钱，还是在香港续约，两条路并排比。到开学各存多少、还差多少、毕业后能投多少广告都算出来；选哪条，钱和简历就跟着变。再下面讲清楚为什么不要付费实习、换成做什么，都有出处。
 3. **学校的要求**：每一条旁边写着你有没有。
-4. **课程**：两个方向各 15 个学分，一个学期一个学期排好，每门课学什么都写了，还有能换的选修课。
+4. **课程**：15 个学分，一个学期一个学期排好，每门课学什么都写了，还有能换的选修课。
 5. **实习**：规则、兼职怎么找、全职的两批各是几月投、每年固定招半年实习的有哪些（时间、准证、出处）、别人是怎么进去的、今天开着的有哪些。
-6. **毕业后的工作**：分几种、每种做什么、有多少广告、0–1 年和 2–3 年各给多少钱、有几个你能投。然后是今天在招的职位：银行和中小金融公司在前，别的行业在后，可以按公司种类看。还差 1–3 年经验的、要很强编程的，都折叠起来。需要准证的人看不到写明只招本地人或不办准证的。
+6. **毕业后的工作**：分几种、每种做什么、有多少广告、0–1 年和 2–3 年各给多少钱、有几个你能投。然后是今天在招的职位：银行和中小金融公司在前，别的行业在后，可以按公司种类看。还差 1–3 年经验的折叠起来。需要准证的人看不到写明只招本地人或不办准证的。
 7. **要掌握什么**：这些职位要的技能、证书和语言，分成你已经会的、课上会教的、要自己补的。
 
 特意去掉的：科技和加密货币大厂、四大、大型咨询公司、不写雇主名字的猎头广告，以及所有靠卖东西拿钱的岗位。
@@ -200,7 +200,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 ## 简历页（prep.html）
 
-1. **简历**：一页 A4，按你选的方向写，有三个版本：投实习（打开就是这一版）、投正职、申请学校。
+1. **简历**：一页 A4，照 FTA 的工作写，有三个版本：投实习（打开就是这一版）、投正职、申请学校。
    - **写完的样子**是整份简历。紫色是还没做到的，[方括号]里的数字是示例。**今天就能用的**会把紫色的部分拿掉。
    - 点哪里都能直接改，按回车加一条，点 × 删一条。写满一页时，次要的先让位，所以一直是一页。
    - 可以存成 PDF 或 Word。
@@ -210,7 +210,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 5. **读一年还是一年半**：两种安排并排对比，怎么在两家公司实习，学生准证允许做什么，还有一封写好的、问 SMU 的邮件。
 6. **申请材料**：中介（或你自己）交之前要核对什么，SMU 招生处 2026 年 12 月给的清单，以及照简历写好的两篇个人陈述和两封推荐信样稿。
 
-每个方向三个项目，每个都做深。FTA：反洗钱监控、自动对账程序、信用卡逾期模型。DA：同一份反洗钱数据用 SQL 查、再做成看板，信用卡逾期模型，用你这一行的公开数据做一个看板。第一个两边都用得上，没定方向也可以先做。练习用的文件在 [learn/](#练习文件learn)。
+三个项目，每个都做深：反洗钱监控、自动对账程序、信用卡逾期模型。练习用的文件在 [learn/](#练习文件learn)。
 
 网页不编经历。公司出的网上模拟就写"模拟"，不写成实习。
 
@@ -242,7 +242,7 @@ python3 -m http.server 8000       # then open http://localhost:8000
 | MITB 的学费和申请时间、MOM 名校名单、ICA 院校名单、行业分类 | SMU、MOM、ICA（`tools/`）→ `data/static.json` | 2026 年 12 月的快照；改 `tools/programmes.py` 或 `tools/toptier.py` 后运行 `python3 tools/build_static.py`。表里还留着别的项目，网页只用 MITB |
 | 签证薪资门槛 | MOM 2027 年 1 月起的规定（写在 `src/app.js`） | 政策变了再改 |
 | 重复广告和反复重发的广告 | 用同一份 MyCareersFuture 数据算出（`lib/dedupe.mjs`） | 每次扫描；网页对**刷新数据**拿到的新职位用同样的规则 |
-| 每条广告到底是什么工作、每个方向每天的数字、新手职位要什么（决定简历上技能的先后） | 网站自己的分类程序，用 3,409 条手工标过的广告训练（`lib/work.mjs`、`lib/work-ads.json`、`lib/skills.mjs`）→ `data/learn.json`、`data/work-new.json` | 每次运行从头训练 |
+| 每条广告到底是什么工作、每天的数字、新手职位要什么（决定简历上技能的先后） | 网站自己的分类程序，用 3,409 条手工标过的广告训练（`lib/work.mjs`、`lib/work-ads.json`、`lib/skills.mjs`）→ `data/learn.json`、`data/work-new.json` | 每次运行从头训练 |
 | 政府招聘网和上面那些公司官网的实习：多久、多少钱，广告写明可以兼职或算学分的会标出来 | `lib/mcf.mjs`、`lib/firms.mjs`、`scripts/refresh.mjs` → `data/interns.json` | 每次扫描 |
 | 银行每年固定招的实习：时间、多久、准证 | 银行自己的网页，和引用它们的指南（`lib/banks.mjs`，每一行都有出处链接） | 手动，上次是 2026 年 12 月 30 日 |
 | MITB 的课程和学分、申请要求、实习规则、工作种类、付费实习 | SMU 2026 年课程手册和官网、人力部、新闻报道；在香港上班的人另看香港入境处（`lib/mitb.mjs`，出处写在文件里） | 手动，上次是 2026 年 12 月 30 日。自检会核对是不是 15 个学分 |
@@ -283,26 +283,26 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 每个雇主下面有 Glassdoor、JobStreet、Indeed 的公司评价链接。
 
-**推荐哪个方向**（`lib/tracks.mjs`）：先看留新加坡的机会。今天你真能拿到的职位多一倍，加一分半（用最近一周的平均），编程差一级，机会只按不到一半算；再看你的本科专业、现在的工作、你标的"合适／不合适"，最后是 SMU 官方的就业率和年薪。核心课来自 SMU 官网，就业率和起薪来自 SMU 的 MITB 就业报告（2024 届；起薪那一页写的是 2023 届）。
+核心课来自 SMU 官网，就业率和起薪来自 SMU 的 MITB 就业报告（2024 届；起薪那一页写的是 2023 届）。
 
 ### 网站怎么分清是什么工作，又会自己学什么
 
 都是 GitHub Actions 和浏览器里的普通代码，不用 AI 服务，不花钱。
 
-1. **读完每条广告再分类**（`lib/work.mjs`）。光看职位名称会错：同样叫 Operations Executive，有的在仓库装箱，有的在银行做交割。所以用一个统计模型（多分类逻辑回归）去读职位名称和正文里的词、相邻两个词、要的技能、公司的行业代码，判断是查客户和合规、支付和运营、风险和信贷（这三种属于 FTA），还是报表和数据分析、数据科学、数据工程（属于 DA），或者都不是。它学的是 2026 年 12 月 29 日的 3,409 条广告，每条都是手工标的；仓库里只存词的指纹，不存原文。考试时只考它没见过的广告（分六份轮流考，同一条广告的复制品放在同一份）：
+1. **读完每条广告再分类**（`lib/work.mjs`）。光看职位名称会错：同样叫 Operations Executive，有的在仓库装箱，有的在银行做交割。所以用一个统计模型（多分类逻辑回归）去读职位名称和正文里的词、相邻两个词、要的技能、公司的行业代码，判断是不是 FTA 的工作：查客户和合规、支付和运营、风险和信贷。数据类的工作在程序里单独算一类，只为了不把它们认成 FTA。它学的是 2026 年 12 月 29 日的 3,409 条广告，每条都是手工标的；仓库里只存词的指纹，不存原文。考试时只考它没见过的广告（分六份轮流考，同一条广告的复制品放在同一份）：
 
-   | | 它挑出来的，真的属于这个方向 | 这个方向的广告，它找到了 | 只看职位名称 |
-   |---|---|---|---|
-   | FTA | 90.6% | 90.3% | 46.8% / 91.7% |
-   | DA | 96.4% | 88.9% | 87.2% / 72.8% |
+   | | 它挑出来的，真的是 FTA 的工作 | FTA 的广告，它找到了 |
+   |---|---|---|
+   | 这个网站 | 90.6% | 90.3% |
+   | 只看职位名称 | 46.8% | 91.7% |
 
 2. **从新广告里学**：每次完整扫描后，把它几乎有把握的新广告加进去（权重很低），再考一次。成绩不比原来差，下次运行才用。当天的成绩在 `data/learn.json` 里。
-3. **从前几天学**：每个方向每天的数字（广告数、官网职位数、中位月薪、机会数）存在 `data/learn.json`，推荐哪个方向用最近一周的平均。
-4. **从你学**（在网页里）：标"合适""不合适"，或者点开过哪些职位，名称里的词、公司、技能、方向都会得到权重（平滑的朴素贝叶斯），清单和推荐跟着变。这部分只存在你的浏览器里。
+3. **从前几天学**：每天的数字（广告数、官网职位数、中位月薪、机会数），还有新手广告要什么，都存在 `data/learn.json`，FTA 整体一份，三种工作各一份。
+4. **从你学**（在网页里）：标"合适""不合适"，或者点开过哪些职位，名称里的词、公司、技能都会得到权重（平滑的朴素贝叶斯），清单跟着变。这部分只存在你的浏览器里。
 
 想再教它：手工标一些广告，运行 `node tools/label_ads.mjs new.json`（格式写在文件最上面）。它会报出加之前和加之后的考试成绩，加上 `--write` 才保存。
 
-每次更新上线前先自检（`scripts/selfcheck.mjs`）：用当天的数据在 Chrome 里打开做好的网站，假扮七个不同的人，电脑屏幕和手机屏幕都试。两个方向和公司种类的按钮都点一遍；对比表两边都要填满，每一部分都要有内容，链接要点得开，每个方向的课要正好 15 个学分，再打开模拟考。简历页会要求改短、再撤销，每个版本都打印一次看是不是一页，检查"今天就能用的"里没有还没做到的事，并把下面每一部分都打开。页面空白、程序出错、点了没变化、数字缺了，就停下来，线上继续用上一版。如果清单里混进了违反网站自己规则的职位（销售、别的行当、科技大厂和四大、只招本地人、没编程背景却出现写软件的职位），或者推荐的方向机会明显更少，会在运行记录里写成警告。
+每次更新上线前先自检（`scripts/selfcheck.mjs`）：用当天的数据在 Chrome 里打开做好的网站，假扮七个不同的人，电脑屏幕和手机屏幕都试。按钮都点一遍；每一部分都要有内容，链接要点得开，课要正好 15 个学分，再打开模拟考。简历页会要求改短、再撤销，每个版本都打印一次看是不是一页，检查"今天就能用的"里没有还没做到的事，并把下面每一部分都打开。页面空白、程序出错、点了没变化、数字缺了，就停下来，线上继续用上一版。如果清单里混进了违反网站自己规则的职位（销售、别的行当、科技大厂和四大、只招本地人、写软件的），会在运行记录里写成警告。
 
 新的功能它不会自己发明，要改代码。
 
@@ -330,6 +330,6 @@ python3 -m http.server 8000       # 然后打开 http://localhost:8000
 - "稳投"：经验要求不超过你的、学历满足、月薪中点不低于你那时年龄的 S Pass 门槛（LTVP 和公民/PR 不看工资）、对你开放。要专门学历或执照的岗位（按职位名称认）只算给有对应背景的人：程序员、工程师、运维、网络安全、技术支持、测试、数据科学这类技术岗，要理工科或计算机本科，或读计算机、数据科学、人工智能、网络安全、分析、信息系统、工程这类技术硕士；其中专门写软件的（软件工程师、前后端、手机开发、DevOps）要理工科或计算机本科，或读会系统教编程的硕士（计算机、软件、AI、网络安全这类），MITB、商业分析、数据科学、信息系统不算；量化研究、量化交易、量化建模这类要理工科或计算机本科，或读量化金融、金融工程、数学、统计、计算机、AI 这类硕士；实验室、质检、技术员要理工医背景；护士、药剂师、治疗师、医生要医科学位；幼儿园老师要教育或幼教背景；社工要社工专业；心理咨询师、心理学家要心理学或咨询类学历；律师要法律学位。商业分析、数据分析、项目、产品、销售、行政、补习老师这类不限背景。"可以试"：经验差一年以内，或要求一门你没填的语言。按关键词识别的标签可能有误，点开职位确认。
 - 职位分类是"银行与金融"或"保险"、或雇主像金融机构的，按金融业（更高的签证门槛）算。
 - MITB 的学费和要求是 2026 年 12 月从 SMU 官网抄下来的，申请前以官网为准。
-- "真实机会"：今天 MyCareersFuture 上一个方向的广告，一步一步筛：对你开放（需要准证的：不是只招公民/PR、不是政府机构、没写不担保签证；LTVP：只去掉政府机构，写"只招公民/PR"的算半个；公民/PR 一条都不去掉）、工资够你的准证（读完硕士按 S$4,000 能办 EP；只够 S Pass 的算半个；LTVP 和公民/PR 不看工资）、学历背景经验够得着；再打折：本科不对口、只靠硕士够得上的技术岗算半个；"公民/PR 优先"的，需要准证的算半个、LTVP 算 3/4 个；要你不会的语言的算半个；投的人多的打折（每月约 30 人投的算半个）。这是按今天的招聘广告估的，不是被录用的概率。
+- "真实机会"：今天 MyCareersFuture 上 FTA 的广告，一步一步筛：对你开放（需要准证的：不是只招公民/PR、不是政府机构、没写不担保签证；LTVP：只去掉政府机构，写"只招公民/PR"的算半个；公民/PR 一条都不去掉）、工资够你的准证（读完硕士按 S$4,000 能办 EP；只够 S Pass 的算半个；LTVP 和公民/PR 不看工资）、学历背景经验够得着；再打折：本科不对口、只靠硕士够得上的技术岗算半个；"公民/PR 优先"的，需要准证的算半个、LTVP 算 3/4 个；要你不会的语言的算半个；投的人多的打折（每月约 30 人投的算半个）。这是按今天的招聘广告估的，不是被录用的概率。
 - 录取把握：成绩先换成国内百分制均分（如 WAM 70 ≈ 82、GPA 3.5/4 ≈ 85、二等一 ≈ 82），加上学校档次分（`tools/tiers.py`），再和 MITB 的录取线比。录取线按 13 个公开的录取案例校准，让八成录取者落在"有机会"以上（`tools/bars.py`）。这是估算，经验、文书、面试和当年申请人数都会影响结果。
 - 资金计算不含奖学金、贷款和汇率变化。

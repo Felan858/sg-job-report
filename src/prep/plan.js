@@ -19,7 +19,6 @@ const PL = (pair) => pf(ZH() ? pair[1] : pair[0], ZH() ? 'zh' : 'en');
 // the sentence everything else has to fit
 const STORYLINE = {
   fta: ['I know what careful checking looks like when a queue is waiting, and I can do it with data.', '我知道后面排着长队时怎么把每一份证件核对清楚，也会用数据来做这件事。'],
-  dsa: ['I know the problems behind the numbers, and I can find the answer in the data.', '我知道数字背后是什么问题，也能从数据里找出答案。'],
 };
 
 
@@ -38,7 +37,7 @@ const TASKS = {
     r: [['Main page', '主页', 'index.html']], o: ['Three sentences: user, decision, difference', '三句话：用户、决定、不同在哪'],
     q: [['Who is the user, and what does it help them decide?', '用户是谁？帮他做什么决定？', 'Someone who wants to do a master\'s in Singapore and stay to work. It puts job ads and work pass rules side by side, so they can see which track leads to jobs they can really get.', '想来新加坡读硕士、读完留下来工作的人。它把招聘广告和准证规则放在一起，让人看清哪个方向的工作自己真能拿到。']]},
   case2: {g: 'start', h: 2.5, t: ['Take this website apart (2): where the data comes from', '拆解这个网站（2）：数据从哪来'],
-    s: [['In the project notes, read the table under "How the data is updated".', '在项目说明里看"数据怎么更新"那张表。'], ['Open the learning file (tick "Pretty-print" at the top left). Under "tops", find your track: each line is a skill, how many percent of the track\'s ads ask for it, and how many of all ads.', '打开学习结果文件（左上角勾 Pretty-print 就排整齐了）。在 tops 下面找你的方向：每行是一个技能、这个方向百分之几的广告要它、所有广告里百分之几要它。'], ['Explain two words in your own way: API (the door through which one program asks another for data) and JSON (a plain text format for that data).', '用自己的话讲清两个词：API（一个程序向另一个程序要数据的门）、JSON（装这些数据的一种文本格式）。']],
+    s: [['In the project notes, read the table under "How the data is updated".', '在项目说明里看"数据怎么更新"那张表。'], ['Open the learning file (tick "Pretty-print" at the top left). Look under "tops": each line is a skill, how many percent of the FTA ads ask for it, and how many of all ads.', '打开学习结果文件（左上角勾 Pretty-print 就排整齐了）。看 tops：每行是一个技能、FTA 的广告百分之几要它、所有广告里百分之几要它。'], ['Explain two words in your own way: API (the door through which one program asks another for data) and JSON (a plain text format for that data).', '用自己的话讲清两个词：API（一个程序向另一个程序要数据的门）、JSON（装这些数据的一种文本格式）。']],
     r: [['Project notes', '项目说明', NOTES('how-the-data-is-updated', '数据怎么更新')], ['Learning file', '学习结果文件', 'data/learn.json']], o: ['A list of the sources and what each is used for', '一张清单：有哪些来源、各用来做什么'],
     q: [['Why are LinkedIn and JobStreet only links here?', '为什么 LinkedIn 和 JobStreet 只放了链接？', 'They don\'t let programs collect their ads. Using data only where it is allowed is part of the job.', '它们不让程序抓广告。只用允许用的数据，也是做数据的基本功。']]},
   case3: {g: 'start', h: 2.5, t: ['Take this website apart (3): how it updates itself', '拆解这个网站（3）：每天怎么自动更新'],
@@ -50,7 +49,7 @@ const TASKS = {
     r: [['Project notes', '项目说明', NOTES('how-the-data-is-updated', '数据怎么更新')], ['Main page', '主页', 'index.html']], o: ['One rule, with what it may get wrong', '一条规则，和它可能误伤什么'],
     q: [['Give an example of messy data and what you did.', '举一个乱数据的例子，你怎么处理？', 'The same job is advertised several times. Same company and same title count once. The risk is that two real openings are merged.', '同一个职位登了好几遍。同一家公司、同样的职位名只算一次。风险是把两个真职位并成一个。']]},
   case5: {g: 'start', h: 3, t: ['Take this website apart (5): how it ranks', '拆解这个网站（5）：怎么排名次'],
-    s: [['On the main page, read the two tracks side by side.', '在主页把两个方向并排看一遍。'], ['Click the other track and see what changes below.', '点一下另一个方向，看下面变了什么。'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
+    s: [['On the main page, open the job list. Look at what stands at the top and what is hidden under "Not yet".', '在主页打开正职清单，看哪些排在最上面，哪些收在"还差一点的"里。'], ['Build your own in Excel: three choices, three criteria, weights that add up to 100%. Change one weight and see who wins.', '在 Excel 里自己做一个：三个选择、三个标准、权重加起来 100%。改一个权重，看谁赢。']],
     r: [['Main page', '主页', 'index.html']], o: ['A small scoring table in Excel', '一张小的打分表'],
     q: [['Why not simply rank by average pay?', '为什么不直接按平均工资排？', 'High pay is no use if you can\'t get the job. Openings you can reach come first; pay and employment rate decide between close ones.', '工资再高，拿不到也没用。先看你够得着的机会，差不多时再比工资和就业率。']]},
   case6: {g: 'start', h: 3, t: ['Take this website apart (6): how it learns, and how to know it is right', '拆解这个网站（6）：它怎么学，怎么知道学对了'],
@@ -218,30 +217,6 @@ const TASKS = {
     s: [['Pick DBS or OCBC. Read the chairman\'s letter and the part on digital services.', '挑星展或华侨，看主席致辞和数字服务那部分。'], ['Find three numbers: income from fees, cost for each dollar earned, digital customers.', '找三个数字：手续费收入、每赚一块钱花多少成本、数字客户数。'], ['Write half a page: where does this bank want to go?', '写半页：这家银行想往哪走？']],
     r: [['SMU\'s reading list for this track', 'SMU 这个方向的预习清单', 'https://masters.smu.edu.sg/programme/master-of-it-in-business/prereading-fta']], o: ['Half a page and three numbers', '半页笔记和三个数字'],
     q: [['Why this bank?', '为什么想来这家银行？', 'Name one thing from its report and link it to something you have done.', '说一件年报里的事，再连到你做过的事。']]},
-  st1: {g: 'track', h: 10, t: ['Statistics you will really use', '真正用得上的统计'],
-    s: [['Do the first weeks of Stanford\'s Introduction to Statistics (on SMU\'s own reading list).', '学斯坦福的 Introduction to Statistics 前几周（SMU 官方预习清单里的课）。'], ['After each topic, find the same idea in your data project.', '每学一个概念，就到你的数据项目里找一个例子。']],
-    r: [['Introduction to Statistics (Coursera)', 'Introduction to Statistics（Coursera）', 'https://www.coursera.org/learn/stanford-statistics']], o: ['One page: average, spread, chance, test, each with your own example', '一页纸：平均、波动、概率、检验，各配一个自己的例子'],
-    q: [['Two groups differ by 3%. Is that real?', '两组差 3%，算真的有差别吗？', 'It depends on how many cases there are and how much they vary. A test tells how often chance alone would give such a gap.', '看数量多少、波动多大。检验告诉你：光靠运气，多常会出现这么大的差距。']]},
-  pd1: {g: 'track', h: 6, t: ['Do your data project again in Python', '用 Python 把数据项目重做一遍'],
-    s: [['Read the table with pandas, clean it, group it and draw the same charts.', '用 pandas 读表、清理、分组，画出同样的图。'], ['The results must match what you got before. If they don\'t, find out why.', '结果要和之前的一样，不一样就找出原因。']],
-    o: ['A notebook that gives the same answers', '一份得出同样答案的代码笔记'],
-    q: [['Why bother with code if Excel gives the same answer?', 'Excel 也能算，为什么要写代码？', 'Next month the code does it again in a second, and anyone can check each step.', '下个月一秒钟就能重做，而且每一步别人都能检查。']]},
-  ml1: {g: 'track', h: 5, t: ['Prediction (1): the simplest guess first', '预测（1）：先做最笨的猜法'],
-    s: [['Decide what to predict, for example "will this {REC} be late?".', '定好预测什么，比如"这个{REC}会不会晚"。'], ['Write down how good you are if you always guess the most common answer.', '算一下：永远猜最常见的答案，能对多少。'], ['Build a logistic regression and compare.', '做一个逻辑回归，和它比。']],
-    o: ['Two numbers: the simple guess and your model', '两个数字：笨办法和你的模型'],
-    q: [['Why start with a baseline?', '为什么先做基线？', 'Without it you can\'t tell whether the model has learned anything.', '没有它，你不知道模型到底有没有学到东西。']]},
-  ml2: {g: 'track', h: 6, t: ['Prediction (2): test it fairly', '预测（2）：公平地测试'],
-    s: [['Keep the last weeks aside and test only on them.', '把最后几周留出来，只在它们上面测。'], ['Count two mistakes: late ones it missed, false alarms.', '数两种错：漏掉的、误报的。'], ['Try a random forest. Keep it only if it is clearly better.', '再试随机森林，明显更好才换。']],
-    o: ['A table of mistakes on new data', '一张新数据上的错误表'],
-    q: [['Explain overfitting.', '解释一下"过拟合"。', 'It learned the old data by heart: very good on what it has seen, poor on anything new.', '把旧数据背下来了：见过的很准，新的就不行。']]},
-  ml3: {g: 'track', h: 4, t: ['Prediction (3): one page for a {BOSS}', '预测（3）：写一页给{BOSS}'], proj: ['track:dsa'],
-    s: [['What it predicts, how often it is right, where it fails.', '它预测什么、对多少、在哪里不准。'], ['What someone should do when it raises an alarm.', '它报警的时候，人应该做什么。']],
-    o: ['A one-page summary', '一页总结'],
-    q: [['Explain your model to someone who isn\'t technical.', '把模型讲给不懂技术的人听。', 'What it looks at, what it says, how often it is wrong, and what to do then.', '它看什么、说什么、多常会错、错了怎么办。']]},
-  la1: {g: 'track', h: 10, opt: true, t: ['Linear algebra, from SMU\'s reading list', '线性代数（SMU 预习清单）'],
-    s: [['Do the Imperial College course on Coursera, one week at a time.', '在 Coursera 学帝国理工的课，一次一周的量。'], ['For every idea, write what it is used for in data work.', '每个概念写一句：做数据时用在哪。']],
-    r: [['Mathematics for Machine Learning: Linear Algebra', '机器学习数学：线性代数', 'https://www.coursera.org/learn/linear-algebra-machine-learning']], o: ['A page of notes in your own words', '一页自己的笔记'],
-    q: [['What is a vector good for in data?', '向量在数据里有什么用？', 'It is one row of numbers that describes one thing, so things can be compared by how close they are.', '用一串数字描述一样东西，这样就能比较两样东西有多像。']]},
   py1: {g: 'talk', h: 10, t: ['Python (1): the basics', 'Python（1）：基础'],
     s: [['Do "Getting Started with Python" (University of Michigan, on SMU\'s own reading list).', '学密歇根大学的 Getting Started with Python（SMU 官方预习清单里的课）。'], ['Type the code yourself. Then change one thing and guess what happens before you run it.', '代码自己打。再改一处，先猜结果，再运行。']],
     r: [['Python for Everybody (Coursera)', 'Python for Everybody（Coursera）', 'https://www.coursera.org/learn/python']], o: ['Ten small scripts', '十个小脚本'],
@@ -303,7 +278,6 @@ const TASKS = {
 let LEARN = null;   // data/learn.json, loaded with the page
 // what starters' adverts asked for on 27 December 2026 (percent), used until the day's own figures have loaded
 const NEED0 = {
-  dsa: {n: 131, s: {sql: 41.1, python: 41, analysis: 34.8, stats: 30.8, llm: 29, dgov: 28, etl: 22.9, ml: 20.5, cloud: 15.5, dw: 15.4, dash: 14.3, abtest: 11.9, excel: 11.5, algo: 11.4, req: 10.8, process: 10.8, bitools: 9.7, risk: 9.7, powerbi: 9.2, tableau: 8.6, fraud: 6.8, pay: 6.8, dataviz: 6.3}},
   fta: {n: 207, s: {trading: 44.3, risk: 32.9, python: 31.6, comp: 31.5, recon: 30.7, analysis: 18.5, crypto: 17.7, pay: 15.5, sql: 14.6, ml: 13, aml: 12.2, treasury: 12.2, stats: 11.7, finmodel: 11.6, excel: 11.4, llm: 11.4, process: 11.4, fraud: 10.4, kyc: 9.6, forecast: 6.7, req: 6.3, pm: 6.3, dash: 6}},
 };
 // the two courses on the CV: they are only worth something if they can still be explained. 'uni' in the lists below stands for both
@@ -333,7 +307,6 @@ const CASE = ['case1', 'case2', 'case3', 'case4', 'case5', 'case6', 'case7', 'ca
 const LAST = ['app0', 'app1', 'app2', 'app3', 'int1', 'int2', 'int3', 'int4'];
 const PATHS = {
   fta: ['story', 'logset', ...CASE, 'uni', 'xl1', 'trd1', 'rec1', 'kyc1', 'kyc2', 'pay1', 'xl2', 'log1', 'map1', 'map2', 'why1', 'biz1', 'log2', ...SQL, 'aml1', ...CHART, ...DATA, 'py1', 'py2', 'aml2', 'aml3', 'aml4', 'rec2', 'rec3', 'crd1', 'crd2', 'crd3', 'auto1', 'ai1', 'sim1', 'help1', 'guide1', 'pm1', 'rep1', 'cert', ...LAST],
-  dsa: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'py1', 'py2', 'st1', 'pd1', 'ml1', 'ml2', 'ml3', 'help1', 'guide1', 'la1', 'cert', ...LAST],
   gen: ['story', 'logset', ...CASE, 'uni', ...EXCEL, 'log1', 'map1', 'map2', 'biz1', 'log2', ...SQL, ...CHART, ...DATA, 'sim1', 'pm1', 'pm3', 'help1', 'guide1', ...LAST],
 };
 // share of today's adverts for starters in this track that name a skill; the snapshot is used until the day's figures have loaded
@@ -390,10 +363,6 @@ const INTERN = {
     {rank: ['First choice', '最该投'], en: 'Customer checks (KYC), anti-money laundering and payment operations', zh: '客户审查（KYC）、反洗钱、支付运营', q: ['KYC Intern', 'AML Intern', 'Payment Operations Intern'], ask: ['careful document checks, Excel, often SQL; some want automation tools', '核对资料仔细、会 Excel，常要 SQL；有的还要会自动化工具'], you: (av) => (av ? ['You checked identity documents under time pressure every day, and you have built a monitoring system and a reconciliation tool yourself.', '你每天在时间压力下核对证件，又自己做过一套反洗钱监控和一个对账程序。'] : ['You have built a monitoring system and a reconciliation tool yourself, and can explain every number in them.', '你自己做过一套反洗钱监控和一个对账程序，里面每个数字都讲得清。'])},
     {rank: ['Apply too', '同时投'], en: 'Credit risk and fraud analytics', zh: '信贷风险、反欺诈分析', q: ['Risk Analyst Intern', 'Fraud Analyst Intern'], ask: ['SQL and Python, and a clear view of the cost of each mistake', 'SQL 和 Python 都要，能说清每种错误的代价'], you: ['Your credit card default model is exactly this work, down to the document a bank keeps.', '你的信用卡逾期模型做的就是这件事，连银行留档的那份说明书都写了。']},
     {rank: ['Backup', '备选'], en: 'Operations, data or business analysis in a bank', zh: '银行的运营、数据、业务分析', q: ['Operations Intern bank', 'Digital Banking Intern', 'Business Analyst Intern bank'], ask: ['Excel, SQL, writing requirements, talking to several teams', 'Excel、SQL、会写需求、能和几个部门沟通'], you: (av, biz) => (biz ? ['A business degree and real service experience.', '商科金融的底子，加上真实的服务经验。'] : ['Real service experience: you know what customers struggle with.', '真实的服务经验：知道客户卡在哪里。'])}],
-  dsa: [
-    {rank: ['First choice', '最该投'], en: 'Data analyst', zh: '数据分析', q: ['Data Analyst Intern', 'Business Intelligence Intern'], ask: ['SQL first, then Python and a chart tool', '先看 SQL，再看 Python 和做图工具'], you: ['You bring a question you know from work, not only tools.', '你带着工作里的真问题来，不只是会工具。']},
-    {rank: ['Apply too', '同时投'], en: 'Operations analytics in an industry you know', zh: '你熟悉的行业里的运营分析', q: ['Operations Analytics Intern', 'Supply Chain Analytics Intern'], ask: ['Excel, SQL, dashboards, knowing how the operation runs', 'Excel、SQL、看板，懂现场怎么运作'], you: ['Few analysts have worked at the front line.', '做分析的人里，干过一线的很少。']},
-    {rank: ['Backup', '备选'], en: 'Data science', zh: '数据科学', q: ['Data Science Intern'], ask: ['Python, statistics, a tested model you can explain', 'Python、统计、一个测过又讲得清的模型'], you: ['Your prediction project, with its mistakes explained.', '你的预测项目，连它错在哪都讲得清。']}],
 };
 // the first two application windows after the start of the course
 // [from month, to month, runs from, to]; banks, exchanges and payment firms post later than the airport and keep going into spring

@@ -12,9 +12,8 @@ import {F, scan, merge, pack, unpack, marketStats, appendHistory, sgDate, dayNum
 import {fetchBoards, fetchAdzuna} from '../lib/boards.mjs';
 import {salesOut, salesTitle} from '../lib/sales.mjs';
 import {dupesOut} from '../lib/dedupe.mjs';
-import {tracksOf} from '../lib/tracks.mjs';
 import {VKEY, skillsIn} from '../lib/skills.mjs';
-import {DIR, KINDS, exam, learnMore, noIntern, train} from '../lib/work.mjs';
+import {FTA_KINDS, exam, learnMore, noIntern, train} from '../lib/work.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -55,7 +54,7 @@ async function refreshFx(prev) {
   }
 }
 
-const today = sgDate(), TRACKS = ['fta', 'dsa'];
+const today = sgDate(), isFta = (w) => FTA_KINDS.includes(w);
 const [prevJobs, prevMarket, prevFx, prevOther, prevLearn, prevInterns, learned] = await Promise.all(['jobs.json', 'market.json', 'fx.json', 'other.json', 'learn.json', 'interns.json', 'work-new.json'].map(readPrevious));
 
 // the classifier that says what kind of work an advert is about (lib/work.mjs): trained now, from the hand-labelled adverts and, when they
@@ -64,8 +63,8 @@ const LABELS = JSON.parse(fs.readFileSync(path.join(root, 'lib', 'work-ads.json'
 const t0 = Date.now(), model = train([...LABELS.rows, ...extra]);
 console.log(`classifier trained on ${LABELS.rows.length} labelled adverts${extra.length ? ` and ${extra.length} learned since` : ''} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 
-// internships on the same career sites (no extra requests) -> data/interns.json: which are open for each MITB track, what they
-// ask for, and in which month they were posted, so the page learns over the year when each track's internships come out
+// internships on the same career sites (no extra requests) -> data/interns.json: which are open for someone who studies FTA, what they
+// ask for, and in which month they were posted, so the page learns over the year when these internships come out
 let boardInterns = null;
 // The kinds of work of an internship: what the classifier read in the advert. Internships are few, so a plain title at a financial
 // employer ("Compliance Intern") counts even when the advert is too short for the classifier to be sure.
@@ -74,7 +73,6 @@ const EMPTY = new Set('intern interns internship internships program programme g
 function internKinds(j) {
   const out = new Set((j.wk || []).map(([k]) => k)), t = noIntern(j.title), w = workOf(t);
   if (['kyc', 'ops', 'risk'].includes(w) && (j.fin || strictWork(t))) out.add(w);
-  if (/\bdata (?:analy|scien)|business intelligence/i.test(t) && j.fin) out.add(/scien/i.test(t) ? 'ds' : 'bi');
   // a bank's general internship programme: nothing in the title but the year, the season and the bank's own name
   const own = new Set(plainWords(j.co));
   if (!out.size && (['bank', 'branch'].includes(j.g) || /^gic\b|temasek/i.test(j.co)) && /intern/i.test(j.title) && plainWords(j.title).every((x) => EMPTY.has(x) || own.has(x)) && !/\(investment\)/i.test(j.title)) out.add('any');
@@ -93,11 +91,11 @@ async function portalInterns() {
 }
 function internsToday(list, prev) {
   const seen = new Set((prev && prev.seen) || []), months = structuredClone((prev && prev.months) || {});
-  const rows = list.map((j) => { const g = j.g || groupOf(j.co) || 'other', w = internKinds({...j, g}); return {t: j.title, co: j.co, u: j.url, p: j.posted ? sgDate(new Date(j.posted)) : '', w, k: w.includes('any') ? TRACKS : [...new Set(w.map((x) => DIR[x]))], sk: (j.sv || (j.sk || []).map((i) => VKEY[i])).slice(0, 24), fl: j.fl || 0, id: j.id, g, ...(j.gov ? {gv: 1} : {}), ...(j.mo ? {mo: j.mo} : {}), ...(j.pt ? {pt: 1} : {}), ...(j.cr ? {cr: 1} : {}), ...(j.pay ? {pay: j.pay} : {}), ...((j.lg || []).length ? {lg: j.lg} : {}), ...(j.web ? {w3: j.web} : {}), ...(j.staff ? {st: j.staff} : {})}; }).filter((r) => r.g !== 'big' && r.k.length);
+  const rows = list.map((j) => { const g = j.g || groupOf(j.co) || 'other', w = internKinds({...j, g}); return {t: j.title, co: j.co, u: j.url, p: j.posted ? sgDate(new Date(j.posted)) : '', w, k: w.includes('any') || w.some(isFta) ? ['fta'] : [], sk: (j.sv || (j.sk || []).map((i) => VKEY[i])).slice(0, 24), fl: j.fl || 0, id: j.id, g, ...(j.gov ? {gv: 1} : {}), ...(j.mo ? {mo: j.mo} : {}), ...(j.pt ? {pt: 1} : {}), ...(j.cr ? {cr: 1} : {}), ...(j.pay ? {pay: j.pay} : {}), ...((j.lg || []).length ? {lg: j.lg} : {}), ...(j.web ? {w3: j.web} : {}), ...(j.staff ? {st: j.staff} : {})}; }).filter((r) => r.g !== 'big' && r.k.length);
   for (const r of rows) if (!seen.has(r.id)) { seen.add(r.id); const m = (r.p || today).slice(0, 7); months[m] = months[m] || {n: 0}; months[m].n++; for (const k of r.k) months[m][k] = (months[m][k] || 0) + 1; }
-  const n = Object.fromEntries(TRACKS.map((k) => [k, rows.filter((r) => r.k.includes(k)).length]));
-  console.log(`internships open: ${rows.length}, by track ${JSON.stringify(n)}`);
-  if (process.env.SHOW_LEARNED) for (const r of rows) console.log(`  ${r.k.join('+')} ${r.w.join('+')} | ${r.t.slice(0, 80)} | ${r.co} | ${r.g}${r.pt ? ' part-time' : ''}`);
+  const n = {fta: rows.length};
+  console.log(`internships open: ${rows.length}`);
+  if (process.env.SHOW_LEARNED) for (const r of rows) console.log(`  ${r.w.join('+')} | ${r.t.slice(0, 80)} | ${r.co} | ${r.g}${r.pt ? ' part-time' : ''}`);
   return {v: 2, date: today, n, all: portalCount ? portalCount.all : (prev && prev.all) || 0, pt: portalCount ? portalCount.pt : (prev && prev.pt) || 0, list: rows.map(({id, ...r}) => r).slice(0, 400), months, seen: [...seen].slice(-3000)};
 }
 
@@ -171,7 +169,7 @@ write('market.json', {date: today, updated: info.updated, cats: marketStats(clea
 const fx = await refreshFx(prevFx);
 if (fx) write('fx.json', fx);
 const other = await otherP;
-// the figures of the day for each MITB track, and the classifier's exam. After a full scan it also learns from the new adverts
+// the figures of the day for FTA work, and the classifier's exam. After a full scan it also learns from the new adverts
 try { write('learn.json', learnToday(clean, other, prevLearn)); } catch (e) { console.log('learning step failed, keeping the previous one:', e.message); if (prevLearn) write('learn.json', prevLearn); }
 if (other) write('other.json', other);
 const portal = await portalInterns();
@@ -199,23 +197,24 @@ function learnToday(market, sites, prev) {
   const rows = [...[...market.values()].map((r) => ({r, s: 'm', wk: r.wk || [], x: r.exp, v: r.sv || [...new Set(r.skills.flatMap(ofTag))]})), ...site.map((j) => ({j, s: 'c', wk: j.wk || [], x: j.x, v: j.sk.map((i) => VKEY[i])}))];
   const day = {d: today}, t = dayNum(today), tops = {}, need = {}, kinds = {}, share = (list) => { const n = {}; for (const x of list) for (const k of x.v) n[k] = (n[k] || 0) + 1; for (const k in n) n[k] /= list.length; return n; };
   const all = share(rows.filter((x) => x.s === 'm'));
-  for (const k of KINDS.slice(1)) { const l = rows.filter((x) => x.wk.some(([w]) => w === k)); kinds[k] = [l.filter((x) => x.s === 'm').length, l.filter((x) => x.s === 'c').length]; }
-  for (const d of TRACKS) {
-    const mine = rows.filter((x) => x.wk.some(([w]) => DIR[w] === d)), m = mine.filter((x) => x.s === 'm').map((x) => x.r), mids = m.map((r) => (r.mn + r.mx) / 2).sort((a, b) => a - b);
-    let g = 0;
-    for (const r of m) if (!(r.flags & (F.LOCAL | F.NOSPONSOR)) && (r.mn + r.mx) / 2 >= 4000 && (r.exp == null || r.exp <= 1)) g += (r.flags & F.LOCALISH ? 0.5 : 1) / (1 + (r.apps || 0) / Math.max(7, t - r.posted));
-    day[d] = [m.length, mine.length - m.length, Math.round(mids[mids.length >> 1] || 0), Math.round(g * 10) / 10];
-    // the skills that set the track apart from all other adverts
-    const sm = share(mine);
-    tops[d] = Object.entries(sm).map(([key, a]) => [key, a, all[key] || 0]).filter(([, a, b]) => a >= 0.06 && a >= 1.5 * b).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2])).slice(0, 14).map(([key, a, b]) => [key, Math.round(a * 100), Math.round(b * 100)]);
-    // what the CV page's to-do list is ordered by: how many percent of the track's ads for people starting out (two years asked for at
-    // most) name each skill. Moves slowly (a fifth of today, four fifths of before), so one odd day changes nothing
-    const young = mine.filter((x) => x.x == null || x.x <= 2), now = share(young), old = prev && prev.v === 3 && prev.need && prev.need[d] && prev.need[d].s, s = {};
-    if (young.length >= 10) for (const key of VKEY) { const v = old ? 0.8 * (old[key] || 0) + 20 * (now[key] || 0) : 100 * (now[key] || 0); if (v >= 1) s[key] = Math.round(v * 10) / 10; }
-    need[d] = young.length >= 10 ? {n: young.length, s} : (prev && prev.v === 3 && prev.need && prev.need[d]) || {n: 0, s: {}};
-    console.log(`${d}: ${JSON.stringify(day[d])}; asked for (${young.length} ads for starters): ${Object.entries(s).sort((x, y) => y[1] - x[1]).slice(0, 25).map((x) => x.join(' ')).join(', ')}`);
-    if (process.env.SHOW_LEARNED) for (const x of mine) console.log(`  ${x.wk.map((w) => w.join(' ')).join(', ')} | ${(x.r || x.j).title.slice(0, 80)} | ${(x.r || x.j).co}`);
-  }
+  // the skills FTA adverts ask for, and those of each kind of work: how many percent of the adverts for people starting out (two years
+  // asked for at most) name each. Moves slowly (a fifth of today, four fifths of before), so one odd day changes nothing
+  const before = (prev && prev.v === 3 && prev.need) || {}, needOf = (d, list) => {
+    const young = list.filter((x) => x.x == null || x.x <= 2), now = share(young), old = before[d] && before[d].s, s = {};
+    if (young.length < 10) return before[d] || {n: 0, s: {}};
+    for (const key of VKEY) { const v = old ? 0.8 * (old[key] || 0) + 20 * (now[key] || 0) : 100 * (now[key] || 0); if (v >= 1) s[key] = Math.round(v * 10) / 10; }
+    return {n: young.length, s};
+  };
+  for (const k of FTA_KINDS) { const l = rows.filter((x) => x.wk.some(([w]) => w === k)); kinds[k] = [l.filter((x) => x.s === 'm').length, l.filter((x) => x.s === 'c').length]; need[k] = needOf(k, l); }
+  const mine = rows.filter((x) => x.wk.some(([w]) => isFta(w))), m = mine.filter((x) => x.s === 'm').map((x) => x.r), mids = m.map((r) => (r.mn + r.mx) / 2).sort((a, b) => a - b);
+  let g = 0;
+  for (const r of m) if (!(r.flags & (F.LOCAL | F.NOSPONSOR)) && (r.mn + r.mx) / 2 >= 4000 && (r.exp == null || r.exp <= 1)) g += (r.flags & F.LOCALISH ? 0.5 : 1) / (1 + (r.apps || 0) / Math.max(7, t - r.posted));
+  day.fta = [m.length, mine.length - m.length, Math.round(mids[mids.length >> 1] || 0), Math.round(g * 10) / 10];
+  // the skills that set FTA work apart from all other adverts
+  tops.fta = Object.entries(share(mine)).map(([key, a]) => [key, a, all[key] || 0]).filter(([, a, b]) => a >= 0.06 && a >= 1.5 * b).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2])).slice(0, 14).map(([key, a, b]) => [key, Math.round(a * 100), Math.round(b * 100)]);
+  need.fta = needOf('fta', mine);
+  for (const d of ['fta', ...FTA_KINDS]) console.log(`${d}: ${JSON.stringify(d === 'fta' ? day.fta : kinds[d])}; asked for (${need[d].n} ads for starters): ${Object.entries(need[d].s).sort((x, y) => y[1] - x[1]).slice(0, 25).map((x) => x.join(' ')).join(', ')}`);
+  if (process.env.SHOW_LEARNED) for (const x of mine) console.log(`  ${x.wk.map((w) => w.join(' ')).join(', ')} | ${(x.r || x.j).title.slice(0, 80)} | ${(x.r || x.j).co}`);
   const hist = [...((prev && prev.v === 3 && prev.hist) || []).filter((x) => x.d !== today), day].slice(-200);
   return {v: 3, date: today, read: LABELS.read, n: LABELS.rows.length, more: extra.length, exam: test, kinds, tops, need, hist};
 }

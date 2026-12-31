@@ -9,7 +9,6 @@ const PNAME = {
 };
 const PGROUPS = {
   fta: [['aml', ['kyc2', 'sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'aml4']], ['recon', ['xl1', 'rec1', 'rec2', 'rec3']], ['credit', ['crd1', 'crd2', 'crd3']], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
-  dsa: [['aml', ['sql1', 'sql2', 'sql3', 'aml1', 'py1', 'aml2', 'aml3', 'bi1', 'aml4']], ['credit', ['crd1', 'crd2', 'crd3']], ['data', ['bi2', ...DATA]], ['explain'], ['act', ['vol1']], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
   gen: [['explain'], ['act', ['vol2']], ['excel', EXCEL], ['sql', SQL], ['data', [...CHART, ...DATA]], ['track'], ['log', ['logset', 'log1', 'log2']], ['fix', ['map1', 'map2', 'biz1', 'fix2']], ['train', ['guide1']]],
 };
 // projects are numbered in the order of the list

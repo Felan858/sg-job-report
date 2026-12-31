@@ -80,7 +80,7 @@ jobs:
           cp lib/*.mjs _site/lib/
 
       - name: Check the site in a real browser before it goes live
-        # opens the pages with today's data as seven made-up people and clicks both tracks (scripts/selfcheck.mjs);
+        # opens the pages with today's data as seven made-up people and clicks through them (scripts/selfcheck.mjs);
         # if something is broken the run stops here and the version that is already online stays
         timeout-minutes: 8
         run: |

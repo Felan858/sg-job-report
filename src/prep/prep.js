@@ -109,8 +109,8 @@ function courseScore(c) {
   const w = ((isMitb() && TRACK_KW[trackFor().k]) || COURSE_KW).reduce((a, [re, x]) => (re.test(c.title) ? Math.max(a, x) : a), 0);
   return w * (c.mark != null ? (0.5 + c.mark / 200) * (c.mark < 65 ? 0.75 : 1) : 0.45);   // a weak mark is not worth pointing at
 }
-// which courses were picked by hand: kept per programme, and per track for MITB (the first track keeps the older choice)
-const selKey = () => (isMitb() && trackFor().k !== 'dsa' ? `${PR.id}:${trackFor().k}` : PR.id);
+// which courses were picked by hand
+const selKey = () => (isMitb() ? `${PR.id}:fta` : PR.id);
 function pickCourses() {
   const cs = P.courses || [];
   const sel = ((P.courseSel || {})[selKey()] || []).map((k) => cs.find((c) => courseKey(c) === k)).filter(Boolean);
@@ -202,8 +202,7 @@ const PARTS = [
 const partsOn = () => PARTS.filter((p) => !p[3] || p[3]());
 function secHead() {
   const tk = trackFor(), d = targetIntake().d;
-  return `<div class="phead"><h1>${L(`CV for ${tk.s}`, `简历：${tk.s}`)}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p>
-    <div class="qcs" id="swbox" role="group" aria-label="${L('Track', '方向')}">${TRK.MITB_TRACKS.map((t) => `<button type="button" class="qc${t.k === tk.k ? ' on' : ''}" data-track="${t.k}" aria-pressed="${t.k === tk.k}"><b>${t.s}</b> ${esc(L(t.en, t.zh))}</button>`).join('')}</div></div>`;
+  return `<div class="phead"><h1>${L(`CV for ${tk.s}`, `简历：${tk.s}`)}</h1><p class="mute">${esc(PR.uni)} · ${L(`starting ${ym(d)}`, `${ym(d)}入学`)}</p></div>`;
 }
 const partHtml = (p) => { const [t, sub] = p[1](), on = ui.part === p[0]; return `<details class="part" id="s-${p[0]}" data-part="${p[0]}" ${on ? 'open' : ''}><summary><span class="pt">${esc(t)}</span><span class="small mute">${esc(sub)}</span></summary><div class="pb" id="b-${p[0]}">${on ? p[2]() : ''}</div></details>`; };
 function render() {
@@ -362,8 +361,6 @@ async function boot() {
     for (const k of ['own', 'log', 'course', 'pace', 'done']) usp.delete(k);
     history.replaceState(null, '', `${location.pathname}${[...usp].length ? '?' + usp : ''}`);
   }
-  // a link from the main page can carry the track to prepare for
-  if (isMitb() && TRACK_PACK[usp.get('t')]) { qSet('track', usp.get('t')); saveA(); }
   const want = {'#s-docs': 'docs', '#s-ps': 'docs', '#s-ref': 'docs', '#s-prep': 'prep', '#s-plan': 'prep', '#s-after': 'after', '#s-jobs': 'after', '#interns': 'after', '#passes': 'after', '#s-len': 'len'}[location.hash];
   if (want) ui.part = want;
   render();

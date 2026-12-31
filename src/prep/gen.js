@@ -55,7 +55,6 @@ const Q = {
 const goalKeys = () => { const raw = ((A.goalBy || {})[PTK]) || []; return isMitb() ? trackGoals(raw, trackFor()) : raw; };
 function qSet(k, v) {
   if (k === 'goal') { A.goalBy = {...(A.goalBy || {}), [PTK]: v}; return; }
-  if (k === 'track') { A.trackBy = {...(A.trackBy || {}), [PR.id]: v}; return; }
   A[k] = v;
 }
 
@@ -242,7 +241,7 @@ const jobWhen = () => { const cut = homeFrom(), m = (d) => `${MONTHS_LONG[d.getM
 function donePara() {
   const out = [], fx = fixOn(), certs = certNames();
   if (fx) out.push([jobEN() ? 'At work I began to use these skills on real problems.' : '', 2], [pend('e3', FIX[one('fixWhat')].ps(TOOLN[one('fixTool')] || 'a simple tool', isAv()) + fixRes('ps') + '.'), 1]);
-  if (onCv('hj1')) out.push([pend('hj1', isMitb() && trackFor().k === 'dsa' ? 'I then moved into data analysis, where managers ask a question in the morning and need a number they can trust by the afternoon.' : 'I then moved into customer due diligence at a bank, where I review companies and payment alerts and see how much of this work still depends on people comparing screens by hand.'), 1]);
+  if (onCv('hj1')) out.push([pend('hj1', 'I then moved into customer due diligence at a bank, where I review companies and payment alerts and see how much of this work still depends on people comparing screens by hand.'), 1]);
   for (const k of projOptions()) if (projDone(k)) { if (k === 'data') out.push([pend('pd', dataSentence()), 1]); if (k === 'track') out.push([pend(['pa', 'pt'], trackSentence()), 1]); }
   const more = ['pr', 'pc', 'pw'].filter(onCv);
   if (onCv('pr')) out.push([pend('pr', 'I also built a tool in Python that matches the orders of a simulated online shop with its payment processor and its bank, and traces every difference to a cause.'), 2]);
@@ -263,8 +262,7 @@ function whyPara(gap) {
   const t = trackFor(), maj = majorEN(), g = goalKeys(), pr = progShort(), out = [];
   if (t) {
     out.push([gap ? `${cap(pr)} is built for this gap.` : `${cap(pr)} is the right next step for me.`, 1], [`In the ${t.en} track, ${t.why}.`, 1]);
-    if (g.includes('finsvc') && t.k === 'dsa') out.push([`I also plan to take Data Science in Financial Services as an elective, to connect analytics with my ${maj ? maj.toLowerCase() + ' ' : ''}degree.`, 2]);
-    if (g.includes('indus') && t.k === 'fta' && jobEN()) out.push(['I also plan to take Applied Data Science in Operations as an elective, to bring these methods back to the operations I know.', 2]);
+    if (g.includes('indus') && jobEN()) out.push(['I also plan to take Applied Data Science in Operations as an elective, to bring these methods back to the operations I know.', 2]);
     out.push([`${has('why', 'intern') ? 'Most importantly' : 'Just as important'}, the internship would let me test these skills inside a Singapore company before I graduate.`, has('why', 'intern') ? 1 : 2]);
     out.push(['Learning alongside classmates from engineering and computing would also challenge how I approach problems.', 3]);
   } else {
@@ -280,9 +278,9 @@ const FTA_GOAL = {
 };
 function goalsPara() {
   const ks = goalKeys(), def = Q.goal.itbiz[0][0], g1 = goalObj(ks[0] || def) || goalObj(def), g2 = ks[1] ? goalObj(ks[1]) : null, maj = majorEN(), out = [];
-  const fta = isMitb() && trackFor().k === 'fta' ? FTA_GOAL[cvS().focus] || FTA_GOAL[''] : null;
+  const fta = isMitb() ? FTA_GOAL[cvS().focus] || FTA_GOAL[''] : null;
   out.push([`After ${progShort()}, I aim to ${fta ? `${fta[0]} in ${sgx('a Singapore bank or payments company', 'a bank or payments company')}, ${fta[1]}` : g1.short()}.`, 1]);
-  const fitTxt = PTK === 'itbiz' && (ks[0] || def) === 'indus' && isAv() && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} training makes revenue analytics a natural fit` : isMitb() && trackFor().k === 'fta' && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} degree gives me the language of this industry${isAv() ? ', and checking documents at an airport counter has taught me its first rule: know who is in front of you' : ''}` : isMitb() && trackFor().k === 'dt' && jobEN() ? 'Working on the front line has taught me which problems are worth solving first' : '';
+  const fitTxt = PTK === 'itbiz' && (ks[0] || def) === 'indus' && isAv() && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} training makes revenue analytics a natural fit` : isMitb() && majorKind() === 'biz' && maj ? `My ${maj.toLowerCase()} degree gives me the language of this industry${isAv() ? ', and checking documents at an airport counter has taught me its first rule: know who is in front of you' : ''}` : isMitb() && trackFor().k === 'dt' && jobEN() ? 'Working on the front line has taught me which problems are worth solving first' : '';
   if (fta && fitTxt) out.push([pend(isAv() ? 'e1' : [], `${fitTxt}.`), 2]);
   else if (fitTxt || (g2 && g2.sec())) out.push([fitTxt ? `${fitTxt}${g2 && g2.sec() ? `, and the same skills keep ${g2.sec()} open to me` : ''}.` : `The same skills would keep ${g2.sec()} open to me.`, 2]);
   out.push([`In the long term, I want to ${fta ? fta[2] : g1.long()}.`, 1]);
@@ -290,8 +288,8 @@ function goalsPara() {
 }
 function closePara() {
   const tk = isMitb() ? trackFor() : null, out = [[tk ? tk.personal(isAv()) : PERSONAL(), 1]];
-  if (tk && tk.k === 'fta' && onCv('x1')) out.push([pend('x1', 'As a volunteer, I have shown older residents how to spot scam calls and fake payment links, and I have seen what fraud costs people who never see a dashboard.'), 2]);
-  if (PTK === 'itbiz' && isAv() && didDisrupt() && (!tk || tk.k === 'dsa')) out.push(['On the next day of delays, I want the agent at the counter to see every option on one screen, and I want to be one of the people who made that possible.', 2]);
+  if (tk && onCv('x1')) out.push([pend('x1', 'As a volunteer, I have shown older residents how to spot scam calls and fake payment links, and I have seen what fraud costs people who never see a dashboard.'), 2]);
+  if (PTK === 'itbiz' && isAv() && didDisrupt() && !tk) out.push(['On the next day of delays, I want the agent at the counter to see every option on one screen, and I want to be one of the people who made that possible.', 2]);
   else out.push([`${cap(progShort())} is the step that turns that goal into a plan.`, 2]);
   return out;
 }
@@ -323,11 +321,11 @@ const ABIL = {
 };
 const FOCUS = {itbiz: 'analysis', tech: 'technology', fin: 'finance', quant: 'quantitative work', econ: 'economics', acct: 'accounting', ops: 'operations', mgmt: 'business', other: 'this field'};
 // what the reader taught themselves for the project of their track
-const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments'], dsa: ['predict which customers would miss a payment', 'test a model on data it had never seen']};
+const SELF_ON = {fta: ['find out how banks catch money laundering', 'compare my own rules with a statistical model on 9.5 million synthetic payments']};
 const selfOn = () => (isMitb() && !projDone('data') && projDone('track') && SELF_ON[trackFor().k]) || null;
 function abilities() {
   const pick = arr('abil').filter((k) => ABIL[k]).slice(0, 2);
-  const fta = isMitb() && trackFor().k === 'fta', pref = (fta ? ['accurate', 'self', 'calm', 'bridge', 'people'] : ['calm', 'self', 'bridge', 'people', 'accurate']).filter((k) => !pick.includes(k));
+  const fta = isMitb(), pref = (fta ? ['accurate', 'self', 'calm', 'bridge', 'people'] : ['calm', 'self', 'bridge', 'people', 'accurate']).filter((k) => !pick.includes(k));
   const evid = {self: projDone('data') || selfOn() || selfTaught().length || certNames().length, bridge: langsAll().length > 1, people: has('win', 'train') || has('win', 'lead'), calm: true, accurate: true};
   for (const k of pref) { if (pick.length >= 2) break; if (evid[k]) pick.push(k); }
   return pick;
@@ -360,7 +358,7 @@ function abilPara(k, ord) {
   return [[`The ${ord} is staying accurate when the pressure is on.`, 1],
     [av ? 'At the airport, a wrong name, document or bag tag can strand a passenger, so I double-check the details that cannot be undone, even when the queue is long.' : 'In my job, a small error in a record can cost a customer time or money, so I double-check the details that cannot be undone, even at peak times.', 1],
     ['I keep short checklists for the steps where mistakes are most likely, and I review my own work before it leaves my hands.', 2], [`Speed matters ${av ? 'at a counter' : 'at work'}, but a mistake that has to be undone later costs everyone more time.`, 3],
-    [isMitb() && trackFor().k === 'fta' ? 'A bank checks its customers in the same way: the one detail that does not fit matters more than the hundred that do.' : '', 2],
+    [isMitb() ? 'A bank checks its customers in the same way: the one detail that does not fit matters more than the hundred that do.' : '', 2],
     [fixOn() && one('fixWhat') === 'steps' ? pend('e3', `When I timed ${av ? 'check-in' : 'a daily process'} step by step to find what slowed it down, my first rule was that no check could be dropped to make it faster.`) : '', 2],
     [fixOn() && one('fixWhat') === 'errors' ? `That habit led me to build ${TOOLN[one('fixTool')] || 'a checklist'} that catches recurring errors for the whole team.` : '', 2]];
 }
@@ -404,7 +402,7 @@ function weakParas() {
 function genPS2(min = 500, max = 600) {
   const paras = one('ps2') === 'weak' ? weakParas() : talentParas();
   return fitWords(paras, min, max, [
-    [1, () => (isMitb() && trackFor().k === 'fta' && one('ps2') !== 'weak' && abilities()[0] === 'accurate' ? 'I would rather explain why I stopped a case than why I let it through.' : '')],
+    [1, () => (isMitb() && one('ps2') !== 'weak' && abilities()[0] === 'accurate' ? 'I would rather explain why I stopped a case than why I let it through.' : '')],
     [paras.length - 2, () => (langsAll().length > 1 && !abilities().includes('bridge') ? `Working in ${list(langsAll())} has also taught me to explain the same thing in more than one way until it lands.` : '')],
     [2, () => (one('ps2') !== 'weak' && abilities()[1] === 'self' ? 'I would rather spend an evening on one error until I understand it than copy an answer I cannot explain.' : '')],
     [paras.length - 2, () => (jobEN() ? 'Often, the most useful thing I can bring to a team is a clear account of what is actually happening on the ground.' : '')],

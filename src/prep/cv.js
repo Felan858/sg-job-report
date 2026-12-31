@@ -15,7 +15,7 @@ function cvS() {
 const SECS = [['edu', 'Education'], ['exp', 'Work Experience'], ['intern', 'Internship Experience'], ['sim', 'Job Simulations (Online)'], ['proj', 'Projects'], ['act', 'Extracurricular Activities'], ['sk', 'Skills & Interests']];
 
 // what the reader is looking for, in one line at the top of a CV for internships and jobs
-const CV_AIM = {fta: 'customer checks, payments or risk', dsa: 'data analytics', gen: 'data or business analysis'};
+const CV_AIM = {fta: 'customer checks, payments or risk', gen: 'data or business analysis'};
 // what a reader can ask to bring forward: [label], words for the line at the top, order of the work lines, of the projects and of the skills
 const CV_FOCUS = {
   fta: {
@@ -40,7 +40,6 @@ const CV_SIM = {
 const CV_INTERN = {
   fta: [['Compliance Intern (KYC and Transaction Monitoring)', [['Customer Due Diligence', 'Reviewed [10] new business customers a week: documents, owners, source of funds, risk rating', 0], ['Transaction Monitoring', 'Checked [20] alerts a day, closed the harmless ones with written reasons and passed on the rest', 0], ['Reporting', 'Replaced a manual weekly report with SQL and Excel, saving the team [3] hours a week', 0]]],
     ['Operations Intern (part-time)', [['Payments & Reconciliation', 'Matched [200] payments a day between two systems and found the cause of every difference', 0]]]],
-  dsa: [['Data Analyst Intern', [['Analysis', 'Answered [10] business questions with SQL and Python and presented the results to managers', 0], ['Dashboards', 'Built a dashboard that [15] colleagues use every week instead of a manual report', 0]]], ['Data Intern (part-time)', [['Data Quality', 'Cleaned [5] data sources and wrote checks that catch missing and duplicate records', 0]]]],
   gen: [['[Role] Intern', [['[Main Task]', '[What you did, with which tool, and what came out of it, with a number]', 0]]]],
 };
 const mmyy = (s) => (/^\d{4}-\d{2}/.test(s || '') ? `${s.slice(5, 7)}/${s.slice(0, 4)}` : ''), dmy = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`, upTo = (a, b) => [a, b].filter(Boolean).join('–');
@@ -64,7 +63,7 @@ function cvLines() {
   // education
   if (past) {
     ent('m', 'edu', uniFull().replace(/^the /, 'The '), 'Singapore', isMitb() ? `Master of IT in Business (${trackFor().en})` : progFull(), upTo(dmy(t0), c.use === 'intern' ? 'Present' : dmy(plan.end)), ['enrol'], {two: true, keep: true});
-    if (isMitb()) add('m1', 'edu', 'm', 'Courses', TRK.MITB_TRACKS.find((t) => t.k === kind).core.join(', '), ['enrol'], 1);
+    if (isMitb()) add('m1', 'edu', 'm', 'Courses', TRK.FTA.core.join(', '), ['enrol'], 1);
   }
   if (P.school || P.major) {
     const [sn, sl] = schoolParts(), g = gradeLine(), mk = (x) => x.mark != null && x.mark >= 75 && !c.nograde;
@@ -78,9 +77,8 @@ function cvLines() {
 
   // work
   if (cut) {
-    const v = (now, then) => (past ? then : now), L2 = kind === 'dsa' ? [['Analysis & Reporting', `${v('Answer', 'Answered')} [5] questions a week from managers with SQL and ${v('show', 'showed')} the results on one dashboard`], ['Data Quality', `${v('Write', 'Wrote')} checks that catch missing and duplicate records before a report goes out`]]
-      : [['Customer Due Diligence', `${v('Review', 'Reviewed')} [8] company customers a day: owners, source of funds, risk rating; ${v('send', 'sent')} doubtful ones to compliance`], ['Alert Review', `${v('Check', 'Checked')} [40] payment alerts a day, ${v('close', 'closed')} the harmless ones with written reasons and ${v('pass', 'passed')} on the rest`]];
-    ent('hj', 'exp', '[Bank or Service Centre]', '[City]', kind === 'dsa' ? 'Data Analyst' : 'Customer Due Diligence Analyst', upTo(dmy(cut), past ? dmy(addM(t0, -1)) : 'Present'), ['home'], {two: true});
+    const v = (now, then) => (past ? then : now), L2 = [['Customer Due Diligence', `${v('Review', 'Reviewed')} [8] company customers a day: owners, source of funds, risk rating; ${v('send', 'sent')} doubtful ones to compliance`], ['Alert Review', `${v('Check', 'Checked')} [40] payment alerts a day, ${v('close', 'closed')} the harmless ones with written reasons and ${v('pass', 'passed')} on the rest`]];
+    ent('hj', 'exp', '[Bank or Service Centre]', '[City]', 'Customer Due Diligence Analyst', upTo(dmy(cut), past ? dmy(addM(t0, -1)) : 'Present'), ['home'], {two: true});
     L2.forEach(([lead, text], i) => add('hj' + (i + 1), 'exp', 'hj', lead, text, ['home'], 0));
   }
   if (hasWork()) {
@@ -97,7 +95,7 @@ function cvLines() {
       e3: ['Process Improvement', `Timed ${av ? 'check-in' : 'a daily process'} step by step, found the slowest step and proposed a fix that the team tried, saving [2] minutes ${av ? 'per passenger' : 'each time'} without dropping a single check`, ['fix'], 0],
       e4: ['Training', `Wrote a one-page guide to the ${av ? 'check' : 'task'} that newcomers get wrong most often and trained [3] new colleagues with it`, ['train'], 1],
     };
-    const order1 = F && F.e.length ? F.e : kind === 'dsa' ? ['e5', 'e3', 'e1', 'e2', 'e4'] : ['e1', 'e2', 'e5', 'e3', 'e4'];
+    const order1 = F && F.e.length ? F.e : ['e1', 'e2', 'e5', 'e3', 'e4'];
     for (const k of order1.flatMap((x) => (x === 'e2' && e.e6 ? ['e2', 'e6'] : [x]))) add(k, 'exp', 'job', e[k][0], e[k][1], ['start', ...e[k][2]], e[k][3]);
   }
 
@@ -114,11 +112,11 @@ function cvLines() {
 
   // projects
   const p = {}, put = (id, name, role, dates, todo, bs) => { p[id] = {name, role, dates, todo, bs}; };
-  if (kind === 'fta' || kind === 'dsa') {
+  if (kind === 'fta') {
     // [numbers in brackets] are examples until the reader has their own
-    put('pa', 'Anti-Money-Laundering Monitoring', kind === 'dsa' ? `Independent Project (SQL, Python, ${BI})` : 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
-      kind === 'dsa' ? ['Dashboard', 'Put the alerts, the accounts found and the false alarms on one page that a head of compliance can read', 0] : ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
-    if (kind === 'fta') put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
+    put('pa', 'Anti-Money-Laundering Monitoring', 'Independent Project (SQL, Python)', when('aml'), ['aml'], [['Detection', 'Wrote [five] SQL rules and a machine-learning model that search 9.5 million synthetic payments for 17 laundering patterns; with the same 100 alerts a day, both together found [60]% of the accounts and the rules alone [35]%', 0],
+      ['Investigation', 'Worked [20] alerts to a decision with case notes, rated customer risk under MAS Notice 626 and drafted [three] suspicious transaction reports', 0], ['Thresholds', 'Tested every threshold above and below the line and wrote down why each was chosen', 3]]);
+    put('pr', 'Three-Way Payment Reconciliation Tool', 'Independent Project (Python)', when('recon'), ['recon'], [['Matching', 'Built a tool that matches 50,000 simulated orders with the payment processor\'s payouts and the bank statement, including fees, refunds, batches and exchange rates', 0],
       ['Findings', 'Explained all 3,882 differences by 11 causes, among them a missing payout of S$52,126, and turned them into a one-page daily report', 0], ['Reliability', 'Wrote automatic tests and an ageing list of what is still open after each day', 3]]);
     put('pc', 'Credit Card Default Model', 'Independent Project (Python)', when('credit'), ['credit'], [['Modelling', 'Built a scorecard and two challenger models on 30,000 real, anonymous credit card customers and set the cut-off by expected loss', 0],
       ['Validation', 'Checked separation, calibration, stability and fairness, and wrote the model document a bank would keep', 1]]);
@@ -126,7 +124,7 @@ function cvLines() {
   }
   if (have.has('data')) put('pd', av ? 'Airport Flight Punctuality Dashboard' : 'Data Dashboard on My Industry', `Independent Project (SQL, ${BI})`, when('data'), ['data'], [['Data Analysis', av ? 'Collected flight records from the airport\'s open data, cleaned them with SQL and compared delays by hour, weekday and airline' : 'Collected public data on the industry, cleaned it with SQL and compared it over time and by group', 0],
     ['Reporting', 'Built a one-page dashboard and wrote down in five lines what it shows and what to do about it', 2]]);
-  if (planState().own === 'site') put('pw', 'MITB Jobs in Singapore (Website)', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', 'Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and sorts them by the tracks of a master\'s programme; code written with an AI assistant', 0],
+  if (planState().own === 'site') put('pw', 'MITB Jobs in Singapore (Website)', 'Product Owner (felan858.github.io/sg-job-report)', '12/2026–Present', [], [['Product & Data Rules', 'Set the requirements for a free bilingual website that checks tens of thousands of public job adverts a day against work-pass rules and sorts them by the kinds of work a master\'s programme leads to; code written with an AI assistant', 0],
     ['Testing', 'Check every version against real adverts and official pages, and decide what the next one has to fix', 4]]);
   for (const x of P.courses || []) { const f = factOf(x); if (f && f.proj) put(f.proj.id, f.proj.n, 'Course Project', x.year || '', [], f.proj.b); }
   const order = [...new Set([...(F ? F.p : []), ...(kind === 'gen' ? ['pt', 'pd', 'pw', 'ci', 'cm', 'cq'] : ['pa', 'pr', 'pc', 'pv', 'pt', 'pd', 'pw', 'ci', 'cq', 'cm'])])];
@@ -150,7 +148,6 @@ function cvLines() {
     const val = (P.courses || []).some((x) => factOf(x) && factOf(x).proj && factOf(x).proj.id === 'ci');
     for (const [id, text, todo] of [['s-kyc', 'customer due diligence', ['aml']], ['s-aml', 'transaction monitoring (AML)', ['aml']], ['s-rec', 'payment reconciliation', ['recon']], ['s-crd', 'credit risk modelling', ['credit']], ...(val ? [['s-val', 'company valuation', []]] : [])].sort((a, b) => (F && F.s.includes('rec') && F.s[0] === 'rec' ? (a[0] === 's-rec' ? -1 : b[0] === 's-rec' ? 1 : 0) : 0))) out.push({id, sec: 'sk', row: 'Finance & Compliance', inline: true, text, todo: wait(todo)});
   }
-  if (kind === 'dsa') for (const [id, text, todo] of [['s-clean', 'data cleaning', ['aml']], ['s-dash', 'dashboard design', ['data']], ['s-model', 'predictive modelling', ['credit']], ['s-val2', 'model validation', ['credit']]]) out.push({id, sec: 'sk', row: 'Analytics', inline: true, text, todo: wait(todo)});
   if (certNames().length) out.push({id: 'cert', sec: 'sk', row: 'Certifications', text: list(certNames()), todo: []});
   return out;
 }
@@ -214,7 +211,7 @@ function secCv() {
 }
 function secReq() {
   const c = cvS(), chip = (act, v, label, on) => `<button type="button" class="qc${on ? ' on' : ''}" data-cv="${act}" data-v="${esc(v)}" ${on == null ? '' : `aria-pressed="${!!on}"`}>${esc(label)}</button>`;
-  return `<form class="ask" id="cvask"><textarea id="cvreq" rows="1" autocomplete="off" aria-label="${L('What should change?', '想改什么？')}" placeholder="${planKind() === 'dsa' ? L('For example: more about data', '直接说，比如：突出数据') : L('For example: more about payments', '直接说，比如：突出反洗钱')}"></textarea><button type="submit" class="btn pri">${L('Change it', '改')}</button></form>
+  return `<form class="ask" id="cvask"><textarea id="cvreq" rows="1" autocomplete="off" aria-label="${L('What should change?', '想改什么？')}" placeholder="${L('For example: more about payments', '直接说，比如：突出反洗钱')}"></textarea><button type="submit" class="btn pri">${L('Change it', '改')}</button></form>
     <div class="reply" id="cvreply" aria-live="polite">${ui.reply ? `<p>${esc(ui.reply)}${ui.can && ui.hist.length ? ` <button type="button" class="lnk" data-cv="undo">${L('Undo', '撤销')}</button>` : ''}</p>` : ''}</div>
     <div class="qrow"><span class="small mute">${L('For', '用来')}</span><div class="qcs">${Object.entries(USES).map(([k, t]) => chip('use', k, L(...t), c.use === k)).join('')}</div></div>
     <div class="qrow"><span class="small mute">${L('More about', '突出')}</span><div class="qcs">${Object.entries(cvFocus()).map(([k, f]) => chip('focus', k, L(...f.n), c.focus === k)).join('')}</div></div>
