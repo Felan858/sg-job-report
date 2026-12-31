@@ -42,6 +42,7 @@ function renderPick() {
     [L('Work it leads to', '毕业做什么'), MITBX.ROLES.map((r) => esc(L(r.en, r.zh))).join('<br>')],
     [L('Whole market: adverts that ask for a year or less', '整个市场：只要 0–1 年经验的广告'), `<b>${fmt(s.low)}</b> <span class="small mute">${esc(L(`${fmt(s.own)} posted by the employer itself, the rest by agencies`, `${fmt(s.own)} 个是公司自己招的，其余是中介`))}</span>`],
     [L('Pay in those adverts, a month', '这些广告的月薪'), `<b>${payRange(s, 'pay1')}</b> <span class="small mute">${esc(L(`${payRange(s, 'pay3')} with two or three years`, `有 2–3 年经验：${payRange(s, 'pay3')}`))}</span>`],
+    ...(R.plan.need == null ? [] : [[L('What it costs altogether', '读完一共要'), `<b>${money$(R.plan.need, P.cur)}</b> <span class="small mute">${esc((() => { const h = R.M.fundsAt(R.plan.planIntake), g = R.plan.need - h; return g > 0 ? L(`tuition, living and everything else; ${money$(g, P.cur)} still missing by ${ym(R.plan.planIntake)}`, `学费、生活费都在里面；到 ${ym(R.plan.planIntake)}还差 ${money$(g, P.cur)}`) : L('tuition, living and everything else; you will have it in time', '学费、生活费都在里面；到时候够'); })())}</span> <a href="#s-money">${esc(L('Change it', '改数字'))}</a>`]]),
     [L('SMU\'s own figures', 'SMU 官方数字'), `${esc(L(`${tk.emp}% employed within six months, S$${fmt(tk.pay)} a year on average`, `半年内就业 ${tk.emp}%，平均年薪 S$${fmt(tk.pay)}`))} ${lk(MITBX.SRC.report, L('report', '报告'))}<br><span class="small mute">${esc(L(`The average includes people with years of work behind them (${TRK.TRACK_FACTS.yearsAvg} on average), so a first job pays less.`, `里面有工作多年的人（平均 ${TRK.TRACK_FACTS.yearsAvg} 年），刚毕业会低一些。`))}</span>`],
   ];
   $('dirpick').innerHTML = `<dl class="glance">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>
@@ -50,7 +51,7 @@ function renderPick() {
   $('dirbar').innerHTML = `<div class="in">${TOC().map(([id, tx]) => `<a class="tocl" href="#${id}">${esc(tx)}</a>`).join('')}</div>`;
   $('toc').innerHTML = TOC().map(([id, tx]) => `<a class="chip" href="#${id}">${esc(tx)}</a>`).join('');
 }
-const TOC = () => [['s-plan', L('Plan', '规划')], ['s-apply', L('Applying', '申请')], ['s-courses', L('Courses', '课程')], ['s-intern', L('Internships', '实习')], ['s-jobs', L('Work', '工作')], ['s-skills', L('Skills', '技能')]];
+const TOC = () => [['s-money', L('Money', '多少钱')], ['s-plan', L('Plan', '规划')], ['s-apply', L('Applying', '申请')], ['s-courses', L('Courses', '课程')], ['s-intern', L('Internships', '实习')], ['s-jobs', L('Work', '工作')], ['s-skills', L('Skills', '技能')]];
 // Keep the reader's place while the content changes: the button just pressed stays under the finger; otherwise the part being read
 function holdPlace(fn, btn) {
   const at = () => { const e = btn ? document.querySelector(btn) : top; return e ? e.getBoundingClientRect().top : null; };

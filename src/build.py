@@ -32,7 +32,7 @@ def build():
                 lib('tracks.mjs', 'TRK', 'MITB, TRACK_FACTS, FTA, majorKindOf, HK_MONTHS, afterContract', 'the FTA track'),
                 lib('firms.mjs', 'FIRMS', 'GROUPS, groupOf, isPublic, shortName, workOf, pickInterns', 'kinds of employers'),
                 lib('banks.mjs', 'BANKS', 'READ_ON, PASS, PROGRAMMES, PARTNERS', "the banks' yearly internships"),
-                lib('mitb.mjs', 'MITBX', 'READ, SRC, COURSES, RULES, PLAN, APPLY, INTERN_FACTS, CASES, ROLES, PAID, HK', 'SMU: what it asks for, courses, internships, work'),
+                lib('mitb.mjs', 'MITBX', 'READ, SRC, COURSES, RULES, PLAN, APPLY, COST, INTERN_FACTS, CASES, ROLES, PAID, HK', 'SMU: what it asks for, courses, internships, work'),
                 lib('skills.mjs', 'SKILLS', 'VOC, VKEY, VIDX, skillsIn, TEACH', 'skills recognised in adverts'),
                 src('app.js').replace('//@@ mitb.js goes here\n', src('mitb.js')))
     prep_page = page(PREP / 'prep-head.html',

@@ -129,9 +129,15 @@ h3.sub{font-size:15px;margin:14px 0 6px}
 .tl time{display:block;font-weight:800;font-size:14px}
 .sum3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:12px 0}
 
-.planrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
-#palRow[hidden]{display:none}
-.planrow select,.planrow input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:4px 8px;font-size:15px;max-width:100%}
+.pal{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:14px 0 6px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:0 12px 12px 0;background:var(--panel)}.pal.on{border-left-color:var(--teal)}.pal span{flex:1 1 320px}.pal[hidden],.pal [hidden]{display:none}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:20px;align-items:start;margin:12px 0}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) 128px 104px;gap:4px 14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.cr b{font-weight:600}.cr small{display:block;font-size:13px;color:var(--mute);line-height:1.45;font-weight:400}.cr output{text-align:right;padding-top:9px;font-weight:600;font-variant-numeric:tabular-nums}
+.cr.hd{padding:0 0 6px;font-size:13px;color:var(--mute);border-bottom:2px solid var(--line)}.cr.hd span:last-child{text-align:right}.cr.all{border-bottom:0;font-size:18px}.cr.all b,.cr.all output{font-weight:800;padding-top:0}
+.in{display:flex;align-items:center;gap:6px}.in i{flex:none;font-style:normal;color:var(--mute);font-size:14px}.in input{width:100%;min-height:42px;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-variant-numeric:tabular-nums}
+.tot{position:sticky;top:64px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}.tot div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.tot div b{font-variant-numeric:tabular-nums}.tot .big{display:block;border:0;padding:0}.tot .big b{display:block;font-size:clamp(28px,3.4vw,36px);font-weight:800;line-height:1.1;color:var(--teal)}.tot .bad b{color:var(--claret)}.tot .good b{color:var(--teal)}.tot p{margin:4px 0 8px}
+.hfm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 40px;max-width:900px}#have-lead{margin-top:12px}
+@media(max-width:860px){.cost{grid-template-columns:minmax(0,1fr)}.tot{order:-1;top:52px;z-index:5;padding:10px 14px;box-shadow:0 6px 14px rgba(0,0,0,.08)}.tot p{display:none}.tot .big{display:flex}.tot .big b{font-size:24px}.tot div{padding:2px 0;border:0}}
+@media(max-width:560px){.cr{grid-template-columns:minmax(0,1fr) 118px}.cr output{grid-column:2;padding-top:0;font-size:14px}.cr.hd{display:none}.cr.all output{grid-column:auto}.cr.all .in{display:none}}
 #s-notes li{font-size:14px;margin:6px 0;max-width:84ch}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -208,23 +214,13 @@ h3.sub{font-size:15px;margin:14px 0 6px}
     <div class="quick" data-quick="langs"></div>
   </fieldset>
   <fieldset><legend data-i="lgMoney"></legend>
-    <label class="f"><span data-i="cur"></span> <select id="cur"></select></label>
-    <label class="f"><span data-i="incCur"></span> <select id="incCur"></select></label>
     <label class="f"><span data-i="wstart"></span> <input type="month" id="wstart"></label>
     <label class="f"><span data-i="wyears"></span> <input type="number" id="wyears" min="0" max="15" step="0.5"></label>
     <label class="ck"><input type="checkbox" id="wrel"> <span data-i="wrel"></span></label>
-    <label class="f"><span id="incLbl"></span> <input type="number" id="inc" min="0" step="100"></label>
-    <label class="f"><span id="spendLbl"></span> <input type="number" id="spend" min="0" step="100"></label>
-    <label class="f" id="homeRow" hidden><span id="homeLbl"></span> <input type="number" id="home" min="0" step="500"></label>
-    <label class="f"><span id="savLbl"></span> <input type="number" id="sav" min="0" step="1000"></label>
-    <label class="f"><span id="famLbl"></span> <input type="number" id="fam" min="0" step="1000"></label>
-    <label class="f"><span id="oneoffLbl"></span> <input type="number" id="oneoff" min="0" step="500"></label>
-  </fieldset>
-  <fieldset><legend data-i="lgStudy"></legend>
-    <label class="f"><span data-i="sgliv"></span> <input type="number" id="sgliv" min="0" step="100"></label>
-    <label class="f"><span data-i="ptime"></span> <input type="number" id="ptime" min="0" step="100"></label>
   </fieldset>
   <fieldset><legend data-i="lgFx"></legend>
+    <label class="f"><span data-i="cur"></span> <select id="cur"></select></label>
+    <label class="f"><span data-i="incCur"></span> <select id="incCur"></select></label>
     <label class="f"><span id="fxSgdLbl"></span> <input type="number" id="fxSgd" min="0" step="0.0001"></label>
     <label class="f" id="fxIncRow"><span id="fxIncLbl"></span> <input type="number" id="fxInc" min="0" step="0.0001"></label>
     <p class="hint" id="fxHint"></p>
@@ -244,6 +240,27 @@ h3.sub{font-size:15px;margin:14px 0 6px}
   <p id="lede"></p>
   <div id="dirpick"></div>
   <nav class="chips" id="toc"></nav>
+</section>
+
+<section class="sec" id="s-money">
+  <h2 id="money-h"></h2>
+  <p class="lead mute" id="money-lead"></p>
+  <div class="cost">
+    <form id="cf" autocomplete="off" onsubmit="return false"></form>
+    <div class="tot" id="costtot" aria-live="polite"></div>
+  </div>
+  <div class="pal" id="palRow" hidden><span id="palSay" role="status"></span> <button class="btn pri" id="palSend" type="button"></button></div>
+  <h3 id="have-h"></h3>
+  <form id="hf" class="hfm" autocomplete="off" onsubmit="return false">
+    <label class="f"><span id="incLbl"></span> <input type="number" id="inc" min="0" step="100"></label>
+    <label class="f"><span id="spendLbl"></span> <input type="number" id="spend" min="0" step="100"></label>
+    <label class="f" id="homeRow" hidden><span id="homeLbl"></span> <input type="number" id="home" min="0" step="500"></label>
+    <label class="f"><span id="savLbl"></span> <input type="number" id="sav" min="0" step="1000"></label>
+    <label class="f"><span id="famLbl"></span> <input type="number" id="fam" min="0" step="1000"></label>
+  </form>
+  <p id="have-lead"></p>
+  <svg id="fundchart" role="img"></svg>
+  <div id="whatif"></div>
 </section>
 
 <section class="sec" id="s-plan">
@@ -286,14 +303,6 @@ h3.sub{font-size:15px;margin:14px 0 6px}
   <p class="lead mute" id="visa-lead"></p>
   <div class="cmp" id="visacmp"></div>
   <div id="visanotes" class="lead" style="margin-top:14px"></div>
-</div></details>
-
-<details class="fold" id="s-money"><summary><h2 id="money-h"></h2></summary><div class="in">
-  <p class="lead mute" id="money-lead"></p>
-  <div class="planrow" id="palRow" hidden><button class="btn pri" id="palSend" type="button"></button> <span class="small mute" id="palSay" role="status"></span></div>
-  <div class="sum3" id="moneytiles"></div>
-  <svg id="fundchart" role="img"></svg>
-  <div id="whatif"></div>
 </div></details>
 
 <details class="fold" id="s-notes"><summary><h2 data-i="notesH"></h2></summary><div class="in"><ul id="notes"></ul></div></details>

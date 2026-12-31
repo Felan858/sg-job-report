@@ -25,7 +25,7 @@ const T = {
   formTitle: ['Your situation', '你的情况'], edit: ['Change', '改'], saved: ['Saved in this browser', '已保存在本机'],
   lgAbout: ['About you', '基本情况'], lgEdu: ['Education', '学历'], lgTests: ['English and tests', '英语和考试'], lgExp: ['Experience', '经验'],
   lgSkills: ['Skills, certificates and languages', '技能、证书和语言'],
-  lgMoney: ['Work and savings before the master\'s', '读研前的工作和存钱'], lgStudy: ['While studying', '读书期间'], lgFx: ['Exchange rates', '汇率'],
+  lgMoney: ['Work before the master\'s', '读研前的工作'], lgFx: ['Currencies and exchange rates', '货币和汇率'],
   birth: ['Birth month', '出生年月'], rtw: ['Right to work in Singapore', '在新加坡的工作身份'],
   edu: ['Highest qualification', '最高学历'],
   school: ['School (type the name)', '学校（直接输入校名）'], schoolPh: ['e.g. University of Melbourne, Tsinghua, 浙江大学', '如 University of Melbourne、清华、浙江大学'],
@@ -46,7 +46,6 @@ const T = {
   cur: ['Currency of your savings', '存款用什么货币'], incCur: ['Currency of your pay', '工资是什么货币'],
   wstart: ['Start work (blank = this month)', '开始工作（空着＝从这个月算）'], wyears: ['Years of work before the master\'s', '读研前打算工作几年'],
   wrel: ['This work is related to my target roles', '这份工作和目标岗位相关'],
-  sgliv: ['Living cost in Singapore (S$/month)', '新加坡每月生活费（新元）'], ptime: ['Part-time income (S$/month)', '兼职收入（新元/月）'],
   share: ['Copy a link with my answers', '复制带我信息的链接'], reset: ['Reset to the example', '恢复示例'],
  jobListH: ['Job list (your situation today)', '职位清单（按你现在的条件）'],
   visaH: ['Work pass: can you get one?', '能不能办下工作准证'],
@@ -112,10 +111,11 @@ const QUICK = {skills: ['Excel', 'SQL', 'Python', 'Power BI', 'Tableau', 'PowerP
 const DEF = {v: 3, birth: '2003-01', rtw: 'pass', edu: 'bachelor', school: '', c2: 'auto', groupB: false, major: 'Business', score: '', scale: 'auto', tier: 'auto', engmed: false,
   ielts: 6.5, gmat: false, ownTest: false, exprel: 0, expother: 0, intern: 6,
   skills: ['Excel', 'PowerPoint'], langs: [], kws: [], cats: [], perm: false, unis: UNIS.slice(),
-  cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, oneoff: 0, home: MITBX.HK.save, sgliv: 2000, ptime: 0, fxSgd: 0, fxInc: 0,
-  plan: '', planFee: 0};
+  cur: 'CNY', incCur: 'CNY', wstart: '', wyears: 2, wrel: false, inc: 12000, spend: 6000, sav: 30000, fam: 0, home: MITBX.HK.save, fxSgd: 0, fxInc: 0,
+  ...Object.fromEntries(MITBX.COST.items.map((x) => [x.k, x.d])), agent: 0, spare: 10, tuition: 0, once: null,   // tuition 0 and once null: worked out by the page
+  plan: ''};
 const SCALARS = ['birth', 'rtw', 'edu', 'school', 'c2', 'groupB', 'major', 'score', 'scale', 'tier', 'engmed', 'ielts', 'gmat', 'ownTest', 'exprel', 'expother', 'intern', 'perm',
-  'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'home', 'sav', 'fam', 'oneoff', 'sgliv', 'ptime', 'fxSgd', 'fxInc'];
+  'cur', 'incCur', 'wstart', 'wyears', 'wrel', 'inc', 'spend', 'home', 'sav', 'fam', 'fxSgd', 'fxInc', 'rent', 'food', 'trans', 'other', 'agent', 'spare'];
 let P = JSON.parse(JSON.stringify(DEF));
 // right to work: 'pass' needs an EP or S Pass; 'ltvp' (LTVP/LTVP+ holder married to a citizen or PR) works with a Letter
 // of Consent the employer applies for: no pay minimum, quota or levy; 'citizen' covers citizens and PRs
@@ -394,6 +394,15 @@ function writeForm(p) {
 }
 // whatever an older version of this page saved, what is left is the MITB and its tracks
 const onlyMitb = (p) => Object.assign(p, {plan: TRK.MITB, unis: ['SMU'], cats: [], kws: []});
+// one figure for living costs (before 31 December 2026) becomes rent, food, transport and the rest, with the same total
+function newCosts(o) {
+  if ('sgliv' in o && !('rent' in o)) {
+    const v = Math.max(0, +o.sgliv || 0), D = Object.fromEntries(MITBX.COST.items.map((x) => [x.k, x.d])), food = Math.min(v, D.food), trans = Math.min(v - food, D.trans), full = v >= D.rent + D.food + D.trans, other = full ? v - D.rent - D.food - D.trans : Math.min(v - food - trans, D.other);
+    Object.assign(o, {food, trans, other, rent: v - food - trans - other});
+  }
+  for (const k of ['sgliv', 'ptime', 'oneoff', 'planFee']) delete o[k];
+  return o;
+}
 // old profiles (v2, finance-only version) -> v3
 function migrate(o) {
   if (!o || typeof o !== 'object') return {};
@@ -401,7 +410,7 @@ function migrate(o) {
     if (o.major in MAJOR_OLD) o.major = MAJOR_OLD[o.major];
     if (!STATUS.includes(o.rtw)) { if ('citizen' in o) o.rtw = o.citizen ? 'citizen' : 'pass'; else delete o.rtw; }
     delete o.citizen;
-    return o;
+    return newCosts(o);
   }
   const p = {v: 3};
   if (o.birth) p.birth = o.birth;
@@ -410,7 +419,7 @@ function migrate(o) {
   if (o.school === 'sg_au') p.school = 'National University of Singapore';
   if (o.school === 'sg_pei') p.school = 'Singapore private institution (PEI)';
   if (o.major) p.major = o.major in MAJOR_OLD ? MAJOR_OLD[o.major] : String(o.major);
-  for (const k of ['ielts', 'engmed', 'gmat', 'exprel', 'expother', 'intern', 'perm', 'sgliv', 'ptime']) if (k in o) p[k] = o[k];
+  for (const k of ['ielts', 'engmed', 'gmat', 'exprel', 'expother', 'intern', 'perm', 'sgliv']) if (k in o) p[k] = o[k];
   if ('smut' in o) p.ownTest = !!o.smut;
   const sk = {sk_excel: 'Excel', sk_xladv: 'Advanced Excel', sk_ppt: 'PowerPoint', sk_vba: 'VBA', sk_sql: 'SQL', sk_python: 'Python', sk_bi: 'Power BI', sk_bbg: 'Bloomberg', sk_cfa: 'CFA', sk_frm: 'FRM', sk_aml: 'CAMS', sk_acca: 'ACCA'};
   if (Object.keys(sk).some((k) => k in o)) p.skills = Object.entries(sk).filter(([k]) => o[k]).map(([, v]) => v);
@@ -421,7 +430,6 @@ function migrate(o) {
   if ('hkexp' in o) p.spend = o.hkexp;
   if ('sav' in o) p.sav = o.sav;
   if ('fam' in o) p.fam = o.fam;
-  if ('agency' in o) p.oneoff = o.agency;
   if ('sav' in o || 'fam' in o) p.cur = 'CNY';
   if (o.fxs) p.fxSgd = o.fxs;
   if (o.fxh) p.fxInc = o.fxh;
@@ -431,7 +439,7 @@ function migrate(o) {
     p.cats = [...new Set(o.groups.flatMap((g) => G[g] || []))];
     p.kws = o.groups.map((g) => KW[g]).filter(Boolean);
   }
-  return p;
+  return newCosts(p);
 }
 
 // ---------- directions ----------
@@ -757,12 +765,18 @@ function money(p) {
   const rt = rates(p), R0 = (FX && FX.rates) || S.fx.rates;
   const start = pm(p.wstart) || THIS_MONTH, wEnd = addM(start, Math.round((p.wyears || 0) * 12)), on = TRK.afterContract(p, start, wEnd);
   const save = ((p.inc || 0) - (p.spend || 0)) * (rt.inc || 0);
-  const base = (p.sav || 0) + (p.fam || 0) - (p.oneoff || 0);
-  const worked = (d) => Math.max(0, mBetween(start, d) - 1);
+  const base = (p.sav || 0) + (p.fam || 0), months = (d) => Math.max(0, mBetween(start, d)), worked = (d) => Math.max(0, months(d) - 1);   // worked: what counts as experience
   const cut = on && on.cut, way = on ? on.way : 'renew', homeSave = (+p.home || 0) * (p.cur === 'CNY' ? 1 : (R0[p.cur] || 0) / (R0.CNY || 1));
   // renew: the pay of today goes on; home: until the contract ends, then what can be saved back home
-  const both = {renew: (d) => base + save * worked(d), home: (d) => (cut && d > cut ? both.renew(cut) + homeSave * mBetween(cut, d) : both.renew(d))};
-  return {rt, start, save, base, worked, wEnd, cut, way, homeSave, both, fundsAt: both[way]};
+  const both = {renew: (d) => base + save * months(d), home: (d) => (cut && d > cut ? both.renew(cut) + homeSave * mBetween(cut, d) : both.renew(d))};
+  return {rt, start, save, base, months, worked, wEnd, cut, way, homeSave, both, fundsAt: both[way]};
+}
+/** What the programme takes, in Singapore dollars: tuition and fees, the months there, the agent, what is paid once on arrival, and something to spare */
+function costs(p = P) {
+  const C = MITBX.COST, prog = (S && S.programmes && S.programmes[0]) || {}, months = prog.months || 16, v = (k) => Math.max(0, +p[k] || 0), official = feeSgdOf(prog) || MITBX.APPLY.fee, fee = v('tuition') || official;
+  const month = C.items.reduce((n, x) => n + v(x.k), 0), autoOnce = v('rent') + C.arrive, once = p.once == null || p.once === '' ? autoOnce : v('once'), school = Math.round(Math.ceil(months / 12) * C.yearly[isCit(p) ? 'citizen' : 'pass'] * C.gst) + MITBX.APPLY.form;
+  const sum = fee + school + month * months + v('agent') + once, spare = Math.round(sum * Math.min(50, v('spare')) / 100);
+  return {official, fee, school, month, months, living: month * months, agent: v('agent'), once, autoOnce, sum, spare, all: sum + spare};
 }
 const MONTH_IX = {jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11};
 const intakesOf = (prog) => { const ms = String(prog.intake || '').toLowerCase().match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/g); return ms && ms.length ? [...new Set(ms.map((x) => MONTH_IX[x]))].sort((a, b) => a - b) : [7]; };
@@ -800,10 +814,7 @@ const BG = {
   quant: {ok: ['math', 'engineering', 'computing', 'science', 'business'], hard: false, en: 'quantitative', zh: '量化'},
 };
 function evalProg(prog, p, M, ctx) {
-  const months = prog.months || 12;
-  const fee = prog.id === p.plan && !prog.fee && p.planFee ? p.planFee : feeSgdOf(prog);
-  const sgd = fee ? fee + ((p.sgliv || 0) - (p.ptime || 0)) * months : null;
-  const need = sgd != null && M.rt.sgd ? sgd * M.rt.sgd * 1.1 : null;
+  const cost = costs(p), {months, fee} = cost, sgd = cost.all, need = M.rt.sgd ? sgd * M.rt.sgd : null;
   const minStart = addM(THIS_MONTH, 5);
   const planIntake = intakeOnOrAfter(prog, M.wEnd > minStart ? M.wEnd : minStart);
   const workAt = (d) => (p.exprel || 0) + (p.expother || 0) + M.worked(d) / 12;
@@ -873,7 +884,7 @@ function evalProg(prog, p, M, ctx) {
   const LEVELS = ['safe', 'good', 'reach', 'hard'];
   const chance0 = diff == null ? null : chanceOf(diff);
   const chance = chance0 && softBg ? LEVELS[Math.min(3, LEVELS.indexOf(chance0) + softBg)] : chance0;
-  return {prog, fee, sgd, need, planIntake, earliest, checks, blocked, rel, months, grad: at ? addM(at, months) : null, workNeed,
+  return {prog, cost, fee, sgd, need, planIntake, earliest, checks, blocked, rel, months, grad: at ? addM(at, months) : null, workNeed,
     diff, chance, softBg, fold: blocked || chance === 'reach' || chance === 'hard'};
 }
 // Weekly check of the official pages (scripts/watch.mjs → data/watch.json): for SMU, the application periods read from each
@@ -1393,26 +1404,48 @@ function saveCtx(progs) {
 }
 
 // ---------- render: money ----------
+// What it takes: one row for each thing to pay, with a field to type in. Built once, so that a field keeps its cursor while the sums change
+function buildCost() {
+  const C = MITBX.COST, src = (l) => l.map(([en, zh, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(L(en, zh))}</a>`).join(' · '), cur = '<i>S$</i>';
+  const row = (k, name, note, field, unit = cur) => `<div class="cr"><label${field ? ` for="${k}"` : ''}><b>${esc(name)}</b><small>${note}</small></label>${field ? `<span class="in">${unit}<input type="number" id="${k}" min="0" step="${field}" inputmode="decimal"></span>` : '<span class="in"></span>'}<output id="s-${k}"></output></div>`;
+  $('cf').innerHTML = `<div class="cr hd"><span></span><span>${esc(L('You fill in', '你来填'))}</span><span>${esc(L('Altogether', '一共'))}</span></div>`
+    + row('tuition', L('Tuition', '学费'), `${esc(L('With tax; the same for 12 or 16 months. S$8,000 of it is due when you accept the offer and is not refunded.', '含税，读 12 个月或 16 个月一样。其中 S$8,000 在接受录取时就要交，不退。'))} ${src([C.src.fee])}`, 100)
+    + row('school', L('SMU\'s yearly fee and the application', '学校杂费和报名费'), `${esc(L(`S$${C.yearly[isCit(P) ? 'citizen' : 'pass']} a year plus tax, twice; S$${MITBX.APPLY.form} to apply.`, `每年 S$${C.yearly[isCit(P) ? 'citizen' : 'pass']} 加税，要交两年；报名 S$${MITBX.APPLY.form}。`))} ${src([C.src.fee])}`, 0)
+    + C.items.map((x) => row(x.k, L(`${x.en}, a month`, `${x.zh}（每月）`), `${esc(L(...x.note))} ${src(x.src)}`, x.k === 'trans' ? 10 : 50)).join('')
+    + row('agent', L('Agent', '中介费'), esc(L('Leave it at 0 if you apply yourself.', '自己申请就填 0。')), 100)
+    + row('once', L('Flight, Student\'s Pass, deposit for the room', '机票、签证、租房押金'), `${esc(L(`Once: a month's rent as deposit, and about S$${C.arrive} for the flight, the pass and the medical check. The deposit comes back when you move out.`, `只付一次：押金一个月房租，机票、学生准证、体检约 S$${C.arrive}。押金退租时退回。`))} ${src([C.src.rent, C.src.pass, C.src.fly])}`, 50)
+    + row('spare', L('To spare', '多留一点'), esc(L('In case tuition or the exchange rate goes up.', '防学费涨、汇率变。')), 1, '')
+    + `<div class="cr all"><b>${esc(L('Altogether', '一共'))}</b><span class="in"></span><output id="s-all"></output></div>`;
+  $('spare').insertAdjacentHTML('afterend', '<i>%</i>');
+}
+// the sums next to the fields and the total: worked out at once with every key
+function renderTotal() {
+  if (!S || !$('s-all')) return;
+  const p = P, K = costs(p), rt = rates(p).sgd, c = p.cur, set = (id, v) => { $('s-' + id).textContent = `S$${fmt(v)}`; }, own = document.activeElement && document.activeElement.id;
+  set('tuition', K.fee); set('school', K.school); for (const x of MITBX.COST.items) set(x.k, Math.max(0, +p[x.k] || 0) * K.months); set('agent', K.agent); set('once', K.once); set('spare', K.spare); set('all', K.all);
+  if (own !== 'tuition') $('tuition').value = K.fee; if (own !== 'once') $('once').value = K.once;
+  const M = money(p), it = R && R.plan ? R.plan.planIntake : null, need = rt ? K.all * rt : null, have = it && need != null ? M.fundsAt(it) : null, gap = have == null ? null : need - have, line = (k, v, cls = '') => `<div class="${cls}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  $('costtot').innerHTML = need == null ? `<p class="small">${esc(L('Enter the exchange rate under "Your situation".', '先在"你的情况"里填汇率。'))}</p>`
+    : line(L('Altogether', '一共要'), money$(need, c), 'big') + (c === 'SGD' ? '' : `<p class="small mute">S$${fmt(K.all)} × ${rt.toFixed(3)}</p>`)
+      + (have == null ? '' : line(L(`You have by ${ym(it)}`, `到 ${ym(it)}你有`), money$(have, c)) + line(gap > 0 ? L('Still missing', '还差') : L('Left over', '还多'), money$(Math.abs(gap), c), gap > 0 ? 'bad' : 'good'))
+      + `<p class="small mute">${esc(L(`${K.months} months, S$${fmt(K.month)} a month to live on.`, `读 ${K.months} 个月，每月生活费 S$${fmt(K.month)}。`))}</p>`;
+}
 function renderMoney() {
-  const {p, M, plan} = R, empty = (tx) => { $('money-lead').textContent = tx; for (const id of ['moneytiles', 'whatif', 'fundchart']) $(id).innerHTML = ''; };
-  if (!plan) { empty(''); return; }
-  $('money-h').textContent = L('Money: when is it enough?', '钱：什么时候够');
-  const c = p.cur, it = plan.planIntake;
-  if (!M.rt.sgd || (p.incCur !== p.cur && !M.rt.inc)) { empty(L('Enter the exchange rates above to work out the money.', '先在上面"你的情况"里填汇率，才能算钱。')); return; }
-  if (plan.need == null) { empty(L('This programme does not publish its tuition. Enter it above to plan with it.', '这个项目官网没写学费，在上面填一个数字就能算。')); return; }
-  const gap = plan.need - M.fundsAt(it), home = M.cut && M.way === 'home', last = M.cut && ym(addM(M.cut, -1));
-  $('money-lead').textContent = L(`You save about ${money$(M.save, c)} a month (pay ${money$(p.inc, p.incCur)} minus spending ${money$(p.spend, p.incCur)})${home ? ` until the contract ends in ${last}, then ${money$(M.homeSave, c)} a month back home` : M.cut ? `, if the firm renews the contract that ends in ${last}` : ''}. You start from ${money$(M.base, c)}. Tuition S$${fmt(plan.fee)} plus ${plan.months} months of living costs comes to about ${money$(plan.need, c)} with a 10% buffer. ${gap > 0 ? `For ${ym(it)} you are short by ${money$(gap, c)}.` : 'The money is enough.'}`,
-    `每月能存约 ${money$(M.save, c)}（收入 ${money$(p.inc, p.incCur)} 减开销 ${money$(p.spend, p.incCur)}）${home ? `，到 ${last}合同做完为止；回内地后按每月存 ${money$(M.homeSave, c)} 算` : M.cut ? `，按 ${last}到期后公司肯续约算` : ''}。起步资金 ${money$(M.base, c)}。学费 S$${fmt(plan.fee)} 加 ${plan.months} 个月生活费，总共约 ${money$(plan.need, c)}（含 10% 预留）。${gap > 0 ? `${ym(it)}入学还差 ${money$(gap, c)}。` : '钱够。'}`);
-  $('moneytiles').innerHTML = [
-    tile(money$(M.fundsAt(it), c), [L(`Savings by ${ym(it)}`, `${ym(it)}时的存款`), L(`${fmt(M.worked(it))} months of work`, `工作 ${fmt(M.worked(it))} 个月`)], gap > 0 ? 'warn' : 'ok'),
-    tile(money$(plan.need, c), [L('Total needed', '总共要'), `S$${fmt(plan.sgd)} × ${(M.rt.sgd || 0).toFixed(3)} × 1.1`]),
-    tile(gap > 0 ? money$(gap, c) : '✓', [L('Still missing', '还差'), gap > 0 ? L('see below what can fill it', '怎么补，看下面') : L('enough', '够了')], gap > 0 ? 'warn' : 'ok'),
-  ].join('');
+  const {p, M, plan} = R, c = p.cur, it = plan.planIntake, home = M.cut && M.way === 'home', none = !M.rt.sgd || (p.incCur !== c && !M.rt.inc);
+  $('money-h').textContent = L('What it takes', '读完要多少钱');
+  $('money-lead').textContent = L('Change any figure and the sum follows at once. It is worked out in today\'s prices and at today\'s exchange rate.', '哪一格都能改，总数马上跟着变。按今天的价钱和汇率算。');
+  renderTotal();
+  $('have-h').textContent = L(`What you have by ${ym(it)}`, `到 ${ym(it)}你有多少`);
+  if (none) { $('have-lead').textContent = L('Enter the exchange rates under "Your situation" to work this out.', '先在"你的情况"里填汇率，才能算。'); $('whatif').innerHTML = $('fundchart').innerHTML = ''; return; }
+  // the sum behind it, in words: months times what is left each month
+  const n1 = M.months(home ? M.cut : it), n2 = home ? mBetween(M.cut, it) : 0, gap = plan.need - M.fundsAt(it);
+  $('have-lead').textContent = L(`${n1} months × ${money$(M.save, c)} left each month${home ? `, then ${n2} months × ${money$(M.homeSave, c)} back home` : ''}${M.base ? `, plus ${money$(M.base, c)} from savings and family` : ''} = ${money$(M.fundsAt(it), c)}.${M.cut && !home ? ` This counts on the firm renewing the contract that ends in ${ym(addM(M.cut, -1))}.` : ''}`,
+    `${n1} 个月 × 每月剩 ${money$(M.save, c)}${home ? `，再加 ${n2} 个月 × 回内地后每月存 ${money$(M.homeSave, c)}` : ''}${M.base ? `，加上存款和家里给的 ${money$(M.base, c)}` : ''}，一共 ${money$(M.fundsAt(it), c)}。${M.cut && !home ? `这是按 ${ym(addM(M.cut, -1))}到期后公司肯续约算的。` : ''}`);
   // what can fill the gap: each line with the reader's own figures or today's adverts
   if (gap > 0) {
-    const pay = internPay(), sg = M.rt.sgd, fill = [
+    const pay = internPay(), sg = M.rt.sgd, more = 1 + Math.min(50, p.spare || 0) / 100, fill = [
       [L(`Pay of the six-month internship: S$${fmt(pay)} a month is the middle of today's adverts`, `半年全职实习的工资：今天实习广告的中位数是每月 S$${fmt(pay)}`), pay * 6 * sg],
-      [L(`S$300 a month less in Singapore: a shared room, cooking at home`, '在新加坡每月少花 S$300：合租、自己做饭'), 300 * plan.months * sg * 1.1],
+      [L('S$300 a month less in Singapore: a shared room, cooking at home', '在新加坡每月少花 S$300：合租、自己做饭'), 300 * plan.months * sg * more],
       [L('10% more put aside every month before you start', '开学前每月多存一成'), Math.max(0, M.fundsAt(it) - M.base) * 0.1]], left = gap - fill.reduce((n, x) => n + x[1], 0);
     $('whatif').innerHTML = `<h3>${esc(L('What can fill the gap', '怎么补'))}</h3><div class="scroll"><table class="fill"><tbody>${fill.map(([tx, v]) => `<tr><td>${esc(tx)}</td><td class="n">${money$(v, c)}</td></tr>`).join('')}<tr><td><b>${esc(left > 0 ? L('Left: family or a loan. Before a loan, compare the interest and ask who has to guarantee it', '剩下的：家里补，或者贷款。贷款先比利息，再问要谁担保') : L('Nothing left', '补齐了'))}</b></td><td class="n"><b>${left > 0 ? money$(left, c) : '✓'}</b></td></tr></tbody></table></div><p class="small mute">${esc(L('An estimate from your own figures, not financial advice.', '按你填的数估算，不是理财建议。'))}</p>`;
   } else $('whatif').innerHTML = '';
@@ -1464,7 +1497,7 @@ function renderNotes() {
     `EP：按在新加坡工作过的人的经验，六所公立大学毕业一年内找到月薪 S$4,000 以上的工作就能办，网站按这个算。人力部官网另有自己的最低工资，按年龄递增（${a(MOM + 'employment-pass/eligibility', 'EP')}、${a(MOM + 's-pass/eligibility', 'S Pass')}）。学历分按人力部名单算（${a(S.toptier.src, '名单')}）。`,
     `LTVP（配偶是公民或 PR）：雇主申请同意书（LOC）就能上班，没有工资门槛。毕业生找工作的那种 LTVP 最长一年，不能用来工作。${a(MOM + 'work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', '人力部')}`,
     `课程、申请要求、实习规则：SMU 官网和 2026 年课程手册，${MITBX.READ[1]}看的。官网每周自动查一次，内容变了会在"我的简历"那页提醒。`,
-    `钱：存款＋家里支持－一次性费用＋每月结余 × 工作月数，对比学费＋生活费，再加 10% 预留。汇率每天更新，可以自己改。`,
+    `钱：要多少＝学费＋杂费＋每月生活费 × 月数＋中介费＋刚到时付一次的，再多留几成；有多少＝存款＋家里给的＋每月结余 × 工作月数。每一格都能改，参考数旁边有出处。汇率每天更新，也可以自己改。`,
     `你填的内容只存在你自己的浏览器里，不会上传。"复制带我信息的链接"会把它写进链接，方便换设备打开。`,
   ] : [
     `Where the jobs come from: MyCareersFuture, the government's job portal, read from end to end every day; kept are full-time jobs that ask for three years of experience or less and pay up to at least S$3,600 a month. Added to them are the jobs on the own sites of payment and trading firms. An employer has to advertise on the portal for 14 days before asking for a foreigner's pass (${a(MOM + 'employment-pass/consider-all-candidates-fairly', 'Manpower Ministry')}), so it is the fullest list; but its Apply button needs a Singpass and is for citizens and PRs, so everyone else applies through JobStreet, LinkedIn or the company's site.`,
@@ -1476,7 +1509,7 @@ function renderNotes() {
     `EP: the site follows people who have worked in Singapore: a graduate of one of the six public universities who finds a job paying S$4,000 or more within a year gets one. The Manpower Ministry publishes its own minimum salaries, which rise with age (${a(MOM + 'employment-pass/eligibility', 'EP')}, ${a(MOM + 's-pass/eligibility', 'S Pass')}). Points for the degree follow its list of institutions (${a(S.toptier.src, 'list')}).`,
     `LTVP, married to a citizen or PR: you can work once the employer has a Letter of Consent, with no salary minimum. The LTVP for graduates looking for work lasts up to a year and does not allow work. ${a(MOM + 'work-passes-for-holders-of-long-term-visit-passes-issued-by-ica', 'Manpower Ministry')}`,
     `Courses, entry requirements and internship rules: SMU's website and 2026 course book, read on ${MITBX.READ[0]}. A program checks the page once a week and the CV page says when it has changed.`,
-    `Money: savings plus family support minus one-off costs plus what is left each month, against tuition and living costs with 10% to spare. Exchange rates update daily and you can change them.`,
+    `Money: what it takes is tuition, fees, the monthly costs times the months, the agent and what is paid once on arrival, plus something to spare; what you have is savings, your family's share and what is left each month times the months of work. Every figure can be changed; the ones filled in have their source next to them. Exchange rates update daily and you can change them.`,
     `What you type stays in your browser and is never uploaded. "Copy a link with my answers" puts it into a link so you can open it on another device.`,
   ];
   $('notes').innerHTML = items.map((x) => `<li>${x}</li>`).join('');
@@ -1499,8 +1532,7 @@ function moneyLabels() {
   $('homeLbl').textContent = L('Saved a month back home, after the Hong Kong contract (¥)', '香港合同到期、回内地后，每月能存（¥）');
   $('homeRow').hidden = !isTied();
   $('savLbl').textContent = L(`Savings now (${c})`, `现有存款（${c}）`);
-  $('famLbl').textContent = L(`Family support (${c})`, `家里能支持（${c}）`);
-  $('oneoffLbl').textContent = L(`One-off costs, e.g. agency fee (${c})`, `一次性费用，如中介费（${c}）`);
+  $('famLbl').textContent = L(`From your family (${c})`, `家里能给（${c}）`);
   $('fxSgdLbl').textContent = `1 SGD = ? ${c}`;
   $('fxIncLbl').textContent = `1 ${ic} = ? ${c}`;
   $('fxIncRow').hidden = ic === c;
@@ -1519,6 +1551,7 @@ function applyLang() {
   document.querySelectorAll('[data-ph]').forEach((e) => { e.placeholder = t(e.dataset.ph); });
   $('lang').textContent = ZH() ? 'English' : '中文';
   $('lang').lang = ZH() ? 'en' : 'zh';
+  buildCost();
   buildForm();
   moneyLabels();
   setStatus('');
@@ -1530,58 +1563,74 @@ function formSum() { const {p} = R, y = (p.exprel || 0) + (p.expother || 0) + (p
 function render() {
   if (!S || !J) return;
   compute();
-  renderAdm(); saveCtx(R.progs); renderPick(); renderSummary(); renderPlan(); renderApply(); renderCourses(); renderInterns(); renderJobs(); renderSkills(); renderVisa(); renderMoney(); palRow(); renderNotes(); formSum();
+  renderAdm(); saveCtx(R.progs); renderPick(); renderSummary(); renderPlan(); renderApply(); renderCourses(); renderInterns(); renderJobs(); renderSkills(); renderVisa(); renderMoney(); palSync(); renderNotes(); formSum();
 }
 
-// ---------- hand the money numbers to the owner's own companion page ----------
-// The button shows only in a browser where that page has introduced itself. Its address is checked against this
-// fingerprint, so the address itself is not written here. Nothing is sent without a click, and nothing is uploaded:
-// the numbers go from this tab to the other one, inside the browser.
-const PAL = {print: 'b41e85a6d82ed821be7c5182ea011aec998de40b8ad04a93cafcc5889c7e8522', key: 'sg-report-pal', origin: '', win: null, plan: null, timer: null, say: null, show: false};
+// ---------- the owner's own companion page follows the money figures ----------
+// This line shows only in a browser where that page has introduced itself. Its address is checked against this fingerprint, so the address
+// itself is not written here. Once the two pages are connected (one opened the other), every change goes over by itself. Nothing is
+// uploaded: the figures go from this tab to the other one, inside the browser. Example figures nobody has touched are never sent.
+const PAL = {print: 'b41e85a6d82ed821be7c5182ea011aec998de40b8ad04a93cafcc5889c7e8522', key: 'sg-report-pal', origin: '', win: null, on: false, mine: false, plan: null, sent: '', tries: 0, timer: null, knock: null, got: null, show: false};
 const palKnown = async (o) => { try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(o)); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('') === PAL.print; } catch (e) { return false; } };
-const palSay = (en, zh) => { PAL.say = [en, zh]; palRow(); };
-function palRow() {
-  const ok = PAL.origin && R && R.plan && R.plan.need != null && R.M.save > 0 && R.M.rt.sgd;
-  $('palRow').hidden = !ok;
-  if (!ok) return;
-  $('palSend').textContent = L('Send to BTC Compass', '送到 BTC 罗盘');
-  $('palSay').textContent = L(...(PAL.say || ['Passes on the income, spending and tuition above. It stays in this browser.', '把上面的收入、开销和学费送过去。只在这个浏览器里传，不上传。']));
-  if (PAL.show) { PAL.show = false; $('s-money').open = true; $('palRow').scrollIntoView({block: 'center'}); $('palSend').focus({preventScroll: true}); }
-}
+const palReady = () => PAL.origin && R && R.plan && R.plan.need != null && R.M.save > 0 && R.M.rt.sgd;
+// what the other page works with. later: from this month on another sum is put aside (the job at home after the Hong Kong contract)
 function palPlan() {
-  const {p, M, plan} = R, fx = (FX && FX.rates) ? FX : S.fx, cny = fx.rates.CNY / fx.rates[p.cur], mon = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  return {type: 'sg-report:plan', stamp: Date.now(), id: plan.prog.id, name: `${plan.prog.uni} ${plan.prog.code || plan.prog.name}`, fee: plan.fee, months: plan.months, by: mon(plan.planIntake),
-    live: p.sgliv || 0, part: p.ptime || 0, incCur: p.incCur, inc: p.inc || 0, spend: p.spend || 0, start: mon(M.start), sav: p.sav || 0, fam: p.fam || 0, oneoff: p.oneoff || 0, funds: M.fundsAt(plan.planIntake),
+  const {p, M, plan} = R, K = plan.cost, fx = (FX && FX.rates) ? FX : S.fx, cny = fx.rates.CNY / fx.rates[p.cur], mon = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  return {type: 'sg-report:plan', v: 2, id: plan.prog.id, name: `${plan.prog.uni} ${plan.prog.code || plan.prog.name}`, fee: K.fee, feeMine: K.fee !== K.official, school: K.school, agent: K.agent, once: K.once, spare: Math.min(50, Math.max(0, +p.spare || 0)), months: K.months, by: mon(plan.planIntake),
+    live: K.month, part: 0, incCur: p.incCur, inc: p.inc || 0, spend: p.spend || 0, start: mon(M.start), later: M.cut && M.way === 'home' ? {from: mon(M.cut), amt: M.homeSave} : null, sav: p.sav || 0, fam: p.fam || 0, oneoff: 0, funds: M.fundsAt(plan.planIntake),
     fx: {sgd: M.rt.sgd * cny, inc: M.rt.inc * cny, cur: cny, day: String(fx.asof || '').slice(0, 10), mySgd: !!p.fxSgd, myInc: p.incCur !== p.cur && !!p.fxInc}};
 }
+const palAlive = () => { try { return !!PAL.win && !PAL.win.closed; } catch (e) { return false; } };
 function palPost() { try { PAL.win.postMessage(PAL.plan, PAL.origin); } catch (e) { /* that tab is closed or still loading */ } }
+/** Send what has changed. force: send it even if it is the same as last time */
+function palSync(force) {
+  if (PAL.on && !palAlive()) { PAL.on = false; PAL.got = null; }
+  if (PAL.on && PAL.mine && palReady()) {
+    const plan = palPlan(), sig = JSON.stringify(plan);
+    if (force || sig !== PAL.sent) {
+      PAL.sent = sig; PAL.plan = {...plan, stamp: Date.now(), force: !!force}; PAL.tries = 0; clearInterval(PAL.timer); palPost();
+      PAL.timer = setInterval(() => { if (!PAL.plan || ++PAL.tries > 8 || !palAlive()) { clearInterval(PAL.timer); if (PAL.plan) { PAL.on = false; PAL.sent = ''; } palRow(); } else palPost(); }, 1200);
+    }
+  }
+  palRow();
+}
+function palRow() {
+  const ok = palReady(), g = PAL.got, box = $('palRow'); box.hidden = !ok; if (!ok) return;
+  const cny = (FX && FX.rates ? FX : S.fx).rates, goal = Math.round(R.plan.need * cny.CNY / cny[R.p.cur] / 1e3) / 10, tx = !PAL.on ? L(`BTC Compass is not connected. Open it once: its target becomes ¥${fmt(goal * 1e4)}, and from then on it follows every change here.`, `BTC 罗盘还没连上。点一下打开它，它的目标就变成 ${goal} 万元，以后这边一改，那边自动跟着变。`)
+    : PAL.plan ? L('Telling BTC Compass…', '正在告诉 BTC 罗盘…')
+      : g && !g.ok ? (g.held ? L('You took this change back in BTC Compass, so it was not sent again.', '这次修改你在罗盘那边撤销了，所以没有再送。') : L(`BTC Compass could not use these figures. ${g.why || ''}`, `罗盘没有收。${g.why || ''}`))
+        : L(`Connected with BTC Compass: its target is ¥${fmt((g && g.go ? g.go : goal) * 1e4)} now. Change a figure above and it follows by itself.`, `BTC 罗盘已连上：它的目标现在是 ${g && g.go ? g.go : goal} 万元。上面哪个数一改，它自己跟着变。`);
+  if ($('palSay').textContent !== tx) $('palSay').textContent = tx; const no = PAL.on && g && !g.ok, bt = !PAL.on ? L('Connect BTC Compass', '连上 BTC 罗盘') : no ? L('Send it again', '还是照这边的') : L('See it there', '去罗盘看');
+  if ($('palSend').textContent !== bt) $('palSend').textContent = bt; box.classList.toggle('on', PAL.on && !no);
+  if (PAL.show) { PAL.show = false; $('s-money').scrollIntoView({block: 'start'}); }
+}
 $('palSend').addEventListener('click', () => {
-  const known = PAL.win; let n = 0;
-  PAL.plan = palPlan(); PAL.win = window.open(PAL.origin + '/#fee', 'btc-compass'); // reuses the tab that opened this page, if it is still there
-  palSay('Sending…', '正在送…');
-  if (known && known === PAL.win) palPost(); // otherwise it says hello once it has loaded
-  clearInterval(PAL.timer);
-  PAL.timer = setInterval(() => {
-    if (++n % 3 === 0) palPost();
-    if (n === 12) palSay('No answer yet. If the Compass asks you to log in, do that and press the button again.', '还没有回音。罗盘要是让你登录，登录好再按一次。');
-    if (n > 60) clearInterval(PAL.timer);
-  }, 1000);
+  PAL.mine = true;
+  if (PAL.on && PAL.got && !PAL.got.ok) { palSync(true); return; }
+  try { window.name = 'sg-job-report'; } catch (e) { /* the other page can then come back to this tab */ }
+  const w = window.open(PAL.origin + '/#goal', 'btc-compass');   // goes to the tab that is already open, if there is one. A new one says hello once it has loaded
+  if (PAL.on) return;
+  PAL.win = w; let n = 0; clearInterval(PAL.knock);   // a tab that was open already doesn't load again, so knock until it answers
+  PAL.knock = setInterval(() => { if (PAL.on || ++n > 150 || !palAlive()) { clearInterval(PAL.knock); return; } try { w.postMessage({type: 'sg-report:ready', v: 2}, PAL.origin); } catch (e) { /* still loading */ } }, 1200);
+  $('palSay').textContent = L('Opening it. If it asks you to log in, do that; it connects by itself afterwards.', '正在打开。它要是让你登录，登录好就自动连上。');
 });
 addEventListener('message', async (e) => {
   const d = e.data;
   if (!d || typeof d !== 'object' || !/^btc-compass:/.test(d.type || '') || !(e.origin === PAL.origin || await palKnown(e.origin))) return;
   if (d.type === 'btc-compass:hello') {
-    if (!PAL.origin || !PAL.plan) PAL.show = true;
-    PAL.origin = e.origin; PAL.win = e.source;
+    const first = !PAL.on || PAL.win !== e.source; if (first && !PAL.origin) PAL.show = true;
+    PAL.origin = e.origin; PAL.win = e.source; PAL.on = true; if (first) PAL.sent = '';
     try { localStorage.setItem(PAL.key, e.origin); } catch (x) { /* private mode */ }
-    if (PAL.plan) palPost(); else palRow();
+    // the hello comes again every few seconds and says what the target is there now, also when it was changed by hand over there
+    if (!PAL.plan && !first && !(PAL.got && !PAL.got.ok && !PAL.got.held)) PAL.got = {ok: !d.held, held: !!d.held, go: +d.go || 0, why: ''};
+    if (R) palSync();
   } else if (d.type === 'btc-compass:got' && PAL.plan && d.stamp === PAL.plan.stamp) {
-    clearInterval(PAL.timer); PAL.plan = null;
-    if (d.ok) palSay('Sent. Go back to the Compass tab to see it.', '送到了，回罗盘那一页看。'); else palSay('The Compass could not use these numbers; it says why on its page.', '罗盘没有收，原因写在它那一页上。');
+    clearInterval(PAL.timer); PAL.plan = null; PAL.got = {ok: !!d.ok, go: d.go || 0, held: !!d.held, why: String(d.why || '').slice(0, 80)}; palRow();
   }
 });
 (async () => { let o = ''; try { o = localStorage.getItem(PAL.key) || ''; } catch (e) { /* private mode */ } if (o && await palKnown(o)) { PAL.origin = o; palRow(); } })();
-if (window.opener) try { window.opener.postMessage({type: 'sg-report:ready'}, '*'); } catch (e) { /* closed */ }
+if (window.opener) try { window.opener.postMessage({type: 'sg-report:ready', v: 2}, '*'); } catch (e) { /* closed */ }
+setInterval(() => { if (PAL.on && !palAlive()) palSync(); }, 3000);
 
 // ---------- persistence and links ----------
 let saveTimer = null;
@@ -1789,12 +1838,16 @@ async function loadLive(manual) {
 // ---------- events ----------
 let renderTimer = null;
 const later = (ms) => { clearTimeout(renderTimer); renderTimer = setTimeout(render, ms); };
-$('pf').addEventListener('input', (e) => { if (e.target.closest('.tagbox')) return; readForm(); moneyLabels(); later(150); queueSave(); });
-$('pf').addEventListener('change', (e) => {
-  if (e.target.closest('.tagbox')) return;
-  if (e.target.id === 'cur' || e.target.id === 'incCur') { $('fxSgd').value = ''; $('fxInc').value = ''; }
-  readForm(); moneyLabels(); later(60); queueSave();
-});
+// the two figures the page works out by itself until someone types their own
+const ownCost = (e) => { const k = e.target.id, v = e.target.value; if (k === 'once') P.once = v === '' ? null : Math.max(0, +v || 0); if (k === 'tuition') P.tuition = +v === costs(P).official ? 0 : Math.max(0, +v || 0); };
+for (const f of ['pf', 'cf', 'hf']) {
+  $(f).addEventListener('input', (e) => { if (e.target.closest('.tagbox')) return; PAL.mine = true; readForm(); ownCost(e); moneyLabels(); if (f !== 'pf') renderTotal(); later(f === 'pf' ? 150 : 350); queueSave(); });
+  $(f).addEventListener('change', (e) => {
+    if (e.target.closest('.tagbox')) return;
+    if (e.target.id === 'cur' || e.target.id === 'incCur') { $('fxSgd').value = ''; $('fxInc').value = ''; }
+    readForm(); ownCost(e); moneyLabels(); later(60); queueSave();
+  });
+}
 document.querySelectorAll('.tagbox').forEach((box) => {
   const f = box.dataset.tags, input = box.querySelector('input');
   const commit = () => { if (addTag(f, input.value)) { input.value = ''; later(60); queueSave(); } };
@@ -1807,7 +1860,7 @@ document.querySelectorAll('.tagbox').forEach((box) => {
   box.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) { P[f].splice(+b.dataset.i, 1); renderTags(f); later(60); queueSave(); } else if (e.target === box) input.focus(); });
 });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) { addTag(b.dataset.add, b.dataset.v); later(60); queueSave(); } });
-$('reset').addEventListener('click', () => { P = onlyMitb(JSON.parse(JSON.stringify(DEF))); writeForm(P); moneyLabels(); render(); queueSave(); });
+$('reset').addEventListener('click', () => { P = onlyMitb(JSON.parse(JSON.stringify(DEF))); PAL.mine = false; writeForm(P); moneyLabels(); render(); queueSave(); });
 $('share').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '#p=' + b64u(JSON.stringify(P));
   try { await navigator.clipboard.writeText(url); $('share').textContent = t('copied'); } catch (e) { prompt('', url); }
@@ -1845,6 +1898,8 @@ $('lang').addEventListener('click', () => { LANG = ZH() ? 'en' : 'zh'; try { loc
 
 // a #p=... link opened on an already loaded page only changes the hash: reload so boot() imports it
 addEventListener('hashchange', () => { if (/^#p=/.test(location.hash)) location.reload(); });
+// typed in another tab of this page: this one follows, and so does the companion page if it is connected here
+addEventListener('storage', (e) => { if (e.key !== 'sg-report-profile' || !e.newValue || !R) return; try { P = onlyMitb({...JSON.parse(JSON.stringify(DEF)), ...migrate(JSON.parse(e.newValue))}); PAL.mine = true; writeForm(P); moneyLabels(); later(60); } catch (x) { /* not readable */ } });
 
 // ---------- boot ----------
 async function boot() {
@@ -1859,7 +1914,7 @@ async function boot() {
     } catch (e) { /* ignore a broken link */ }
     history.replaceState(null, '', location.pathname + location.search);
   }
-  P = onlyMitb({...JSON.parse(JSON.stringify(DEF)), ...(saved || {})});
+  P = onlyMitb({...JSON.parse(JSON.stringify(DEF)), ...(saved || {})}); PAL.mine = !!saved;
   applyLang();
   $('formbox').open = !saved;
   const fold = () => { const e = location.hash.length > 1 && $(location.hash.slice(1)); if (e && e.tagName === 'DETAILS') { e.open = true; e.scrollIntoView(); } }; fold(); addEventListener('hashchange', fold);

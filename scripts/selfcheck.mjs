@@ -53,7 +53,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
 
 // the parts of the main page
-const PARTS = ['s-plan', 's-apply', 's-courses', 's-intern', 's-jobs', 's-skills'];
+const PARTS = ['s-money', 's-plan', 's-apply', 's-courses', 's-intern', 's-jobs', 's-skills'];
 // what is on the page now
 const LOOK = (parts) => {
   const T = (q) => { const e = document.querySelector(q); return e && !e.hidden ? e.innerText : ''; }, first = (e, q) => { const x = e.querySelector(q); return x ? x.textContent : ''; };
@@ -115,9 +115,9 @@ async function person({who, lang, w, show, quick, p, ans}) {
   if (a.wide > 1) bad(`${who}: the main page is ${a.wide}px wider than the screen`);
   console.log(`\n== ${who}: ${flat(a.head)}`); console.log('   ' + flat(a.lede));
   if (a.nums.length !== 2 || a.cells.length < 6 || a.cells.some((x) => !x)) bad(`${who}: the headline has ${a.nums.length} numbers and the summary ${a.cells.length} rows, ${a.cells.filter((x) => !x).length} of them empty`);
-  // the parts that are folded away: work pass, money, sources
+  // the parts that are folded away: work pass, sources
   const folds = await page.evaluate(() => [...document.querySelectorAll('#rep > details')].map((e) => { e.open = true; const t = {id: e.id, text: e.innerText, wide: document.documentElement.scrollWidth - innerWidth}; e.open = false; return t; }));
-  if (folds.length < 3) bad(`${who}: ${folds.length} folded parts instead of 3`);
+  if (folds.length < 2) bad(`${who}: ${folds.length} folded parts instead of 2`);
   for (const f of folds) { if (f.text.length < 120) bad(`${who}: ${f.id} is empty`); badText(`${who}, ${f.id}`, f.text); if (f.wide > 1) bad(`${who}, ${f.id}: ${f.wide}px wider than the screen`); }
 
   // everything on the page, with all folds open
@@ -152,9 +152,19 @@ async function person({who, lang, w, show, quick, p, ans}) {
     }
     if (names(await look()) !== names(all)) bad(`${who}: "all" does not bring the whole list back`);
   }
+  // the money: the rows add up to the total, a figure typed in changes it at once, and it is still there after a reload
+  {
+    const read = () => page.evaluate(() => { const v = (e) => +((e.textContent.match(/-?[\d,]+/) || ['x'])[0].replace(/,/g, '')); return {rows: [...document.querySelectorAll('#cf .cr:not(.all) output')].map(v), all: v(document.getElementById('s-all')), top: document.getElementById('costtot').innerText, once: +document.getElementById('once').value, rent: document.getElementById('rent').value}; });
+    const m = await read(), sum = (x) => x.rows.reduce((n, v) => n + v, 0);
+    if (m.rows.length < 9 || m.rows.some((v) => !(v >= 0)) || Math.abs(sum(m) - m.all) > 2 || m.all < 60000) bad(`${who}: what it takes does not add up: ${m.rows.join(' + ')} is not ${m.all}`);
+    await page.fill('#rent', '1300'); const now = await read(); await page.waitForTimeout(900); const then = await read();
+    if (now.all <= m.all || now.top === m.top || then.all !== now.all || Math.abs(sum(then) - then.all) > 2) bad(`${who}: typing another rent does not change the total at once`);
+    badText(`${who}, money`, now.top + then.top); await page.reload(); await page.waitForFunction(() => document.querySelectorAll('#dirpick .glance dd').length, null, {timeout: 30000}).catch(() => {}); await page.waitForTimeout(700);
+    const back = await read(); if (back.all !== then.all || back.rent !== '1300') bad(`${who}: the figures typed in are gone after a reload`);
+  }
   // someone working in Hong Kong: with a visa tied to the employer the plan ends the first contract after two years; free to move, it doesn't
   if (p.incCur === 'HKD') {
-    const tap = async (q) => { const ok = await page.evaluate((x) => { const e = document.querySelector('#planbody ' + x); if (e) e.click(); return !!e; }, q); await page.waitForTimeout(500); return ok ? page.evaluate(() => ({plan: document.getElementById('planbody').innerText, n: document.querySelectorAll('#planbody > ol > li').length, money: document.getElementById('money-lead').textContent, wide: document.documentElement.scrollWidth - innerWidth})) : null; };
+    const tap = async (q) => { const ok = await page.evaluate((x) => { const e = document.querySelector('#planbody ' + x); if (e) e.click(); return !!e; }, q); await page.waitForTimeout(500); return ok ? page.evaluate(() => ({plan: document.getElementById('planbody').innerText, n: document.querySelectorAll('#planbody > ol > li').length, money: document.getElementById('have-lead').textContent, wide: document.documentElement.scrollWidth - innerWidth})) : null; };
     const free = await tap('[data-tied="0"]'), tied = await tap('[data-tied="1"]'), renew = await tap('[data-way="renew"]'), home = await tap('[data-way="home"]'), all = [free, tied, renew, home];
     if (all.some((x) => !x) || tied.n !== free.n + 1 || renew.plan === home.plan || renew.money === home.money || home.plan !== tied.plan) bad(`${who}: the plan and the money do not follow the kind of visa and what comes after the contract`);
     else { badText(`${who}, plan`, all.map((x) => x.plan + x.money).join(' ')); if (all.some((x) => x.wide > 1)) bad(`${who}: the plan is wider than the screen`); }
