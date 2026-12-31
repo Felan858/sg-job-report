@@ -394,11 +394,12 @@ function writeForm(p) {
 }
 // whatever an older version of this page saved, what is left is the MITB and its tracks
 const onlyMitb = (p) => Object.assign(p, {plan: TRK.MITB, unis: ['SMU'], cats: [], kws: []});
-// one figure for living costs (before 31 December 2026) becomes rent, food, transport and the rest, with the same total
+// one figure for living costs (before 31 December 2026) becomes rent, food, transport and the rest, with the same total. A figure too
+// small for a room, food and fares can't be split: the fields then start with the usual prices
 function newCosts(o) {
   if ('sgliv' in o && !('rent' in o)) {
-    const v = Math.max(0, +o.sgliv || 0), D = Object.fromEntries(MITBX.COST.items.map((x) => [x.k, x.d])), food = Math.min(v, D.food), trans = Math.min(v - food, D.trans), full = v >= D.rent + D.food + D.trans, other = full ? v - D.rent - D.food - D.trans : Math.min(v - food - trans, D.other);
-    Object.assign(o, {food, trans, other, rent: v - food - trans - other});
+    const v = Math.max(0, +o.sgliv || 0), D = Object.fromEntries(MITBX.COST.items.map((x) => [x.k, x.d])), other = v - D.rent - D.food - D.trans;
+    if (other >= 0) Object.assign(o, {rent: D.rent, food: D.food, trans: D.trans, other});
   }
   for (const k of ['sgliv', 'ptime', 'oneoff', 'planFee']) delete o[k];
   return o;
